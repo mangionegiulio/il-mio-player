@@ -1872,33 +1872,115 @@ header.nav-hidden {
 }
 
 
-/* === LIQUID GLASS & SOFT NEON V40 POLISH === */
-.bar .pri, .pri, label.pri {
-  background: var(--g) !important;
-  color: #02121f !important;
-  font-weight: 700 !important;
-  border: 1px solid rgba(255, 255, 255, 0.45) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.85) !important;
-  box-shadow: 0 6px 22px rgba(0, 210, 255, 0.45), 0 0 14px rgba(0, 210, 255, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.75) !important;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
-  backdrop-filter: blur(20px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(200%) !important;
+
+/* === V41 TRANSLUCENT LIQUID GLASS & ETHEREAL AZURE NEON === */
+:root {
+  --acc: #38bdf8;
+  --acc-bright: #7dd3fc;
+  --glow: rgba(56, 189, 248, 0.28);
+  --glass: rgba(10, 22, 48, 0.52);
+  --glass-sheet: rgba(8, 18, 40, 0.82);
+  --bd: rgba(56, 189, 248, 0.20);
+  --bd-glow: rgba(56, 189, 248, 0.45);
+  --g: linear-gradient(135deg, rgba(56, 189, 248, 0.26) 0%, rgba(14, 165, 233, 0.14) 50%, rgba(2, 132, 199, 0.22) 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+    --bg: #030712;
+    --bg-gradient:
+      radial-gradient(ellipse at 15% 10%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+      radial-gradient(ellipse at 85% 15%, rgba(14, 165, 233, 0.18) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(10, 25, 60, 0.45) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 90%, rgba(15, 39, 89, 0.32) 0%, transparent 50%),
+      radial-gradient(ellipse at 20% 85%, rgba(56, 189, 248, 0.12) 0%, transparent 55%),
+      #030712;
+    --card: rgba(14, 26, 54, 0.48);
+    --card-solid: #0c1833;
+    --card-hover: rgba(20, 42, 85, 0.65);
+    --card-grad: linear-gradient(135deg, rgba(20, 40, 80, 0.48) 0%, rgba(8, 18, 42, 0.58) 100%);
+    --glass: rgba(9, 20, 46, 0.55);
+    --glass-sheet: rgba(8, 18, 42, 0.85);
+    --bd: rgba(56, 189, 248, 0.20);
+    --bd-glow: rgba(56, 189, 248, 0.48);
+    --glow: rgba(56, 189, 248, 0.28);
+    --g: linear-gradient(135deg, rgba(56, 189, 248, 0.26) 0%, rgba(14, 165, 233, 0.14) 50%, rgba(2, 132, 199, 0.22) 100%);
+  }
+}
+
+:root[data-theme=dark] {
+  --bg: #030712;
+  --bg-gradient:
+    radial-gradient(ellipse at 15% 10%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 15%, rgba(14, 165, 233, 0.18) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(10, 25, 60, 0.45) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 90%, rgba(15, 39, 89, 0.32) 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 85%, rgba(56, 189, 248, 0.12) 0%, transparent 55%),
+    #030712;
+  --card: rgba(14, 26, 54, 0.48);
+  --card-solid: #0c1833;
+  --card-hover: rgba(20, 42, 85, 0.65);
+  --card-grad: linear-gradient(135deg, rgba(20, 40, 80, 0.48) 0%, rgba(8, 18, 42, 0.58) 100%);
+  --glass: rgba(9, 20, 46, 0.55);
+  --glass-sheet: rgba(8, 18, 42, 0.85);
+  --bd: rgba(56, 189, 248, 0.20);
+  --bd-glow: rgba(56, 189, 248, 0.48);
+  --glow: rgba(56, 189, 248, 0.28);
+  --g: linear-gradient(135deg, rgba(56, 189, 248, 0.26) 0%, rgba(14, 165, 233, 0.14) 50%, rgba(2, 132, 199, 0.22) 100%);
+}
+
+/* Translucent Glass Primary Buttons with Azure Neon Edge */
+.bar .pri, .pri, label.pri, .imp-wrap, .empty-imp-wrap {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.24) 0%, rgba(14, 165, 233, 0.12) 50%, rgba(2, 132, 199, 0.20) 100%) !important;
+  backdrop-filter: blur(24px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.70) !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(56, 189, 248, 0.22), inset 0 1px 1.5px rgba(255, 255, 255, 0.45) !important;
+  color: #f0f9ff !important;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+  font-weight: 600 !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+.bar .pri:active, .pri:active, label.pri:active {
+  transform: scale(0.97);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4), 0 0 10px rgba(56, 189, 248, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Secondary Buttons - Frosted Glass */
+.bar button:not(.pri), .bar select {
+  background: rgba(14, 26, 56, 0.40) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  color: var(--fg) !important;
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bar button:not(.pri):hover, .bar button:not(.pri):active {
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  box-shadow: 0 4px 20px rgba(56, 189, 248, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+/* Play Button - Translucent Glass Sphere with Azure Glow */
 .play-btn {
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: var(--g) !important;
-  color: #02121f !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.65) !important;
-  border-top: 2px solid rgba(255, 255, 255, 0.9) !important;
-  box-shadow: 0 8px 32px rgba(0, 210, 255, 0.55), 0 0 18px rgba(0, 210, 255, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.85), inset 0 -3px 6px rgba(0, 40, 100, 0.35) !important;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.25) 0%, rgba(56, 189, 248, 0.20) 45%, rgba(14, 165, 233, 0.30) 100%) !important;
+  backdrop-filter: blur(28px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.40) !important;
+  border-top: 2px solid rgba(255, 255, 255, 0.80) !important;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(56, 189, 248, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.65) !important;
+  color: #ffffff !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -1908,37 +1990,71 @@ header.nav-hidden {
 }
 .play-btn:active {
   transform: scale(0.92) !important;
-  box-shadow: 0 4px 16px rgba(0, 210, 255, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.6) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 12px rgba(56, 189, 248, 0.22), inset 0 1px 2px rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Mini Player - Floating Translucent Liquid Capsule */
+#mini {
+  background: rgba(8, 18, 42, 0.60) !important;
+  backdrop-filter: blur(32px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(210%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.24) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.38) !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75), 0 0 24px rgba(56, 189, 248, 0.16), inset 0 1px 1.5px rgba(255, 255, 255, 0.25) !important;
 }
 #mini #mp {
-  background: var(--g) !important;
-  color: #02121f !important;
-  border: 1px solid rgba(255, 255, 255, 0.5) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.85) !important;
-  box-shadow: 0 4px 18px rgba(0, 210, 255, 0.5), 0 0 10px rgba(0, 210, 255, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.8) !important;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.30) 0%, rgba(14, 165, 233, 0.20) 100%) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(56, 189, 248, 0.38) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.70) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 12px rgba(56, 189, 248, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.55) !important;
+  color: #ffffff !important;
   -webkit-tap-highlight-color: transparent !important;
 }
+
+/* Tab indicator */
+.tabs-indicator {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.30) 0%, rgba(14, 165, 233, 0.18) 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.40) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow: 0 2px 14px rgba(56, 189, 248, 0.26), inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Equalizer Bars & Glow */
 .eq-bars span {
-  background: #00f0ff !important;
-  box-shadow: 0 0 8px rgba(0, 240, 255, 0.85) !important;
+  background: #38bdf8 !important;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.85) !important;
 }
+
+/* Currently Playing Track Highlight */
 .row.cur {
-  background: rgba(0, 210, 255, 0.08) !important;
-  border-left: 3px solid #00d2ff !important;
-  box-shadow: inset 0 0 20px rgba(0, 210, 255, 0.08), 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+  background: rgba(56, 189, 248, 0.08) !important;
+  border-left: 3px solid #38bdf8 !important;
+  box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.08), 0 4px 16px rgba(0, 0, 0, 0.25) !important;
 }
-.full-drag-pill {
-  width: 44px;
-  height: 5px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.35);
-  box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+
+/* Native direct file picker overlay inside buttons */
+.file-picker-overlay {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0.0001 !important;
+  cursor: pointer !important;
+  z-index: 99 !important;
+  font-size: 100px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  -webkit-tap-highlight-color: transparent !important;
 }
 
 </style></head><body>
 <header>
   <div class="header-row">
-    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC</h1>
+    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#38bdf8;margin-left:6px;opacity:0.9;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.14);backdrop-filter:blur(8px)">v41</span></h1>
     <button class="theme-btn" id="th" title="Tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
   <div class="tabs" data-active="lib">
@@ -2115,17 +2231,6 @@ async function init(){
  }catch(e){}
  resume();render();
 }
-const triggerImport = (e) => {
- const fi = $('#file');
- if (fi && (!e || !e.target || e.target.tagName !== 'LABEL')) {
-  try {
-   fi.click();
-  } catch(err) {
-   toast('Tocca per selezionare i brani');
-  }
- }
-};
-
 async function pickLocalDirectory(){
  if(!('showDirectoryPicker' in window)){
   toast('La selezione cartella diretta è supportata su PC/Chrome/Edge.',4000);return;
@@ -2198,12 +2303,15 @@ const yrOf=x=>{const m=String(x||'').match(/(19|20)\d{2}/);return m?m[0]:''};
 const parseName=n=>{const p=cleanT(n.replace(/\.[^.]+$/,'')).split(' - ').map(x=>x.trim()).filter(Boolean);if(p.length<2)return {title:p[0]||n};const r={artist:cleanA(p[0]),title:p[1],album:'',genre:'',year:''},w=[];p.slice(2).forEach(x=>{if(/^(19|20)\d{2}$/.test(x))r.year=x;else w.push(x)});r.album=cleanAl(w[0]||'');r.genre=w[1]||'';return r};
 const info=(f,t)=>{const N=parseName(f.name);return {title:cleanT(t.title)||N.title||cleanT(f.name.replace(/\.[^.]+$/,'')),artist:cleanA(t.artist)||N.artist||'Artista sconosciuto',album:cleanAl(t.album)||N.album||'Album sconosciuto',year:yrOf(t.year)||N.year||'',genre:cleanG(t.genre)||cleanG(N.genre)||''}};
 let toastT;function toast(m,ms=3000){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toastT);if(ms)toastT=setTimeout(()=>e.style.display='none',ms)}
-$('#file').onchange=async e=>{
- const fs=Array.from(e.target.files||[]);if(!fs.length)return;
- setTimeout(()=>{try{e.target.value=''}catch(x){}},500);
- toast(`Preparo ${fs.length} brani…`,0);
+
+async function handleFiles(e){
+ const target=e.target||e.currentTarget;
+ const fs=Array.from(target&&target.files?target.files:(e.dataTransfer?e.dataTransfer.files:[]));
+ if(!fs.length)return;
+ setTimeout(()=>{try{target.value=''}catch(x){}},600);
+ toast(`Preparo ${fs.length} brani...`,0);
  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(x){}
- const normF=x=>String(x||'').replace(/[ \s]+/g,' ').trim().toLowerCase();
+ const normF=x=>String(x||'').replace(/[\xa0\s]+/g,' ').trim().toLowerCase();
  let add=0,upd=0;
  const toAdd=[],toUpdate=[];
  for(let n=0;n<fs.length;n++){
@@ -2253,7 +2361,10 @@ $('#file').onchange=async e=>{
  }
  let msg=`${add} nuovi brani pronti`+(upd?`, ${upd} aggiornati`:'');
  try{const q2=await navigator.storage.estimate();msg+=` · ${(q2.usage/1048576).toFixed(0)} MB su disco`}catch(x){}
- toast(msg,4500);render();setTimeout(backgroundScanMissingTags,600);};
+ toast(msg,4500);render();setTimeout(backgroundScanMissingTags,600);
+}
+const globalFi=$('#file');if(globalFi)globalFi.onchange=handleFiles;
+
 function sorted(l){const k=sortBy;return [...l].sort((a,b)=>String(a[k]).localeCompare(String(b[k]),'it',{sensitivity:'base'})||a.title.localeCompare(b.title))}
 const art=s=>{const c=getCover(s);if(c)return `<img src="${c}" alt="cover" class="row-cov" loading="lazy">`;return `<div class="ph-cover"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div>`};
 function rows(list,ctxList){
@@ -2319,7 +2430,7 @@ function render(dir=''){
  if(tab==='lib'){
   h=(db?'':'<div class="empty" style="padding:12px">Salvataggio non disponibile: i brani si perdono alla chiusura.</div>')+
     `<div class="bar">
-      <label class="pri" id="imp" for="file" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer">Importa brani</label>
+      <label class="pri imp-wrap" style="position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;"><span>Importa brani</span><input type="file" class="file-picker-overlay" accept="audio/*,.mp3,.m4a,.wav,.flac,.aac,.ogg,.opus" multiple title="Seleziona file musicali"></label>
       <select id="srt"><option value="title">Per nome</option><option value="artist">Per artista</option><option value="album">Per album</option></select>
       <button id="shf" title="Casuale">${SVG_SHUF}</button>
       <button id="fv" class="${favOnly?'pri':''}" title="Preferiti">${SVG_HFULL}</button>
@@ -2342,7 +2453,7 @@ function render(dir=''){
       <div class="empty-icon-wrap">${SVG_DISC}</div>
       <b style="font-size:17px;display:block;margin-bottom:6px">Libreria vuota</b>
       <p style="color:var(--mut);font-size:13px;max-width:320px;margin:0 auto 18px">Seleziona e importa i tuoi brani (MP3/M4A) dalla memoria del tuo dispositivo.</p>
-      <label class="pri" id="empty-imp" for="file" style="cursor:pointer;padding:13px 30px;font-size:15px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center">Scegli file musicali</label>
+      <label class="pri empty-imp-wrap" style="position:relative;overflow:hidden;cursor:pointer;padding:14px 34px;font-size:15px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;"><span>Scegli file musicali</span><input type="file" class="file-picker-overlay" accept="audio/*,.mp3,.m4a,.wav,.flac,.aac,.ogg,.opus" multiple title="Seleziona file musicali"></label>
     </div>`;
  }else if(tab==='pl'){
   if(openPl&&pls[openPl]){
@@ -2361,6 +2472,8 @@ function render(dir=''){
   h=`<div class="bar"><button id="cq">Svuota coda</button></div>`+(view.length?rows(view):'<div class="empty">La coda è vuota.<br>Usa ⋯ → “Metti in coda”.</div>');
  }
  m.innerHTML=h;
+  document.querySelectorAll('.file-picker-overlay').forEach(inp=>{inp.onchange=handleFiles});
+  const globalFi=$('#file');if(globalFi)globalFi.onchange=handleFiles;
  if(dir){
   m.classList.remove('slide-right', 'slide-left');
   void m.offsetWidth;
@@ -2368,8 +2481,8 @@ function render(dir=''){
  }
 
  const g=id=>$('#'+id);
- if(g('imp') && g('imp').tagName !== 'LABEL') g('imp').onclick=triggerImport;
- if(g('empty-imp') && g('empty-imp').tagName !== 'LABEL') g('empty-imp').onclick=triggerImport;
+ 
+ 
  if(g('srt')){g('srt').value=sortBy;g('srt').onchange=e=>{sortBy=e.target.value;render()}}
  
  const sqInput=g('sq');
@@ -3032,14 +3145,14 @@ function spotifyImportModal(){
 
 function backupMenu(){
  const d={playlists:Object.fromEntries(Object.entries(pls).map(([n,l])=>[n,l.map(id=>byId(id)?.file).filter(Boolean)])),fav:songs.filter(s=>s.fav).map(s=>s.file)};
- const e=sheet(`<h3>Backup playlist e preferiti</h3><textarea id="bt">${esc(JSON.stringify(d))}</textarea><button id="bc">Copia</button><button id="bi">Ripristina dal testo qui sopra</button><button id="bx">Chiudi</button>`);
+ const e=sheet(`<h3>Backup playlist e preferiti</h3><textarea id="bt">${esc(JSON.stringify(d))}</textarea><button id="bc">Copia</button><button id="bi">Ripristina dal testo qui sopra</button><button id="b-refresh" style="background:var(--g);color:#02121f;font-weight:700;margin-top:6px">Forza aggiornamento / Svuota cache PWA</button><button id="bx">Chiudi</button>`);
  const ta=$('#bt');
  $('#bc').onclick=async()=>{try{await navigator.clipboard.writeText(ta.value)}catch(x){ta.select();document.execCommand('copy')}$('#bc').textContent='Copiato'};
  $('#bi').onclick=async()=>{try{const j=JSON.parse(ta.value),fid=f=>songs.find(s=>s.file===f)?.id;
   for(const n in j.playlists||{}){const l=pls[n]=pls[n]||[];j.playlists[n].map(fid).filter(Boolean).forEach(i=>{if(!l.includes(i))l.push(i)})}
   for(const f of j.fav||[]){const s=songs.find(x=>x.file===f);if(s&&!s.fav){s.fav=true;await tx('readwrite',st=>st.put(s))}}
   savePl();e.style.display='none';render()}catch(x){$('#bi').textContent='Testo non valido'}};
- $('#bx').onclick=()=>e.style.display='none'}
+ const brf=$('#b-refresh');if(brf)brf.onclick=async()=>{if('caches' in window){try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(x){}}if('serviceWorker' in navigator){try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(x){}}window.location.reload(true)};$('#bx').onclick=()=>e.style.display='none'}
 let eqCtx,eqF=[],eqV=[0,0,0];try{eqV=JSON.parse(localStorage.getItem('eq')||'[0,0,0]')}catch(e){}
 function eqInit(){
  if(eqCtx)return true;
@@ -3170,7 +3283,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=41').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;

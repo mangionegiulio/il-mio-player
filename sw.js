@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gmusic-v40';
+const CACHE_NAME = 'gmusic-v41';
 const ASSETS = [
   './',
   './index.html',
@@ -21,7 +21,6 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Network-First per index.html (scarica sempre l'ultima versione online, usa cache solo offline)
 self.addEventListener('fetch', e => {
   if (e.request.url.includes('/api/')) return;
   
