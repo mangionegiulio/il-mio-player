@@ -1873,165 +1873,375 @@ header.nav-hidden {
 
 
 
-/* === V41 TRANSLUCENT LIQUID GLASS & ETHEREAL AZURE NEON === */
+
+/* === V42 HIGH-END TRANSLUCENT LIQUID GLASS WITH 3D LIGHT CONTOURS === */
 :root {
+  --bg: #030712;
+  --bg-gradient:
+    radial-gradient(ellipse at 15% 10%, rgba(56, 189, 248, 0.20) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 15%, rgba(14, 165, 233, 0.22) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(10, 25, 60, 0.50) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 90%, rgba(15, 39, 89, 0.35) 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 85%, rgba(56, 189, 248, 0.15) 0%, transparent 55%),
+    #030712;
+  --fg: #f8fafc;
+  --fg-dim: #cbd5e1;
+  --mut: #94a3b8;
   --acc: #38bdf8;
   --acc-bright: #7dd3fc;
   --glow: rgba(56, 189, 248, 0.28);
-  --glass: rgba(10, 22, 48, 0.52);
-  --glass-sheet: rgba(8, 18, 40, 0.82);
-  --bd: rgba(56, 189, 248, 0.20);
-  --bd-glow: rgba(56, 189, 248, 0.45);
+  --glass: rgba(10, 22, 48, 0.55);
+  --glass-sheet: rgba(8, 18, 42, 0.88);
+  --bd: rgba(56, 189, 248, 0.22);
+  --bd-glow: rgba(56, 189, 248, 0.55);
+  --sh: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --sh-lg: 0 16px 48px rgba(0, 0, 0, 0.7);
   --g: linear-gradient(135deg, rgba(56, 189, 248, 0.26) 0%, rgba(14, 165, 233, 0.14) 50%, rgba(2, 132, 199, 0.22) 100%);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme=light]) {
-    --bg: #030712;
-    --bg-gradient:
-      radial-gradient(ellipse at 15% 10%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
-      radial-gradient(ellipse at 85% 15%, rgba(14, 165, 233, 0.18) 0%, transparent 50%),
-      radial-gradient(ellipse at 50% 50%, rgba(10, 25, 60, 0.45) 0%, transparent 60%),
-      radial-gradient(ellipse at 80% 90%, rgba(15, 39, 89, 0.32) 0%, transparent 50%),
-      radial-gradient(ellipse at 20% 85%, rgba(56, 189, 248, 0.12) 0%, transparent 55%),
-      #030712;
-    --card: rgba(14, 26, 54, 0.48);
-    --card-solid: #0c1833;
-    --card-hover: rgba(20, 42, 85, 0.65);
-    --card-grad: linear-gradient(135deg, rgba(20, 40, 80, 0.48) 0%, rgba(8, 18, 42, 0.58) 100%);
-    --glass: rgba(9, 20, 46, 0.55);
-    --glass-sheet: rgba(8, 18, 42, 0.85);
-    --bd: rgba(56, 189, 248, 0.20);
-    --bd-glow: rgba(56, 189, 248, 0.48);
-    --glow: rgba(56, 189, 248, 0.28);
-    --g: linear-gradient(135deg, rgba(56, 189, 248, 0.26) 0%, rgba(14, 165, 233, 0.14) 50%, rgba(2, 132, 199, 0.22) 100%);
+body {
+  background-color: #030712 !important;
+  background-image: var(--bg-gradient) !important;
+  background-attachment: fixed !important;
+  background-size: cover !important;
+  color: #f8fafc !important;
+}
+
+header {
+  background: rgba(8, 18, 42, 0.55) !important;
+  backdrop-filter: blur(28px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.18) !important;
+}
+
+/* Fix Button Overlap & Scaling Glitches */
+button, input, select {
+  box-sizing: border-box !important;
+}
+button:active {
+  transform: translateY(1.5px) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bar button:hover, .bar .pri:hover, .row:hover {
+    transform: none !important; /* No overlapping scale */
   }
 }
 
-:root[data-theme=dark] {
-  --bg: #030712;
-  --bg-gradient:
-    radial-gradient(ellipse at 15% 10%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
-    radial-gradient(ellipse at 85% 15%, rgba(14, 165, 233, 0.18) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 50%, rgba(10, 25, 60, 0.45) 0%, transparent 60%),
-    radial-gradient(ellipse at 80% 90%, rgba(15, 39, 89, 0.32) 0%, transparent 50%),
-    radial-gradient(ellipse at 20% 85%, rgba(56, 189, 248, 0.12) 0%, transparent 55%),
-    #030712;
-  --card: rgba(14, 26, 54, 0.48);
-  --card-solid: #0c1833;
-  --card-hover: rgba(20, 42, 85, 0.65);
-  --card-grad: linear-gradient(135deg, rgba(20, 40, 80, 0.48) 0%, rgba(8, 18, 42, 0.58) 100%);
-  --glass: rgba(9, 20, 46, 0.55);
-  --glass-sheet: rgba(8, 18, 42, 0.85);
-  --bd: rgba(56, 189, 248, 0.20);
-  --bd-glow: rgba(56, 189, 248, 0.48);
-  --glow: rgba(56, 189, 248, 0.28);
-  --g: linear-gradient(135deg, rgba(56, 189, 248, 0.26) 0%, rgba(14, 165, 233, 0.14) 50%, rgba(2, 132, 199, 0.22) 100%);
+/* Control Bar Layout */
+.bar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 8px 14px !important;
+  max-width: 800px;
+  margin: 0 auto;
 }
 
-/* Translucent Glass Primary Buttons with Azure Neon Edge */
+/* Primary Translucent Liquid Glass Button (3D Light Edge) */
 .bar .pri, .pri, label.pri, .imp-wrap, .empty-imp-wrap {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.24) 0%, rgba(14, 165, 233, 0.12) 50%, rgba(2, 132, 199, 0.20) 100%) !important;
+  flex: 2 !important;
+  min-width: 120px !important;
+  height: 44px !important;
+  padding: 0 16px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.28) 0%, rgba(14, 165, 233, 0.14) 50%, rgba(2, 132, 199, 0.22) 100%) !important;
   backdrop-filter: blur(24px) saturate(190%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
-  border: 1px solid rgba(56, 189, 248, 0.35) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.70) !important;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(56, 189, 248, 0.22), inset 0 1px 1.5px rgba(255, 255, 255, 0.45) !important;
+  border: 1px solid rgba(56, 189, 248, 0.38) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.80) !important;
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.45) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 14px rgba(56, 189, 248, 0.25), inset 0 1px 1.5px rgba(255, 255, 255, 0.55), inset 0 -1px 2px rgba(0, 0, 0, 0.3) !important;
   color: #f0f9ff !important;
   text-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
-  font-weight: 600 !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  outline: none !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease !important;
 }
 .bar .pri:active, .pri:active, label.pri:active {
-  transform: scale(0.97);
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4), 0 0 10px rgba(56, 189, 248, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.3) !important;
+  transform: translateY(1.5px) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), 0 0 8px rgba(56, 189, 248, 0.2), inset 0 1px 1px rgba(0, 0, 0, 0.3) !important;
 }
 
-/* Secondary Buttons - Frosted Glass */
-.bar button:not(.pri), .bar select {
-  background: rgba(14, 26, 56, 0.40) !important;
+/* Secondary Frosted Glass Dropdown (Sort/Filter) */
+.bar select {
+  flex: 1.6 !important;
+  min-width: 100px !important;
+  height: 44px !important;
+  padding: 0 28px 0 12px !important;
+  border-radius: 14px !important;
+  background-color: rgba(14, 26, 56, 0.45) !important;
   backdrop-filter: blur(24px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.25) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
-  color: var(--fg) !important;
-  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.40) !important;
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.4) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
+  color: #f1f5f9 !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  outline: none !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2338bdf8' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  transition: border-color 0.15s ease, transform 0.12s ease !important;
 }
-.bar button:not(.pri):hover, .bar button:not(.pri):active {
-  border-color: rgba(56, 189, 248, 0.45) !important;
-  box-shadow: 0 4px 20px rgba(56, 189, 248, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+.bar select:active {
+  transform: translateY(1.5px) !important;
 }
 
-/* Play Button - Translucent Glass Sphere with Azure Glow */
-.play-btn {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.25) 0%, rgba(56, 189, 248, 0.20) 45%, rgba(14, 165, 233, 0.30) 100%) !important;
-  backdrop-filter: blur(28px) saturate(210%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
-  border: 1px solid rgba(56, 189, 248, 0.40) !important;
-  border-top: 2px solid rgba(255, 255, 255, 0.80) !important;
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(56, 189, 248, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.65) !important;
-  color: #ffffff !important;
+/* Sleek Capsule Icon Buttons in Bar (Shuffle & Fav) */
+.bar button#shf, .bar button#fv {
+  flex: 0 0 44px !important;
+  width: 44px !important;
+  height: 44px !important;
+  padding: 0 !important;
+  border-radius: 14px !important;
+  background: rgba(14, 26, 56, 0.45) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.40) !important;
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.4) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
+  color: #94a3b8 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
-  -webkit-tap-highlight-color: transparent !important;
+  cursor: pointer !important;
+  outline: none !important;
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.12s ease !important;
 }
-.play-btn:active {
-  transform: scale(0.92) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 12px rgba(56, 189, 248, 0.22), inset 0 1px 2px rgba(255, 255, 255, 0.45) !important;
+.bar button#shf:active, .bar button#fv:active {
+  transform: translateY(1.5px) !important;
 }
-
-/* Mini Player - Floating Translucent Liquid Capsule */
-#mini {
-  background: rgba(8, 18, 42, 0.60) !important;
-  backdrop-filter: blur(32px) saturate(210%) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(210%) !important;
-  border: 1px solid rgba(56, 189, 248, 0.24) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.38) !important;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75), 0 0 24px rgba(56, 189, 248, 0.16), inset 0 1px 1.5px rgba(255, 255, 255, 0.25) !important;
-}
-#mini #mp {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.30) 0%, rgba(14, 165, 233, 0.20) 100%) !important;
-  backdrop-filter: blur(20px) !important;
-  -webkit-backdrop-filter: blur(20px) !important;
-  border: 1px solid rgba(56, 189, 248, 0.38) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.70) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 12px rgba(56, 189, 248, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.55) !important;
-  color: #ffffff !important;
-  -webkit-tap-highlight-color: transparent !important;
+.bar button#fv.pri {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.32) 0%, rgba(185, 28, 28, 0.20) 100%) !important;
+  border: 1px solid rgba(239, 68, 68, 0.55) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.7) !important;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
+  color: #ef4444 !important;
 }
 
-/* Tab indicator */
-.tabs-indicator {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.30) 0%, rgba(14, 165, 233, 0.18) 100%) !important;
-  border: 1px solid rgba(56, 189, 248, 0.40) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.65) !important;
-  box-shadow: 0 2px 14px rgba(56, 189, 248, 0.26), inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
+/* Beautiful Spotify Emerald Button (Restored Green Liquid Glass) */
+.spotify-btn {
+  flex: 1.8 !important;
+  height: 44px !important;
+  padding: 0 14px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, rgba(30, 215, 96, 0.30) 0%, rgba(16, 185, 78, 0.18) 50%, rgba(21, 128, 61, 0.25) 100%) !important;
+  backdrop-filter: blur(24px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(200%) !important;
+  border: 1px solid rgba(30, 215, 96, 0.45) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.8) !important;
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.45) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 16px rgba(30, 215, 96, 0.35), inset 0 1px 1.5px rgba(255, 255, 255, 0.5) !important;
+  color: #4ade80 !important;
+  text-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  outline: none !important;
+  transition: transform 0.12s ease, border-color 0.15s ease !important;
+}
+.spotify-btn:hover {
+  border-color: rgba(30, 215, 96, 0.8) !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4), 0 0 20px rgba(30, 215, 96, 0.5), inset 0 1px 1.5px rgba(255, 255, 255, 0.7) !important;
+  color: #86efac !important;
+}
+.spotify-btn:active {
+  transform: translateY(1.5px) !important;
 }
 
-/* Equalizer Bars & Glow */
-.eq-bars span {
-  background: #38bdf8 !important;
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.85) !important;
+/* Ultra-Modern iOS Native Liquid Search Bar (No Retro/2000s Look) */
+.search-bar-wrap {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 6px 14px 10px !important;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.search-input-box {
+  position: relative !important;
+  flex: 1 !important;
+  height: 44px !important;
+  display: flex !important;
+  align-items: center !important;
+  background: rgba(14, 26, 56, 0.45) !important;
+  backdrop-filter: blur(24px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.25) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.4) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.15) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+  overflow: hidden !important;
+}
+.search-input-box:focus-within {
+  border-color: rgba(56, 189, 248, 0.6) !important;
+  box-shadow: 0 4px 20px rgba(56, 189, 248, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.3) !important;
+}
+.search-icon {
+  position: absolute !important;
+  left: 14px !important;
+  color: #38bdf8 !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+  opacity: 0.85 !important;
+}
+.search-input-box input#sq {
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 38px 0 42px !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  color: #f8fafc !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+.search-input-box input#sq::placeholder {
+  color: #94a3b8 !important;
+  opacity: 0.8 !important;
+}
+.search-clear-btn {
+  position: absolute !important;
+  right: 12px !important;
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.15) !important;
+  border: 0 !important;
+  color: #cbd5e1 !important;
+  font-size: 14px !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
 }
 
-/* Currently Playing Track Highlight */
+/* Translucent Glass Rows */
+.row {
+  background: linear-gradient(135deg, rgba(20, 38, 76, 0.45) 0%, rgba(10, 22, 48, 0.55) 100%) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-left: 3px solid transparent !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+}
 .row.cur {
   background: rgba(56, 189, 248, 0.08) !important;
   border-left: 3px solid #38bdf8 !important;
   box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.08), 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Empty State Glass Card */
+.empty {
+  background: linear-gradient(135deg, rgba(16, 32, 68, 0.45) 0%, rgba(8, 18, 42, 0.55) 100%) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.25) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.4) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(56, 189, 248, 0.12) !important;
+  border-radius: 24px !important;
+}
+
+/* Full Screen Player Native Sheet Styling */
+#full {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(3, 7, 18, 0.96) !important;
+  backdrop-filter: blur(36px) saturate(220%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(220%) !important;
+  z-index: 99999 !important;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  box-sizing: border-box;
+}
+
+/* Smooth Drag Handle */
+.sheet-drag-handle {
+  width: 48px !important;
+  height: 5px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.38) !important;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.3) !important;
+  margin: 4px auto 10px !important;
+  cursor: pointer !important;
+  touch-action: none;
+  transition: all 0.2s ease;
+}
+.sheet-drag-handle:active {
+  background: rgba(255, 255, 255, 0.65) !important;
+  transform: scaleX(1.1);
+}
+
+/* Play Button - 3D Translucent Glass Disc */
+.play-btn {
+  width: 74px !important;
+  height: 74px !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.28) 0%, rgba(56, 189, 248, 0.22) 45%, rgba(14, 165, 233, 0.32) 100%) !important;
+  backdrop-filter: blur(28px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+  border-top: 2.5px solid rgba(255, 255, 255, 0.85) !important;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.5) !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 22px rgba(56, 189, 248, 0.30), inset 0 2px 3px rgba(255, 255, 255, 0.70) !important;
+  color: #ffffff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: transform 0.12s ease, box-shadow 0.15s ease !important;
+}
+.play-btn:active {
+  transform: translateY(2px) scale(0.96) !important;
+}
+
+/* Mini Player Floating Capsule */
+#mini {
+  background: rgba(8, 18, 42, 0.65) !important;
+  backdrop-filter: blur(32px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(210%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.25) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.45) !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75), 0 0 24px rgba(56, 189, 248, 0.18), inset 0 1px 1.5px rgba(255, 255, 255, 0.25) !important;
+}
+#mini #mp {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.32) 0%, rgba(14, 165, 233, 0.20) 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.4) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.75) !important;
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.4) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 12px rgba(56, 189, 248, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+  color: #ffffff !important;
 }
 
 /* Native direct file picker overlay inside buttons */
@@ -2054,7 +2264,7 @@ header.nav-hidden {
 </style></head><body>
 <header>
   <div class="header-row">
-    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#38bdf8;margin-left:6px;opacity:0.9;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.14);backdrop-filter:blur(8px)">v41</span></h1>
+    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#38bdf8;margin-left:6px;opacity:0.9;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.14);backdrop-filter:blur(8px)">v42</span></h1>
     <button class="theme-btn" id="th" title="Tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
   <div class="tabs" data-active="lib">
@@ -2873,10 +3083,24 @@ function drawMini(){
  $('#mp').onclick=()=>au.paused?au.play():au.pause();
  $('#mn').onclick=smoothNext;
 }
+function openFullPlayer(){
+ const f=$('#full');if(!f)return;
+ f.style.display='flex';
+ document.body.classList.add('full-active');
+ f.style.transition='none';
+ f.style.transform='translate3d(0, 100%, 0)';
+ f.style.opacity='0';
+ void f.offsetHeight;
+ f.style.transition='transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.28s ease';
+ f.style.transform='translate3d(0, 0, 0)';
+ f.style.opacity='1';
+ f.style.borderRadius='0';
+ drawFull();
+}
 function closeFullPlayer(){
  const f=$('#full');if(!f)return;
- f.style.transition='transform 0.22s cubic-bezier(0.32, 1, 0.23, 1), opacity 0.2s ease';
- f.style.transform='translateY(100%)';
+ f.style.transition='transform 0.28s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.25s ease';
+ f.style.transform='translate3d(0, 100%, 0)';
  f.style.opacity='0';
  setTimeout(()=>{
   f.style.display='none';
@@ -2884,7 +3108,7 @@ function closeFullPlayer(){
   f.style.opacity='';
   f.style.transition='';
   document.body.classList.remove('full-active');
- },220);
+ },280);
 }
 
 function onRepeatClick(){
@@ -3040,12 +3264,13 @@ function drawFull(){
  sk.onchange=commitSeek;sk.onpointerup=commitSeek;sk.onpointercancel=commitSeek;tick();
 }
 
-/* NATIVE FLUID SWIPE-DOWN GESTURE TO CLOSE FULL PLAYER */
-let fullTouchStartY=0,fullTouchStartX=0,fullIsDragging=false;
+/* NATIVE BUTTERY-SMOOTH APPLE SHEET SWIPE-DOWN GESTURE */
+let fullTouchStartY=0,fullTouchStartX=0,fullIsDragging=false,fullStartScrollTop=0;
 const fullEl=$('#full');
 if(fullEl){
  fullEl.addEventListener('touchstart',e=>{
-  if(fullEl.scrollTop<=5||e.touches[0].clientY<260){
+  fullStartScrollTop=fullEl.scrollTop;
+  if(fullStartScrollTop<=0||e.touches[0].clientY<280){
    fullTouchStartY=e.touches[0].clientY;
    fullTouchStartX=e.touches[0].clientX;
    fullIsDragging=true;
@@ -3060,11 +3285,13 @@ if(fullEl){
   const curX=e.touches[0].clientX;
   const dy=curY-fullTouchStartY;
   const dx=Math.abs(curX-fullTouchStartX);
-  if(dy>8&&dy>dx&&fullEl.scrollTop<=5){
+  if(dy>0&&dy>dx&&fullEl.scrollTop<=0){
    if(e.cancelable)e.preventDefault();
    fullEl.style.transition='none';
-   fullEl.style.transform=`translateY(${dy}px)`;
-   fullEl.style.opacity=`${Math.max(0.2,1-(dy/450))}`;
+   fullEl.style.transform=`translate3d(0, ${dy}px, 0)`;
+   fullEl.style.opacity=`${Math.max(0.3, 1-(dy/550))}`;
+   const radius=Math.min(36,Math.max(0,16+dy/8));
+   fullEl.style.borderRadius=`${radius}px ${radius}px 0 0`;
   }
  },{passive:false});
 
@@ -3073,13 +3300,18 @@ if(fullEl){
   fullIsDragging=false;
   const endY=e.changedTouches[0].clientY;
   const dy=endY-fullTouchStartY;
-  if(dy>70){
+  if(dy>85){
    closeFullPlayer();
   }else{
-   fullEl.style.transition='transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease';
-   fullEl.style.transform='translateY(0)';
+   fullEl.style.transition='transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.25s ease, border-radius 0.25s ease';
+   fullEl.style.transform='translate3d(0, 0, 0)';
    fullEl.style.opacity='1';
-   setTimeout(()=>{fullEl.style.transition=''},240);
+   fullEl.style.borderRadius='0';
+   setTimeout(()=>{
+    if(fullEl.style.transform==='translate3d(0px, 0px, 0px)'||fullEl.style.transform==='translate3d(0, 0, 0)'){
+     fullEl.style.transition='';
+    }
+   },300);
   }
  },{passive:true});
 }
@@ -3303,7 +3535,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=41').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=42').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
