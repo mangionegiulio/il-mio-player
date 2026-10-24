@@ -783,22 +783,39 @@ select option {
   inset: 0 !important;
   width: 100vw !important;
   height: 100vh !important;
-  background: var(--bg) !important;
+  height: 100dvh !important;
+  background: var(--full-bg) !important;
   z-index: 99999 !important;
   display: none;
   flex-direction: column;
   align-items: center;
-  padding: calc(12px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  justify-content: space-between;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   overflow-x: hidden;
-  animation: fullSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
-  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  box-sizing: border-box;
+  will-change: transform;
+}
+body.full-active {
+  overflow: hidden !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  position: fixed !important;
+  width: 100% !important;
+  touch-action: none !important;
 }
 body.full-active header {
   display: none !important;
 }
 body.full-active #mini {
   display: none !important;
+}
+body.full-active #main {
+  overflow: hidden !important;
+  pointer-events: none !important;
+  touch-action: none !important;
 }
 #full.closing {
   animation: fullSlideDown 0.24s cubic-bezier(0.4, 0, 1, 1) both;
@@ -1612,31 +1629,69 @@ header.nav-hidden {
    G MUSIC v38 - LUXURY RESTRAINED FINISH & SEARCH SUGGESTIONS
    ======================================================== */
 .bar .pri, .play-btn, #mini #mp, .modal-pri {
-  background: linear-gradient(145deg, #1d4ed8 0%, #2563eb 50%, #1e40af 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
-  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 -1px 2px rgba(0, 0, 0, 0.3) !important;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.45) 0%, transparent 60%),
+              linear-gradient(135deg, #00d2ff 0%, #38bdf8 50%, #0284c7 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow: 0 6px 20px rgba(56, 189, 248, 0.45), inset 0 1.5px 2px rgba(255, 255, 255, 0.7), inset 0 -1px 2px rgba(0, 0, 0, 0.2) !important;
   color: #ffffff !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 .spotify-btn {
-  background: linear-gradient(145deg, #15803d 0%, #166534 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
-  box-shadow: 0 4px 14px rgba(22, 101, 52, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.28) !important;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.35) 0%, transparent 60%),
+              linear-gradient(135deg, #1ed760 0%, #1db954 50%, #16a34a 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.40) !important;
+  box-shadow: 0 6px 20px rgba(30, 215, 96, 0.40), inset 0 1.5px 2px rgba(255, 255, 255, 0.6) !important;
   color: #ffffff !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  font-weight: 600;
+  font-weight: 600 !important;
 }
 .bar button, .bar select {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08), 0 2px 8px rgba(0, 0, 0, 0.25);
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 70%),
+              linear-gradient(145deg, rgba(56, 189, 248, 0.15) 0%, rgba(56, 189, 248, 0.04) 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.35), 0 3px 12px rgba(0, 0, 0, 0.25) !important;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
 .ctl-btn {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.08) !important;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.22) 0%, transparent 65%),
+              linear-gradient(145deg, rgba(56, 189, 248, 0.14) 0%, rgba(56, 189, 248, 0.03) 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.32) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25), inset 0 1px 1.5px rgba(255, 255, 255, 0.4) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.sub-btn {
+  flex: 1;
+  height: 36px;
+  border: 1px solid rgba(56, 189, 248, 0.2) !important;
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.10) 0%, rgba(56, 189, 248, 0.02) 100%) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  color: var(--mut);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.sub-btn:active {
+  transform: scale(0.92);
+  background: rgba(56, 189, 248, 0.22) !important;
+}
+.sub-btn.on {
+  color: var(--acc) !important;
+  border-color: rgba(56, 189, 248, 0.55) !important;
+  background: rgba(56, 189, 248, 0.25) !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.3) !important;
+}
+.sub-btn#ff.on {
+  color: #ef4444 !important;
+  border-color: rgba(239, 68, 68, 0.55) !important;
+  background: rgba(239, 68, 68, 0.22) !important;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.4) !important;
 }
 .search-input-box {
   position: relative;
@@ -1799,42 +1854,44 @@ header.nav-hidden {
 :root,
 :root:not([data-theme=light]),
 :root[data-theme=dark] {
-  --bg: #030712;
+  --bg: #030816;
   --bg-gradient:
-    radial-gradient(ellipse at 15% 10%, rgba(56, 189, 248, 0.28) 0%, transparent 45%),
-    radial-gradient(ellipse at 85% 15%, rgba(14, 165, 233, 0.26) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 50%, rgba(10, 36, 84, 0.55) 0%, transparent 60%),
-    radial-gradient(ellipse at 80% 90%, rgba(14, 165, 233, 0.22) 0%, transparent 50%),
-    radial-gradient(ellipse at 20% 85%, rgba(56, 189, 248, 0.22) 0%, transparent 55%),
-    #030712;
+    radial-gradient(ellipse at 15% 10%, rgba(56, 189, 248, 0.35) 0%, transparent 48%),
+    radial-gradient(ellipse at 85% 15%, rgba(0, 210, 255, 0.30) 0%, transparent 52%),
+    radial-gradient(ellipse at 50% 50%, rgba(14, 165, 233, 0.22) 0%, transparent 65%),
+    radial-gradient(ellipse at 80% 90%, rgba(56, 189, 248, 0.28) 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 85%, rgba(0, 210, 255, 0.25) 0%, transparent 55%),
+    #030816;
   --fg: #ffffff;
-  --fg-dim: #e2e8f0;
+  --fg-dim: #e0f2fe;
   --mut: #94a3b8;
   --acc: #38bdf8;
   --acc-bright: #7dd3fc;
-  --acc2: #0284c7;
-  --g: linear-gradient(135deg, #00d2ff 0%, #0284c7 48%, #1d4ed8 100%);
-  --glow: rgba(56, 189, 248, 0.38);
-  --bd: rgba(56, 189, 248, 0.32);
-  --bd-glow: rgba(56, 189, 248, 0.65);
-  --glass: rgba(10, 28, 62, 0.70);
-  --glass-sheet: rgba(8, 22, 50, 0.94);
-  --card: rgba(14, 34, 74, 0.62);
-  --card-solid: #091a3c;
-  --card-hover: rgba(20, 48, 102, 0.85);
-  --card-grad: linear-gradient(135deg, rgba(16, 42, 92, 0.65) 0%, rgba(8, 24, 56, 0.76) 100%);
-  --input-bg: rgba(12, 30, 68, 0.60);
-  --btn-neutral-bg: rgba(12, 30, 68, 0.60);
-  --btn-pri-bg: linear-gradient(135deg, rgba(56, 189, 248, 0.40) 0%, rgba(14, 165, 233, 0.26) 50%, rgba(2, 132, 199, 0.36) 100%);
-  --btn-pri-fg: #f0f9ff;
-  --btn-pri-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
-  --border-highlight: rgba(255, 255, 255, 0.45);
-  --spotify-bg: linear-gradient(135deg, rgba(30, 215, 96, 0.30) 0%, rgba(16, 185, 78, 0.18) 50%, rgba(21, 128, 61, 0.25) 100%);
-  --spotify-bd: rgba(30, 215, 96, 0.45);
-  --spotify-fg: #4ade80;
-  --spotify-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 16px rgba(30, 215, 96, 0.35);
-  --mini-bg: rgba(8, 20, 46, 0.78);
-  --full-bg: rgba(3, 7, 18, 0.96);
+  --acc2: #00d2ff;
+  --g: linear-gradient(135deg, #00d2ff 0%, #38bdf8 50%, #0284c7 100%);
+  --glow: rgba(56, 189, 248, 0.45);
+  --bd: rgba(56, 189, 248, 0.40);
+  --bd-glow: rgba(56, 189, 248, 0.75);
+  --glass: rgba(10, 32, 70, 0.65);
+  --glass-sheet: rgba(8, 26, 60, 0.94);
+  --card: rgba(14, 45, 90, 0.45);
+  --card-solid: #091c3e;
+  --card-hover: rgba(20, 60, 115, 0.65);
+  --card-grad: linear-gradient(135deg, rgba(16, 48, 96, 0.50) 0%, rgba(8, 28, 64, 0.65) 100%);
+  --input-bg: rgba(12, 38, 80, 0.55);
+  --btn-neutral-bg: linear-gradient(145deg, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0.05) 100%);
+  --btn-pri-bg: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.45) 0%, transparent 65%),
+                linear-gradient(135deg, #00d2ff 0%, #38bdf8 50%, #0284c7 100%);
+  --btn-pri-fg: #ffffff;
+  --btn-pri-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+  --border-highlight: rgba(255, 255, 255, 0.65);
+  --spotify-bg: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.35) 0%, transparent 60%),
+                linear-gradient(135deg, #1ed760 0%, #1db954 50%, #16a34a 100%);
+  --spotify-bd: rgba(30, 215, 96, 0.55);
+  --spotify-fg: #ffffff;
+  --spotify-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 16px rgba(30, 215, 96, 0.4);
+  --mini-bg: rgba(8, 26, 60, 0.80);
+  --full-bg: rgba(3, 8, 22, 0.96);
   --drag-handle: rgba(255, 255, 255, 0.42);
   --glow-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 14px rgba(56, 189, 248, 0.25);
   --sh: 0 4px 16px rgba(0, 0, 0, 0.35);
@@ -1856,8 +1913,8 @@ header.nav-hidden {
   --mut: #475569;
   --acc: #0284c7;
   --acc-bright: #0ea5e9;
-  --acc2: #1d4ed8;
-  --g: linear-gradient(145deg, #1d4ed8 0%, #2563eb 55%, #1e40af 100%);
+  --acc2: #00d2ff;
+  --g: linear-gradient(135deg, #00d2ff 0%, #38bdf8 50%, #0284c7 100%);
   --glow: rgba(14, 165, 233, 0.22);
   --bd: rgba(14, 165, 233, 0.24);
   --bd-glow: rgba(2, 132, 199, 0.45);
@@ -1869,7 +1926,8 @@ header.nav-hidden {
   --card-grad: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 246, 255, 0.88) 100%);
   --input-bg: rgba(255, 255, 255, 0.92);
   --btn-neutral-bg: rgba(255, 255, 255, 0.85);
-  --btn-pri-bg: linear-gradient(135deg, #0ea5e9 0%, #0284c7 50%, #1d4ed8 100%);
+  --btn-pri-bg: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.55) 0%, transparent 60%),
+                linear-gradient(135deg, #00d2ff 0%, #38bdf8 50%, #0284c7 100%);
   --btn-pri-fg: #ffffff;
   --btn-pri-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   --border-highlight: rgba(255, 255, 255, 0.95);
@@ -1900,8 +1958,8 @@ header.nav-hidden {
     --mut: #475569;
     --acc: #0284c7;
     --acc-bright: #0ea5e9;
-    --acc2: #1d4ed8;
-    --g: linear-gradient(145deg, #1d4ed8 0%, #2563eb 55%, #1e40af 100%);
+    --acc2: #00d2ff;
+    --g: linear-gradient(135deg, #00d2ff 0%, #38bdf8 50%, #0284c7 100%);
     --glow: rgba(14, 165, 233, 0.22);
     --bd: rgba(14, 165, 233, 0.24);
     --bd-glow: rgba(2, 132, 199, 0.45);
@@ -1913,7 +1971,8 @@ header.nav-hidden {
     --card-grad: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 246, 255, 0.88) 100%);
     --input-bg: rgba(255, 255, 255, 0.92);
     --btn-neutral-bg: rgba(255, 255, 255, 0.85);
-    --btn-pri-bg: linear-gradient(135deg, #0ea5e9 0%, #0284c7 50%, #1d4ed8 100%);
+    --btn-pri-bg: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.55) 0%, transparent 60%),
+                  linear-gradient(135deg, #00d2ff 0%, #38bdf8 50%, #0284c7 100%);
     --btn-pri-fg: #ffffff;
     --btn-pri-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     --border-highlight: rgba(255, 255, 255, 0.95);
@@ -2268,20 +2327,21 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   inset: 0 !important;
   width: 100vw !important;
   height: 100vh !important;
+  height: 100dvh !important;
   background: var(--full-bg) !important;
-  backdrop-filter: blur(36px) saturate(220%) !important;
-  -webkit-backdrop-filter: blur(36px) saturate(220%) !important;
   z-index: 99999 !important;
   display: none;
   flex-direction: column;
   align-items: center;
-  padding: calc(8px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  justify-content: space-between;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
   overflow-y: auto;
   overflow-x: hidden;
-  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
   color: var(--fg) !important;
   will-change: transform;
-  contain: paint layout;
 }
 
 /* Smooth Drag Handle */
@@ -2390,7 +2450,7 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 </style></head><body>
 <header>
   <div class="header-row">
-    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#38bdf8;margin-left:6px;opacity:0.9;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.14);backdrop-filter:blur(8px)">v45</span></h1>
+    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#38bdf8;margin-left:6px;opacity:0.9;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.14);backdrop-filter:blur(8px)">v46</span></h1>
     <button class="theme-btn" id="th" title="Tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
   <div class="tabs" data-active="lib">
@@ -2658,7 +2718,7 @@ const cleanA=x=>String(x||'').replace(/\s*-\s*Topic\s*$/i,'').trim();
 const cleanAl=x=>String(x||'').replace(/\s+-\s+(Single|EP)\s*$/i,'').trim();
 const yrOf=x=>{const m=String(x||'').match(/(19|20)\d{2}/);return m?m[0]:''};
 const parseName=n=>{const p=cleanT(n.replace(/\.[^.]+$/,'')).split(' - ').map(x=>x.trim()).filter(Boolean);if(p.length<2)return {title:p[0]||n};const r={artist:cleanA(p[0]),title:p[1],album:'',genre:'',year:''},w=[];p.slice(2).forEach(x=>{if(/^(19|20)\d{2}$/.test(x))r.year=x;else w.push(x)});r.album=cleanAl(w[0]||'');r.genre=w[1]||'';return r};
-const info=(f,t)=>{const N=parseName(f.name);return {title:cleanT(t.title)||N.title||cleanT(f.name.replace(/\.[^.]+$/,'')),artist:cleanA(t.artist)||N.artist||'Artista sconosciuto',album:cleanAl(t.album)||N.album||'Album sconosciuto',year:yrOf(t.year)||N.year||'',genre:cleanG(t.genre)||cleanG(N.genre)||''}};
+const info=(f,t)=>{const N=parseName(f.name);const rawAlb=cleanAl(t.album)||N.album||'';const alb=(rawAlb&&rawAlb!=='Album sconosciuto')?rawAlb:'';return {title:cleanT(t.title)||N.title||cleanT(f.name.replace(/\.[^.]+$/,'')),artist:cleanA(t.artist)||N.artist||'Artista sconosciuto',album:alb,year:yrOf(t.year)||N.year||'',genre:cleanG(t.genre)||cleanG(N.genre)||''}};
 let toastT;function toast(m,ms=3000){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toastT);if(ms)toastT=setTimeout(()=>e.style.display='none',ms)}
 
 async function handleFiles(e){
@@ -2731,7 +2791,7 @@ function rows(list, offset=0){
   const trueIdx = offset + i;
   const isCur = ctx.list[ctx.i] === s.id;
   const eqHtml = isCur ? `<span class="eq-bars ${au.paused?'paused':''}"><span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span></span>` : '';
-  return `${gh(view,trueIdx)}<div class="row ${isCur?'cur':''}"><div class="row-main" data-p="${trueIdx}">${art(s)}<div class="t"><b>${s.fav?'<span class="fav-icon" style="color:#ef4444;display:inline-flex;margin-right:4px;vertical-align:middle">'+SVG_HFULL+'</span> ':''}${esc(s.title)}${eqHtml}</b><span>${esc(s.artist)} · ${esc(s.album)}${tab==='r'&&recMode==='top'?' · <span class="badge">Ascolti: '+(cnt[s.id]||0)+'</span>':''}</span></div></div>${(tab==='q'||(tab==='pl'&&openPl))?`<span class="hd" data-h="${trueIdx}" title="Trascina">≡</span>`:''}<button class="more" data-m="${s.id}">⋯</button></div>`;
+  return `${gh(view,trueIdx)}<div class="row ${isCur?'cur':''}"><div class="row-main" data-p="${trueIdx}">${art(s)}<div class="t"><b>${s.fav?'<span class="fav-icon" style="color:#ef4444;display:inline-flex;margin-right:4px;vertical-align:middle">'+SVG_HFULL+'</span> ':''}${esc(s.title)}${eqHtml}</b><span>${(()=>{const hasAlb=s.album&&s.album!=='Album sconosciuto'&&s.album!==s.title;let p=esc(s.artist);if(hasAlb)p+=' · '+esc(s.album);else if(s.year)p+=' · '+esc(s.year);if(tab==='r'&&recMode==='top')p+=' · <span class="badge">Ascolti: '+(cnt[s.id]||0)+'</span>';return p})()}</span></div></div>${(tab==='q'||(tab==='pl'&&openPl))?`<span class="hd" data-h="${trueIdx}" title="Trascina">≡</span>`:''}<button class="more" data-m="${s.id}">⋯</button></div>`;
  }).join('');
 }
 
@@ -3251,12 +3311,7 @@ function drawMini(){
  </div>
  <button class="ic" id="mp" title="Play/Pausa">${isP?SVG_PAUSE:SVG_PLAY}</button>
  <button class="ic" id="mn" title="Successivo">${SVG_NEXT}</button>`;
- $('#mo').onclick=()=>{
-  $('#full').classList.remove('closing');
-  $('#full').style.display='flex';
-  document.body.classList.add('full-active');
-  drawFull();
- };
+ $('#mo').onclick=openFullPlayer;
  $('#mp').onclick=()=>au.paused?au.play():au.pause();
  $('#mn').onclick=smoothNext;
 }
@@ -3266,24 +3321,21 @@ function openFullPlayer(){
  document.body.classList.add('full-active');
  f.style.transition='none';
  f.style.transform='translate3d(0, 100%, 0)';
- f.style.opacity='0';
  void f.offsetHeight;
- f.style.transition='transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.28s ease';
+ f.style.transition='transform 0.26s cubic-bezier(0.2, 0.9, 0.3, 1)';
  f.style.transform='translate3d(0, 0, 0)';
- f.style.opacity='1';
- f.style.borderRadius='0';
  drawFull();
 }
 function closeFullPlayer(){
  const f=$('#full');if(!f)return;
- f.style.transition='transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1)';
+ f.style.transition='transform 0.22s cubic-bezier(0.25, 1, 0.5, 1)';
  f.style.transform='translate3d(0, 100%, 0)';
  setTimeout(()=>{
   f.style.display='none';
   f.style.transform='';
   f.style.transition='';
   document.body.classList.remove('full-active');
- },240);
+ },220);
 }
 
 function onRepeatClick(){
@@ -3309,7 +3361,7 @@ function drawFull(){
   existingCov.innerHTML=coverSrc?'':`<div style="opacity:0.35">${SVG_NOTE_LG}</div>`;
   const h2=f.querySelector('.full-title');if(h2)h2.textContent=s.title||'';
   const metaArt=f.querySelector('.meta-art');if(metaArt)metaArt.textContent=s.artist||'';
-  const metaAlb=f.querySelector('.meta-alb');if(metaAlb)metaAlb.textContent=s.album||'';
+  const metaAlb=f.querySelector('.meta-alb');if(metaAlb){const hasAlb=s.album&&s.album!=='Album sconosciuto'&&s.album!==s.title;metaAlb.textContent=hasAlb?s.album:(s.year||'');}
   const fy=$('#fy');if(fy){fy.innerHTML=au.paused?SVG_PLAY:SVG_PAUSE;fy.classList.toggle('playing',!au.paused)}
   const fs=$('#fs');if(fs)fs.classList.toggle('on',shuffle);
   const oldFr=$('#fr');
@@ -3355,8 +3407,7 @@ function drawFull(){
   <h2 class="full-title">${esc(s.title)}</h2>
   <p class="full-subtitle">
    <span class="meta-art">${esc(s.artist)}</span>
-   <span class="meta-dot">·</span>
-   <span class="meta-alb">${esc(s.album)}</span>
+   ${(s.album&&s.album!=='Album sconosciuto'&&s.album!==s.title)?`<span class="meta-dot">·</span><span class="meta-alb">${esc(s.album)}</span>`:(s.year?`<span class="meta-dot">·</span><span class="meta-alb">${esc(s.year)}</span>`:'')}
   </p>
  </div>
  <div class="seek-wrap ios-scrubber">
@@ -3446,7 +3497,7 @@ let fullTouchStartY=0,fullTouchStartX=0,fullIsDragging=false;
 const fullEl=$('#full');
 if(fullEl){
  fullEl.addEventListener('touchstart',e=>{
-  if(e.target.closest('#seek')||e.target.closest('button')||e.target.closest('input')){
+  if(e.target.closest('#seek')||e.target.closest('.sub-btn')||e.target.closest('.ctl-btn')){
    fullIsDragging=false;
    return;
   }
@@ -3467,7 +3518,7 @@ if(fullEl){
   const dy=curY-fullTouchStartY;
   const dx=Math.abs(curX-fullTouchStartX);
 
-  if(dy>4 && dy>dx*0.75 && fullEl.scrollTop<=0){
+  if(dy>3 && dy>dx*0.7 && fullEl.scrollTop<=0){
    if(e.cancelable)e.preventDefault();
    fullEl.style.transition='none';
    fullEl.style.transform=`translate3d(0, ${dy}px, 0)`;
@@ -3482,16 +3533,16 @@ if(fullEl){
   const endY=e.changedTouches[0].clientY;
   const dy=endY-fullTouchStartY;
 
-  if(dy>65){
+  if(dy>55){
    closeFullPlayer();
   }else{
-   fullEl.style.transition='transform 0.22s cubic-bezier(0.18, 0.89, 0.32, 1.2)';
+   fullEl.style.transition='transform 0.20s cubic-bezier(0.18, 0.89, 0.32, 1.2)';
    fullEl.style.transform='translate3d(0, 0, 0)';
    setTimeout(()=>{
     if(fullEl.style.transform==='translate3d(0px, 0px, 0px)'||fullEl.style.transform==='translate3d(0, 0, 0)'){
      fullEl.style.transition='';
     }
-   },220);
+   },200);
   }
  },{passive:true});
 }
@@ -3837,7 +3888,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=45').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=46').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
