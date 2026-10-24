@@ -1782,100 +1782,13 @@ header.nav-hidden {
 
 
 /* ========================================================
-   G MUSIC v39 - LIQUID GLASS & SOFT NEON AURA
+   G MUSIC v43 - LIQUID GLASS TRANSLUCENT DUAL-THEME ENGINE
    ======================================================== */
-:root {
-  --acc: #00d2ff !important;
-  --acc-bright: #38bdf8 !important;
-  --acc2: #1d4ed8 !important;
-  --g: linear-gradient(135deg, #00d2ff 0%, #0284c7 48%, #1d4ed8 100%) !important;
-  --glow: rgba(0, 210, 255, 0.35) !important;
-  --bd-glow: rgba(0, 210, 255, 0.5) !important;
-}
 
-/* Liquid Glass Primary Buttons with Soft Neon Aura */
-.bar .pri, .play-btn, #mini #mp, .modal-pri {
-  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.38) 0%, transparent 65%),
-              linear-gradient(135deg, #00d2ff 0%, #0284c7 48%, #1d4ed8 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.42) !important;
-  box-shadow: 0 6px 22px rgba(0, 210, 255, 0.42), 0 0 14px rgba(0, 210, 255, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
-  color: #ffffff !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(24px) saturate(200%);
-  -webkit-backdrop-filter: blur(24px) saturate(200%);
-  cursor: pointer;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.bar .pri:active, .play-btn:active {
-  transform: scale(0.95);
-  box-shadow: 0 3px 14px rgba(0, 210, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
-}
-
-/* Big Play/Pause Button */
-.play-btn {
-  width: 72px !important;
-  height: 72px !important;
-  border-radius: 50% !important;
-  box-shadow: 0 8px 32px rgba(0, 210, 255, 0.5), 0 0 18px rgba(0, 210, 255, 0.35), inset 0 1.5px 2px rgba(255, 255, 255, 0.65) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.52) !important;
-}
-
-/* Liquid Glass Translucent Neutral Buttons (no plastic) */
-.bar button, .bar select {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.3) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.14) !important;
-  backdrop-filter: blur(24px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
-  color: var(--fg) !important;
-  cursor: pointer;
-}
-.bar button:active, .bar select:active {
-  transform: scale(0.96);
-  border-color: rgba(0, 210, 255, 0.5) !important;
-}
-
-/* Spotify Emerald Glass */
-.spotify-btn {
-  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.32) 0%, transparent 65%),
-              linear-gradient(135deg, #1ed760 0%, #16a34a 55%, #15803d 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.35) !important;
-  box-shadow: 0 4px 18px rgba(30, 215, 96, 0.4), 0 0 12px rgba(30, 215, 96, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
-  color: #ffffff !important;
-  font-weight: 600;
-}
-
-/* Mini Player Floating Liquid Glass Capsule with Soft Neon Rim */
-#mini {
-  background: rgba(10, 22, 48, 0.82) !important;
-  backdrop-filter: blur(32px) saturate(210%) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(210%) !important;
-  border: 1px solid rgba(0, 210, 255, 0.28) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.36) !important;
-  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.75), 0 0 22px rgba(0, 210, 255, 0.18), inset 0 1px 1.5px rgba(255, 255, 255, 0.25) !important;
-}
-
-/* Player Sub-bar Liquid Glass Island with Soft Neon Contour */
-.player-sub-bar {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%) !important;
-  border: 1px solid rgba(0, 210, 255, 0.22) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.35) !important;
-  backdrop-filter: blur(28px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5), 0 0 16px rgba(0, 210, 255, 0.12), inset 0 1px 2px rgba(255, 255, 255, 0.25) !important;
-}
-
-/* Scrubber Thumb Neon Cyan Aura */
-.ios-scrubber input[type=range]::-webkit-slider-thumb {
-  box-shadow: 0 0 12px #00d2ff, 0 2px 6px rgba(0, 0, 0, 0.5) !important;
-}
-
-
-
-
-/* === V42 HIGH-END TRANSLUCENT LIQUID GLASS WITH 3D LIGHT CONTOURS === */
-:root {
+/* --- DARK THEME (Default & :root[data-theme=dark]) --- */
+:root,
+:root:not([data-theme=light]),
+:root[data-theme=dark] {
   --bg: #030712;
   --bg-gradient:
     radial-gradient(ellipse at 15% 10%, rgba(56, 189, 248, 0.20) 0%, transparent 45%),
@@ -1884,47 +1797,152 @@ header.nav-hidden {
     radial-gradient(ellipse at 80% 90%, rgba(15, 39, 89, 0.35) 0%, transparent 50%),
     radial-gradient(ellipse at 20% 85%, rgba(56, 189, 248, 0.15) 0%, transparent 55%),
     #030712;
-  --fg: #f8fafc;
-  --fg-dim: #cbd5e1;
+  --fg: #ffffff;
+  --fg-dim: #e2e8f0;
   --mut: #94a3b8;
   --acc: #38bdf8;
   --acc-bright: #7dd3fc;
-  --glow: rgba(56, 189, 248, 0.28);
-  --glass: rgba(10, 22, 48, 0.55);
-  --glass-sheet: rgba(8, 18, 42, 0.88);
+  --acc2: #0284c7;
+  --g: linear-gradient(135deg, #00d2ff 0%, #0284c7 48%, #1d4ed8 100%);
+  --glow: rgba(56, 189, 248, 0.30);
   --bd: rgba(56, 189, 248, 0.22);
   --bd-glow: rgba(56, 189, 248, 0.55);
-  --sh: 0 8px 24px rgba(0, 0, 0, 0.4);
-  --sh-lg: 0 16px 48px rgba(0, 0, 0, 0.7);
-  --g: linear-gradient(135deg, rgba(56, 189, 248, 0.26) 0%, rgba(14, 165, 233, 0.14) 50%, rgba(2, 132, 199, 0.22) 100%);
+  --glass: rgba(10, 22, 48, 0.65);
+  --glass-sheet: rgba(8, 18, 42, 0.94);
+  --card: rgba(14, 28, 60, 0.55);
+  --card-solid: #0b1730;
+  --card-hover: rgba(20, 42, 86, 0.82);
+  --card-grad: linear-gradient(135deg, rgba(20, 40, 82, 0.60) 0%, rgba(10, 22, 48, 0.72) 100%);
+  --input-bg: rgba(14, 26, 56, 0.55);
+  --btn-neutral-bg: rgba(14, 26, 56, 0.55);
+  --btn-pri-bg: linear-gradient(135deg, rgba(56, 189, 248, 0.32) 0%, rgba(14, 165, 233, 0.18) 50%, rgba(2, 132, 199, 0.26) 100%);
+  --btn-pri-fg: #f0f9ff;
+  --btn-pri-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+  --border-highlight: rgba(255, 255, 255, 0.45);
+  --spotify-bg: linear-gradient(135deg, rgba(30, 215, 96, 0.30) 0%, rgba(16, 185, 78, 0.18) 50%, rgba(21, 128, 61, 0.25) 100%);
+  --spotify-bd: rgba(30, 215, 96, 0.45);
+  --spotify-fg: #4ade80;
+  --spotify-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 16px rgba(30, 215, 96, 0.35);
+  --mini-bg: rgba(8, 20, 46, 0.78);
+  --full-bg: rgba(3, 7, 18, 0.96);
+  --drag-handle: rgba(255, 255, 255, 0.42);
+  --glow-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 14px rgba(56, 189, 248, 0.25);
+  --sh: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --sh-lg: 0 16px 48px rgba(0, 0, 0, 0.75);
+  --specular: inset 0 1px 1.5px rgba(255, 255, 255, 0.25);
+  color-scheme: dark;
+}
+
+/* --- LIGHT THEME (:root[data-theme=light]) --- */
+:root[data-theme=light] {
+  --bg: #f8fafc;
+  --bg-gradient:
+    radial-gradient(ellipse at 15% 10%, rgba(14, 165, 233, 0.15) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 15%, rgba(56, 189, 248, 0.18) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 60%, rgba(2, 132, 199, 0.08) 0%, transparent 60%),
+    #f1f5f9;
+  --fg: #0a1329;
+  --fg-dim: #1e293b;
+  --mut: #475569;
+  --acc: #0284c7;
+  --acc-bright: #0ea5e9;
+  --acc2: #1d4ed8;
+  --g: linear-gradient(145deg, #1d4ed8 0%, #2563eb 55%, #1e40af 100%);
+  --glow: rgba(14, 165, 233, 0.22);
+  --bd: rgba(14, 165, 233, 0.24);
+  --bd-glow: rgba(2, 132, 199, 0.45);
+  --glass: rgba(255, 255, 255, 0.86);
+  --glass-sheet: rgba(255, 255, 255, 0.96);
+  --card: rgba(255, 255, 255, 0.90);
+  --card-solid: #ffffff;
+  --card-hover: rgba(255, 255, 255, 0.98);
+  --card-grad: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 246, 255, 0.88) 100%);
+  --input-bg: rgba(255, 255, 255, 0.92);
+  --btn-neutral-bg: rgba(255, 255, 255, 0.85);
+  --btn-pri-bg: linear-gradient(135deg, #0ea5e9 0%, #0284c7 50%, #1d4ed8 100%);
+  --btn-pri-fg: #ffffff;
+  --btn-pri-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --border-highlight: rgba(255, 255, 255, 0.95);
+  --spotify-bg: linear-gradient(135deg, rgba(34, 197, 94, 0.20) 0%, rgba(22, 163, 74, 0.16) 100%);
+  --spotify-bd: rgba(22, 163, 74, 0.45);
+  --spotify-fg: #15803d;
+  --spotify-shadow: 0 4px 16px rgba(22, 163, 74, 0.25);
+  --mini-bg: rgba(255, 255, 255, 0.92);
+  --full-bg: rgba(248, 250, 252, 0.97);
+  --drag-handle: rgba(15, 23, 42, 0.35);
+  --glow-shadow: 0 4px 18px rgba(14, 165, 233, 0.30);
+  --sh: 0 4px 16px rgba(15, 23, 42, 0.07);
+  --sh-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
+  --specular: inset 0 1px 1.5px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(0, 0, 0, 0.04);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme=dark]) {
+    --bg: #f8fafc;
+    --bg-gradient:
+      radial-gradient(ellipse at 15% 10%, rgba(14, 165, 233, 0.15) 0%, transparent 45%),
+      radial-gradient(ellipse at 85% 15%, rgba(56, 189, 248, 0.18) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 60%, rgba(2, 132, 199, 0.08) 0%, transparent 60%),
+      #f1f5f9;
+    --fg: #0a1329;
+    --fg-dim: #1e293b;
+    --mut: #475569;
+    --acc: #0284c7;
+    --acc-bright: #0ea5e9;
+    --acc2: #1d4ed8;
+    --g: linear-gradient(145deg, #1d4ed8 0%, #2563eb 55%, #1e40af 100%);
+    --glow: rgba(14, 165, 233, 0.22);
+    --bd: rgba(14, 165, 233, 0.24);
+    --bd-glow: rgba(2, 132, 199, 0.45);
+    --glass: rgba(255, 255, 255, 0.86);
+    --glass-sheet: rgba(255, 255, 255, 0.96);
+    --card: rgba(255, 255, 255, 0.90);
+    --card-solid: #ffffff;
+    --card-hover: rgba(255, 255, 255, 0.98);
+    --card-grad: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 246, 255, 0.88) 100%);
+    --input-bg: rgba(255, 255, 255, 0.92);
+    --btn-neutral-bg: rgba(255, 255, 255, 0.85);
+    --btn-pri-bg: linear-gradient(135deg, #0ea5e9 0%, #0284c7 50%, #1d4ed8 100%);
+    --btn-pri-fg: #ffffff;
+    --btn-pri-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --border-highlight: rgba(255, 255, 255, 0.95);
+    --spotify-bg: linear-gradient(135deg, rgba(34, 197, 94, 0.20) 0%, rgba(22, 163, 74, 0.16) 100%);
+    --spotify-bd: rgba(22, 163, 74, 0.45);
+    --spotify-fg: #15803d;
+    --spotify-shadow: 0 4px 16px rgba(22, 163, 74, 0.25);
+    --mini-bg: rgba(255, 255, 255, 0.92);
+    --full-bg: rgba(248, 250, 252, 0.97);
+    --drag-handle: rgba(15, 23, 42, 0.35);
+    --glow-shadow: 0 4px 18px rgba(14, 165, 233, 0.30);
+    --sh: 0 4px 16px rgba(15, 23, 42, 0.07);
+    --sh-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
+    --specular: inset 0 1px 1.5px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(0, 0, 0, 0.04);
+    color-scheme: light;
+  }
 }
 
 body {
-  background-color: #030712 !important;
+  background-color: var(--bg) !important;
   background-image: var(--bg-gradient) !important;
   background-attachment: fixed !important;
   background-size: cover !important;
-  color: #f8fafc !important;
+  color: var(--fg) !important;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  padding-bottom: 150px;
+  -webkit-tap-highlight-color: transparent;
 }
 
 header {
-  background: rgba(8, 18, 42, 0.55) !important;
-  backdrop-filter: blur(28px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
-  border-bottom: 1px solid rgba(56, 189, 248, 0.18) !important;
-}
-
-/* Fix Button Overlap & Scaling Glitches */
-button, input, select {
-  box-sizing: border-box !important;
-}
-button:active {
-  transform: translateY(1.5px) !important;
-}
-@media (hover: hover) and (pointer: fine) {
-  .bar button:hover, .bar .pri:hover, .row:hover {
-    transform: none !important; /* No overlapping scale */
-  }
+  background: var(--glass) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  border-bottom: 1px solid var(--bd) !important;
+  position: sticky;
+  top: 0;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+  z-index: 80;
 }
 
 /* Control Bar Layout */
@@ -1937,6 +1955,19 @@ button:active {
   margin: 0 auto;
 }
 
+/* Fix Button Overlap & Scaling Glitches */
+button, input, select {
+  box-sizing: border-box !important;
+}
+button:active, .bar button:active, .bar select:active, .pri:active {
+  transform: translateY(1.5px) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bar button:hover, .bar .pri:hover, .row:hover {
+    transform: none !important;
+  }
+}
+
 /* Primary Translucent Liquid Glass Button (3D Light Edge) */
 .bar .pri, .pri, label.pri, .imp-wrap, .empty-imp-wrap {
   flex: 2 !important;
@@ -1944,15 +1975,14 @@ button:active {
   height: 44px !important;
   padding: 0 16px !important;
   border-radius: 14px !important;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.28) 0%, rgba(14, 165, 233, 0.14) 50%, rgba(2, 132, 199, 0.22) 100%) !important;
+  background: var(--btn-pri-bg) !important;
   backdrop-filter: blur(24px) saturate(190%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
-  border: 1px solid rgba(56, 189, 248, 0.38) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.80) !important;
-  border-bottom: 1.5px solid rgba(0, 0, 0, 0.45) !important;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 14px rgba(56, 189, 248, 0.25), inset 0 1px 1.5px rgba(255, 255, 255, 0.55), inset 0 -1px 2px rgba(0, 0, 0, 0.3) !important;
-  color: #f0f9ff !important;
-  text-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+  border: 1px solid var(--acc) !important;
+  border-top: 1.5px solid var(--border-highlight) !important;
+  box-shadow: var(--glow-shadow), inset 0 1px 1.5px rgba(255, 255, 255, 0.45) !important;
+  color: var(--btn-pri-fg) !important;
+  text-shadow: var(--btn-pri-shadow);
   font-size: 14px !important;
   font-weight: 700 !important;
   display: inline-flex !important;
@@ -1962,10 +1992,6 @@ button:active {
   outline: none !important;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease !important;
 }
-.bar .pri:active, .pri:active, label.pri:active {
-  transform: translateY(1.5px) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), 0 0 8px rgba(56, 189, 248, 0.2), inset 0 1px 1px rgba(0, 0, 0, 0.3) !important;
-}
 
 /* Secondary Frosted Glass Dropdown (Sort/Filter) */
 .bar select {
@@ -1974,14 +2000,13 @@ button:active {
   height: 44px !important;
   padding: 0 28px 0 12px !important;
   border-radius: 14px !important;
-  background-color: rgba(14, 26, 56, 0.45) !important;
+  background-color: var(--btn-neutral-bg) !important;
   backdrop-filter: blur(24px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.40) !important;
-  border-bottom: 1.5px solid rgba(0, 0, 0, 0.4) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
-  color: #f1f5f9 !important;
+  border: 1px solid var(--bd) !important;
+  border-top: 1.5px solid var(--border-highlight) !important;
+  box-shadow: var(--sh), inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
+  color: var(--fg) !important;
   font-size: 13.5px !important;
   font-weight: 600 !important;
   cursor: pointer !important;
@@ -1993,8 +2018,9 @@ button:active {
   background-position: right 10px center !important;
   transition: border-color 0.15s ease, transform 0.12s ease !important;
 }
-.bar select:active {
-  transform: translateY(1.5px) !important;
+.bar select option {
+  background-color: var(--card-solid) !important;
+  color: var(--fg) !important;
 }
 
 /* Sleek Capsule Icon Buttons in Bar (Shuffle & Fav) */
@@ -2004,14 +2030,13 @@ button:active {
   height: 44px !important;
   padding: 0 !important;
   border-radius: 14px !important;
-  background: rgba(14, 26, 56, 0.45) !important;
+  background: var(--btn-neutral-bg) !important;
   backdrop-filter: blur(24px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.40) !important;
-  border-bottom: 1.5px solid rgba(0, 0, 0, 0.4) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
-  color: #94a3b8 !important;
+  border: 1px solid var(--bd) !important;
+  border-top: 1.5px solid var(--border-highlight) !important;
+  box-shadow: var(--sh), inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
+  color: var(--fg) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -2019,14 +2044,15 @@ button:active {
   outline: none !important;
   transition: border-color 0.15s ease, color 0.15s ease, transform 0.12s ease !important;
 }
-.bar button#shf:active, .bar button#fv:active {
-  transform: translateY(1.5px) !important;
+.bar button#shf.on {
+  color: var(--acc) !important;
+  border-color: var(--acc) !important;
 }
 .bar button#fv.pri {
   background: linear-gradient(135deg, rgba(239, 68, 68, 0.32) 0%, rgba(185, 28, 28, 0.20) 100%) !important;
   border: 1px solid rgba(239, 68, 68, 0.55) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.7) !important;
-  box-shadow: 0 0 16px rgba(239, 68, 68, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
+  border-top: 1.5px solid var(--border-highlight) !important;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.45) !important;
   color: #ef4444 !important;
 }
 
@@ -2036,14 +2062,13 @@ button:active {
   height: 44px !important;
   padding: 0 14px !important;
   border-radius: 14px !important;
-  background: linear-gradient(135deg, rgba(30, 215, 96, 0.30) 0%, rgba(16, 185, 78, 0.18) 50%, rgba(21, 128, 61, 0.25) 100%) !important;
+  background: var(--spotify-bg) !important;
   backdrop-filter: blur(24px) saturate(200%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(200%) !important;
-  border: 1px solid rgba(30, 215, 96, 0.45) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.8) !important;
-  border-bottom: 1.5px solid rgba(0, 0, 0, 0.45) !important;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 16px rgba(30, 215, 96, 0.35), inset 0 1px 1.5px rgba(255, 255, 255, 0.5) !important;
-  color: #4ade80 !important;
+  border: 1px solid var(--spotify-bd) !important;
+  border-top: 1.5px solid var(--border-highlight) !important;
+  box-shadow: var(--spotify-shadow), inset 0 1px 1.5px rgba(255, 255, 255, 0.45) !important;
+  color: var(--spotify-fg) !important;
   text-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
   font-size: 13.5px !important;
   font-weight: 700 !important;
@@ -2054,16 +2079,8 @@ button:active {
   outline: none !important;
   transition: transform 0.12s ease, border-color 0.15s ease !important;
 }
-.spotify-btn:hover {
-  border-color: rgba(30, 215, 96, 0.8) !important;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4), 0 0 20px rgba(30, 215, 96, 0.5), inset 0 1px 1.5px rgba(255, 255, 255, 0.7) !important;
-  color: #86efac !important;
-}
-.spotify-btn:active {
-  transform: translateY(1.5px) !important;
-}
 
-/* Ultra-Modern iOS Native Liquid Search Bar (No Retro/2000s Look) */
+/* Ultra-Modern Native Liquid Search Bar */
 .search-bar-wrap {
   position: relative !important;
   display: flex !important;
@@ -2079,28 +2096,27 @@ button:active {
   height: 44px !important;
   display: flex !important;
   align-items: center !important;
-  background: rgba(14, 26, 56, 0.45) !important;
+  background: var(--input-bg) !important;
   backdrop-filter: blur(24px) saturate(190%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
-  border: 1px solid rgba(56, 189, 248, 0.25) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.45) !important;
-  border-bottom: 1.5px solid rgba(0, 0, 0, 0.4) !important;
+  border: 1px solid var(--bd) !important;
+  border-top: 1.5px solid var(--border-highlight) !important;
   border-radius: 14px !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.15) !important;
+  box-shadow: var(--sh), inset 0 1px 1px rgba(255, 255, 255, 0.15) !important;
   transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
   overflow: hidden !important;
 }
 .search-input-box:focus-within {
-  border-color: rgba(56, 189, 248, 0.6) !important;
-  box-shadow: 0 4px 20px rgba(56, 189, 248, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.3) !important;
+  border-color: var(--acc) !important;
+  box-shadow: 0 4px 20px var(--glow), inset 0 1px 1px rgba(255, 255, 255, 0.3) !important;
 }
 .search-icon {
   position: absolute !important;
   left: 14px !important;
-  color: #38bdf8 !important;
+  color: var(--acc) !important;
   pointer-events: none !important;
   z-index: 2 !important;
-  opacity: 0.85 !important;
+  opacity: 0.9 !important;
 }
 .search-input-box input#sq {
   width: 100% !important;
@@ -2110,14 +2126,14 @@ button:active {
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
-  color: #f8fafc !important;
+  color: var(--fg) !important;
   font-size: 14px !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
   -webkit-appearance: none !important;
   appearance: none !important;
 }
 .search-input-box input#sq::placeholder {
-  color: #94a3b8 !important;
+  color: var(--mut) !important;
   opacity: 0.8 !important;
 }
 .search-clear-btn {
@@ -2126,9 +2142,9 @@ button:active {
   width: 22px !important;
   height: 22px !important;
   border-radius: 50% !important;
-  background: rgba(255, 255, 255, 0.15) !important;
+  background: var(--card) !important;
   border: 0 !important;
-  color: #cbd5e1 !important;
+  color: var(--fg) !important;
   font-size: 14px !important;
   cursor: pointer !important;
   display: flex !important;
@@ -2137,32 +2153,96 @@ button:active {
   line-height: 1 !important;
 }
 
-/* Translucent Glass Rows */
+/* Search Suggestions Dropdown */
+.search-suggestions {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  left: 14px !important;
+  right: 14px !important;
+  background: var(--glass-sheet) !important;
+  border: 1px solid var(--bd) !important;
+  border-top: 1.5px solid var(--border-highlight) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--sh-lg), var(--specular) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  z-index: 95 !important;
+  overflow: hidden !important;
+  max-height: 340px !important;
+  overflow-y: auto !important;
+}
+.sugg-title {
+  color: var(--fg) !important;
+  font-weight: 700 !important;
+}
+.sugg-sub {
+  color: var(--mut) !important;
+  font-weight: 500 !important;
+}
+
+/* Translucent Glass Rows with High Contrast Typography */
 .row {
-  background: linear-gradient(135deg, rgba(20, 38, 76, 0.45) 0%, rgba(10, 22, 48, 0.55) 100%) !important;
+  background: var(--card-grad) !important;
   backdrop-filter: blur(20px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.22) !important;
-  border-left: 3px solid transparent !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+  border: 1px solid var(--bd) !important;
+  border-top: 1px solid var(--border-highlight) !important;
+  border-left: 3.5px solid transparent !important;
+  box-shadow: var(--sh) !important;
+  border-radius: 18px !important;
+  margin: 7px 14px !important;
+  padding: 10px 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  position: relative !important;
+  transition: transform 0.15s ease, border-color 0.15s ease !important;
 }
 .row.cur {
-  background: rgba(56, 189, 248, 0.08) !important;
-  border-left: 3px solid #38bdf8 !important;
-  box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.08), 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+  border-left: 4px solid var(--acc) !important;
+  border-color: var(--bd-glow) !important;
+  box-shadow: var(--specular), var(--sh-lg), 0 0 18px var(--glow) !important;
+}
+.row .t b {
+  color: var(--fg) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  margin-bottom: 3px !important;
+  letter-spacing: -0.2px !important;
+  display: block !important;
+}
+.row.cur .t b {
+  color: var(--acc) !important;
+  text-shadow: 0 0 10px var(--glow) !important;
+}
+.row .t span {
+  color: var(--mut) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  display: block !important;
+}
+.more {
+  color: var(--mut) !important;
+}
+.more:hover {
+  color: var(--fg) !important;
 }
 
 /* Empty State Glass Card */
 .empty {
-  background: linear-gradient(135deg, rgba(16, 32, 68, 0.45) 0%, rgba(8, 18, 42, 0.55) 100%) !important;
+  background: var(--card-grad) !important;
   backdrop-filter: blur(28px) saturate(190%) !important;
   -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
-  border: 1px solid rgba(56, 189, 248, 0.25) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.45) !important;
-  border-bottom: 1.5px solid rgba(0, 0, 0, 0.4) !important;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(56, 189, 248, 0.12) !important;
+  border: 1px solid var(--bd) !important;
+  border-top: 1.5px solid var(--border-highlight) !important;
+  box-shadow: var(--sh-lg), 0 0 20px var(--glow) !important;
   border-radius: 24px !important;
+}
+.empty h3 {
+  color: var(--fg) !important;
+}
+.empty p {
+  color: var(--mut) !important;
 }
 
 /* Full Screen Player Native Sheet Styling */
@@ -2171,7 +2251,7 @@ button:active {
   inset: 0 !important;
   width: 100vw !important;
   height: 100vh !important;
-  background: rgba(3, 7, 18, 0.96) !important;
+  background: var(--full-bg) !important;
   backdrop-filter: blur(36px) saturate(220%) !important;
   -webkit-backdrop-filter: blur(36px) saturate(220%) !important;
   z-index: 99999 !important;
@@ -2183,6 +2263,7 @@ button:active {
   overflow-x: hidden;
   touch-action: pan-y;
   box-sizing: border-box;
+  color: var(--fg) !important;
 }
 
 /* Smooth Drag Handle */
@@ -2190,16 +2271,36 @@ button:active {
   width: 48px !important;
   height: 5px !important;
   border-radius: 999px !important;
-  background: rgba(255, 255, 255, 0.38) !important;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.3) !important;
+  background: var(--drag-handle) !important;
+  box-shadow: 0 0 10px var(--glow) !important;
   margin: 4px auto 10px !important;
   cursor: pointer !important;
   touch-action: none;
   transition: all 0.2s ease;
 }
 .sheet-drag-handle:active {
-  background: rgba(255, 255, 255, 0.65) !important;
   transform: scaleX(1.1);
+}
+
+.full-title {
+  color: var(--fg) !important;
+  font-weight: 800 !important;
+  font-size: 22px !important;
+}
+.full-subtitle {
+  color: var(--mut) !important;
+}
+.full-subtitle .meta-art {
+  color: var(--acc) !important;
+  font-weight: 700 !important;
+}
+.full-subtitle .meta-alb {
+  color: var(--mut) !important;
+}
+#fc {
+  color: var(--fg) !important;
+  background: var(--card) !important;
+  border: 1px solid var(--bd) !important;
 }
 
 /* Play Button - 3D Translucent Glass Disc */
@@ -2207,14 +2308,13 @@ button:active {
   width: 74px !important;
   height: 74px !important;
   border-radius: 50% !important;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.28) 0%, rgba(56, 189, 248, 0.22) 45%, rgba(14, 165, 233, 0.32) 100%) !important;
+  background: var(--btn-pri-bg) !important;
   backdrop-filter: blur(28px) saturate(210%) !important;
   -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
-  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
-  border-top: 2.5px solid rgba(255, 255, 255, 0.85) !important;
-  border-bottom: 2px solid rgba(0, 0, 0, 0.5) !important;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 22px rgba(56, 189, 248, 0.30), inset 0 2px 3px rgba(255, 255, 255, 0.70) !important;
-  color: #ffffff !important;
+  border: 1.5px solid var(--acc) !important;
+  border-top: 2.5px solid var(--border-highlight) !important;
+  box-shadow: var(--glow-shadow), inset 0 2px 3px rgba(255, 255, 255, 0.65) !important;
+  color: var(--btn-pri-fg) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -2227,21 +2327,29 @@ button:active {
 
 /* Mini Player Floating Capsule */
 #mini {
-  background: rgba(8, 18, 42, 0.65) !important;
+  background: var(--mini-bg) !important;
   backdrop-filter: blur(32px) saturate(210%) !important;
   -webkit-backdrop-filter: blur(32px) saturate(210%) !important;
-  border: 1px solid rgba(56, 189, 248, 0.25) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.45) !important;
-  border-bottom: 1.5px solid rgba(0, 0, 0, 0.45) !important;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75), 0 0 24px rgba(56, 189, 248, 0.18), inset 0 1px 1.5px rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid var(--bd) !important;
+  border-top: 1.5px solid var(--border-highlight) !important;
+  box-shadow: var(--sh-lg), 0 0 24px var(--glow), inset 0 1px 1.5px rgba(255, 255, 255, 0.25) !important;
+}
+#mini .t b {
+  color: var(--fg) !important;
+  font-weight: 700 !important;
+}
+#mini .t span {
+  color: var(--mut) !important;
 }
 #mini #mp {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.32) 0%, rgba(14, 165, 233, 0.20) 100%) !important;
-  border: 1px solid rgba(56, 189, 248, 0.4) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.75) !important;
-  border-bottom: 1.5px solid rgba(0, 0, 0, 0.4) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 12px rgba(56, 189, 248, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
-  color: #ffffff !important;
+  background: var(--btn-pri-bg) !important;
+  border: 1px solid var(--acc) !important;
+  border-top: 1.5px solid var(--border-highlight) !important;
+  box-shadow: var(--glow-shadow), inset 0 1px 1px rgba(255, 255, 255, 0.5) !important;
+  color: var(--btn-pri-fg) !important;
+}
+#mini #mn {
+  color: var(--fg) !important;
 }
 
 /* Native direct file picker overlay inside buttons */
@@ -2264,7 +2372,7 @@ button:active {
 </style></head><body>
 <header>
   <div class="header-row">
-    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#38bdf8;margin-left:6px;opacity:0.9;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.14);backdrop-filter:blur(8px)">v42</span></h1>
+    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#38bdf8;margin-left:6px;opacity:0.9;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.14);backdrop-filter:blur(8px)">v43</span></h1>
     <button class="theme-btn" id="th" title="Tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
   <div class="tabs" data-active="lib">
@@ -2980,6 +3088,7 @@ function applyTheme(){
  const r=document.documentElement;
  if(thm==='auto')r.removeAttribute('data-theme');
  else r.dataset.theme=thm;
+ const mth=document.querySelector('meta[name="theme-color"]');if(mth)mth.setAttribute('content',thm==='light'?'#f8fafc':'#030712');
  const thmIcons={auto:SVG_MOON,dark:SVG_MOON,light:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'};
  $('#th').innerHTML=thmIcons[thm]||SVG_MOON;
 }
@@ -3535,7 +3644,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=42').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=43').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
