@@ -19,6 +19,17 @@ html, body {
   -webkit-text-size-adjust: 100%;
   user-select: none;
   -webkit-user-select: none;
+  overscroll-behavior-y: none;
+  overscroll-behavior: none;
+}
+html {
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 input, select, textarea {
   user-select: auto;
@@ -240,6 +251,11 @@ h1 {
 .tabs[data-active="q"] .tabs-indicator { transform: translateX(200%); }
 .tabs[data-active="r"] .tabs-indicator { transform: translateX(300%); }
 
+.tabs.dragging .tabs-indicator {
+  box-shadow: 0 6px 24px var(--glow), 0 0 16px rgba(0, 240, 255, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+  filter: brightness(1.2);
+  transform-origin: center;
+}
 .tabs button {
   flex: 1;
   padding: 9px 8px;
@@ -1712,12 +1728,11 @@ header.nav-hidden {
 /* Row Swipe Actions */
 .row {
   position: relative;
-  overflow: hidden;
-  border-radius: 16px;
   margin-bottom: 8px;
-  background: var(--card);
-  border: 1px solid var(--bd);
-  box-shadow: var(--specular), var(--sh);
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 16px;
   user-select: none;
   touch-action: pan-y;
 }
@@ -1728,20 +1743,28 @@ header.nav-hidden {
   display: flex;
   align-items: center;
   z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s cubic-bezier(0.2, 0.9, 0.3, 1), visibility 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.row.row-swiping .row-actions,
+.row.row-swiped .row-actions {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 .row-actions-left {
   left: 0;
-  background: linear-gradient(90deg, rgba(2, 132, 199, 0.45) 0%, rgba(14, 165, 233, 0.25) 100%);
-  padding-left: 6px;
-  border-top-left-radius: 16px;
-  border-bottom-left-radius: 16px;
+  background: linear-gradient(90deg, rgba(2, 132, 199, 0.75) 0%, rgba(14, 165, 233, 0.45) 100%);
+  padding-left: 8px;
+  border-radius: 16px;
 }
 .row-actions-right {
   right: 0;
-  background: linear-gradient(90deg, rgba(239, 68, 68, 0.25) 0%, rgba(220, 38, 38, 0.5) 100%);
-  padding-right: 6px;
-  border-top-right-radius: 16px;
-  border-bottom-right-radius: 16px;
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.45) 0%, rgba(220, 38, 38, 0.85) 100%);
+  padding-right: 8px;
+  border-radius: 16px;
 }
 .row-act-btn {
   display: flex;
@@ -1780,13 +1803,18 @@ header.nav-hidden {
   align-items: center;
   padding: 8px 10px;
   box-sizing: border-box;
-  background: var(--card-grad);
+  background: var(--card-solid);
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  box-shadow: var(--specular), var(--sh);
   z-index: 2;
   will-change: transform;
-  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+  transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 .row.cur .row-track {
-  background: linear-gradient(135deg, rgba(0, 240, 255, 0.18) 0%, rgba(14, 46, 94, 0.55) 100%);
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.22) 0%, rgba(10, 25, 47, 0.95) 100%);
+  border-color: var(--bd-glow);
+  box-shadow: var(--specular), var(--sh), 0 0 16px var(--glow);
 }
 
 /* Playlist 2x2 Mosaic Covers */
@@ -2695,11 +2723,8 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 </style></head><body>
 <header>
   <div class="header-row">
-    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v49</span></h1>
-    <div style="display:flex;align-items:center;gap:8px">
-      <button class="theme-btn" id="btn-locate" title="Trova brano in riproduzione"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="1" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="1" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="23" y2="12"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></button>
-      <button class="theme-btn" id="th" title="Tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
-    </div>
+    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v50</span></h1>
+    <button class="theme-btn" id="th" title="Tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
   <div class="tabs" data-active="lib">
     <div class="tabs-indicator"></div>
@@ -2740,7 +2765,7 @@ const SVG_NOTE_SM = `<svg viewBox="0 0 24 24" width="18" height="18" fill="curre
 const SVG_NOTE_LG = `<svg viewBox="0 0 24 24" width="68" height="68" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
 const SVG_DISC = `<svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`;
 const SVG_MOON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
-const SVG_LOCATE = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="1" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="1" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="23" y2="12"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>`;
+const SVG_LOCATE = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11z"/><circle cx="11" cy="9.5" r="1.5" fill="currentColor"/><path d="M12.5 9.5V7h2"/></svg>`;
 
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let db,songs=[],pls={},plsCovers={},tab='lib',openPl=null,sortBy='title',q='',favOnly=false,spd=1,genreF='',ctx={list:[],i:-1},uq=[],shuffle=false,rep=0,curUrl=null,curCoverUrl=null;
@@ -3356,6 +3381,7 @@ function render(dir=''){
    const act = actBtn.dataset.act;
    const id = actBtn.dataset.id;
    const rowEl = actBtn.closest('.row');
+   if(rowEl) rowEl.classList.remove('row-swiped', 'row-swiping');
    const track = rowEl ? rowEl.querySelector('.row-track') : null;
    if(track){ track.style.transform = 'translate3d(0, 0, 0)'; }
    if(act === 'queue'){
@@ -3382,7 +3408,7 @@ function render(dir=''){
 
   const rowEl = e.target.closest('.row');
   if(rowEl && rowEl.classList.contains('row-swiped')){
-   rowEl.classList.remove('row-swiped');
+   rowEl.classList.remove('row-swiped', 'row-swiping');
    const track = rowEl.querySelector('.row-track');
    if(track) track.style.transform = 'translate3d(0, 0, 0)';
    return;
@@ -3426,7 +3452,101 @@ function switchTab(newTab, forcedDir){
  window.scrollTo(0, 0);
  render(dir);
 }
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.t));
+
+/* INTERACTIVE DRAGGABLE TABS INDICATOR PILL */
+function setupTabsDrag(){
+ const tabsEl = $('.tabs');
+ const indicator = $('.tabs-indicator');
+ if(!tabsEl || !indicator || tabsEl._dragSetup) return;
+ tabsEl._dragSetup = true;
+
+ let dragStartX = 0, dragStartY = 0, isDragging = false, dragStartIndex = 0;
+
+ tabsEl.addEventListener('touchstart', e => {
+  if(!e.touches || e.touches.length !== 1) return;
+  const t = e.touches[0];
+  dragStartX = t.clientX;
+  dragStartY = t.clientY;
+  isDragging = false;
+  dragStartIndex = Math.max(0, TABS_ORDER.indexOf(tab));
+ }, { passive: true });
+
+ tabsEl.addEventListener('touchmove', e => {
+  if(!e.touches || e.touches.length !== 1) return;
+  const curX = e.touches[0].clientX;
+  const curY = e.touches[0].clientY;
+  const dx = curX - dragStartX;
+  const dy = curY - dragStartY;
+
+  if(Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)){
+   if(e.cancelable) e.preventDefault();
+   isDragging = true;
+   tabsEl.classList.add('dragging');
+   indicator.style.transition = 'none';
+
+   const rect = tabsEl.getBoundingClientRect();
+   const totalWidth = rect.width - 8;
+   const pillWidth = totalWidth / 4;
+   const baseLeft = dragStartIndex * pillWidth;
+   const rawLeft = baseLeft + dx;
+   const clampedLeft = Math.max(-4, Math.min(totalWidth - pillWidth + 4, rawLeft));
+
+   indicator.style.transform = `translate3d(${clampedLeft}px, 0, 0)`;
+
+   const hoveredIndex = Math.max(0, Math.min(3, Math.floor((curX - rect.left - 4) / pillWidth)));
+   tabsEl.querySelectorAll('button').forEach((b, idx) => {
+    b.classList.toggle('on', idx === hoveredIndex);
+   });
+  }
+ }, { passive: false });
+
+ const handleDragEnd = e => {
+  if(!isDragging){
+   tabsEl.classList.remove('dragging');
+   return;
+  }
+  isDragging = false;
+  tabsEl.classList.remove('dragging');
+  indicator.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+
+  const endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : dragStartX;
+  const rect = tabsEl.getBoundingClientRect();
+  const totalWidth = rect.width - 8;
+  const pillWidth = totalWidth / 4;
+  const dropIndex = Math.max(0, Math.min(3, Math.floor((endX - rect.left - 4) / pillWidth)));
+  const targetTab = TABS_ORDER[dropIndex];
+
+  indicator.style.transform = '';
+  tabsEl.dataset.active = targetTab;
+  tabsEl.querySelectorAll('button').forEach((b, idx) => {
+   b.classList.toggle('on', idx === dropIndex);
+  });
+
+  tabsEl._justDragged = true;
+  setTimeout(() => { tabsEl._justDragged = false; }, 200);
+
+  if(targetTab !== tab){
+   switchTab(targetTab);
+  }
+ };
+
+ tabsEl.addEventListener('touchend', handleDragEnd, { passive: true });
+ tabsEl.addEventListener('touchcancel', handleDragEnd, { passive: true });
+
+ tabsEl.querySelectorAll('button').forEach(btn => {
+  const origClick = btn.onclick;
+  btn.onclick = ev => {
+   if(tabsEl._justDragged){
+    ev.preventDefault();
+    ev.stopPropagation();
+    return;
+   }
+   switchTab(btn.dataset.t);
+  };
+ });
+}
+
+setupTabsDrag();
 
 // Swipe Orizzontale per cambiare scheda e Swipe-to-action sulle righe
 let rowTouchStartX=0,rowTouchStartY=0,curActiveRow=null,curActiveTrack=null,isRowSwiping=false;
@@ -3444,7 +3564,7 @@ if(mainEl){
   if(row){
    // Se c'è già una riga aperta e tocchiamo altrove, chiudila
    if(curActiveRow && curActiveRow !== row){
-    curActiveRow.classList.remove('row-swiped');
+    curActiveRow.classList.remove('row-swiped', 'row-swiping');
     const oldTrack=curActiveRow.querySelector('.row-track');
     if(oldTrack) oldTrack.style.transform='translate3d(0, 0, 0)';
     curActiveRow=null;curActiveTrack=null;
@@ -3467,6 +3587,7 @@ if(mainEl){
   if(curActiveTrack && Math.abs(curX-rowTouchStartX) > Math.abs(curY-rowTouchStartY) + 6 && Math.abs(curX-rowTouchStartX) > 10){
    if(e.cancelable) e.preventDefault();
    isRowSwiping=true;
+   curActiveRow.classList.add('row-swiping');
    curActiveTrack.style.transition='none';
    const rowDx=curX-rowTouchStartX;
    const clampedDx=Math.max(-95, Math.min(145, rowDx));
@@ -3483,6 +3604,7 @@ if(mainEl){
  mainEl.addEventListener('touchend',e=>{
   if(isRowSwiping && curActiveTrack && curActiveRow){
    isRowSwiping=false;
+   curActiveRow.classList.remove('row-swiping');
    curActiveTrack.style.transition='transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1)';
    const endX=e.changedTouches[0].clientX;
    const rowDx=endX-rowTouchStartX;
@@ -4559,6 +4681,27 @@ window.addEventListener('drop', e => {
 });
 
 
+
+/* BLOCCO RIMBALZO / OVERSCROLL VERSO IL BASSO OLTRE L'HEADER */
+let topTouchStartY = 0;
+document.addEventListener('touchstart', e => {
+ if(e.touches && e.touches.length === 1){
+  topTouchStartY = e.touches[0].clientY;
+ }
+}, { passive: true });
+
+document.addEventListener('touchmove', e => {
+ if(e.touches && e.touches.length === 1){
+  const curY = e.touches[0].clientY;
+  const dy = curY - topTouchStartY;
+  const atTop = window.scrollY <= 0 && document.documentElement.scrollTop <= 0;
+  const inScrollable = e.target.closest('#sheet, .search-suggestions');
+  if(atTop && dy > 0 && !inScrollable){
+   if(e.cancelable) e.preventDefault();
+  }
+ }
+}, { passive: false });
+
 /* PREVENT ALL ACCIDENTAL ZOOMING FOR NATIVE APP FEEL */
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
@@ -4585,7 +4728,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=49').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=50').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
