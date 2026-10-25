@@ -1783,19 +1783,26 @@ header.nav-hidden {
   position: absolute;
   top: 0;
   bottom: 0;
-  display: flex;
+  display: none;
   align-items: center;
   z-index: 1;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.2s cubic-bezier(0.2, 0.9, 0.3, 1), visibility 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
-.row.row-swiping .row-actions,
-.row.row-swiped .row-actions {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
+.row.row-swiping-right .row-actions-left,
+.row.row-swiped-right .row-actions-left {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+.row.row-swiping-left .row-actions-right,
+.row.row-swiped-left .row-actions-right {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
 }
 .row-actions-left {
   left: 0;
@@ -2553,6 +2560,8 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   -webkit-backdrop-filter: none !important;
   border-radius: 16px !important;
   user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-touch-callout: none !important;
   touch-action: pan-y !important;
   display: block !important;
 }
@@ -2572,7 +2581,13 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   position: relative !important;
   z-index: 2 !important;
   will-change: transform !important;
-  transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1), border-color 0.15s ease !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-touch-callout: none !important;
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1), border-color 0.15s ease;
+}
+.row.row-swiping .row-track {
+  transition: none !important;
 }
 .row.cur .row-track {
   border-left: 4px solid var(--acc) !important;
@@ -2791,7 +2806,7 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 </style></head><body>
 <header>
   <div class="header-row">
-    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v54</span></h1>
+    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v55</span></h1>
     <button class="theme-btn" id="th" title="Tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
   <div class="tabs" data-active="lib">
@@ -2879,7 +2894,26 @@ let cnt={},recMode='r',cntDone=false;try{cnt=JSON.parse(localStorage.getItem('cn
 const savePl=()=>{try{localStorage.setItem('pl',JSON.stringify(pls))}catch(e){}};
 const byId=id=>songs.find(s=>s.id===id);
 const fmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
-const cleanG=x=>{const s=String(x||'').trim();return /^(music|musica|live|people\s*&\s*blogs|gaming|entertainment|intrattenimento|other|altro|unknown|sconosciuto)$/i.test(s)?'':s};
+const cleanG=x=>{
+  let s=String(x||'').trim();
+  if(!s)return '';
+  if(/^(music|musica|live|people\s*&\s*blogs|gaming|entertainment|intrattenimento|other|altro|unknown|sconosciuto|general|audio|track|sound)$/i.test(s))return '';
+  const low=s.toLowerCase();
+  if(/\b(trap|drill|hip[-\s]?hop|rap)\b/i.test(low))return 'Hip-Hop / Rap';
+  if(/\b(r[&n]b|soul|funk|neo[-\s]?soul)\b/i.test(low))return 'R&B / Soul';
+  if(/\b(reggaeton|latin|latino|urbano|bachata|salsa|merengue|cumbia)\b/i.test(low))return 'Latino / Reggaeton';
+  if(/\b(electronic|electronica|elettronica|edm|dance|house|techno|trance|electro|dubstep|club|d&b|drum\s*&?\s*bass)\b/i.test(low))return 'Dance / Elettronica';
+  if(/\b(metal|heavy\s*metal|death\s*metal|black\s*metal|metalcore)\b/i.test(low))return 'Metal';
+  if(/\b(rock|alternative|indie|punk|grunge|hard\s*rock|alt[-\s]?rock)\b/i.test(low))return 'Rock';
+  if(/\b(pop|synthpop|electropop|disco|dance[-\s]?pop|k[-\s]?pop|j[-\s]?pop)\b/i.test(low))return 'Pop';
+  if(/\b(soundtrack|colonn[ae]\s*sonor[ae]|score|ost|film|movie|videogame|cinema)\b/i.test(low))return 'Colonna Sonora';
+  if(/\b(classic[al|a]|opera|orchestr[al|a]|sinfoni[ca|a]|piano|chamber)\b/i.test(low))return 'Classica';
+  if(/\b(jazz|blues|swing|bossa\s*nova)\b/i.test(low))return 'Jazz / Blues';
+  if(/\b(reggae|dancehall|ska)\b/i.test(low))return 'Reggae';
+  if(/\b(folk|acoustic|acustic[oa]|country|singer[-\s]?songwriter|cantautor[ie])\b/i.test(low))return 'Folk / Acustica';
+  if(/\b(lo[-\s]?fi|chill|ambient|downtempo|relax)\b/i.test(low))return 'Lo-Fi / Chill';
+  return s.charAt(0).toUpperCase()+s.slice(1);
+};
 const tx=(m,f)=>new Promise((res,rej)=>{if(!db)return res();const t=db.transaction('s',m),r=f(t.objectStore('s'));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error)});
 const txAudio=(m,f)=>new Promise((res,rej)=>{if(!db||!db.objectStoreNames.contains('audio'))return res();const t=db.transaction('audio',m),r=f(t.objectStore('audio'));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error)});
 const txHandles=(m,f)=>new Promise((res,rej)=>{if(!db||!db.objectStoreNames.contains('handles'))return res();const t=db.transaction('handles',m),r=f(t.objectStore('handles'));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error)});
@@ -3449,7 +3483,7 @@ function render(dir=''){
    const act = actBtn.dataset.act;
    const id = actBtn.dataset.id;
    const rowEl = actBtn.closest('.row');
-   if(rowEl) rowEl.classList.remove('row-swiped', 'row-swiping');
+   if(rowEl) rowEl.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left', 'row-swiping', 'row-swiping-right', 'row-swiping-left');
    const track = rowEl ? rowEl.querySelector('.row-track') : null;
    if(track){ track.style.transform = 'translate3d(0, 0, 0)'; }
    if(act === 'queue'){
@@ -3657,7 +3691,7 @@ if(mainEl){
   if(row){
    // Se c'è già una riga aperta diversa da questa, chiudila
    if(curActiveRow && curActiveRow !== row){
-    curActiveRow.classList.remove('row-swiped', 'row-swiping');
+    curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left', 'row-swiping', 'row-swiping-right', 'row-swiping-left');
     const oldTrack=curActiveRow.querySelector('.row-track');
     if(oldTrack) oldTrack.style.transform='translate3d(0, 0, 0)';
     curActiveRow=null;curActiveTrack=null;rowInitialOffset=0;
@@ -3686,18 +3720,27 @@ if(mainEl){
   const dy=curY-mainTouchStartY;
 
   // Rilascia riga se il movimento e prevalentemente verticale per scorrere la pagina in scioltezza
-  if(curActiveTrack && !isRowSwiping && Math.abs(curY - rowTouchStartY) > Math.abs(curX - rowTouchStartX) + 6){
+  if(curActiveTrack && !isRowSwiping && Math.abs(curY - rowTouchStartY) > Math.abs(curX - rowTouchStartX) + 4){
    curActiveTrack = null;
   }
 
   // Swipe orizzontale sulla riga brano
-  if(curActiveTrack && Math.abs(curX-rowTouchStartX) > Math.abs(curY-rowTouchStartY) + 6 && Math.abs(curX-rowTouchStartX) > 8){
+  if(curActiveTrack && Math.abs(curX-rowTouchStartX) > Math.abs(curY-rowTouchStartY) + 4 && Math.abs(curX-rowTouchStartX) > 6){
    if(e.cancelable) e.preventDefault();
    isRowSwiping=true;
    curActiveRow.classList.add('row-swiping');
-   curActiveTrack.style.transition='none';
    const currentDelta=curX-rowTouchStartX;
    const targetTranslate=rowInitialOffset+currentDelta;
+
+   // Isola rigorosamente verde a destra e rosso a sinistra
+   if(targetTranslate > 0){
+    curActiveRow.classList.add('row-swiping-right');
+    curActiveRow.classList.remove('row-swiping-left');
+   }else if(targetTranslate < 0){
+    curActiveRow.classList.add('row-swiping-left');
+    curActiveRow.classList.remove('row-swiping-right');
+   }
+
    const clampedDx=Math.max(-280, Math.min(280, targetTranslate));
    curActiveTrack.style.transform=`translate3d(${clampedDx}px, 0, 0)`;
    return;
@@ -3712,17 +3755,17 @@ if(mainEl){
  mainEl.addEventListener('touchend',e=>{
   if(isRowSwiping && curActiveTrack && curActiveRow){
    isRowSwiping=false;
-   curActiveRow.classList.remove('row-swiping');
-   curActiveTrack.style.transition='transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1)';
+   curActiveRow.classList.remove('row-swiping', 'row-swiping-right', 'row-swiping-left');
+   curActiveTrack.style.transition='transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1)';
    const endX=e.changedTouches[0].clientX;
    const currentDelta=endX-rowTouchStartX;
    const finalTranslate=rowInitialOffset+currentDelta;
    const songId=curActiveRow.dataset.id || (curActiveRow.querySelector('.row-act-btn') ? curActiveRow.querySelector('.row-act-btn').dataset.id : null);
 
-   // FULL SWIPE RIGHT (>= 150px) -> Metti in coda all'istante
+   // FULL SWIPE RIGHT (>= 150px) -> Metti in coda all'istante (VERDE)
    if(finalTranslate >= 150){
     curActiveTrack.style.transform='translate3d(0, 0, 0)';
-    curActiveRow.classList.remove('row-swiped');
+    curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
     if(songId){
      if(!uq.includes(songId)) uq.push(songId);
      toast('Brano aggiunto alla coda', 1500);
@@ -3731,17 +3774,18 @@ if(mainEl){
     return;
    }
 
-   // PARTIAL SWIPE RIGHT (da 50px a 149px) -> Mostra pulsanti coda e playlist
+   // PARTIAL SWIPE RIGHT (da 50px a 149px) -> Mostra pulsanti coda e playlist (VERDE)
    if(finalTranslate > 50){
     curActiveTrack.style.transform='translate3d(120px, 0, 0)';
-    curActiveRow.classList.add('row-swiped');
+    curActiveRow.classList.add('row-swiped', 'row-swiped-right');
+    curActiveRow.classList.remove('row-swiped-left');
     return;
    }
 
-   // FULL SWIPE LEFT (<= -140px) -> Elimina all'istante
+   // FULL SWIPE LEFT (<= -140px) -> Elimina all'istante (ROSSO)
    if(finalTranslate <= -140){
     curActiveTrack.style.transform='translate3d(0, 0, 0)';
-    curActiveRow.classList.remove('row-swiped');
+    curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
     if(songId){
      try{if(navigator.vibrate)navigator.vibrate(30)}catch(x){}
      if(tab==='q'){
@@ -3760,16 +3804,17 @@ if(mainEl){
     return;
    }
 
-   // PARTIAL SWIPE LEFT (da -40px a -139px) -> Mostra pulsante elimina
+   // PARTIAL SWIPE LEFT (da -40px a -139px) -> Mostra pulsante elimina (ROSSO)
    if(finalTranslate < -40){
     curActiveTrack.style.transform='translate3d(-70px, 0, 0)';
-    curActiveRow.classList.add('row-swiped');
+    curActiveRow.classList.add('row-swiped', 'row-swiped-left');
+    curActiveRow.classList.remove('row-swiped-right');
     return;
    }
 
    // Nessuna soglia -> Chiudi
    curActiveTrack.style.transform='translate3d(0, 0, 0)';
-   curActiveRow.classList.remove('row-swiped');
+   curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
    return;
   }
 
@@ -4961,7 +5006,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=54').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=55').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
