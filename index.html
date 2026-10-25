@@ -828,6 +828,33 @@ body.full-active {
   overflow: hidden !important;
   touch-action: none !important;
 }
+#btn-locate-float {
+  position: fixed !important;
+  right: 18px !important;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 12px !important;
+  background: var(--card-solid) !important;
+  backdrop-filter: blur(24px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(200%) !important;
+  border: 1px solid var(--bd-glow) !important;
+  border-top: 1.5px solid var(--border-highlight) !important;
+  box-shadow: var(--specular), var(--sh-lg), 0 0 16px var(--glow) !important;
+  color: var(--acc) !important;
+  cursor: pointer !important;
+  display: none;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 25 !important;
+  outline: none !important;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+#btn-locate-float:active {
+  transform: scale(0.9) !important;
+  box-shadow: 0 0 24px var(--glow) !important;
+}
 body.full-active #btn-locate-float {
   display: none !important;
 }
@@ -1503,16 +1530,18 @@ header.nav-hidden {
   width: 100%;
   max-width: 420px;
   margin: 6px 0 8px;
-  padding: 10px 0 6px;
+  padding: 10px 4px 6px;
   position: relative;
   touch-action: none !important;
   user-select: none !important;
   -webkit-user-select: none !important;
   -webkit-tap-highlight-color: transparent;
   cursor: pointer;
+  overflow: visible !important;
 }
 .ios-scrubber input[type=range] {
-  width: 100%;
+  width: calc(100% - 16px);
+  margin: 0 8px;
   height: 5px;
   border-radius: 999px;
   -webkit-appearance: none;
@@ -1524,6 +1553,7 @@ header.nav-hidden {
   touch-action: none !important;
   -webkit-tap-highlight-color: transparent;
   pointer-events: none;
+  overflow: visible !important;
   transition: height 0.15s ease;
 }
 :root[data-theme=light] .ios-scrubber input[type=range] {
@@ -1562,6 +1592,7 @@ header.nav-hidden {
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
+  padding: 0 4px;
 }
 .main-ctl {
   display: grid !important;
@@ -1772,15 +1803,21 @@ header.nav-hidden {
 }
 .row-actions-left {
   left: 0;
-  background: linear-gradient(90deg, rgba(2, 132, 199, 0.75) 0%, rgba(14, 165, 233, 0.45) 100%);
-  padding-left: 8px;
+  width: 100%;
+  justify-content: flex-start;
+  background: linear-gradient(90deg, rgba(2, 132, 199, 0.85) 0%, rgba(14, 165, 233, 0.55) 100%);
+  padding-left: 12px;
   border-radius: 16px;
+  box-sizing: border-box;
 }
 .row-actions-right {
   right: 0;
-  background: linear-gradient(90deg, rgba(239, 68, 68, 0.45) 0%, rgba(220, 38, 38, 0.85) 100%);
-  padding-right: 8px;
+  width: 100%;
+  justify-content: flex-end;
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.55) 0%, rgba(220, 38, 38, 0.9) 100%);
+  padding-right: 12px;
   border-radius: 16px;
+  box-sizing: border-box;
 }
 .row-act-btn {
   display: flex;
@@ -2505,8 +2542,22 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   font-weight: 500 !important;
 }
 
-/* Translucent Glass Rows with High Contrast Typography */
+/* Translucent Glass Rows with High Contrast Typography - Single Unified Card */
 .row {
+  position: relative !important;
+  margin: 7px 14px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 16px !important;
+  user-select: none !important;
+  touch-action: pan-y !important;
+  display: block !important;
+}
+.row-track {
   background: var(--card-grad) !important;
   backdrop-filter: blur(20px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
@@ -2514,18 +2565,20 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   border-top: 1px solid var(--border-highlight) !important;
   border-left: 3.5px solid transparent !important;
   box-shadow: var(--sh) !important;
-  border-radius: 18px !important;
-  margin: 7px 14px !important;
+  border-radius: 16px !important;
   padding: 10px 12px !important;
   display: flex !important;
   align-items: center !important;
   gap: 12px !important;
   position: relative !important;
-  transition: transform 0.15s ease, border-color 0.15s ease !important;
+  z-index: 2 !important;
+  will-change: transform !important;
+  transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1), border-color 0.15s ease !important;
 }
-.row.cur {
+.row.cur .row-track {
   border-left: 4px solid var(--acc) !important;
   border-color: var(--bd-glow) !important;
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.22) 0%, rgba(10, 25, 47, 0.95) 100%) !important;
   box-shadow: var(--specular), var(--sh-lg), 0 0 18px var(--glow) !important;
 }
 .row .t b {
@@ -2739,7 +2792,7 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 </style></head><body>
 <header>
   <div class="header-row">
-    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v52</span></h1>
+    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v53</span></h1>
     <button class="theme-btn" id="th" title="Tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
   <div class="tabs" data-active="lib">
@@ -2752,7 +2805,7 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 </header>
 <main id="main"></main>
 <input type="file" id="file" accept=".mp3,.m4a,.wav,.flac,.aac,audio/*,video/*" multiple style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;z-index:-1;pointer-events:auto;">
-<button id="btn-locate-float" title="Trova brano in riproduzione" style="display:none"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11z"/><circle cx="11" cy="9.5" r="1.5" fill="currentColor"/><path d="M12.5 9.5V7h2"/></svg></button>
+<button id="btn-locate-float" title="Trova brano in riproduzione" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg></button>
 <div id="mini"></div>
 <div id="full"></div>
 <div id="sheet"></div>
@@ -3641,7 +3694,7 @@ if(mainEl){
    curActiveTrack.style.transition='none';
    const currentDelta=curX-rowTouchStartX;
    const targetTranslate=rowInitialOffset+currentDelta;
-   const clampedDx=Math.max(-80, Math.min(130, targetTranslate));
+   const clampedDx=Math.max(-280, Math.min(280, targetTranslate));
    curActiveTrack.style.transform=`translate3d(${clampedDx}px, 0, 0)`;
    return;
   }
@@ -3660,17 +3713,59 @@ if(mainEl){
    const endX=e.changedTouches[0].clientX;
    const currentDelta=endX-rowTouchStartX;
    const finalTranslate=rowInitialOffset+currentDelta;
+   const songId=curActiveRow.dataset.id || (curActiveRow.querySelector('.row-act-btn') ? curActiveRow.querySelector('.row-act-btn').dataset.id : null);
 
+   // FULL SWIPE RIGHT (>= 150px) -> Metti in coda all'istante
+   if(finalTranslate >= 150){
+    curActiveTrack.style.transform='translate3d(0, 0, 0)';
+    curActiveRow.classList.remove('row-swiped');
+    if(songId){
+     if(!uq.includes(songId)) uq.push(songId);
+     toast('Brano aggiunto alla coda', 1500);
+     try{if(navigator.vibrate)navigator.vibrate(20)}catch(x){}
+    }
+    return;
+   }
+
+   // PARTIAL SWIPE RIGHT (da 50px a 149px) -> Mostra pulsanti coda e playlist
    if(finalTranslate > 50){
     curActiveTrack.style.transform='translate3d(120px, 0, 0)';
     curActiveRow.classList.add('row-swiped');
-   }else if(finalTranslate < -40){
-    curActiveTrack.style.transform='translate3d(-70px, 0, 0)';
-    curActiveRow.classList.add('row-swiped');
-   }else{
+    return;
+   }
+
+   // FULL SWIPE LEFT (<= -140px) -> Elimina all'istante
+   if(finalTranslate <= -140){
     curActiveTrack.style.transform='translate3d(0, 0, 0)';
     curActiveRow.classList.remove('row-swiped');
+    if(songId){
+     try{if(navigator.vibrate)navigator.vibrate(30)}catch(x){}
+     if(tab==='q'){
+      const k=uq.indexOf(songId);
+      if(k>=0){uq.splice(k,1);render();toast('Rimosso dalla coda',1500)}
+     }else if(tab==='pl'&&openPl&&pls[openPl]){
+      const k=pls[openPl].indexOf(songId);
+      if(k>=0){pls[openPl].splice(k,1);savePl();render();toast('Rimosso dalla playlist',1500)}
+     }else{
+      dlg('Eliminare questo brano dalla libreria?','Elimina',()=>{
+       const k=songs.findIndex(s=>s.id===songId);
+       if(k>=0){songs.splice(k,1);if(db)tx('readwrite',st=>st.delete(songId));render();toast('Brano eliminato',1500)}
+      });
+     }
+    }
+    return;
    }
+
+   // PARTIAL SWIPE LEFT (da -40px a -139px) -> Mostra pulsante elimina
+   if(finalTranslate < -40){
+    curActiveTrack.style.transform='translate3d(-70px, 0, 0)';
+    curActiveRow.classList.add('row-swiped');
+    return;
+   }
+
+   // Nessuna soglia -> Chiudi
+   curActiveTrack.style.transform='translate3d(0, 0, 0)';
+   curActiveRow.classList.remove('row-swiped');
    return;
   }
 
@@ -3758,9 +3853,8 @@ function load(id){
  au.defaultPlaybackRate=au.playbackRate=spd;
  if(eqV.some(Boolean)||eqCtx)eqApply();
  fadingOut=false;
- if(preloadedNextId===id&&preloadedNextUrl){playUrl(preloadedNextUrl);preloadedNextId=null;preloadedNextUrl=null;setTimeout(preloadNextTrack,2500);return;}
 
- const playUrl=u=>{
+ function playUrl(u){
   curUrl=u;
   au.src=curUrl||'';
   if(xfade>0){
@@ -3777,7 +3871,15 @@ function load(id){
    try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title||'',artist:s.artist||'',album:s.album||'',artwork:coverSrc?[{src:coverSrc}]:[]})}catch(x){}
   }
   updateActiveRow();drawMini();drawFull();setTimeout(preloadNextTrack,2500);
- };
+ }
+
+ if(preloadedNextId===id&&preloadedNextUrl){
+  playUrl(preloadedNextUrl);
+  preloadedNextId=null;
+  preloadedNextUrl=null;
+  setTimeout(preloadNextTrack,2500);
+  return;
+ }
 
  const extractCoverAndTagsOnDemand=blob=>{
   if(!blob)return;
@@ -3846,8 +3948,9 @@ function playOne(id){ctx.list.splice(ctx.i+1,0,id);ctx.i++;load(id)}
 function next(){
  if(uq.length)return playOne(uq.shift());
  if(!ctx.list.length)return;
- if(ctx.i+1>=ctx.list.length){if(!rep&&!shuffle&&false)return;ctx.i=-1}
- ctx.i++;load(ctx.list[ctx.i])}
+ if(ctx.i+1>=ctx.list.length){ctx.i=-1}
+ ctx.i++;load(ctx.list[ctx.i]);
+}
 function prev(){if(au.currentTime>3)au.currentTime=0;else if(ctx.i>0){ctx.i--;load(ctx.list[ctx.i])}else au.currentTime=0}
 function smoothNext(){if(xfade>0&&!au.paused)fadeVol(0,220,()=>next());else next()}
 function smoothPrev(){if(xfade>0&&!au.paused)fadeVol(0,220,()=>prev());else prev()}
@@ -3951,8 +4054,7 @@ let errN=0;au.onplaying=()=>{errN=0};au.onerror=()=>{
 au.onended=()=>{
  fadingOut=false;
  setAudioVol(1);
- if(rep===2){au.currentTime=0;au.play();return}
- if(!uq.length&&ctx.i+1>=ctx.list.length&&rep===0)return;
+ if(rep===2){au.currentTime=0;au.play().catch(()=>{});return}
  next();
 };
 function updatePlayState(){
@@ -4853,7 +4955,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=52').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=53').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
