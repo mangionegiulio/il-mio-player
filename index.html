@@ -1744,64 +1744,64 @@ header.nav-hidden {
   overflow: hidden !important;
   pointer-events: none !important;
   z-index: 2 !important;
-  opacity: 0.88 !important;
+  opacity: 0.35 !important;
 }
 :root[data-theme=light] .lava-lamp {
-  opacity: 0.68 !important;
+  opacity: 0.25 !important;
 }
 .lava-blob {
   position: absolute;
   pointer-events: none;
-  filter: brightness(var(--lava-beat-bright, 1)) drop-shadow(0 0 var(--lava-beat-glow, 16px) rgba(0, 240, 255, 0.65));
-  transition: filter 0.08s ease-out;
+  filter: brightness(var(--lava-beat-bright, 1)) drop-shadow(0 0 var(--lava-beat-glow, 10px) rgba(0, 240, 255, 0.40));
+  transition: filter 0.15s ease-out;
 }
 .lava-blob.blob-1 {
-  width: 460px;
-  height: 310px;
+  width: 220px;
+  height: 160px;
   border-radius: 68% 32% 76% 24% / 28% 72% 28% 72%;
-  background: radial-gradient(ellipse at 35% 45%, rgba(0, 240, 255, 0.95) 0%, rgba(14, 165, 233, 0.70) 38%, rgba(2, 132, 199, 0.30) 65%, transparent 78%);
-  top: 4%;
-  left: -12%;
-  animation: lavaMorph1 14s ease-in-out infinite alternate;
+  background: radial-gradient(ellipse at 35% 45%, rgba(0, 240, 255, 0.90) 0%, rgba(14, 165, 233, 0.65) 42%, rgba(2, 132, 199, 0.25) 68%, transparent 80%);
+  top: 6%;
+  left: -4%;
+  animation: lavaMorph1 26s ease-in-out infinite alternate;
 }
 :root[data-theme=light] .lava-blob.blob-1 {
-  background: radial-gradient(ellipse at 35% 45%, rgba(14, 165, 233, 0.75) 0%, rgba(56, 189, 248, 0.45) 45%, transparent 75%);
+  background: radial-gradient(ellipse at 35% 45%, rgba(14, 165, 233, 0.70) 0%, rgba(56, 189, 248, 0.40) 45%, transparent 75%);
 }
 .lava-blob.blob-2 {
-  width: 330px;
-  height: 520px;
+  width: 170px;
+  height: 260px;
   border-radius: 32% 68% 42% 58% / 65% 35% 72% 28%;
-  background: radial-gradient(ellipse at 45% 60%, rgba(14, 165, 233, 0.92) 0%, rgba(37, 99, 235, 0.65) 42%, rgba(29, 78, 216, 0.25) 68%, transparent 78%);
-  bottom: 2%;
-  right: -14%;
-  animation: lavaMorph2 17s ease-in-out infinite alternate;
+  background: radial-gradient(ellipse at 45% 60%, rgba(14, 165, 233, 0.88) 0%, rgba(37, 99, 235, 0.60) 45%, rgba(29, 78, 216, 0.20) 70%, transparent 80%);
+  bottom: 8%;
+  right: -4%;
+  animation: lavaMorph2 32s ease-in-out infinite alternate;
 }
 :root[data-theme=light] .lava-blob.blob-2 {
-  background: radial-gradient(ellipse at 45% 60%, rgba(2, 132, 199, 0.70) 0%, rgba(3, 105, 161, 0.35) 45%, transparent 75%);
+  background: radial-gradient(ellipse at 45% 60%, rgba(2, 132, 199, 0.65) 0%, rgba(3, 105, 161, 0.30) 45%, transparent 75%);
 }
 .lava-blob.blob-3 {
-  width: 440px;
-  height: 280px;
+  width: 210px;
+  height: 150px;
   border-radius: 78% 22% 65% 35% / 38% 76% 24% 62%;
-  background: radial-gradient(ellipse at 55% 40%, rgba(0, 210, 255, 0.88) 0%, rgba(6, 182, 212, 0.60) 40%, rgba(14, 165, 233, 0.20) 65%, transparent 78%);
-  top: 46%;
-  left: 14%;
-  animation: lavaMorph3 12s ease-in-out infinite alternate;
+  background: radial-gradient(ellipse at 55% 40%, rgba(0, 210, 255, 0.85) 0%, rgba(6, 182, 212, 0.55) 42%, rgba(14, 165, 233, 0.18) 68%, transparent 80%);
+  top: 48%;
+  left: 8%;
+  animation: lavaMorph3 24s ease-in-out infinite alternate;
 }
 :root[data-theme=light] .lava-blob.blob-3 {
-  background: radial-gradient(ellipse at 55% 40%, rgba(56, 189, 248, 0.65) 0%, rgba(14, 165, 233, 0.30) 50%, transparent 75%);
+  background: radial-gradient(ellipse at 55% 40%, rgba(56, 189, 248, 0.60) 0%, rgba(14, 165, 233, 0.25) 50%, transparent 75%);
 }
 .lava-blob.blob-4 {
-  width: 480px;
-  height: 350px;
+  width: 240px;
+  height: 180px;
   border-radius: 28% 72% 38% 62% / 70% 28% 72% 30%;
-  background: radial-gradient(ellipse at 40% 50%, rgba(99, 102, 241, 0.85) 0%, rgba(14, 165, 233, 0.55) 45%, rgba(2, 132, 199, 0.20) 70%, transparent 80%);
-  top: 18%;
-  right: -10%;
-  animation: lavaMorph4 15s ease-in-out infinite alternate;
+  background: radial-gradient(ellipse at 40% 50%, rgba(99, 102, 241, 0.82) 0%, rgba(14, 165, 233, 0.50) 45%, rgba(2, 132, 199, 0.18) 70%, transparent 82%);
+  top: 22%;
+  right: 4%;
+  animation: lavaMorph4 28s ease-in-out infinite alternate;
 }
 :root[data-theme=light] .lava-blob.blob-4 {
-  background: radial-gradient(ellipse at 40% 50%, rgba(14, 165, 233, 0.60) 0%, rgba(56, 189, 248, 0.28) 48%, transparent 75%);
+  background: radial-gradient(ellipse at 40% 50%, rgba(14, 165, 233, 0.55) 0%, rgba(56, 189, 248, 0.25) 48%, transparent 75%);
 }
 @keyframes lavaMorph1 {
   0% {
@@ -2690,7 +2690,7 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   font-weight: 500 !important;
 }
 
-/* Translucent Glass Rows with High Contrast Typography - Single Unified Card */
+/* Solid Opaque Rows with High Contrast Typography - Single Unified Card */
 .row {
   position: relative !important;
   margin: 7px 14px !important;
@@ -2708,9 +2708,8 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   display: block !important;
 }
 .row-track {
-  background: var(--card-grad) !important;
-  backdrop-filter: blur(20px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  background: var(--card-solid) !important;
+  opacity: 1 !important;
   border: 1px solid var(--bd) !important;
   border-top: 1px solid var(--border-highlight) !important;
   border-left: 3.5px solid transparent !important;
@@ -2728,19 +2727,25 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   -webkit-touch-callout: none !important;
   transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1), border-color 0.15s ease;
 }
+:root[data-theme=dark] .row-track, :root:not([data-theme=light]) .row-track {
+  background: #091733 !important;
+}
+:root[data-theme=light] .row-track {
+  background: #ffffff !important;
+}
 .row.row-swiping .row-track {
   transition: none !important;
 }
 .row.cur .row-track {
   border-left: 4px solid var(--acc) !important;
   border-color: var(--bd-glow) !important;
-  background: linear-gradient(135deg, rgba(0, 240, 255, 0.22) 0%, rgba(10, 25, 47, 0.95) 100%) !important;
+  background: linear-gradient(135deg, #0d2855 0%, #081630 100%) !important;
   box-shadow: var(--specular), var(--sh-lg), 0 0 18px var(--glow) !important;
 }
 :root[data-theme=light] .row.cur .row-track {
   border-left: 4.5px solid #0284c7 !important;
   border-color: rgba(14, 165, 233, 0.45) !important;
-  background: linear-gradient(135deg, rgba(224, 242, 254, 0.92) 0%, rgba(255, 255, 255, 0.98) 100%) !important;
+  background: linear-gradient(135deg, #f0f7ff 0%, #e0f2fe 100%) !important;
   box-shadow: 0 4px 20px rgba(14, 165, 233, 0.26), 0 0 14px rgba(56, 189, 248, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.95) !important;
 }
 :root[data-theme=light] .row.cur .t b {
@@ -2962,7 +2967,7 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 </style></head><body>
 <header>
   <div class="header-row">
-    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v66</span></h1>
+    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v67</span></h1>
     <button class="theme-btn" id="th" title="Tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
   <div class="tabs" data-active="lib">
@@ -4007,33 +4012,37 @@ if(mainEl){
   const dx=curX-mainTouchStartX;
   const dy=curY-mainTouchStartY;
 
-  // Rilascia riga se il movimento e prevalentemente verticale per scorrere la pagina in scioltezza
+  // Rilascia riga se il movimento iniziale e prevalentemente verticale
   if(curActiveTrack && !isRowSwiping && Math.abs(curY - rowTouchStartY) > Math.abs(curX - rowTouchStartX) + 4){
    curActiveTrack = null;
   }
 
-  // Swipe orizzontale sulla riga brano
-  if(curActiveTrack && Math.abs(curX-rowTouchStartX) > Math.abs(curY-rowTouchStartY) + 4 && Math.abs(curX-rowTouchStartX) > 6){
-   if(e.cancelable) e.preventDefault();
-   isRowSwiping=true;
-   curActiveTrack.style.transition='none';
+  // Attiva lo swipe se il movimento orizzontale supera la soglia iniziale
+  if(curActiveTrack && !isRowSwiping && Math.abs(curX - rowTouchStartX) > Math.abs(curY - rowTouchStartY) + 4 && Math.abs(curX - rowTouchStartX) > 5){
+   isRowSwiping = true;
+   curActiveTrack.style.transition = 'none';
    curActiveRow.classList.add('row-swiping');
-   const currentDelta=curX-rowTouchStartX;
-   const targetTranslate=rowInitialOffset+currentDelta;
+  }
 
-   // Isola rigorosamente verde a destra e rosso a sinistra
-   if(targetTranslate > 0){
+  // Tracciamento continuo 1:1 privo di zone morte o lag nelle inversioni
+  if(isRowSwiping && curActiveTrack && curActiveRow){
+   if(e.cancelable) e.preventDefault();
+   curActiveTrack.style.transition = 'none';
+   const currentDelta = curX - rowTouchStartX;
+   const targetTranslate = rowInitialOffset + currentDelta;
+
+   if(targetTranslate > 4){
     curActiveRow.classList.add('row-swiping-right');
     curActiveRow.classList.remove('row-swiping-left');
-   }else if(targetTranslate < 0){
+   }else if(targetTranslate < -4){
     curActiveRow.classList.add('row-swiping-left');
     curActiveRow.classList.remove('row-swiping-right');
    }else{
     curActiveRow.classList.remove('row-swiping-left', 'row-swiping-right');
    }
 
-   const clampedDx=Math.max(-280, Math.min(280, targetTranslate));
-   curActiveTrack.style.transform=`translate3d(${clampedDx}px, 0, 0)`;
+   const clampedDx = Math.max(-280, Math.min(280, targetTranslate));
+   curActiveTrack.style.transform = `translate3d(${clampedDx}px, 0, 0)`;
    return;
   }
 
@@ -4645,7 +4654,7 @@ function drawMini(){
  </div>
  <button class="ic" id="mp" title="Play/Pausa">${isP?SVG_PAUSE:SVG_PLAY}</button>
  <button class="ic" id="mn" title="Successivo">${SVG_NEXT}</button>`;
- $('#mo').onclick=()=>openFullPlayer($('#mini'));
+ $('#mo').onclick=openFullPlayer;
  $('#mp').onclick=()=>au.paused?au.play():au.pause();
  $('#mn').onclick=smoothNext;
  setupMiniSwipeUp();
@@ -4705,17 +4714,38 @@ function setupMiniSwipeUp(){
  },{passive:true});
 }
 
-let lastPlayerOriginRect=null;
 let rhythmRaf=null;
+let smoothBassEnergy=0;
+let audioAnalyser=null;
+let analyserData=null;
+
+function getBassEnergy(){
+ if(audioAnalyser&&analyserData&&!au.paused&&eqCtx&&eqCtx.state==='running'){
+  try{
+   audioAnalyser.getByteFrequencyData(analyserData);
+   const bassSum=analyserData[1]+analyserData[2]+analyserData[3]+analyserData[4];
+   const target=bassSum/(4*255);
+   smoothBassEnergy=smoothBassEnergy*0.88+target*0.12;
+   return smoothBassEnergy;
+  }catch(x){}
+ }
+ if(!au.paused&&au.duration>0){
+  const t=au.currentTime;
+  const pulse=Math.pow(Math.sin((t*1.8)%1*Math.PI),2.8);
+  smoothBassEnergy=smoothBassEnergy*0.90+pulse*0.10;
+  return smoothBassEnergy;
+ }
+ smoothBassEnergy*=0.88;
+ return 0;
+}
+
 function updateLavaRhythm(){
  const f=$('#full');
  if(f&&f.style.display==='flex'&&!au.paused&&au.duration>0){
-  const t=au.currentTime;
-  const beat=(t*2.06)%1;
-  const pulse=Math.pow(Math.sin(beat*Math.PI),3.2);
-  const subBeat=Math.pow(Math.sin((t*4.12)%1*Math.PI),5);
-  const intensity=(0.85+pulse*0.48+subBeat*0.22).toFixed(2);
-  const glow=(14+pulse*30+subBeat*12).toFixed(0);
+  const b=getBassEnergy();
+  // Ritmo MOLTO PACATO: variazione di luminosita sottile (0.95 - 1.13) e glow morbido solo sulle forme di lava
+  const intensity=(0.95+b*0.16).toFixed(2);
+  const glow=(8+b*6).toFixed(0);
   const lamp=f.querySelector('.lava-lamp');
   if(lamp){
    lamp.style.setProperty('--lava-beat-bright',intensity);
@@ -4727,25 +4757,23 @@ function updateLavaRhythm(){
   const lamp=document.querySelector('#full .lava-lamp');
   if(lamp){
    lamp.style.setProperty('--lava-beat-bright','1');
-   lamp.style.setProperty('--lava-beat-glow','16px');
+   lamp.style.setProperty('--lava-beat-glow','10px');
   }
  }
 }
 
-function openFullPlayer(customOriginEl){
+function openFullPlayer(){
  const f=$('#full');if(!f)return;
  drawFull();
  f.style.display='flex';
  document.body.classList.add('full-active');
 
- const s=cur();
- const originEl=customOriginEl||(s?document.querySelector(`.row[data-id="${s.id}"]`):null)||document.querySelector('.row.cur')||$('#mini');
- const rect=originEl?originEl.getBoundingClientRect():null;
+ const miniEl=$('#mini');
+ const rect=miniEl?miniEl.getBoundingClientRect():null;
  const vw=window.innerWidth;
  const vh=window.innerHeight;
 
- if(rect&&rect.width>0&&rect.height>0&&rect.top<vh&&rect.bottom>0){
-  lastPlayerOriginRect={left:rect.left,top:rect.top,width:rect.width,height:rect.height};
+ if(rect&&rect.width>0&&rect.height>0){
   const sx=rect.width/vw;
   const sy=rect.height/vh;
   const dx=rect.left;
@@ -4754,8 +4782,8 @@ function openFullPlayer(customOriginEl){
   f.style.transformOrigin='0 0';
   f.style.transition='none';
   f.style.transform=`translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
-  f.style.borderRadius='16px';
-  f.style.opacity='0.6';
+  f.style.borderRadius='20px';
+  f.style.opacity='0.65';
   void f.offsetHeight;
 
   f.style.transition='transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.26s ease, border-radius 0.32s ease';
@@ -4779,20 +4807,19 @@ function closeFullPlayer(){
  const f=$('#full');if(!f||f.style.display!=='flex')return;
  const vw=window.innerWidth;
  const vh=window.innerHeight;
- const s=cur();
- const originEl=(s?document.querySelector(`.row[data-id="${s.id}"]`):null)||document.querySelector('.row.cur')||$('#mini');
- const rect=originEl?originEl.getBoundingClientRect():lastPlayerOriginRect;
+ const miniEl=$('#mini');
+ const rect=miniEl?miniEl.getBoundingClientRect():null;
 
- if(rect&&rect.width>0&&rect.height>0&&rect.top<vh&&rect.bottom>0){
+ if(rect&&rect.width>0&&rect.height>0){
   const sx=rect.width/vw;
   const sy=rect.height/vh;
   const dx=rect.left;
   const dy=rect.top;
 
   f.style.transformOrigin='0 0';
-  f.style.transition='transform 0.26s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.22s ease, border-radius 0.26s ease';
+  f.style.transition='transform 0.28s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.24s ease, border-radius 0.28s ease';
   f.style.transform=`translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
-  f.style.borderRadius='16px';
+  f.style.borderRadius='20px';
   f.style.opacity='0';
 
   setTimeout(()=>{
@@ -4804,7 +4831,7 @@ function closeFullPlayer(){
    f.style.opacity='';
    document.body.classList.remove('full-active');
    updateLavaRhythm();
-  },260);
+  },280);
  }else{
   f.style.transition='transform 0.24s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.2s ease';
   f.style.transform='translate3d(0, 100%, 0)';
@@ -5442,6 +5469,12 @@ function eqInit(){
   fadeGain=eqCtx.createGain();
   fadeGain.gain.value=curVol;
   src.connect(fadeGain);
+  try{
+   audioAnalyser=eqCtx.createAnalyser();
+   audioAnalyser.fftSize=64;
+   analyserData=new Uint8Array(audioAnalyser.frequencyBinCount);
+   fadeGain.connect(audioAnalyser);
+  }catch(x){}
   fs.reduce((a,b)=>(a.connect(b),b),fadeGain).connect(eqCtx.destination);
   eqF=fs;return true;
  }catch(x){eqCtx=null;return false}
@@ -5607,7 +5640,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=66').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=67').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
