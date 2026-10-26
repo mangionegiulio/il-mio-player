@@ -806,7 +806,7 @@ select option {
   width: 100vw !important;
   height: 100vh !important;
   height: 100dvh !important;
-  background: var(--full-bg) !important;
+  background: var(--bg) !important;
   z-index: 99999 !important;
   display: none;
   flex-direction: column;
@@ -823,6 +823,14 @@ select option {
 body.full-active {
   overflow: hidden !important;
   touch-action: none !important;
+}
+body.full-active #main,
+body.full-active header,
+body.full-active .search-bar-wrap,
+body.full-active #mini,
+body.full-active #btn-locate-float {
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 #btn-locate-float {
   position: fixed !important;
@@ -1252,8 +1260,8 @@ body.full-active #btn-locate-float {
   position: absolute;
   inset: -12px;
   background: var(--g) center/cover no-repeat;
-  filter: blur(14px) saturate(145%);
-  opacity: 0.48;
+  filter: blur(20px) saturate(160%);
+  opacity: 0.32;
   z-index: -1;
   transform: scale(1.05);
   transition: background-image 0.4s ease, opacity 0.3s ease;
@@ -1262,11 +1270,11 @@ body.full-active #btn-locate-float {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 32%, transparent 15%, rgba(3, 7, 18, 0.72) 100%);
+  background: radial-gradient(circle at 50% 32%, transparent 10%, rgba(2, 7, 19, 0.85) 100%);
   pointer-events: none;
 }
 :root[data-theme=light] .bgc::after {
-  background: radial-gradient(circle at 50% 32%, transparent 15%, rgba(248, 250, 252, 0.78) 100%);
+  background: radial-gradient(circle at 50% 32%, transparent 10%, rgba(248, 250, 252, 0.88) 100%);
 }
 
 #toast {
@@ -1721,51 +1729,84 @@ header.nav-hidden {
   z-index: 0;
   mix-blend-mode: screen;
 }
+:root[data-theme=light] .lava-lamp {
+  mix-blend-mode: multiply;
+  opacity: 0.85;
+}
 .lava-blob {
   position: absolute;
   border-radius: 50%;
-  filter: blur(40px);
-  opacity: 0.85;
+  filter: blur(28px);
+  opacity: 0.95;
   will-change: transform;
 }
+:root[data-theme=light] .lava-blob {
+  filter: blur(34px);
+  opacity: 0.70;
+}
 .lava-blob.blob-1 {
-  width: 340px;
-  height: 340px;
-  background: radial-gradient(circle, rgba(0, 240, 255, 0.95) 0%, rgba(56, 189, 248, 0.55) 50%, transparent 75%);
-  top: 12%;
-  left: -8%;
-  animation: lavaDrift1 14s ease-in-out infinite alternate;
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, rgba(0, 240, 255, 0.95) 0%, rgba(56, 189, 248, 0.60) 45%, transparent 75%);
+  top: 8%;
+  left: -10%;
+  animation: lavaDrift1 13s ease-in-out infinite alternate;
+}
+:root[data-theme=light] .lava-blob.blob-1 {
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.65) 0%, rgba(56, 189, 248, 0.40) 50%, transparent 75%);
 }
 .lava-blob.blob-2 {
-  width: 380px;
-  height: 380px;
-  background: radial-gradient(circle, rgba(14, 165, 233, 0.90) 0%, rgba(2, 132, 199, 0.50) 55%, transparent 75%);
-  bottom: 8%;
-  right: -12%;
-  animation: lavaDrift2 18s ease-in-out infinite alternate;
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.92) 0%, rgba(2, 132, 199, 0.55) 50%, transparent 75%);
+  bottom: 6%;
+  right: -15%;
+  animation: lavaDrift2 16s ease-in-out infinite alternate;
+}
+:root[data-theme=light] .lava-blob.blob-2 {
+  background: radial-gradient(circle, rgba(2, 132, 199, 0.60) 0%, rgba(3, 105, 161, 0.35) 50%, transparent 75%);
 }
 .lava-blob.blob-3 {
-  width: 300px;
-  height: 300px;
-  background: radial-gradient(circle, rgba(0, 210, 255, 0.88) 0%, rgba(37, 99, 235, 0.45) 60%, transparent 80%);
-  top: 50%;
-  left: 25%;
-  animation: lavaDrift3 12s ease-in-out infinite alternate;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(0, 210, 255, 0.90) 0%, rgba(37, 99, 235, 0.50) 55%, transparent 80%);
+  top: 48%;
+  left: 20%;
+  animation: lavaDrift3 11s ease-in-out infinite alternate;
+}
+:root[data-theme=light] .lava-blob.blob-3 {
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.55) 0%, rgba(14, 165, 233, 0.30) 55%, transparent 80%);
+}
+.lava-blob.blob-4 {
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(circle, rgba(147, 51, 234, 0.82) 0%, rgba(79, 70, 229, 0.45) 50%, transparent 75%);
+  top: 25%;
+  right: -8%;
+  animation: lavaDrift4 15s ease-in-out infinite alternate;
+}
+:root[data-theme=light] .lava-blob.blob-4 {
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.50) 0%, rgba(129, 140, 248, 0.30) 50%, transparent 75%);
 }
 @keyframes lavaDrift1 {
   0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
-  50% { transform: translate3d(80px, 60px, 0) scale(1.22) rotate(45deg); }
-  100% { transform: translate3d(40px, -40px, 0) scale(0.9) rotate(90deg); }
+  50% { transform: translate3d(90px, 70px, 0) scale(1.25) rotate(45deg); }
+  100% { transform: translate3d(40px, -45px, 0) scale(0.92) rotate(90deg); }
 }
 @keyframes lavaDrift2 {
   0% { transform: translate3d(0, 0, 0) scale(1.1) rotate(0deg); }
-  50% { transform: translate3d(-70px, -80px, 0) scale(0.85) rotate(-50deg); }
-  100% { transform: translate3d(-30px, 40px, 0) scale(1.2) rotate(-90deg); }
+  50% { transform: translate3d(-80px, -90px, 0) scale(0.88) rotate(-50deg); }
+  100% { transform: translate3d(-35px, 45px, 0) scale(1.22) rotate(-90deg); }
 }
 @keyframes lavaDrift3 {
   0% { transform: translate3d(0, 0, 0) scale(0.95); }
-  50% { transform: translate3d(-50px, 40px, 0) scale(1.3); }
-  100% { transform: translate3d(60px, -50px, 0) scale(1.05); }
+  50% { transform: translate3d(-60px, 50px, 0) scale(1.32); }
+  100% { transform: translate3d(70px, -55px, 0) scale(1.08); }
+}
+@keyframes lavaDrift4 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-70px, 60px, 0) scale(1.18) rotate(35deg); }
+  100% { transform: translate3d(50px, -40px, 0) scale(0.88) rotate(-40deg); }
 }
 
 /* Row Swipe Actions */
@@ -2207,9 +2248,10 @@ header.nav-hidden {
   --acc-bright: #0ea5e9;
   --acc2: #00d2ff;
   --g: linear-gradient(135deg, #00d2ff 0%, #38bdf8 50%, #0284c7 100%);
-  --glow: rgba(14, 165, 233, 0.22);
-  --bd: rgba(14, 165, 233, 0.24);
-  --bd-glow: rgba(2, 132, 199, 0.45);
+  --glow: rgba(14, 165, 233, 0.34);
+  --bd: rgba(14, 165, 233, 0.26);
+  --bd-glow: rgba(2, 132, 199, 0.55);
+  --glow-shadow: 0 6px 22px rgba(14, 165, 233, 0.26), 0 0 14px rgba(56, 189, 248, 0.30);
   --glass: rgba(255, 255, 255, 0.86);
   --glass-sheet: rgba(255, 255, 255, 0.96);
   --card: rgba(255, 255, 255, 0.90);
@@ -2595,6 +2637,20 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   background: linear-gradient(135deg, rgba(0, 240, 255, 0.22) 0%, rgba(10, 25, 47, 0.95) 100%) !important;
   box-shadow: var(--specular), var(--sh-lg), 0 0 18px var(--glow) !important;
 }
+:root[data-theme=light] .row.cur .row-track {
+  border-left: 4.5px solid #0284c7 !important;
+  border-color: rgba(14, 165, 233, 0.45) !important;
+  background: linear-gradient(135deg, rgba(224, 242, 254, 0.92) 0%, rgba(255, 255, 255, 0.98) 100%) !important;
+  box-shadow: 0 4px 20px rgba(14, 165, 233, 0.26), 0 0 14px rgba(56, 189, 248, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.95) !important;
+}
+:root[data-theme=light] .row.cur .t b {
+  color: #0369a1 !important;
+  text-shadow: 0 0 12px rgba(14, 165, 233, 0.35) !important;
+}
+:root[data-theme=light] .row.cur .eq-bars span {
+  background: #0284c7 !important;
+  box-shadow: 0 0 8px rgba(14, 165, 233, 0.6) !important;
+}
 .row .t b {
   color: var(--fg) !important;
   font-size: 15px !important;
@@ -2644,7 +2700,7 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   width: 100vw !important;
   height: 100vh !important;
   height: 100dvh !important;
-  background: var(--full-bg) !important;
+  background: var(--bg) !important;
   z-index: 99999 !important;
   display: none;
   flex-direction: column;
@@ -2806,7 +2862,7 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 </style></head><body>
 <header>
   <div class="header-row">
-    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v56</span></h1>
+    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v57</span></h1>
     <button class="theme-btn" id="th" title="Tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
   <div class="tabs" data-active="lib">
@@ -3104,6 +3160,10 @@ async function init(){
       cur.continue();
      }else{
       render();
+      setTimeout(()=>{
+       const curSong=byId(ctx.list[ctx.i]);
+       if(curSong)updateMediaSessionMetadata(curSong);
+      },100);
      }
     };
    }catch(x){}
@@ -3974,6 +4034,27 @@ async function deleteSongFromLibrary(id){
  }
 }
 
+function updateMediaSessionMetadata(s, customCover){
+ if(!('mediaSession' in navigator)||!s)return;
+ const c=customCover||curCoverUrl||getCover(s);
+ const art=c?[
+  {src:c,sizes:'96x96',type:'image/jpeg'},
+  {src:c,sizes:'128x128',type:'image/jpeg'},
+  {src:c,sizes:'192x192',type:'image/jpeg'},
+  {src:c,sizes:'256x256',type:'image/jpeg'},
+  {src:c,sizes:'384x384',type:'image/jpeg'},
+  {src:c,sizes:'512x512',type:'image/jpeg'}
+ ]:[];
+ try{
+  navigator.mediaSession.metadata=new MediaMetadata({
+   title:s.title||'',
+   artist:s.artist||'',
+   album:(s.album&&s.album!=='Album sconosciuto'&&s.album!==s.title)?s.album:'G Music',
+   artwork:art
+  });
+ }catch(x){}
+}
+
 function load(id){
  const s=byId(id);if(!s){const k=ctx.list.indexOf(id);if(k>=0){ctx.list.splice(k,1);ctx.i=k-1;if(ctx.list.length)next()}return}
  cntDone=false;rec=[id,...rec.filter(x=>x!==id)].slice(0,90);try{localStorage.setItem('rec',JSON.stringify(rec))}catch(e){}
@@ -3987,7 +4068,8 @@ function load(id){
  function playUrl(u){
   curUrl=u;
   au.src=curUrl||'';
-  if(xfade>0){
+  // Non azzerare il volume se l'app e in background, perche i timer JS vengono congelati da iOS/WebKit
+  if(xfade>0 && !document.hidden){
    setAudioVol(0);
    if(curUrl){
     au.play().then(()=>{fadeVol(1,Math.min(xfade,3)*1000)}).catch(()=>{setAudioVol(1)});
@@ -3996,10 +4078,7 @@ function load(id){
    setAudioVol(1);
    if(curUrl)au.play().catch(()=>{});
   }
-  const coverSrc=curCoverUrl||s.cover;
-  if('mediaSession' in navigator){
-   try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title||'',artist:s.artist||'',album:s.album||'',artwork:coverSrc?[{src:coverSrc}]:[]})}catch(x){}
-  }
+  updateMediaSessionMetadata(s);
   updateActiveRow();drawMini();drawFull();setTimeout(preloadAdjacentTracks,1500);
  }
 
@@ -4029,6 +4108,7 @@ function load(id){
     try{
      const b=new Blob([new Uint8Array(t.picture.data)],{type:t.picture.format||'image/jpeg'});
      curCoverUrl=URL.createObjectURL(b);
+     coverUrls.set(s.id, curCoverUrl);
      changed=true;
     }catch(x){}
    }
@@ -4045,9 +4125,7 @@ function load(id){
    }
    if(changed){
     drawMini();drawFull();
-    if('mediaSession' in navigator&&curCoverUrl){
-     try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title||'',artist:s.artist||'',album:s.album||'',artwork:[{src:curCoverUrl}]})}catch(x){}
-    }
+    updateMediaSessionMetadata(s, curCoverUrl);
    }
   }).catch(()=>{});
  };
@@ -4154,10 +4232,7 @@ function resume(){
     au.addEventListener('loadedmetadata',onMeta,{once:true});
     au.addEventListener('canplay',()=>{seeking=false;tick();if(L.t&&au.currentTime===0&&Number.isFinite(au.duration)&&au.duration>0){try{au.currentTime=Math.min(L.t,Math.max(0,au.duration-0.5))}catch(x){}}drawMini()},{once:true});
     try{au.load()}catch(x){}
-    const coverSrc=getCover(s);
-    if('mediaSession' in navigator){
-     try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title||'',artist:s.artist||'',album:s.album||'',artwork:coverSrc?[{src:coverSrc,sizes:'512x512',type:'image/jpeg'}]:[]})}catch(x){}
-    }
+    updateMediaSessionMetadata(s);
     drawMini();
    }
   })();
@@ -4170,10 +4245,22 @@ au.addEventListener('durationchange',()=>{tick();updateMediaSessionPosition()});
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
   saveLast();
+  clearInterval(fadeTimer);
+  setAudioVol(1);
+  fadingOut=false;
  }else{
+  clearInterval(fadeTimer);
+  setAudioVol(1);
+  fadingOut=false;
   if(eqCtx&&eqCtx.state==='suspended'&&!au.paused)eqCtx.resume().catch(()=>{});
   if(!au.paused)updatePlayState();
  }
+});
+window.addEventListener('pagehide',()=>{
+ saveLast();
+ clearInterval(fadeTimer);
+ setAudioVol(1);
+ fadingOut=false;
 });
 let errN=0;au.onplaying=()=>{errN=0};au.onerror=()=>{
  const badId=ctx.list[ctx.i];
@@ -4470,7 +4557,7 @@ function drawFull(){
   setupSeekEvents(f.querySelector('.seek-wrap'), sk);
   return;
  }
- f.innerHTML=`<div class="lava-lamp"><div class="lava-blob blob-1"></div><div class="lava-blob blob-2"></div><div class="lava-blob blob-3"></div></div>
+ f.innerHTML=`<div class="lava-lamp"><div class="lava-blob blob-1"></div><div class="lava-blob blob-2"></div><div class="lava-blob blob-3"></div><div class="lava-blob blob-4"></div></div>
  <div class="bgc" ${coverSrc?`style="background-image:url('${coverSrc}')"`:''}></div>
  <div class="sheet-drag-handle"></div>
  <div class="full-top">
@@ -4834,7 +4921,7 @@ function tick(){
  }
  const mp=$('#mprog');
  if(mp)mp.style.width=pct+'%';
- if(xfade>0&&!fadingOut&&!au.paused&&au.duration&&au.duration>(xfade*1.5)){
+ if(xfade>0&&!fadingOut&&!au.paused&&!document.hidden&&au.duration&&au.duration>(xfade*1.5)){
   const rem=au.duration-au.currentTime;
   if(rem<=xfade&&rem>0.2){
    fadingOut=true;
@@ -5215,7 +5302,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=56').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=57').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
