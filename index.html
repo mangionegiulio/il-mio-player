@@ -860,44 +860,53 @@ body.full-active #btn-locate-float {
 
 /* Full Player Zen / Ambient Morph Mode - Seamless In-Flow Layout */
 #full .full-top, #full .sheet-drag-handle {
-  transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+  transition: opacity 0.4s ease, max-height 0.52s cubic-bezier(0.16, 1, 0.3, 1), transform 0.52s cubic-bezier(0.16, 1, 0.3, 1), margin 0.52s ease;
 }
 #full.zen-active .full-top, #full.zen-active .sheet-drag-handle {
   opacity: 0 !important;
   pointer-events: none !important;
+  max-height: 0 !important;
+  margin: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
   transform: translateY(-16px) !important;
 }
 
 #full .cov-wrap {
-  transition: width 0.45s cubic-bezier(0.2, 0.9, 0.3, 1),
-              max-height 0.45s cubic-bezier(0.2, 0.9, 0.3, 1),
-              margin 0.45s cubic-bezier(0.2, 0.9, 0.3, 1),
-              transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+  transition: width 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+              max-height 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+              margin 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.52s cubic-bezier(0.16, 1, 0.3, 1);
 }
 #full.zen-active .cov-wrap {
-  width: min(84vw, 48vh, 360px) !important;
-  max-height: min(84vw, 48vh, 360px) !important;
-  margin: auto auto 12px auto !important;
-  transform: translateY(10px) !important;
+  width: min(82vw, 44vh, 340px) !important;
+  max-height: min(82vw, 44vh, 340px) !important;
+  margin: auto 0 !important;
+  transform: translateY(28px) !important;
 }
 
 #full .meta-wrap {
-  transition: all 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+  transition: all 0.52s cubic-bezier(0.16, 1, 0.3, 1);
 }
-#full .full-title, #full .full-subtitle {
-  transition: all 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+#full .full-title, #full .full-subtitle, #full .meta-art {
+  transition: all 0.52s cubic-bezier(0.16, 1, 0.3, 1);
 }
 #full.zen-active .meta-wrap {
   display: flex !important;
   flex-direction: row !important;
-  align-items: baseline !important;
+  align-items: center !important;
   justify-content: center !important;
-  gap: 8px !important;
-  margin: 6px auto 4px auto !important;
+  gap: 6px !important;
+  margin: 0 auto 6px auto !important;
   width: 100% !important;
-  max-width: 92vw !important;
+  max-width: min(92vw, 500px) !important;
   padding: 0 16px !important;
   box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+#full.zen-active .meta-alb,
+#full.zen-active .meta-dot {
+  display: none !important;
 }
 #full.zen-active .full-title {
   font-size: 15px !important;
@@ -906,12 +915,13 @@ body.full-active #btn-locate-float {
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
-  max-width: 52% !important;
-  flex-shrink: 1 !important;
+  max-width: 50vw !important;
+  flex-shrink: 0 !important;
 }
 #full.zen-active .full-title::after {
   content: ' ·';
   margin-left: 6px;
+  margin-right: 2px;
   opacity: 0.45;
   font-weight: 400;
 }
@@ -921,32 +931,50 @@ body.full-active #btn-locate-float {
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
-  max-width: 44% !important;
-  opacity: 0.75 !important;
-  flex-shrink: 1 !important;
+  max-width: 42vw !important;
+  opacity: 0.78 !important;
+  flex-shrink: 0 !important;
 }
-#full.zen-active .meta-dot {
+#full.zen-active .meta-art {
   display: inline-block !important;
-  margin: 0 2px !important;
-  opacity: 0.4 !important;
+  white-space: nowrap !important;
+}
+
+/* Marquee / Bounce Scroll in Zen mode if title or artist overflows */
+@keyframes zenMarqueeBounce {
+  0%, 22% {
+    transform: translateX(0px);
+  }
+  50%, 72% {
+    transform: translateX(var(--zen-scroll-dist, 0px));
+  }
+  100% {
+    transform: translateX(0px);
+  }
+}
+#full.zen-active .full-title.zen-scrolling,
+#full.zen-active .meta-art.zen-scrolling {
+  overflow: visible !important;
+  animation: zenMarqueeBounce 7s ease-in-out infinite !important;
+  will-change: transform;
 }
 
 #full .seek-wrap {
-  transition: all 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+  transition: all 0.52s cubic-bezier(0.16, 1, 0.3, 1);
 }
 #full.zen-active .seek-wrap {
-  margin-top: 4px !important;
+  margin-top: 2px !important;
   margin-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
   width: 100% !important;
 }
 
 #full .ctl.main-ctl, #full .player-sub-bar {
   max-height: 80px;
-  transition: opacity 0.3s ease,
-              max-height 0.45s cubic-bezier(0.2, 0.9, 0.3, 1),
-              transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1),
-              margin 0.45s cubic-bezier(0.2, 0.9, 0.3, 1),
-              padding 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+  transition: opacity 0.32s ease,
+              max-height 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+              margin 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+              padding 0.52s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
 #full.zen-active .ctl.main-ctl, #full.zen-active .player-sub-bar {
@@ -3069,7 +3097,7 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 </style></head><body>
 <header>
   <div class="header-row">
-    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v69</span></h1>
+    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v70</span></h1>
     <button class="theme-btn" id="th" title="Tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
   <div class="tabs" data-active="lib">
@@ -4178,11 +4206,49 @@ if(mainEl){
    const endX=e.changedTouches[0].clientX;
    const currentDelta=endX-rowTouchStartX;
    const finalTranslate=rowInitialOffset+currentDelta;
+   const songId=curActiveRow.dataset.id || (curActiveRow.querySelector('.row-act-btn') ? curActiveRow.querySelector('.row-act-btn').dataset.id : null);
 
    const LIMIT_RIGHT = 132;
    const LIMIT_LEFT = -72;
 
-   // Se ha trascinato verso destra a sufficienza (>= 45px), scatta con rimbalzo elastico a fine corsa bottoni (132px)
+   // FULL SWIPE RIGHT (>= 180px): Se l'utente scorre tanto a destra, esegue l'azione desiderata (Metti in coda)
+   if(finalTranslate >= 180){
+    curActiveTrack.style.transition='transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1)';
+    curActiveTrack.style.transform='translate3d(0, 0, 0)';
+    curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
+    if(songId){
+     if(!uq.includes(songId)) uq.push(songId);
+     toast('Brano aggiunto alla coda', 1500);
+     try{if(navigator.vibrate)navigator.vibrate(25)}catch(x){}
+    }
+    return;
+   }
+
+   // FULL SWIPE LEFT (<= -150px): Se l'utente scorre tanto a sinistra, esegue l'azione desiderata (Conferma eliminazione)
+   if(finalTranslate <= -150){
+    curActiveTrack.style.transition='transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1)';
+    curActiveTrack.style.transform='translate3d(0, 0, 0)';
+    curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
+    if(songId){
+     try{if(navigator.vibrate)navigator.vibrate(30)}catch(x){}
+     if(tab==='q'){
+      dlg('Rimuovere questo brano dalla coda?','Rimuovi',()=>{
+       const k=uq.indexOf(songId);
+       if(k>=0){uq.splice(k,1);render();toast('Rimosso dalla coda',1500)}
+      });
+     }else if(tab==='pl'&&openPl&&pls[openPl]){
+      dlg('Rimuovere questo brano dalla playlist?','Rimuovi',()=>{
+       const k=pls[openPl].indexOf(songId);
+       if(k>=0){pls[openPl].splice(k,1);savePl();render();toast('Rimosso dalla playlist',1500)}
+      });
+     }else{
+      dlg('Eliminare questo brano dalla libreria?','Elimina',()=>deleteSongFromLibrary(songId));
+     }
+    }
+    return;
+   }
+
+   // PARTIAL SWIPE RIGHT (da 45px a 179px): Ancoraggio a fine corsa bottoni con rimbalzo elastico
    if(finalTranslate >= 45){
     curActiveTrack.style.transition='transform 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.15)';
     curActiveTrack.style.transform=`translate3d(${LIMIT_RIGHT}px, 0, 0)`;
@@ -4191,7 +4257,7 @@ if(mainEl){
     return;
    }
 
-   // Se ha trascinato verso sinistra a sufficienza (<= -32px), scatta con rimbalzo elastico a fine corsa bottone elimina (-72px)
+   // PARTIAL SWIPE LEFT (da -32px a -149px): Ancoraggio a fine corsa bottone elimina con rimbalzo elastico
    if(finalTranslate <= -32){
     curActiveTrack.style.transition='transform 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.15)';
     curActiveTrack.style.transform=`translate3d(${LIMIT_LEFT}px, 0, 0)`;
@@ -4200,7 +4266,7 @@ if(mainEl){
     return;
    }
 
-   // Non ha superato la soglia: rientra a 0 con animazione fluida
+   // Non ha superato la soglia: rientra a 0
    curActiveTrack.style.transition='transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1)';
    curActiveTrack.style.transform='translate3d(0, 0, 0)';
    curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
@@ -4599,6 +4665,13 @@ window.addEventListener('pagehide',()=>{
  setAudioVol(1);
  fadingOut=false;
 });
+try{
+ if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener){
+  navigator.mediaDevices.addEventListener('devicechange',()=>{
+   if(eqCtx&&eqCtx.state==='suspended')try{eqCtx.resume()}catch(e){}
+  });
+ }
+}catch(e){}
 let errN=0;
 au.onplaying=()=>{errN=0;updatePlayState()};
 au.onwaiting=()=>{updatePlayState()};
@@ -4869,6 +4942,33 @@ function applyLavaCoverColors(coverUrl){
  }
 }
 
+function updateZenMarquee(){
+ const f=$('#full');
+ if(!f||!f.classList.contains('zen-active'))return;
+ const titleEl=f.querySelector('.full-title');
+ const artEl=f.querySelector('.meta-art');
+ if(titleEl){
+  const overflow=titleEl.scrollWidth-titleEl.clientWidth;
+  if(overflow>4){
+   titleEl.style.setProperty('--zen-scroll-dist',`-${overflow+8}px`);
+   titleEl.classList.add('zen-scrolling');
+  }else{
+   titleEl.classList.remove('zen-scrolling');
+   titleEl.style.removeProperty('--zen-scroll-dist');
+  }
+ }
+ if(artEl){
+  const overflow=artEl.scrollWidth-artEl.clientWidth;
+  if(overflow>4){
+   artEl.style.setProperty('--zen-scroll-dist',`-${overflow+8}px`);
+   artEl.classList.add('zen-scrolling');
+  }else{
+   artEl.classList.remove('zen-scrolling');
+   artEl.style.removeProperty('--zen-scroll-dist');
+  }
+ }
+}
+
 let fullZenMode=false;
 function toggleZenMode(forceState){
  const f=$('#full');
@@ -4879,6 +4979,14 @@ function toggleZenMode(forceState){
   fullZenMode=!fullZenMode;
  }
  f.classList.toggle('zen-active',fullZenMode);
+ if(fullZenMode){
+  setTimeout(updateZenMarquee,120);
+ }else{
+  const titleEl=f.querySelector('.full-title');
+  const artEl=f.querySelector('.meta-art');
+  if(titleEl)titleEl.classList.remove('zen-scrolling');
+  if(artEl)artEl.classList.remove('zen-scrolling');
+ }
 }
 
 let rhythmRaf=null;
@@ -4998,6 +5106,7 @@ function drawFull(force=false){
   existingCov.className=`cov ${au.paused?'paused':''}`;
   existingCov.style.background=coverSrc?`url('${coverSrc}') center/cover`:'var(--card-grad)';
   existingCov.innerHTML=coverSrc?'':`<div style="opacity:0.35">${SVG_NOTE_LG}</div>`;
+  if(fullZenMode)setTimeout(updateZenMarquee,100);
   const h2=f.querySelector('.full-title');if(h2)h2.textContent=s.title||'';
   const metaArt=f.querySelector('.meta-art');if(metaArt)metaArt.textContent=s.artist||'';
   const metaAlb=f.querySelector('.meta-alb');const metaDot=f.querySelector('.meta-dot');if(metaAlb){const hasAlb=s.album&&s.album!=='Album sconosciuto'&&s.album!==s.title;metaAlb.textContent=hasAlb?s.album:'';if(metaDot)metaDot.style.display=hasAlb?'inline':'none';}
@@ -5600,11 +5709,15 @@ try{
  }
 }catch(e){}
 function eqInit(){
- if(isIOS)return false;
- if(eqCtx)return true;
+ if(eqCtx){
+  if(eqCtx.state==='suspended')try{eqCtx.resume()}catch(e){}
+  return true;
+ }
  try{
   const C=window.AudioContext||window.webkitAudioContext;
+  if(!C)return false;
   eqCtx=new C();
+  if(eqCtx.state==='suspended')try{eqCtx.resume()}catch(e){}
   const src=eqCtx.createMediaElementSource(au);
   const fs=[['lowshelf',200],['peaking',1000],['highshelf',4000]].map(([ty,f])=>{const n=eqCtx.createBiquadFilter();n.type=ty;n.frequency.value=f;return n});
   fadeGain=eqCtx.createGain();
@@ -5618,7 +5731,10 @@ function eqInit(){
   }catch(x){}
   fs.reduce((a,b)=>(a.connect(b),b),fadeGain).connect(eqCtx.destination);
   eqF=fs;return true;
- }catch(x){eqCtx=null;return false}
+ }catch(x){
+  console.warn('Web Audio EQ non attivabile:',x);
+  return false;
+ }
 }
 function setAudioVol(v){
  curVol=Math.max(0,Math.min(1,v));
@@ -5671,7 +5787,20 @@ function xfadeMenu(){
   toast(xfade>0?`Dissolvenza impostata a ${xfade}s`:'Dissolvenza disattivata',1600);
  };
 }
-function eqApply(){if(!eqCtx&&eqV.every(v=>!v))return;if(!eqInit()){toast('Equalizzatore non supportato');return}eqF.forEach((n,i)=>n.gain.value=eqV[i]);if(eqCtx.resume)eqCtx.resume();try{localStorage.setItem('eq',JSON.stringify(eqV))}catch(x){}}
+function eqApply(){
+ if(!eqCtx&&eqV.every(v=>!v))return;
+ if(!eqInit()){
+  if(isIOS){
+   toast('EQ gestito dalle impostazioni audio iOS per le cuffie collegate',2600);
+  }else{
+   toast('Equalizzatore non supportato da questa uscita audio',2400);
+  }
+  return;
+ }
+ eqF.forEach((n,i)=>n.gain.value=eqV[i]);
+ if(eqCtx&&eqCtx.state==='suspended')try{eqCtx.resume()}catch(e){}
+ try{localStorage.setItem('eq',JSON.stringify(eqV))}catch(x){}
+}
 function eqMenu(){const P={'Piatto':[0,0,0],'Bassi+':[8,0,-2],'Voce':[-3,5,2],'Alti+':[-2,0,8]};
  const e=sheet(`<h3>Equalizzatore</h3>${['Bassi','Medi','Alti'].map((n,i)=>`<div class="kv"><small>${n}: <b id="ev${i}">${eqV[i]}</b> dB</small><input type="range" min="-12" max="12" step="1" value="${eqV[i]}" data-e="${i}" style="width:100%;padding:0;margin:4px 0 0;background:none;accent-color:var(--acc)"></div>`).join('')}<div style="display:flex;gap:6px;margin:12px 0">${Object.keys(P).map(k=>`<button data-pr="${k}" style="flex:1;width:auto;text-align:center;border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:10px 4px">${k}</button>`).join('')}</div><small style="color:var(--mut);display:block;margin-bottom:8px">Se a schermo bloccato la musica si ferma, premi Piatto e riavvia l'app.</small><button id="ex">Chiudi</button>`);
  e.querySelectorAll('[data-e]').forEach(r=>r.oninput=()=>{const i=+r.dataset.e;eqV[i]=+r.value;$('#ev'+i).textContent=r.value;eqApply()});
@@ -5781,7 +5910,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=69').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=70').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
