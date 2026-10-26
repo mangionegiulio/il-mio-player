@@ -857,6 +857,52 @@ body.full-active #btn-locate-float {
 #full.closing {
   animation: fullSlideDown 0.24s cubic-bezier(0.4, 0, 1, 1) both;
 }
+
+/* Full Player Zen / Ambient Focus Mode */
+#full .full-top, #full .sheet-drag-handle {
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+#full.zen-active .full-top, #full.zen-active .sheet-drag-handle {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(-20px) !important;
+}
+
+#full .meta-wrap, #full .ctl.main-ctl, #full .player-sub-bar {
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+#full.zen-active .meta-wrap, #full.zen-active .ctl.main-ctl, #full.zen-active .player-sub-bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translate3d(0, 100px, 0) !important;
+}
+
+#full .seek-wrap {
+  transition: all 0.38s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+#full.zen-active .seek-wrap {
+  position: absolute !important;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 24px !important;
+  right: 24px !important;
+  width: calc(100% - 48px) !important;
+  margin: 0 !important;
+  z-index: 20 !important;
+}
+
+#full .cov-wrap {
+  transition: all 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#full.zen-active .cov-wrap {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+  width: min(84vw, 50vh, 380px) !important;
+  max-height: min(84vw, 50vh, 380px) !important;
+  z-index: 10 !important;
+}
 @keyframes fullSlideUp {
   from {
     opacity: 0;
@@ -1744,64 +1790,64 @@ header.nav-hidden {
   overflow: hidden !important;
   pointer-events: none !important;
   z-index: 2 !important;
-  opacity: 0.35 !important;
+  opacity: 0.38 !important;
 }
 :root[data-theme=light] .lava-lamp {
-  opacity: 0.25 !important;
+  opacity: 0.28 !important;
 }
 .lava-blob {
   position: absolute;
   pointer-events: none;
-  filter: brightness(var(--lava-beat-bright, 1)) drop-shadow(0 0 var(--lava-beat-glow, 10px) rgba(0, 240, 255, 0.40));
+  filter: brightness(var(--lava-beat-bright, 1)) drop-shadow(0 0 var(--lava-beat-glow, 12px) var(--lava-c1, rgba(0, 240, 255, 0.45)));
   transition: filter 0.15s ease-out;
 }
 .lava-blob.blob-1 {
-  width: 220px;
-  height: 160px;
-  border-radius: 68% 32% 76% 24% / 28% 72% 28% 72%;
-  background: radial-gradient(ellipse at 35% 45%, rgba(0, 240, 255, 0.90) 0%, rgba(14, 165, 233, 0.65) 42%, rgba(2, 132, 199, 0.25) 68%, transparent 80%);
-  top: 6%;
-  left: -4%;
+  width: 240px;
+  height: 180px;
+  border-radius: 64% 36% 70% 30% / 32% 68% 32% 68%;
+  background: radial-gradient(ellipse at 35% 45%, var(--lava-c1, rgba(0, 240, 255, 0.90)) 0%, var(--lava-c2, rgba(14, 165, 233, 0.65)) 44%, transparent 78%);
+  top: 5%;
+  left: -5%;
   animation: lavaMorph1 26s ease-in-out infinite alternate;
 }
 :root[data-theme=light] .lava-blob.blob-1 {
-  background: radial-gradient(ellipse at 35% 45%, rgba(14, 165, 233, 0.70) 0%, rgba(56, 189, 248, 0.40) 45%, transparent 75%);
+  background: radial-gradient(ellipse at 35% 45%, var(--lava-c1, rgba(14, 165, 233, 0.70)) 0%, var(--lava-c2, rgba(56, 189, 248, 0.40)) 45%, transparent 75%);
 }
 .lava-blob.blob-2 {
-  width: 170px;
-  height: 260px;
-  border-radius: 32% 68% 42% 58% / 65% 35% 72% 28%;
-  background: radial-gradient(ellipse at 45% 60%, rgba(14, 165, 233, 0.88) 0%, rgba(37, 99, 235, 0.60) 45%, rgba(29, 78, 216, 0.20) 70%, transparent 80%);
-  bottom: 8%;
-  right: -4%;
+  width: 190px;
+  height: 280px;
+  border-radius: 34% 66% 44% 56% / 64% 36% 70% 30%;
+  background: radial-gradient(ellipse at 45% 60%, var(--lava-c2, rgba(14, 165, 233, 0.88)) 0%, var(--lava-c3, rgba(37, 99, 235, 0.60)) 48%, transparent 78%);
+  bottom: 6%;
+  right: -5%;
   animation: lavaMorph2 32s ease-in-out infinite alternate;
 }
 :root[data-theme=light] .lava-blob.blob-2 {
-  background: radial-gradient(ellipse at 45% 60%, rgba(2, 132, 199, 0.65) 0%, rgba(3, 105, 161, 0.30) 45%, transparent 75%);
+  background: radial-gradient(ellipse at 45% 60%, var(--lava-c2, rgba(2, 132, 199, 0.65)) 0%, var(--lava-c3, rgba(3, 105, 161, 0.30)) 45%, transparent 75%);
 }
 .lava-blob.blob-3 {
-  width: 210px;
-  height: 150px;
-  border-radius: 78% 22% 65% 35% / 38% 76% 24% 62%;
-  background: radial-gradient(ellipse at 55% 40%, rgba(0, 210, 255, 0.85) 0%, rgba(6, 182, 212, 0.55) 42%, rgba(14, 165, 233, 0.18) 68%, transparent 80%);
-  top: 48%;
-  left: 8%;
+  width: 220px;
+  height: 160px;
+  border-radius: 76% 24% 66% 34% / 36% 74% 26% 64%;
+  background: radial-gradient(ellipse at 55% 40%, var(--lava-c3, rgba(0, 210, 255, 0.85)) 0%, var(--lava-c4, rgba(6, 182, 212, 0.55)) 45%, transparent 78%);
+  top: 46%;
+  left: 6%;
   animation: lavaMorph3 24s ease-in-out infinite alternate;
 }
 :root[data-theme=light] .lava-blob.blob-3 {
-  background: radial-gradient(ellipse at 55% 40%, rgba(56, 189, 248, 0.60) 0%, rgba(14, 165, 233, 0.25) 50%, transparent 75%);
+  background: radial-gradient(ellipse at 55% 40%, var(--lava-c3, rgba(56, 189, 248, 0.60)) 0%, var(--lava-c4, rgba(14, 165, 233, 0.25)) 50%, transparent 75%);
 }
 .lava-blob.blob-4 {
-  width: 240px;
-  height: 180px;
-  border-radius: 28% 72% 38% 62% / 70% 28% 72% 30%;
-  background: radial-gradient(ellipse at 40% 50%, rgba(99, 102, 241, 0.82) 0%, rgba(14, 165, 233, 0.50) 45%, rgba(2, 132, 199, 0.18) 70%, transparent 82%);
-  top: 22%;
-  right: 4%;
+  width: 250px;
+  height: 190px;
+  border-radius: 30% 70% 36% 64% / 68% 30% 70% 32%;
+  background: radial-gradient(ellipse at 40% 50%, var(--lava-c4, rgba(99, 102, 241, 0.82)) 0%, var(--lava-c1, rgba(14, 165, 233, 0.50)) 46%, transparent 80%);
+  top: 20%;
+  right: 2%;
   animation: lavaMorph4 28s ease-in-out infinite alternate;
 }
 :root[data-theme=light] .lava-blob.blob-4 {
-  background: radial-gradient(ellipse at 40% 50%, rgba(14, 165, 233, 0.55) 0%, rgba(56, 189, 248, 0.25) 48%, transparent 75%);
+  background: radial-gradient(ellipse at 40% 50%, var(--lava-c4, rgba(14, 165, 233, 0.55)) 0%, var(--lava-c1, rgba(56, 189, 248, 0.25)) 48%, transparent 75%);
 }
 @keyframes lavaMorph1 {
   0% {
@@ -2967,7 +3013,7 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 </style></head><body>
 <header>
   <div class="header-row">
-    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v67</span></h1>
+    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v68</span></h1>
     <button class="theme-btn" id="th" title="Tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
   <div class="tabs" data-active="lib">
@@ -4664,9 +4710,14 @@ function setupMiniSwipeUp(){
  const miniEl=$('#mini');
  if(!miniEl||miniEl._swipeSetup)return;
  miniEl._swipeSetup=true;
+ let miniStartY=0;
+ let miniOriginY=0;
+ let isMiniTracking=false;
 
  miniEl.addEventListener('touchstart',e=>{
   if(e.target.closest('#mp')||e.target.closest('#mn'))return;
+  const rect=miniEl.getBoundingClientRect();
+  miniOriginY=rect.top;
   miniStartY=e.touches[0].clientY;
   isMiniTracking=false;
  },{passive:true});
@@ -4674,7 +4725,7 @@ function setupMiniSwipeUp(){
  miniEl.addEventListener('touchmove',e=>{
   const curY=e.touches[0].clientY;
   const dy=miniStartY-curY; // Pixel verso l'alto
-  if(dy>8){
+  if(dy>4){
    if(e.cancelable)e.preventDefault();
    const f=$('#full');
    if(!f)return;
@@ -4682,12 +4733,13 @@ function setupMiniSwipeUp(){
     isMiniTracking=true;
     f.style.display='flex';
     document.body.classList.add('full-active');
-    drawFull();
+    drawFull(true);
    }
    f.style.transition='none';
-   const h=window.innerHeight;
-   const rem=Math.max(0, h-dy);
-   f.style.transform=`translate3d(0, ${rem}px, 0)`;
+   const currentSheetTop=Math.max(0, miniOriginY-dy);
+   f.style.transform=`translate3d(0, ${currentSheetTop}px, 0)`;
+   f.style.borderRadius='28px 28px 0 0';
+   f.style.opacity='1';
   }
  },{passive:false});
 
@@ -4698,20 +4750,94 @@ function setupMiniSwipeUp(){
   const dy=miniStartY-endY;
   const f=$('#full');
   if(!f)return;
-  if(dy>60){
-   f.style.transition='transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1)';
+  if(dy>55){
+   f.style.transition='transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), border-radius 0.28s ease';
    f.style.transform='translate3d(0, 0, 0)';
+   f.style.borderRadius='0px';
+   updateLavaRhythm();
   }else{
-   f.style.transition='transform 0.20s ease-out';
-   f.style.transform='translate3d(0, 100%, 0)';
+   f.style.transition='transform 0.24s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.2s ease, border-radius 0.24s ease';
+   f.style.transform=`translate3d(0, ${miniOriginY}px, 0)`;
+   f.style.borderRadius='28px 28px 0 0';
+   f.style.opacity='0';
    setTimeout(()=>{
     f.style.display='none';
     f.style.transform='';
     f.style.transition='';
+    f.style.borderRadius='';
+    f.style.opacity='';
     document.body.classList.remove('full-active');
-   },200);
+    updateLavaRhythm();
+   },240);
   }
  },{passive:true});
+}
+
+const coverColorCache=new Map();
+function applyLavaCoverColors(coverUrl){
+ const lamp=document.querySelector('#full .lava-lamp')||$('#full');
+ if(!coverUrl){
+  if(lamp){
+   lamp.style.setProperty('--lava-c1','rgba(0, 240, 255, 0.85)');
+   lamp.style.setProperty('--lava-c2','rgba(14, 165, 233, 0.70)');
+   lamp.style.setProperty('--lava-c3','rgba(99, 102, 241, 0.65)');
+   lamp.style.setProperty('--lava-c4','rgba(56, 189, 248, 0.75)');
+  }
+  return;
+ }
+ if(coverColorCache.has(coverUrl)){
+  setLavaVars(coverColorCache.get(coverUrl));
+  return;
+ }
+ const img=new Image();
+ if(!coverUrl.startsWith('data:')&&!coverUrl.startsWith('blob:')){
+  img.crossOrigin='anonymous';
+ }
+ img.onload=()=>{
+  try{
+   const canvas=document.createElement('canvas');
+   canvas.width=16;canvas.height=16;
+   const ctx=canvas.getContext('2d');
+   if(!ctx)return;
+   ctx.drawImage(img,0,0,16,16);
+   const d=ctx.getImageData(0,0,16,16).data;
+   const p1=[d[(3*16+3)*4],d[(3*16+3)*4+1],d[(3*16+3)*4+2]];
+   const p2=[d[(3*16+12)*4],d[(3*16+12)*4+1],d[(3*16+12)*4+2]];
+   const p3=[d[(8*16+8)*4],d[(8*16+8)*4+1],d[(8*16+8)*4+2]];
+   const p4=[d[(12*16+4)*4],d[(12*16+4)*4+1],d[(12*16+4)*4+2]];
+   const colors={
+    c1:`rgba(${p1.join(',')}, 0.88)`,
+    c2:`rgba(${p2.join(',')}, 0.75)`,
+    c3:`rgba(${p3.join(',')}, 0.82)`,
+    c4:`rgba(${p4.join(',')}, 0.70)`
+   };
+   coverColorCache.set(coverUrl,colors);
+   setLavaVars(colors);
+  }catch(e){}
+ };
+ img.src=coverUrl;
+
+ function setLavaVars(c){
+  const target=document.querySelector('#full .lava-lamp')||$('#full');
+  if(target){
+   target.style.setProperty('--lava-c1',c.c1);
+   target.style.setProperty('--lava-c2',c.c2);
+   target.style.setProperty('--lava-c3',c.c3);
+   target.style.setProperty('--lava-c4',c.c4);
+  }
+ }
+}
+
+let fullZenMode=false;
+function toggleZenMode(forceState){
+ const f=$('#full');
+ if(!f)return;
+ if(typeof forceState==='boolean'){
+  fullZenMode=forceState;
+ }else{
+  fullZenMode=!fullZenMode;
+ }
+ f.classList.toggle('zen-active',fullZenMode);
 }
 
 let rhythmRaf=null;
@@ -4743,7 +4869,6 @@ function updateLavaRhythm(){
  const f=$('#full');
  if(f&&f.style.display==='flex'&&!au.paused&&au.duration>0){
   const b=getBassEnergy();
-  // Ritmo MOLTO PACATO: variazione di luminosita sottile (0.95 - 1.13) e glow morbido solo sulle forme di lava
   const intensity=(0.95+b*0.16).toFixed(2);
   const glow=(8+b*6).toFixed(0);
   const lamp=f.querySelector('.lava-lamp');
@@ -4764,85 +4889,49 @@ function updateLavaRhythm(){
 
 function openFullPlayer(){
  const f=$('#full');if(!f)return;
- drawFull();
  f.style.display='flex';
  document.body.classList.add('full-active');
+ drawFull(true);
 
  const miniEl=$('#mini');
  const rect=miniEl?miniEl.getBoundingClientRect():null;
- const vw=window.innerWidth;
- const vh=window.innerHeight;
+ const startY=(rect&&rect.top>0)?rect.top:(window.innerHeight-80);
 
- if(rect&&rect.width>0&&rect.height>0){
-  const sx=rect.width/vw;
-  const sy=rect.height/vh;
-  const dx=rect.left;
-  const dy=rect.top;
+ f.style.transformOrigin='center top';
+ f.style.transition='none';
+ f.style.transform=`translate3d(0, ${startY}px, 0)`;
+ f.style.borderRadius='28px 28px 0 0';
+ f.style.opacity='1';
+ void f.offsetHeight;
 
-  f.style.transformOrigin='0 0';
-  f.style.transition='none';
-  f.style.transform=`translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
-  f.style.borderRadius='20px';
-  f.style.opacity='0.65';
-  void f.offsetHeight;
-
-  f.style.transition='transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.26s ease, border-radius 0.32s ease';
-  f.style.transform='translate3d(0, 0, 0) scale(1, 1)';
-  f.style.borderRadius='0px';
-  f.style.opacity='1';
- }else{
-  f.style.transformOrigin='center bottom';
-  f.style.transition='none';
-  f.style.transform='translate3d(0, 100%, 0)';
-  f.style.borderRadius='0px';
-  f.style.opacity='1';
-  void f.offsetHeight;
-  f.style.transition='transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1)';
-  f.style.transform='translate3d(0, 0, 0)';
- }
+ f.style.transition='transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1), border-radius 0.32s ease';
+ f.style.transform='translate3d(0, 0, 0)';
+ f.style.borderRadius='0px';
  updateLavaRhythm();
 }
 
 function closeFullPlayer(){
  const f=$('#full');if(!f||f.style.display!=='flex')return;
- const vw=window.innerWidth;
- const vh=window.innerHeight;
+ toggleZenMode(false);
  const miniEl=$('#mini');
  const rect=miniEl?miniEl.getBoundingClientRect():null;
+ const endY=(rect&&rect.top>0)?rect.top:window.innerHeight;
 
- if(rect&&rect.width>0&&rect.height>0){
-  const sx=rect.width/vw;
-  const sy=rect.height/vh;
-  const dx=rect.left;
-  const dy=rect.top;
+ f.style.transition='transform 0.28s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.22s ease, border-radius 0.28s ease';
+ f.style.transform=`translate3d(0, ${endY}px, 0)`;
+ f.style.borderRadius='28px 28px 0 0';
+ f.style.opacity='0';
 
-  f.style.transformOrigin='0 0';
-  f.style.transition='transform 0.28s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.24s ease, border-radius 0.28s ease';
-  f.style.transform=`translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
-  f.style.borderRadius='20px';
-  f.style.opacity='0';
-
-  setTimeout(()=>{
-   f.style.display='none';
-   f.style.transform='';
-   f.style.transformOrigin='';
-   f.style.transition='';
-   f.style.borderRadius='';
-   f.style.opacity='';
-   document.body.classList.remove('full-active');
-   updateLavaRhythm();
-  },280);
- }else{
-  f.style.transition='transform 0.24s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.2s ease';
-  f.style.transform='translate3d(0, 100%, 0)';
-  setTimeout(()=>{
-   f.style.display='none';
-   f.style.transform='';
-   f.style.transition='';
-   document.body.classList.remove('full-active');
-   updateLavaRhythm();
-  },240);
- }
+ setTimeout(()=>{
+  f.style.display='none';
+  f.style.transform='';
+  f.style.transformOrigin='';
+  f.style.transition='';
+  f.style.borderRadius='';
+  f.style.opacity='';
+  document.body.classList.remove('full-active');
+  updateLavaRhythm();
+ },280);
 }
 
 function onRepeatClick(){
@@ -4852,9 +4941,12 @@ function onRepeatClick(){
  toast(msgs[rep],1600);
 }
 
-function drawFull(){
- const f=$('#full');if(f.style.display!=='flex')return;const s=cur();if(!s)return;
+function drawFull(force=false){
+ const f=$('#full');if(!f)return;
+ if(!force&&f.style.display!=='flex')return;
+ const s=cur();if(!s)return;
  const coverSrc=getCover(s);
+ applyLavaCoverColors(coverSrc);
  const repHtml=rep===0?`<button class="ctl-btn rep-btn" id="fr" title="Ripetizione: Off" style="opacity:0.38">${SVG_REP}</button>`:rep===1?`<button class="ctl-btn on rep-btn rep-all" id="fr" title="Ripeti: Tutti">${SVG_REP}<span class="rep-badge all">ALL</span><span class="rep-dot"></span></button>`:`<button class="ctl-btn on rep-btn rep-one" id="fr" title="Ripeti: Questo">${SVG_REP}<span class="rep-badge one">1</span><span class="rep-dot"></span></button>`;
  const existingCov=f.querySelector('.cov');
  if(existingCov && $('#fc')){
@@ -4947,6 +5039,14 @@ function drawFull(){
  const fLoc=$('#fc-locate');if(fLoc){fLoc.onclick=locateCurrentSong;fLoc.addEventListener('pointerup',locateCurrentSong);}
  const handle=f.querySelector('.sheet-drag-handle');
  if(handle)handle.onclick=closeFullPlayer;
+
+ if(!f._zenBound){
+  f._zenBound=true;
+  f.addEventListener('click',e=>{
+   if(e.target.closest('button, input, select, a, .ctl-btn, .sub-btn, .sheet-close-btn, .seek-wrap, #seek, .more, .row-act-btn'))return;
+   toggleZenMode();
+  });
+ }
 
  $('#fy').onclick=()=>au.paused?au.play():au.pause();
  $('#fn').onclick=()=>smoothNext();
@@ -5640,7 +5740,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=67').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=68').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
