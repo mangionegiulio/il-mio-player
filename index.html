@@ -1281,12 +1281,12 @@ body.full-active #btn-locate-float {
 .bgc-overlay {
   position: absolute !important;
   inset: 0 !important;
-  background: radial-gradient(circle at 50% 36%, transparent 20%, rgba(2, 7, 19, 0.58) 100%) !important;
+  background: radial-gradient(circle at 50% 36%, rgba(2, 7, 19, 0.15) 0%, rgba(2, 7, 19, 0.70) 100%) !important;
   z-index: 3 !important;
   pointer-events: none !important;
 }
 :root[data-theme=light] .bgc-overlay {
-  background: radial-gradient(circle at 50% 36%, transparent 25%, rgba(248, 250, 252, 0.58) 100%) !important;
+  background: radial-gradient(circle at 50% 36%, rgba(248, 250, 252, 0.15) 0%, rgba(241, 245, 249, 0.70) 100%) !important;
 }
 #full .full-top,
 #full .cov-wrap,
@@ -1748,10 +1748,10 @@ header.nav-hidden {
   overflow: hidden !important;
   pointer-events: none !important;
   z-index: 2 !important;
-  opacity: 0.45 !important;
+  opacity: 0.85 !important;
 }
 :root[data-theme=light] .lava-lamp {
-  opacity: 0.32 !important;
+  opacity: 0.65 !important;
 }
 .lava-blob {
   position: absolute;
@@ -1759,48 +1759,48 @@ header.nav-hidden {
   pointer-events: none;
 }
 .lava-blob.blob-1 {
-  width: 320px;
-  height: 320px;
-  background: radial-gradient(circle, rgba(0, 240, 255, 0.75) 0%, rgba(56, 189, 248, 0.35) 45%, transparent 70%);
-  top: 8%;
-  left: -8%;
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, rgba(0, 240, 255, 0.95) 0%, rgba(14, 165, 233, 0.70) 38%, rgba(2, 132, 199, 0.30) 60%, transparent 75%);
+  top: 6%;
+  left: -10%;
   animation: lavaDrift1 13s ease-in-out infinite alternate;
 }
 :root[data-theme=light] .lava-blob.blob-1 {
-  background: radial-gradient(circle, rgba(14, 165, 233, 0.50) 0%, rgba(56, 189, 248, 0.25) 50%, transparent 70%);
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.75) 0%, rgba(56, 189, 248, 0.45) 45%, transparent 75%);
 }
 .lava-blob.blob-2 {
-  width: 380px;
-  height: 380px;
-  background: radial-gradient(circle, rgba(14, 165, 233, 0.70) 0%, rgba(2, 132, 199, 0.30) 50%, transparent 70%);
-  bottom: 6%;
-  right: -10%;
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.92) 0%, rgba(37, 99, 235, 0.65) 42%, rgba(29, 78, 216, 0.25) 65%, transparent 75%);
+  bottom: 4%;
+  right: -12%;
   animation: lavaDrift2 16s ease-in-out infinite alternate;
 }
 :root[data-theme=light] .lava-blob.blob-2 {
-  background: radial-gradient(circle, rgba(2, 132, 199, 0.45) 0%, rgba(3, 105, 161, 0.20) 50%, transparent 70%);
+  background: radial-gradient(circle, rgba(2, 132, 199, 0.70) 0%, rgba(3, 105, 161, 0.35) 45%, transparent 75%);
 }
 .lava-blob.blob-3 {
-  width: 280px;
-  height: 280px;
-  background: radial-gradient(circle, rgba(0, 210, 255, 0.65) 0%, rgba(37, 99, 235, 0.30) 55%, transparent 75%);
-  top: 48%;
-  left: 20%;
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(circle, rgba(0, 210, 255, 0.88) 0%, rgba(6, 182, 212, 0.60) 40%, rgba(14, 165, 233, 0.20) 65%, transparent 75%);
+  top: 45%;
+  left: 18%;
   animation: lavaDrift3 11s ease-in-out infinite alternate;
 }
 :root[data-theme=light] .lava-blob.blob-3 {
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.40) 0%, rgba(14, 165, 233, 0.18) 55%, transparent 75%);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.65) 0%, rgba(14, 165, 233, 0.30) 50%, transparent 75%);
 }
 .lava-blob.blob-4 {
-  width: 300px;
-  height: 300px;
-  background: radial-gradient(circle, rgba(2, 132, 199, 0.65) 0%, rgba(14, 165, 233, 0.25) 50%, transparent 70%);
-  top: 25%;
-  right: -5%;
+  width: 350px;
+  height: 350px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.85) 0%, rgba(14, 165, 233, 0.55) 45%, rgba(2, 132, 199, 0.20) 70%, transparent 80%);
+  top: 22%;
+  right: -8%;
   animation: lavaDrift4 15s ease-in-out infinite alternate;
 }
 :root[data-theme=light] .lava-blob.blob-4 {
-  background: radial-gradient(circle, rgba(14, 165, 233, 0.40) 0%, rgba(56, 189, 248, 0.18) 50%, transparent 70%);
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.60) 0%, rgba(56, 189, 248, 0.28) 48%, transparent 75%);
 }
 @keyframes lavaDrift1 {
   0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
@@ -2876,7 +2876,7 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 </style></head><body>
 <header>
   <div class="header-row">
-    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v62</span></h1>
+    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge">G</span> MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v63</span></h1>
     <button class="theme-btn" id="th" title="Tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
   <div class="tabs" data-active="lib">
@@ -3018,7 +3018,7 @@ async function ensureDb(){
 const makeTx=(store,m,f)=>new Promise(async(res,rej)=>{
   const d=await ensureDb();
   if(!d||!d.objectStoreNames.contains(store))return res();
-  const tm=setTimeout(()=>{rej(new Error('IDB timeout'))},2500);
+  const tm=setTimeout(()=>{rej(new Error('IDB timeout'))},12000);
   try{
     const t=d.transaction(store,m);
     const r=f(t.objectStore(store));
@@ -3026,7 +3026,6 @@ const makeTx=(store,m,f)=>new Promise(async(res,rej)=>{
     t.onerror=t.onabort=err=>{clearTimeout(tm);rej(t.error||err);};
   }catch(e){
     clearTimeout(tm);
-    if(db){try{db.close()}catch(x){}db=null;}
     rej(e);
   }
 });
@@ -3286,7 +3285,7 @@ async function handleFiles(e){
  const target=e.target||e.currentTarget;
  const fs=Array.from(target&&target.files?target.files:(e.dataTransfer?e.dataTransfer.files:[]));
  if(!fs.length)return;
- setTimeout(()=>{try{target.value=''}catch(x){}},600);
+ setTimeout(()=>{try{target.value=''}catch(x){}},300);
  toast(`Preparo ${fs.length} brani...`,0);
  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(x){}
  const normF=x=>String(x||'').replace(/[\xa0\s]+/g,' ').trim().toLowerCase();
@@ -3320,28 +3319,27 @@ async function handleFiles(e){
    add++;
   }
  }
- if(db){
+ const d=await ensureDb();
+ if(d){
   try{
-   const hasAudio=db.objectStoreNames.contains('audio');
-   const tr=db.transaction(hasAudio?['s','audio']:['s'],'readwrite');
+   const hasAudio=d.objectStoreNames.contains('audio');
+   const tr=d.transaction(hasAudio?['s','audio']:['s'],'readwrite');
    const sStore=tr.objectStore('s');
    const aStore=hasAudio?tr.objectStore('audio'):null;
    for(const item of toAdd){
     sStore.put(item.song);
     if(aStore)aStore.put({id:item.song.id,blob:item.file});
-    try{audioUrlCache.set(item.song.id,URL.createObjectURL(item.file))}catch(x){}
    }
    for(const item of toUpdate){
     sStore.put(item.song);
     if(aStore)aStore.put({id:item.song.id,blob:item.file});
-    try{audioUrlCache.set(item.song.id,URL.createObjectURL(item.file))}catch(x){}
    }
    await new Promise((res,rej)=>{tr.oncomplete=res;tr.onerror=rej;tr.onabort=rej});
   }catch(err){console.warn('Errore IndexedDB:',err)}
  }
  let msg=`${add} nuovi brani pronti`+(upd?`, ${upd} aggiornati`:'');
  try{const q2=await navigator.storage.estimate();msg+=` · ${(q2.usage/1048576).toFixed(0)} MB su disco`}catch(x){}
- toast(msg,4500);render();setTimeout(backgroundScanMissingTags,600);
+ toast(msg,3500);render();backgroundScanMissingTags();
 }
 const globalFi=$('#file');if(globalFi)globalFi.onchange=handleFiles;
 
@@ -3382,47 +3380,56 @@ function rows(list, offset=0){
  }).join('');
 }
 
+let isScanningTags=false;
 async function backgroundScanMissingTags(){
- if(!db)return;
- const missing=songs.filter(s=>!s.hasReadTags||(!coverUrls.has(s.id)&&!s.cover));
- if(!missing.length)return;
- for(let i=0;i<missing.length;i+=3){
-  const chunk=missing.slice(i,i+3);
-  await Promise.all(chunk.map(async s=>{
-   try{
-    let b=null;
-    if(s.isHandle&&dirHandle){
-     const fh=await dirHandle.getFileHandle(s.file);
-     b=await fh.getFile();
-    }else{
-     const rec=await txAudio('readonly',st=>st.get(s.id));
-     b=rec?rec.blob:(s.blob||null);
+ if(isScanningTags)return;
+ const d=await ensureDb();
+ if(!d)return;
+ isScanningTags=true;
+ try{
+  let missing=songs.filter(s=>!s.hasReadTags||(!coverUrls.has(s.id)&&!s.cover));
+  while(missing.length>0){
+   const chunk=missing.slice(0,2);
+   await Promise.all(chunk.map(async s=>{
+    try{
+     let b=null;
+     if(s.isHandle&&dirHandle){
+      const fh=await dirHandle.getFileHandle(s.file);
+      b=await fh.getFile();
+     }else{
+      const rec=await txAudio('readonly',st=>st.get(s.id));
+      b=rec?rec.blob:(s.blob||null);
+     }
+     if(!b){s.hasReadTags=true;return}
+     const t=await readTags(b);
+     if(!t){s.hasReadTags=true;return}
+     let changed=false;
+     const I=info({name:s.file||s.title},t);
+     if(I.title&&I.title!==s.file){s.title=I.title;changed=true}
+     if(I.artist&&I.artist!=='Artista sconosciuto'){s.artist=I.artist;changed=true}
+     if(I.album&&I.album!=='Album sconosciuto'){s.album=I.album;changed=true}
+     if(I.genre){s.genre=I.genre;changed=true}
+     if(I.year){s.year=I.year;changed=true}
+     s.hasReadTags=true;
+     if(t.picture&&t.picture.data){
+      try{
+       const cb=new Blob([new Uint8Array(t.picture.data)],{type:t.picture.format||'image/jpeg'});
+       await txCover('readwrite',st=>st.put({id:s.id,blob:cb}));
+       coverUrls.set(s.id,URL.createObjectURL(cb));
+       changed=true;
+      }catch(x){}
+     }
+     if(changed){await tx('readwrite',st=>st.put(s))}
+    }catch(x){
+     s.hasReadTags=true;
     }
-    if(!b)return;
-    const t=await readTags(b);
-    if(!t)return;
-    let changed=false;
-    const I=info({name:s.file||s.title},t);
-    if(I.title&&I.title!==s.file){s.title=I.title;changed=true}
-    if(I.artist&&I.artist!=='Artista sconosciuto'){s.artist=I.artist;changed=true}
-    if(I.album&&I.album!=='Album sconosciuto'){s.album=I.album;changed=true}
-    if(I.genre){s.genre=I.genre;changed=true}
-    if(I.year){s.year=I.year;changed=true}
-    s.hasReadTags=true;
-    if(t.picture&&t.picture.data){
-     try{
-      const cb=new Blob([new Uint8Array(t.picture.data)],{type:t.picture.format||'image/jpeg'});
-      await txCover('readwrite',st=>st.put({id:s.id,blob:cb}));
-      coverUrls.set(s.id,URL.createObjectURL(cb));
-      changed=true;
-     }catch(x){}
-    }
-    if(changed){await tx('readwrite',st=>st.put(s))}
-   }catch(x){}
-  }));
-  if(i%6===0)render();
+   }));
+   render();
+   missing=songs.filter(s=>!s.hasReadTags||(!coverUrls.has(s.id)&&!s.cover));
+  }
+ }finally{
+  isScanningTags=false;
  }
- render();
 }
 
 let view=[];
@@ -3495,8 +3502,15 @@ function render(dir=''){
   h=`<div class="bar"><button id="cq">Svuota coda</button></div>`+(view.length?rows(view):'<div class="empty">La coda è vuota.<br>Usa ⋯ → “Metti in coda”.</div>');
  }
  m.innerHTML=h;
-  document.querySelectorAll('.file-picker-overlay').forEach(inp=>{inp.onchange=handleFiles});
-  const globalFi=$('#file');if(globalFi)globalFi.onchange=handleFiles;
+  document.querySelectorAll('.file-picker-overlay').forEach(inp=>{
+   inp.onchange=handleFiles;
+   inp.onclick=()=>{try{inp.value=''}catch(x){}};
+  });
+  const globalFi=$('#file');
+  if(globalFi){
+   globalFi.onchange=handleFiles;
+   globalFi.onclick=()=>{try{globalFi.value=''}catch(x){}};
+  }
  if(dir){
   m.classList.remove('slide-right', 'slide-left');
   void m.offsetWidth;
