@@ -3148,10 +3148,14 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 }
 .lyrics-line.active {
   color: #ffffff !important;
-  font-weight: 700 !important;
-  font-size: clamp(18px, 3.2vw + 8px, 24px) !important;
-  text-shadow: 0 0 14px var(--cover-glow, rgba(255, 255, 255, 0.4)), 0 2px 20px rgba(0, 0, 0, 0.6) !important;
-  transform: scale(1.03) !important;
+  font-weight: 800 !important;
+  font-size: clamp(18px, 3.2vw + 8px, 25px) !important;
+  text-shadow: 
+    0 0 6px #ffffff,
+    0 0 16px var(--cover-glow, rgba(0, 240, 255, 0.95)),
+    0 0 32px var(--cover-glow, rgba(0, 240, 255, 0.75)),
+    0 0 54px var(--cover-glow-outer, rgba(0, 240, 255, 0.5)) !important;
+  transform: scale(1.04) !important;
   opacity: 1 !important;
   filter: none !important;
 }
@@ -3253,12 +3257,23 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   align-items: center !important;
   justify-content: center !important;
   gap: 3px !important;
-  margin: 6px auto !important;
+  margin-top: auto !important;
+  margin-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
   width: 100% !important;
   max-width: min(92vw, 480px) !important;
   padding: 0 16px !important;
   box-sizing: border-box !important;
   overflow: hidden !important;
+  z-index: 20 !important;
+}
+
+#full.zen-active .lyrics-container {
+  margin: auto auto !important;
+  height: min(80vw, 54vh, 460px) !important;
+  max-height: min(80vw, 54vh, 460px) !important;
+  width: min(94vw, 580px) !important;
 }
 
 #full.zen-active .full-title {
@@ -4871,10 +4886,50 @@ function parseLrc(lrcText){
   });
 }
 
-async function fetchLyricsForSong(song){
+function fetchWithTimeout(url, ms = 4500) {
+  const ctrl = new AbortController();
+  const tm = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': 'il-mio-player/1.0' } })
+    .then(r => { clearTimeout(tm); return r; })
+    .catch(() => null);
+}
+
+function getSongSearchMeta(song) {
+  let art = (song.artist || '').trim();
+  let tit = (song.title || '').trim();
+
+  // If artist is unknown or missing, deduce from filename "Artist - Title.mp3"
+  if (!art || art === 'Artista sconosciuto') {
+    const cleanBase = (song.file || '').replace(/\.[^.]+$/, '');
+    const dashIdx = cleanBase.indexOf(' - ');
+    if (dashIdx > 0) {
+      art = cleanBase.substring(0, dashIdx).trim();
+      tit = cleanBase.substring(dashIdx + 3).trim();
+    }
+  }
+
+  // Strip leading track numbers like "01. " or "01 - "
+  art = art.replace(/^\d+[\.\s-]+/, '').trim();
+  tit = tit.replace(/^\d+[\.\s-]+/, '').trim();
+
+  // Clean artist annotations
+  const cleanArt = art.replace(/\s*-\s*Topic$/i, '').replace(/,.*$/, '').trim();
+
+  // Clean title annotations
+  const cleanTit = tit
+    .replace(/\s*[\(\[](?:official|video|audio|lyric|remastered|hd|4k|hq|visualizer|clip).*?[\)\]]/gi, '')
+    .replace(/\s*[\(\[]feat\.?.*?[\)\]]/gi, '')
+    .replace(/\s*[\(\[]ft\.?.*?[\)\]]/gi, '')
+    .trim();
+
+  return { cleanArt, cleanTit, rawArt: art, rawTit: tit };
+}
+
+async function fetchLyricsForSong(song, attempt = 1, maxAttempts = 3, onStatusUpdate = null){
   if(!song) return null;
   if(song.lyrics && song.lyrics.trim()) return song.lyrics;
-  
+
+  // 1. Try local .lrc file in folder
   if(song.isHandle && dirHandle){
     try{
       const lrcName = song.file.replace(/\.[^.]+$/, '.lrc');
@@ -4890,26 +4945,78 @@ async function fetchLyricsForSong(song){
       }
     }catch(e){}
   }
-  
-  try{
-    const cleanArt = (song.artist || '').replace(/\s*-\s*Topic$/i, '').replace(/,.*$/, '').trim();
-    const cleanTit = (song.title || '').replace(/\s*[\(\[].*?[\)\]]/g, '').trim();
-    if(cleanTit && cleanArt && cleanArt !== 'Artista sconosciuto'){
-      const url = `https://lrclib.net/api/get?artist_name=${encodeURIComponent(cleanArt)}&track_name=${encodeURIComponent(cleanTit)}`;
-      const res = await fetch(url);
-      if(res.ok){
-        const data = await res.json();
-        const lyr = data.syncedLyrics || data.plainLyrics || '';
-        if(lyr){
-          song.lyrics = lyr;
-          tx('readwrite', st => st.put(song)).catch(()=>{});
-          return lyr;
+
+  // 2. Query LRCLIB with multiple fallback strategies
+  async function queryOnline(s){
+    const { cleanArt, cleanTit } = getSongSearchMeta(s);
+    if(!cleanTit) return null;
+
+    // Strategy A: Exact match /api/get
+    if(cleanArt && cleanArt !== 'Artista sconosciuto'){
+      try{
+        const url = `https://lrclib.net/api/get?artist_name=${encodeURIComponent(cleanArt)}&track_name=${encodeURIComponent(cleanTit)}`;
+        const res = await fetchWithTimeout(url, 4200);
+        if(res && res.ok){
+          const d = await res.json();
+          const lyr = d.syncedLyrics || d.plainLyrics || '';
+          if(lyr && lyr.trim()) return lyr;
+        }
+      }catch(e){}
+
+      // Strategy B: Structured search /api/search
+      try{
+        const url = `https://lrclib.net/api/search?track_name=${encodeURIComponent(cleanTit)}&artist_name=${encodeURIComponent(cleanArt)}`;
+        const res = await fetchWithTimeout(url, 4200);
+        if(res && res.ok){
+          const items = await res.json();
+          if(Array.isArray(items) && items.length > 0){
+            const best = items.find(x => x.syncedLyrics) || items[0];
+            const lyr = best.syncedLyrics || best.plainLyrics || '';
+            if(lyr && lyr.trim()) return lyr;
+          }
+        }
+      }catch(e){}
+    }
+
+    // Strategy C: Broad free-text query search
+    try{
+      const q = `${cleanArt && cleanArt !== 'Artista sconosciuto' ? cleanArt : ''} ${cleanTit}`.trim();
+      if(q){
+        const url = `https://lrclib.net/api/search?q=${encodeURIComponent(q)}`;
+        const res = await fetchWithTimeout(url, 4500);
+        if(res && res.ok){
+          const items = await res.json();
+          if(Array.isArray(items) && items.length > 0){
+            const best = items.find(x => x.syncedLyrics) || items[0];
+            const lyr = best.syncedLyrics || best.plainLyrics || '';
+            if(lyr && lyr.trim()) return lyr;
+          }
         }
       }
-    }
-  }catch(e){
-    console.warn('LRCLIB fetch error:', e);
+    }catch(e){}
+
+    return null;
   }
+
+  // 3. Multi-attempt loop with progressive delay and tag refresh
+  for(let i = 1; i <= maxAttempts; i++){
+    if(onStatusUpdate && i > 1){
+      onStatusUpdate(`Ricerca testo online (tentativo ${i} di ${maxAttempts})...`);
+    }
+    const lyr = await queryOnline(song);
+    if(lyr){
+      song.lyrics = lyr;
+      tx('readwrite', st => st.put(song)).catch(()=>{});
+      return lyr;
+    }
+    if(i < maxAttempts){
+      const waitMs = i === 1 ? 1400 : 2200;
+      await new Promise(r => setTimeout(r, waitMs));
+      const refreshed = byId(song.id);
+      if(refreshed) song = refreshed;
+    }
+  }
+
   return null;
 }
 
@@ -5286,8 +5393,10 @@ function applyLavaCoverColors(coverUrl){
   if(f){
    f.style.setProperty('--cover-c1','rgba(0, 240, 255, 0.85)');
    f.style.setProperty('--cover-c2','rgba(14, 165, 233, 0.70)');
-   f.style.setProperty('--cover-glow','rgba(0, 210, 255, 0.4)');
-   f.style.setProperty('--cover-avg','#38bdf8');
+   f.style.setProperty('--cover-glow','rgba(0, 240, 255, 0.95)');
+   f.style.setProperty('--cover-glow-outer','rgba(0, 240, 255, 0.65)');
+   f.style.setProperty('--cover-glow-ambient','rgba(0, 240, 255, 0.35)');
+   f.style.setProperty('--cover-avg','#00f0ff');
   }
   return;
  }
@@ -5311,24 +5420,46 @@ function applyLavaCoverColors(coverUrl){
    const p2=[d[(3*16+12)*4],d[(3*16+12)*4+1],d[(3*16+12)*4+2]];
    const p3=[d[(8*16+8)*4],d[(8*16+8)*4+1],d[(8*16+8)*4+2]];
    const p4=[d[(12*16+4)*4],d[(12*16+4)*4+1],d[(12*16+4)*4+2]];
+   
    const avgR = Math.round((p1[0] + p2[0] + p3[0] + p4[0]) / 4);
    const avgG = Math.round((p1[1] + p2[1] + p3[1] + p4[1]) / 4);
    const avgB = Math.round((p1[2] + p2[2] + p3[2] + p4[2]) / 4);
-   const maxVal = Math.max(avgR, avgG, avgB, 1);
-   let glowR = avgR, glowG = avgG, glowB = avgB;
-   if(maxVal < 90){
-     const boost = 90 / maxVal;
-     glowR = Math.min(255, Math.round(glowR * boost));
-     glowG = Math.min(255, Math.round(glowG * boost));
-     glowB = Math.min(255, Math.round(glowB * boost));
+
+   // Find the most vibrant sample from cover
+   const samples = [p1, p2, p3, p4];
+   let bestSample = p1;
+   let maxSat = -1;
+   for(const p of samples){
+     const sat = Math.max(p[0], p[1], p[2]) - Math.min(p[0], p[1], p[2]);
+     if(sat > maxSat){
+       maxSat = sat;
+       bestSample = p;
+     }
    }
+
+   // Blend average and most vibrant sample to get authentic signature cover tone
+   let neonR = Math.round((avgR * 0.35) + (bestSample[0] * 0.65));
+   let neonG = Math.round((avgG * 0.35) + (bestSample[1] * 0.65));
+   let neonB = Math.round((avgB * 0.35) + (bestSample[2] * 0.65));
+
+   // Ensure radiant neon brightness against dark player background
+   const maxVal = Math.max(neonR, neonG, neonB, 1);
+   if(maxVal < 165){
+     const boost = 165 / maxVal;
+     neonR = Math.min(255, Math.round(neonR * boost));
+     neonG = Math.min(255, Math.round(neonG * boost));
+     neonB = Math.min(255, Math.round(neonB * boost));
+   }
+
    const colors={
     c1:`rgba(${p1.join(',')}, 0.88)`,
     c2:`rgba(${p2.join(',')}, 0.75)`,
     c3:`rgba(${p3.join(',')}, 0.82)`,
     c4:`rgba(${p4.join(',')}, 0.70)`,
-    glow:`rgba(${glowR}, ${glowG}, ${glowB}, 0.45)`,
-    avg:`rgb(${glowR}, ${glowG}, ${glowB})`
+    glow:`rgba(${neonR}, ${neonG}, ${neonB}, 0.95)`,
+    glowOuter:`rgba(${neonR}, ${neonG}, ${neonB}, 0.65)`,
+    glowAmbient:`rgba(${neonR}, ${neonG}, ${neonB}, 0.35)`,
+    avg:`rgb(${neonR}, ${neonG}, ${neonB})`
    };
    coverColorCache.set(coverUrl,colors);
    setLavaVars(colors);
@@ -5348,8 +5479,10 @@ function applyLavaCoverColors(coverUrl){
   if(f){
    f.style.setProperty('--cover-c1',c.c1);
    f.style.setProperty('--cover-c2',c.c2);
-   f.style.setProperty('--cover-glow',c.glow||'rgba(0, 210, 255, 0.4)');
-   f.style.setProperty('--cover-avg',c.avg||'#38bdf8');
+   f.style.setProperty('--cover-glow',c.glow||'rgba(0, 240, 255, 0.95)');
+   f.style.setProperty('--cover-glow-outer',c.glowOuter||'rgba(0, 240, 255, 0.65)');
+   f.style.setProperty('--cover-glow-ambient',c.glowAmbient||'rgba(0, 240, 255, 0.35)');
+   f.style.setProperty('--cover-avg',c.avg||'#00f0ff');
   }
  }
 }
@@ -5527,9 +5660,14 @@ function drawFull(force=false){
           lyrWrap.innerHTML = renderLyricsHtml(s);
           lyrWrap.scrollTop = 0;
         } else {
-          lyrWrap.innerHTML = `<div class="lyrics-status"><span class="spin-anim" style="display:inline-block">${SVG_SHUF}</span><span>Ricerca testo online...</span></div>`;
+          lyrWrap.innerHTML = `<div class="lyrics-status"><span class="spin-anim" style="display:inline-block">${SVG_SHUF}</span><span id="lyr-status-txt">Ricerca testo online...</span></div>`;
           const currentId = s.id;
-          fetchLyricsForSong(s).then(l => {
+          fetchLyricsForSong(s, 1, 3, msg => {
+            if(showLyrics && lyrWrap && lyrWrap.dataset.trackId === currentId){
+              const txt = document.getElementById('lyr-status-txt');
+              if(txt) txt.textContent = msg;
+            }
+          }).then(l => {
             if(showLyrics && lyrWrap && lyrWrap.dataset.trackId === currentId){
               lyrWrap.innerHTML = renderLyricsHtml(s);
               lyrWrap.scrollTop = 0;
@@ -5595,7 +5733,7 @@ function drawFull(force=false){
   </div>
  </div>
  <div class="lyrics-container" id="full-lyrics-container" style="${showLyrics ? 'display:block;' : 'display:none;'}">
-   ${showLyrics ? (s.lyrics && s.lyrics.trim() ? renderLyricsHtml(s) : `<div class="lyrics-status"><span class="spin-anim" style="display:inline-block">${SVG_SHUF}</span><span>Ricerca testo online...</span></div>`) : ''}
+   ${showLyrics ? (s.lyrics && s.lyrics.trim() ? renderLyricsHtml(s) : `<div class="lyrics-status"><span class="spin-anim" style="display:inline-block">${SVG_SHUF}</span><span id="lyr-status-txt">Ricerca testo online...</span></div>`) : ''}
  </div>
  <div class="meta-wrap">
   <h2 class="full-title">${esc(s.title)}</h2>
@@ -5703,9 +5841,14 @@ function drawFull(force=false){
       lyrWrap.innerHTML = renderLyricsHtml(curSong);
       lyrWrap.scrollTop = 0;
      } else {
-      lyrWrap.innerHTML = `<div class="lyrics-status"><span class="spin-anim" style="display:inline-block">${SVG_SHUF}</span><span>Ricerca testo online...</span></div>`;
+      lyrWrap.innerHTML = `<div class="lyrics-status"><span class="spin-anim" style="display:inline-block">${SVG_SHUF}</span><span id="lyr-status-txt">Ricerca testo online...</span></div>`;
       const currentId = curSong.id;
-      const lyr = await fetchLyricsForSong(curSong);
+      const lyr = await fetchLyricsForSong(curSong, 1, 3, msg => {
+        if(showLyrics && lyrWrap && lyrWrap.dataset.trackId === currentId){
+          const txt = document.getElementById('lyr-status-txt');
+          if(txt) txt.textContent = msg;
+        }
+      });
       if(showLyrics && lyrWrap && lyrWrap.dataset.trackId === currentId){
        lyrWrap.innerHTML = renderLyricsHtml(curSong);
        lyrWrap.scrollTop = 0;
@@ -6425,7 +6568,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=74').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=75').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
