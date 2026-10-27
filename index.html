@@ -3096,23 +3096,20 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 }
 
 /* ========================================================
-   LYRICS VIEW & SYNCHRONIZED KARAOKE
+   FLOATING GLOWING LYRICS (WITH SMOOTH TOP/BOTTOM FADE)
    ======================================================== */
 .lyrics-container {
-  width: min(88vw, 420px);
-  max-height: min(72vw, 42vh, 320px);
-  height: min(72vw, 42vh, 320px);
+  width: min(88vw, 440px);
+  height: min(72vw, 38vh, 320px);
+  max-height: min(72vw, 38vh, 320px);
   margin: 6px auto;
   position: relative;
   overflow-y: auto;
   overflow-x: hidden;
-  border-radius: 28px;
-  background: rgba(8, 18, 42, 0.75);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid var(--bd-glow);
-  box-shadow: var(--specular), 0 16px 40px rgba(0, 0, 0, 0.6);
-  padding: 24px 16px;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 36px 12px;
   text-align: center;
   scroll-behavior: smooth;
   z-index: 10;
@@ -3120,207 +3117,79 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   touch-action: pan-y !important;
   user-select: text;
   -webkit-user-select: text;
+  scrollbar-width: none;
+  /* Effetto Fade a salire e scendere (sfumatura bordi trasparente) */
+  mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%);
 }
 .lyrics-container::-webkit-scrollbar {
-  width: 4px;
-}
-.lyrics-container::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 999px;
+  display: none !important;
 }
 .lyrics-line {
   padding: 10px 14px;
-  margin: 4px 0;
-  font-size: 17px;
-  line-height: 1.45;
-  color: var(--mut);
-  border-radius: 14px;
+  margin: 6px 0;
+  font-size: 18px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.45);
   cursor: pointer;
-  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   font-weight: 500;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
 }
 .lyrics-line:hover {
-  color: var(--fg);
-  background: rgba(255, 255, 255, 0.08);
-}
-.lyrics-line.active {
   color: #ffffff;
-  font-weight: 700;
-  font-size: 20px;
-  background: rgba(0, 210, 255, 0.20);
-  border: 1px solid rgba(0, 210, 255, 0.4);
-  box-shadow: 0 0 20px rgba(0, 210, 255, 0.35);
+  text-shadow: 0 0 14px var(--acc);
   transform: scale(1.03);
 }
+.lyrics-line.active {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  font-size: 23px !important;
+  text-shadow: 0 0 14px var(--acc), 0 0 28px var(--acc-bright), 0 0 42px var(--glow) !important;
+  transform: scale(1.06) !important;
+  filter: drop-shadow(0 0 12px rgba(0, 210, 255, 0.85));
+  opacity: 1 !important;
+}
 .lyrics-plain-line {
-  padding: 6px 10px;
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--fg);
-  font-weight: 400;
+  padding: 8px 12px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 500;
+  text-shadow: 0 0 12px rgba(0, 210, 255, 0.35);
 }
 .lyrics-status {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 180px;
+  height: 100%;
+  min-height: 200px;
   color: var(--mut);
   font-size: 15px;
   gap: 12px;
+  text-shadow: 0 0 12px rgba(0, 210, 255, 0.3);
 }
 
-
 /* ========================================================
-   FULL SCREEN PLAYER PC & DARK THEME BUTTON FIX
+   MODALITA' FOCUS (ZEN MODE) SLIDE DOWN VOLUME/SEEK BAR FIX
    ======================================================== */
-#full .main-ctl {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr auto 1fr 1fr !important;
-  align-items: center !important;
-  justify-items: center !important;
-  width: 100% !important;
-  max-width: 420px !important;
-  margin: 14px auto 18px !important;
-  padding: 0 8px !important;
-}
-
-#full .main-ctl .ctl-btn {
-  width: 48px !important;
-  height: 48px !important;
-  border-radius: 50% !important;
-  background: rgba(18, 36, 76, 0.85) !important;
-  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), inset 0 1px 1.5px rgba(255, 255, 255, 0.3) !important;
-  color: #f8fafc !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
-  opacity: 0.95 !important;
-}
-
-#full .main-ctl .ctl-btn svg {
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
-}
-
-@media (hover: hover) and (pointer: fine) {
-  #full .main-ctl .ctl-btn:hover {
-    background: rgba(56, 189, 248, 0.35) !important;
-    border-color: #00f0ff !important;
-    color: #00f0ff !important;
-    box-shadow: 0 0 20px rgba(0, 240, 255, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.5) !important;
-    transform: scale(1.12) !important;
-    opacity: 1 !important;
-  }
-}
-
-#full .main-ctl .ctl-btn.on {
-  color: #00f0ff !important;
-  background: rgba(0, 240, 255, 0.25) !important;
-  border-color: #00f0ff !important;
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.6), inset 0 0 8px rgba(0, 240, 255, 0.4) !important;
-  opacity: 1 !important;
-}
-
-#full .play-btn {
-  width: 76px !important;
-  height: 76px !important;
-  border-radius: 50% !important;
-  background: linear-gradient(135deg, #00f0ff 0%, #00b4d8 50%, #0284c7 100%) !important;
-  border: 2px solid rgba(255, 255, 255, 0.8) !important;
-  box-shadow: 0 8px 32px rgba(0, 210, 255, 0.6), inset 0 2px 3px rgba(255, 255, 255, 0.7) !important;
-  color: #020713 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  opacity: 1 !important;
-  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  #full .play-btn:hover {
-    transform: scale(1.08) !important;
-    box-shadow: 0 12px 40px rgba(0, 210, 255, 0.85), inset 0 2px 4px #ffffff !important;
-  }
-}
-
-#full .player-sub-bar {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important;
-  width: 100% !important;
-  max-width: 440px !important;
-  padding: 8px 12px !important;
-  border-radius: 20px !important;
-  background: rgba(14, 28, 62, 0.88) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-  border: 1.5px solid rgba(56, 189, 248, 0.4) !important;
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;
-}
-
-#full .player-sub-bar .sub-btn {
-  flex: 1 !important;
-  height: 38px !important;
-  border-radius: 12px !important;
-  background: rgba(255, 255, 255, 0.08) !important;
-  border: 1px solid rgba(56, 189, 248, 0.25) !important;
-  color: #f1f5f9 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  transition: all 0.2s ease !important;
-  opacity: 0.92 !important;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  #full .player-sub-bar .sub-btn:hover {
-    background: rgba(56, 189, 248, 0.3) !important;
-    border-color: #38e1ff !important;
-    color: #38e1ff !important;
-    box-shadow: 0 0 16px rgba(56, 189, 248, 0.55) !important;
-    transform: translateY(-2px) scale(1.06) !important;
-    opacity: 1 !important;
-  }
-}
-
-#full .player-sub-bar .sub-btn.on {
-  color: #00f0ff !important;
-  border-color: rgba(0, 240, 255, 0.75) !important;
-  background: rgba(0, 240, 255, 0.25) !important;
-  box-shadow: 0 0 14px rgba(0, 240, 255, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.3) !important;
-  opacity: 1 !important;
-}
-
-#full .player-sub-bar .sub-btn#ff.on {
-  color: #ef4444 !important;
-  border-color: rgba(239, 68, 68, 0.75) !important;
-  background: rgba(239, 68, 68, 0.25) !important;
-  box-shadow: 0 0 14px rgba(239, 68, 68, 0.5) !important;
-}
-
-#full .sheet-close-btn#fc, #full .sheet-close-btn#fc-locate {
-  background: rgba(18, 36, 76, 0.88) !important;
-  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
-  color: #f8fafc !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), inset 0 1px 1.5px rgba(255, 255, 255, 0.35) !important;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  #full .sheet-close-btn#fc:hover, #full .sheet-close-btn#fc-locate:hover {
-    background: rgba(56, 189, 248, 0.3) !important;
-    border-color: #00f0ff !important;
-    color: #00f0ff !important;
-    box-shadow: 0 0 18px rgba(0, 240, 255, 0.6) !important;
-  }
+#full.zen-active .seek-wrap {
+  opacity: 0 !important;
+  max-height: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  transform: translateY(30px) !important;
+  pointer-events: none !important;
 }
 
 /* ========================================================
-   SUBTITLE / ARTIST / ALBUM SCROLLING & OVERLAP FIX
+   TITOLO E SOTTOTITOLO NON-OVERLAPPING VERTICAL STACK FIX
    ======================================================== */
 #full .meta-wrap {
   text-align: center !important;
@@ -3336,7 +3205,7 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   margin: 0 auto 6px auto !important;
   font-size: 22px !important;
   font-weight: 700 !important;
-  color: #f8fafc !important;
+  color: var(--fg) !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
@@ -3349,7 +3218,7 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   margin: 0 auto !important;
   font-size: 15px !important;
   font-weight: 500 !important;
-  color: #94a3b8 !important;
+  color: var(--mut) !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
@@ -3368,21 +3237,69 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   opacity: 0.55 !important;
   margin: 0 6px !important;
   display: inline !important;
-  color: #94a3b8 !important;
 }
 
 #full .full-subtitle .meta-alb {
-  color: #cbd5e1 !important;
+  color: var(--mut) !important;
   display: inline !important;
 }
 
-/* Disabilita marquee translateX che faceva scontrare l'artista con il punto */
+/* Modalita' focus: titolo e artista impilati verticalmente, MAI sovrapposti */
+#full.zen-active .meta-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  margin: 6px auto !important;
+  width: 100% !important;
+  max-width: min(92vw, 480px) !important;
+  padding: 0 16px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+#full.zen-active .full-title {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 90vw !important;
+  text-align: center !important;
+}
+
+#full.zen-active .full-title::after {
+  display: none !important;
+  content: none !important;
+}
+
+#full.zen-active .full-subtitle {
+  font-size: 13.5px !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 90vw !important;
+  opacity: 0.8 !important;
+  text-align: center !important;
+}
+
+#full.zen-active .meta-art {
+  display: inline-block !important;
+}
+
+#full.zen-active .meta-dot,
+#full.zen-active .meta-alb {
+  display: none !important;
+}
+
 #full .meta-art.zen-scrolling,
 #full.zen-active .meta-art.zen-scrolling {
   animation: none !important;
   transform: none !important;
 }
-
 </style></head><body>
 <header>
   <div class="header-row">
@@ -5563,13 +5480,32 @@ function drawFull(force=false){
  if(existingCov && $('#fc')){
   const covWrap = $('#full-cov-wrap');
   const lyrWrap = $('#full-lyrics-container');
+  const flyr = $('#flyr');
+  if(flyr) flyr.classList.toggle('on', showLyrics);
   if(covWrap) covWrap.style.display = showLyrics ? 'none' : 'flex';
   if(lyrWrap){
     lyrWrap.style.display = showLyrics ? 'block' : 'none';
-    if(showLyrics) lyrWrap.innerHTML = renderLyricsHtml(s);
+    if(showLyrics){
+      if(lyrWrap.dataset.trackId !== s.id){
+        lyrWrap.dataset.trackId = s.id;
+        parsedLyrics = [];
+        lastActiveLyricIdx = -1;
+        if(s.lyrics && s.lyrics.trim()){
+          lyrWrap.innerHTML = renderLyricsHtml(s);
+          lyrWrap.scrollTop = 0;
+        } else {
+          lyrWrap.innerHTML = `<div class="lyrics-status"><span class="spin-anim" style="display:inline-block">${SVG_SHUF}</span><span>Ricerca testo online...</span></div>`;
+          const currentId = s.id;
+          fetchLyricsForSong(s).then(l => {
+            if(showLyrics && lyrWrap && lyrWrap.dataset.trackId === currentId){
+              lyrWrap.innerHTML = renderLyricsHtml(s);
+              lyrWrap.scrollTop = 0;
+            }
+          });
+        }
+      }
+    }
   }
-  const flyr = $('#flyr');
-  if(flyr) flyr.classList.toggle('on', showLyrics);
   const bgc=f.querySelector('.bgc');
   if(bgc)bgc.style.backgroundImage=coverSrc?`url('${coverSrc}')`:'';
   const covAmb=f.querySelector('.cov-ambient');
@@ -5626,7 +5562,7 @@ function drawFull(force=false){
   </div>
  </div>
  <div class="lyrics-container" id="full-lyrics-container" style="${showLyrics ? 'display:block;' : 'display:none;'}">
-   ${showLyrics ? renderLyricsHtml(s) : ''}
+   ${showLyrics ? (s.lyrics && s.lyrics.trim() ? renderLyricsHtml(s) : `<div class="lyrics-status"><span class="spin-anim" style="display:inline-block">${SVG_SHUF}</span><span>Ricerca testo online...</span></div>`) : ''}
  </div>
  <div class="meta-wrap">
   <h2 class="full-title">${esc(s.title)}</h2>
@@ -5710,12 +5646,17 @@ function drawFull(force=false){
    if(showLyrics){
     const curSong=cur();
     if(curSong){
-     if(lyrWrap) lyrWrap.innerHTML = renderLyricsHtml(curSong);
-     if(!curSong.lyrics || !curSong.lyrics.trim()){
-      if(lyrWrap) lyrWrap.innerHTML = `<div class="lyrics-status"><span class="spin-anim" style="display:inline-block">${SVG_SHUF}</span><span>Ricerca testo online...</span></div>`;
+     lyrWrap.dataset.trackId = curSong.id;
+     if(curSong.lyrics && curSong.lyrics.trim()){
+      lyrWrap.innerHTML = renderLyricsHtml(curSong);
+      lyrWrap.scrollTop = 0;
+     } else {
+      lyrWrap.innerHTML = `<div class="lyrics-status"><span class="spin-anim" style="display:inline-block">${SVG_SHUF}</span><span>Ricerca testo online...</span></div>`;
+      const currentId = curSong.id;
       const lyr = await fetchLyricsForSong(curSong);
-      if(showLyrics && lyrWrap){
+      if(showLyrics && lyrWrap && lyrWrap.dataset.trackId === currentId){
        lyrWrap.innerHTML = renderLyricsHtml(curSong);
+       lyrWrap.scrollTop = 0;
       }
      }
     }
@@ -6432,7 +6373,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=72').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=73').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
