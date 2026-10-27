@@ -3317,6 +3317,82 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   animation: none !important;
   transform: none !important;
 }
+
+/* Floating Lyrics Toolbar: Sync Offset & Version Chooser */
+.lyrics-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: min(92vw, 460px);
+  margin: 6px auto 8px auto;
+  position: relative;
+  z-index: 15;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+#full.zen-active .lyrics-toolbar {
+  opacity: 0 !important;
+  max-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+.lyr-tool-group {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  padding: 2px 4px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.lyr-tool-btn {
+  background: none;
+  border: none;
+  color: var(--fg);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  cursor: pointer;
+  border-radius: 999px;
+  transition: all 0.15s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lyr-tool-btn:active {
+  transform: scale(0.92);
+  background: rgba(255, 255, 255, 0.2);
+}
+.lyr-offset-badge {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--acc);
+  font-weight: 700;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.lyr-tool-alt {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  padding: 4px 12px;
+  color: var(--fg);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.lyr-tool-alt:active {
+  transform: scale(0.94);
+  background: rgba(255, 255, 255, 0.22);
+}
 </style></head><body>
 <header>
   <div class="header-row">
@@ -4894,11 +4970,77 @@ function fetchWithTimeout(url, ms = 4500) {
     .catch(() => null);
 }
 
+function normStr(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
+
+function scoreLrcItem(item, targetArt, targetTit, targetDur) {
+  if (!item || (!item.syncedLyrics && !item.plainLyrics)) return -1;
+  let score = 0;
+  
+  const itemTit = normStr(item.trackName);
+  const goalTit = normStr(targetTit);
+  
+  if (itemTit === goalTit) {
+    score += 40;
+  } else if (goalTit && (itemTit.includes(goalTit) || goalTit.includes(itemTit))) {
+    score += 26;
+  } else {
+    const goalWords = String(targetTit || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2);
+    const matches = goalWords.filter(w => itemTit.includes(normStr(w)));
+    if (matches.length > 0 && goalWords.length > 0) {
+      score += Math.round((matches.length / goalWords.length) * 22);
+    } else {
+      return -1;
+    }
+  }
+
+  const itemArt = normStr(item.artistName);
+  const goalArt = normStr(targetArt);
+  if (goalArt && goalArt !== 'artistasconosciuto') {
+    if (itemArt === goalArt) {
+      score += 30;
+    } else if (itemArt.includes(goalArt) || goalArt.includes(itemArt)) {
+      score += 20;
+    } else {
+      const artWords = String(targetArt || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2);
+      const artMatches = artWords.filter(w => itemArt.includes(normStr(w)));
+      if (artMatches.length > 0) {
+        score += 15;
+      } else {
+        score -= 25;
+      }
+    }
+  }
+
+  if (targetDur && targetDur > 25 && item.duration) {
+    const diff = Math.abs(item.duration - targetDur);
+    if (diff <= 2.5) {
+      score += 35;
+    } else if (diff <= 5.5) {
+      score += 20;
+    } else if (diff <= 11) {
+      score += 8;
+    } else if (diff <= 22) {
+      score -= 16;
+    } else {
+      score -= 45;
+    }
+  }
+
+  if (item.syncedLyrics) score += 12;
+
+  return score;
+}
+
 function getSongSearchMeta(song) {
   let art = (song.artist || '').trim();
   let tit = (song.title || '').trim();
 
-  // If artist is unknown or missing, deduce from filename "Artist - Title.mp3"
   if (!art || art === 'Artista sconosciuto') {
     const cleanBase = (song.file || '').replace(/\.[^.]+$/, '');
     const dashIdx = cleanBase.indexOf(' - ');
@@ -4908,14 +5050,10 @@ function getSongSearchMeta(song) {
     }
   }
 
-  // Strip leading track numbers like "01. " or "01 - "
   art = art.replace(/^\d+[\.\s-]+/, '').trim();
   tit = tit.replace(/^\d+[\.\s-]+/, '').trim();
 
-  // Clean artist annotations
   const cleanArt = art.replace(/\s*-\s*Topic$/i, '').replace(/,.*$/, '').trim();
-
-  // Clean title annotations
   const cleanTit = tit
     .replace(/\s*[\(\[](?:official|video|audio|lyric|remastered|hd|4k|hq|visualizer|clip).*?[\)\]]/gi, '')
     .replace(/\s*[\(\[]feat\.?.*?[\)\]]/gi, '')
@@ -4946,15 +5084,17 @@ async function fetchLyricsForSong(song, attempt = 1, maxAttempts = 3, onStatusUp
     }catch(e){}
   }
 
-  // 2. Query LRCLIB with multiple fallback strategies
+  // 2. Query LRCLIB with multiple fallback strategies and duration scoring
   async function queryOnline(s){
     const { cleanArt, cleanTit } = getSongSearchMeta(s);
     if(!cleanTit) return null;
+    const songDur = Math.round(s.duration || (au && au.duration) || 0);
 
-    // Strategy A: Exact match /api/get
+    // Strategy A: Exact match /api/get with duration
     if(cleanArt && cleanArt !== 'Artista sconosciuto'){
       try{
-        const url = `https://lrclib.net/api/get?artist_name=${encodeURIComponent(cleanArt)}&track_name=${encodeURIComponent(cleanTit)}`;
+        let url = `https://lrclib.net/api/get?artist_name=${encodeURIComponent(cleanArt)}&track_name=${encodeURIComponent(cleanTit)}`;
+        if(songDur > 30) url += `&duration=${songDur}`;
         const res = await fetchWithTimeout(url, 4200);
         if(res && res.ok){
           const d = await res.json();
@@ -4963,22 +5103,25 @@ async function fetchLyricsForSong(song, attempt = 1, maxAttempts = 3, onStatusUp
         }
       }catch(e){}
 
-      // Strategy B: Structured search /api/search
+      // Strategy B: Structured search /api/search with duration scoring
       try{
         const url = `https://lrclib.net/api/search?track_name=${encodeURIComponent(cleanTit)}&artist_name=${encodeURIComponent(cleanArt)}`;
         const res = await fetchWithTimeout(url, 4200);
         if(res && res.ok){
           const items = await res.json();
           if(Array.isArray(items) && items.length > 0){
-            const best = items.find(x => x.syncedLyrics) || items[0];
-            const lyr = best.syncedLyrics || best.plainLyrics || '';
-            if(lyr && lyr.trim()) return lyr;
+            const scored = items.map(it => ({ item: it, score: scoreLrcItem(it, cleanArt, cleanTit, songDur) }));
+            scored.sort((a,b) => b.score - a.score);
+            if(scored[0].score >= 35){
+              const lyr = scored[0].item.syncedLyrics || scored[0].item.plainLyrics || '';
+              if(lyr && lyr.trim()) return lyr;
+            }
           }
         }
       }catch(e){}
     }
 
-    // Strategy C: Broad free-text query search
+    // Strategy C: Broad free-text query search with strict score threshold >= 35
     try{
       const q = `${cleanArt && cleanArt !== 'Artista sconosciuto' ? cleanArt : ''} ${cleanTit}`.trim();
       if(q){
@@ -4987,9 +5130,12 @@ async function fetchLyricsForSong(song, attempt = 1, maxAttempts = 3, onStatusUp
         if(res && res.ok){
           const items = await res.json();
           if(Array.isArray(items) && items.length > 0){
-            const best = items.find(x => x.syncedLyrics) || items[0];
-            const lyr = best.syncedLyrics || best.plainLyrics || '';
-            if(lyr && lyr.trim()) return lyr;
+            const scored = items.map(it => ({ item: it, score: scoreLrcItem(it, cleanArt, cleanTit, songDur) }));
+            scored.sort((a,b) => b.score - a.score);
+            if(scored[0].score >= 35){
+              const lyr = scored[0].item.syncedLyrics || scored[0].item.plainLyrics || '';
+              if(lyr && lyr.trim()) return lyr;
+            }
           }
         }
       }
@@ -5020,16 +5166,141 @@ async function fetchLyricsForSong(song, attempt = 1, maxAttempts = 3, onStatusUp
   return null;
 }
 
+async function openLyricsChooserModal(song){
+  if(!song) return;
+  const { cleanArt, cleanTit } = getSongSearchMeta(song);
+  const songDur = Math.round(song.duration || (au && au.duration) || 0);
+
+  const modalHtml = `
+    <div style="padding:16px 20px;max-height:80vh;display:flex;flex-direction:column;box-sizing:border-box;">
+      <h3 style="margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:8px;">${SVG_LYRICS} <span>Cambia versione testo</span></h3>
+      <p style="margin:0 0 14px;color:var(--mut);font-size:13px;">${esc(song.title)} · ${esc(song.artist)} ${songDur ? '(' + fmt(songDur) + ')' : ''}</p>
+      
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input id="lrc-manual-q" placeholder="Cerca titolo o artista..." value="${esc(cleanArt + ' ' + cleanTit)}" style="flex:1;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--bd);color:var(--fg);font-size:13px;">
+        <button id="lrc-manual-btn" style="padding:8px 14px;border-radius:12px;background:var(--g);color:#02121f;font-weight:700;border:none;cursor:pointer;font-size:13px;">Cerca</button>
+      </div>
+
+      <div id="lrc-results-list" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px;min-height:160px;max-height:360px;">
+        <div style="text-align:center;padding:26px;color:var(--mut);font-size:14px;"><span class="spin-anim" style="display:inline-block">${SVG_SHUF}</span> Ricerca versioni disponibili...</div>
+      </div>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);display:flex;gap:10px;justify-content:space-between;align-items:center;">
+        <button id="lrc-del-btn" style="background:rgba(239,68,68,0.14);color:#ef4444;border:1px solid rgba(239,68,68,0.3);padding:8px 14px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;">Rimuovi testo</button>
+        <button id="lrc-close-btn" style="background:var(--card);color:var(--fg);border:1px solid var(--bd);padding:8px 18px;border-radius:12px;font-size:13px;cursor:pointer;">Chiudi</button>
+      </div>
+    </div>
+  `;
+  const sh = sheet(modalHtml);
+  
+  async function doSearch(queryStr){
+    const listEl = sh.querySelector('#lrc-results-list');
+    if(!listEl) return;
+    listEl.innerHTML = `<div style="text-align:center;padding:26px;color:var(--mut);font-size:14px;"><span class="spin-anim" style="display:inline-block">${SVG_SHUF}</span> Ricerca versioni in corso...</div>`;
+    
+    try{
+      const url = `https://lrclib.net/api/search?q=${encodeURIComponent(queryStr)}`;
+      const res = await fetchWithTimeout(url, 5000);
+      if(!res || !res.ok){
+        listEl.innerHTML = `<div style="text-align:center;padding:20px;color:var(--mut);">Errore di connessione a LRCLIB</div>`;
+        return;
+      }
+      const items = await res.json();
+      if(!Array.isArray(items) || !items.length){
+        listEl.innerHTML = `<div style="text-align:center;padding:20px;color:var(--mut);">Nessuna versione trovata per "${esc(queryStr)}". Prova a modificare la ricerca.</div>`;
+        return;
+      }
+
+      const scored = items.map(it => ({
+        it,
+        score: scoreLrcItem(it, cleanArt, cleanTit, songDur),
+        diff: (songDur && it.duration) ? Math.abs(it.duration - songDur) : 999
+      }));
+      scored.sort((a,b) => b.score - a.score);
+
+      listEl.innerHTML = scored.map(({ it, score, diff }) => {
+        const isSynced = Boolean(it.syncedLyrics);
+        const durStr = it.duration ? fmt(it.duration) : '--:--';
+        const isExactDur = diff <= 2.5;
+        const matchPct = Math.max(10, Math.min(100, Math.round((score / 117) * 100)));
+        
+        return `
+          <div class="lrc-card" data-id="${it.id}" style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid ${isExactDur?'var(--acc)':'rgba(255,255,255,0.1)'};display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;transition:background 0.15s ease;">
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;font-size:13.5px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.trackName)}</div>
+              <div style="font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.artistName)}${it.albumName ? ' · ' + esc(it.albumName) : ''}</div>
+              <div style="display:flex;gap:6px;margin-top:4px;align-items:center;">
+                <span style="font-size:10px;padding:1px 6px;border-radius:6px;background:${isSynced?'rgba(34,197,94,0.18)':'rgba(255,255,255,0.1)'};color:${isSynced?'#22c55e':'var(--mut)'};font-weight:700;">${isSynced?'Sincronizzato':'Semplice'}</span>
+                <span style="font-size:11px;color:${isExactDur?'var(--acc)':'var(--mut)'};font-weight:${isExactDur?'700':'400'};">${durStr} ${isExactDur?'⭐ Durata perfetta':''}</span>
+                <span style="font-size:10.5px;color:var(--mut);margin-left:auto;">${matchPct}% match</span>
+              </div>
+            </div>
+            <button class="pill use-lrc-btn" style="padding:6px 12px;font-size:12px;font-weight:700;background:var(--g);color:#02121f;border:none;border-radius:999px;cursor:pointer;flex-shrink:0;">Usa</button>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.lrc-card').forEach((card, idx) => {
+        card.onclick = () => {
+          const chosen = scored[idx].it;
+          const lyr = chosen.syncedLyrics || chosen.plainLyrics || '';
+          if(lyr){
+            song.lyrics = lyr;
+            song.lyricsOffset = 0;
+            tx('readwrite', st => st.put(song)).catch(()=>{});
+            sh.style.display = 'none';
+            lastActiveLyricIdx = -1;
+            drawFull();
+            toast('Testo aggiornato con la versione selezionata!', 2500);
+          }
+        };
+      });
+
+    }catch(err){
+      listEl.innerHTML = `<div style="text-align:center;padding:20px;color:var(--mut);">Errore durante la ricerca: ${esc(err.message)}</div>`;
+    }
+  }
+
+  doSearch(cleanArt + ' ' + cleanTit);
+
+  const inp = sh.querySelector('#lrc-manual-q');
+  const btn = sh.querySelector('#lrc-manual-btn');
+  if(btn && inp){
+    btn.onclick = () => { if(inp.value.trim()) doSearch(inp.value.trim()); };
+    inp.onkeydown = e => { if(e.key === 'Enter' && inp.value.trim()) doSearch(inp.value.trim()); };
+  }
+
+  const delBtn = sh.querySelector('#lrc-del-btn');
+  if(delBtn){
+    delBtn.onclick = () => {
+      delete song.lyrics;
+      delete song.lyricsOffset;
+      tx('readwrite', st => st.put(song)).catch(()=>{});
+      sh.style.display = 'none';
+      lastActiveLyricIdx = -1;
+      drawFull();
+      toast('Testo rimosso da questo brano', 2000);
+    };
+  }
+
+  const closeBtn = sh.querySelector('#lrc-close-btn');
+  if(closeBtn) closeBtn.onclick = () => sh.style.display = 'none';
+}
+
 function updateLyricsProgress(curTime){
   if(!parsedLyrics || !parsedLyrics.length) return;
   const hasTimestamps = parsedLyrics.some(l => l.time !== null);
   if(!hasTimestamps) return;
   
+  const curSong = cur();
+  const offset = (curSong && typeof curSong.lyricsOffset === 'number') ? curSong.lyricsOffset : 0;
+  const targetTime = curTime + offset;
+  
   let activeIdx = -1;
   for(let i = 0; i < parsedLyrics.length; i++){
-    if(parsedLyrics[i].time !== null && parsedLyrics[i].time <= curTime + 0.25){
+    if(parsedLyrics[i].time !== null && parsedLyrics[i].time <= targetTime + 0.25){
       activeIdx = i;
-    } else if(parsedLyrics[i].time !== null && parsedLyrics[i].time > curTime + 0.25){
+    } else if(parsedLyrics[i].time !== null && parsedLyrics[i].time > targetTime + 0.25){
       break;
     }
   }
@@ -5646,6 +5917,10 @@ function drawFull(force=false){
  if(existingCov && $('#fc')){
   const covWrap = $('#full-cov-wrap');
   const lyrWrap = $('#full-lyrics-container');
+  const lyrBar = $('#full-lyrics-toolbar');
+  if(lyrBar) lyrBar.style.display = (showLyrics && s.lyrics && s.lyrics.trim()) ? 'flex' : 'none';
+  const lyrOffsetBadge = $('#lyr-offset-val');
+  if(lyrOffsetBadge) lyrOffsetBadge.textContent = s.lyricsOffset ? (s.lyricsOffset > 0 ? '+' : '') + s.lyricsOffset.toFixed(1) + 's' : '0.0s';
   const flyr = $('#flyr');
   if(flyr) flyr.classList.toggle('on', showLyrics);
   if(covWrap) covWrap.style.display = showLyrics ? 'none' : 'flex';
@@ -5734,6 +6009,14 @@ function drawFull(force=false){
  </div>
  <div class="lyrics-container" id="full-lyrics-container" style="${showLyrics ? 'display:block;' : 'display:none;'}">
    ${showLyrics ? (s.lyrics && s.lyrics.trim() ? renderLyricsHtml(s) : `<div class="lyrics-status"><span class="spin-anim" style="display:inline-block">${SVG_SHUF}</span><span id="lyr-status-txt">Ricerca testo online...</span></div>`) : ''}
+ </div>
+ <div class="lyrics-toolbar" id="full-lyrics-toolbar" style="${showLyrics && s.lyrics && s.lyrics.trim() ? 'display:flex;' : 'display:none;'}">
+  <div class="lyr-tool-group">
+   <button class="lyr-tool-btn" id="btn-lyr-minus" title="Anticipa testo (-0.5s)">-0.5s</button>
+   <span class="lyr-offset-badge" id="lyr-offset-val" title="Azzera sincronizzazione">${s.lyricsOffset ? (s.lyricsOffset > 0 ? '+' : '') + s.lyricsOffset.toFixed(1) + 's' : '0.0s'}</span>
+   <button class="lyr-tool-btn" id="btn-lyr-plus" title="Ritarda testo (+0.5s)">+0.5s</button>
+  </div>
+  <button class="lyr-tool-btn lyr-tool-alt" id="btn-lyr-alt" title="Cerca versione corretta o alternativa">${SVG_SHUF} Cambia testo</button>
  </div>
  <div class="meta-wrap">
   <h2 class="full-title">${esc(s.title)}</h2>
@@ -5830,9 +6113,11 @@ function drawFull(force=false){
    showLyrics=!showLyrics;
    const covWrap = $('#full-cov-wrap');
    const lyrWrap = $('#full-lyrics-container');
+   const lyrBar = $('#full-lyrics-toolbar');
    if(flyr) flyr.classList.toggle('on', showLyrics);
    if(covWrap) covWrap.style.display = showLyrics ? 'none' : 'flex';
    if(lyrWrap) lyrWrap.style.display = showLyrics ? 'block' : 'none';
+   if(lyrBar) lyrBar.style.display = (showLyrics && curSong && curSong.lyrics && curSong.lyrics.trim()) ? 'flex' : 'none';
    if(showLyrics){
     const curSong=cur();
     if(curSong){
@@ -5863,17 +6148,69 @@ function drawFull(force=false){
   lyrContainer.onclick=e=>{
    const lineEl=e.target.closest('.lyrics-line');
    if(lineEl&&lineEl.dataset.time!==''){
-    const t=parseFloat(lineEl.dataset.time);
+    const curSong = cur();
+    const offset = (curSong && typeof curSong.lyricsOffset === 'number') ? curSong.lyricsOffset : 0;
+    const t=parseFloat(lineEl.dataset.time) - offset;
     if(!isNaN(t)){
-     au.currentTime=t;
+     au.currentTime=Math.max(0, t);
      tick();
     }
    }
    const btnSearch=e.target.closest('#btn-search-lyrics');
    if(btnSearch){
     btnSearch.innerHTML='Ricerca in corso...';
-    fetchLyricsForSong(s).then(()=>drawFull());
+    fetchLyricsForSong(s, 1, 3).then(()=>drawFull());
    }
+  };
+ }
+
+ const btnLyrMinus = $('#btn-lyr-minus');
+ if(btnLyrMinus){
+  btnLyrMinus.onclick = e => {
+   e.stopPropagation();
+   const curSong = cur();
+   if(!curSong) return;
+   curSong.lyricsOffset = Number(((curSong.lyricsOffset || 0) - 0.5).toFixed(1));
+   tx('readwrite', st => st.put(curSong)).catch(()=>{});
+   const badge = $('#lyr-offset-val');
+   if(badge) badge.textContent = (curSong.lyricsOffset > 0 ? '+' : '') + curSong.lyricsOffset.toFixed(1) + 's';
+   toast(`Sincronizzazione: ${badge ? badge.textContent : ''}`, 1000);
+   tick();
+  };
+ }
+ const btnLyrPlus = $('#btn-lyr-plus');
+ if(btnLyrPlus){
+  btnLyrPlus.onclick = e => {
+   e.stopPropagation();
+   const curSong = cur();
+   if(!curSong) return;
+   curSong.lyricsOffset = Number(((curSong.lyricsOffset || 0) + 0.5).toFixed(1));
+   tx('readwrite', st => st.put(curSong)).catch(()=>{});
+   const badge = $('#lyr-offset-val');
+   if(badge) badge.textContent = (curSong.lyricsOffset > 0 ? '+' : '') + curSong.lyricsOffset.toFixed(1) + 's';
+   toast(`Sincronizzazione: ${badge ? badge.textContent : ''}`, 1000);
+   tick();
+  };
+ }
+ const btnLyrReset = $('#btn-lyr-reset');
+ if(btnLyrReset){
+  btnLyrReset.onclick = e => {
+   e.stopPropagation();
+   const curSong = cur();
+   if(!curSong) return;
+   curSong.lyricsOffset = 0;
+   tx('readwrite', st => st.put(curSong)).catch(()=>{});
+   const badge = $('#lyr-offset-val');
+   if(badge) badge.textContent = '0.0s';
+   toast('Sincronizzazione reimpostata a 0.0s', 1000);
+   tick();
+  };
+ }
+ const btnLyrAlt = $('#btn-lyr-alt');
+ if(btnLyrAlt){
+  btnLyrAlt.onclick = e => {
+   e.stopPropagation();
+   openLyricsChooserModal(cur());
   };
  }
 
@@ -6351,6 +6688,18 @@ function backupMenu(){
  const e=sheet(`<h3>Backup playlist e preferiti</h3><textarea id="bt">${esc(JSON.stringify(d))}</textarea><button id="bc">Copia</button><button id="bi">Ripristina dal testo qui sopra</button><button id="b-rescan" style="background:linear-gradient(135deg,#00f0ff,#0284c7);color:#02121f;font-weight:700;margin-top:6px">🔄 Riscansiona tutte le copertine</button><button id="b-refresh" style="background:var(--g);color:#02121f;font-weight:700;margin-top:6px">Forza aggiornamento / Svuota cache PWA</button><button id="bx">Chiudi</button>`);
  const ta=$('#bt');
  const bRescan=$('#b-rescan');if(bRescan)bRescan.onclick=()=>{songs.forEach(s=>{s.hasReadTags=false;delete s.noCover});dirPermissionDenied=false;toast('Riscansione copertine avviata in background...',3000);backgroundScanMissingTags();$('#sheet').style.display='none';};
+ const bCleanLyr=document.createElement('button');
+ bCleanLyr.style.cssText='background:linear-gradient(135deg,#f59e0b,#d97706);color:#02121f;font-weight:700;margin-top:6px;width:100%;';
+ bCleanLyr.textContent='🔄 Resetta tutti i testi (riscarica con corrispondenza esatta)';
+ bCleanLyr.onclick=async()=>{
+   songs.forEach(s=>{delete s.lyrics;delete s.lyricsOffset;});
+   for(const s of songs){await tx('readwrite',st=>st.put(s)).catch(()=>{});}
+   toast('Testi reimpostati: verranno riscaricati con corrispondenza e durata esatta',3500);
+   $('#sheet').style.display='none';
+   lastActiveLyricIdx=-1;
+   drawFull();
+ };
+ if(bRescan && bRescan.parentElement) bRescan.parentElement.insertBefore(bCleanLyr, bRescan.nextSibling);
  $('#bc').onclick=async()=>{try{await navigator.clipboard.writeText(ta.value)}catch(x){ta.select();document.execCommand('copy')}$('#bc').textContent='Copiato'};
  $('#bi').onclick=async()=>{try{const j=JSON.parse(ta.value),fid=f=>songs.find(s=>s.file===f)?.id;
   for(const n in j.playlists||{}){const l=pls[n]=pls[n]||[];j.playlists[n].map(fid).filter(Boolean).forEach(i=>{if(!l.includes(i))l.push(i)})}
@@ -6568,7 +6917,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=75').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=76').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
