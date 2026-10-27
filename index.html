@@ -3094,6 +3094,82 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   transform: scale(0.92);
   background: var(--glow-grad);
 }
+
+/* ========================================================
+   LYRICS VIEW & SYNCHRONIZED KARAOKE
+   ======================================================== */
+.lyrics-container {
+  width: min(88vw, 420px);
+  max-height: min(72vw, 42vh, 320px);
+  height: min(72vw, 42vh, 320px);
+  margin: 6px auto;
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: 28px;
+  background: rgba(8, 18, 42, 0.75);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--bd-glow);
+  box-shadow: var(--specular), 0 16px 40px rgba(0, 0, 0, 0.6);
+  padding: 24px 16px;
+  text-align: center;
+  scroll-behavior: smooth;
+  z-index: 10;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y !important;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.lyrics-container::-webkit-scrollbar {
+  width: 4px;
+}
+.lyrics-container::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+}
+.lyrics-line {
+  padding: 10px 14px;
+  margin: 4px 0;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--mut);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  font-weight: 500;
+}
+.lyrics-line:hover {
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.08);
+}
+.lyrics-line.active {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 20px;
+  background: rgba(0, 210, 255, 0.20);
+  border: 1px solid rgba(0, 210, 255, 0.4);
+  box-shadow: 0 0 20px rgba(0, 210, 255, 0.35);
+  transform: scale(1.03);
+}
+.lyrics-plain-line {
+  padding: 6px 10px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--fg);
+  font-weight: 400;
+}
+.lyrics-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  color: var(--mut);
+  font-size: 15px;
+  gap: 12px;
+}
+
 </style></head><body>
 <header>
   <div class="header-row">
@@ -3109,14 +3185,15 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   </div>
 </header>
 <main id="main"></main>
-<input type="file" id="file" accept=".mp3,.m4a,.wav,.flac,.aac,audio/*,video/*" multiple style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;z-index:-1;pointer-events:auto;">
+<input type="file" id="file" accept=".mp3,.m4a,.wav,.flac,.aac,.lrc,audio/*,video/*" multiple style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;z-index:-1;pointer-events:auto;">
 <button id="btn-locate-float" title="Trova brano in riproduzione" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg></button>
 <div id="mini"></div>
 <div id="full"></div>
 <div id="sheet"></div>
 <div id="toast"></div>
 <audio id="au" playsinline></audio>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
+<script src="jsmediatags.min.js"></script>
+<script>if(typeof jsmediatags==="undefined"){document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"><\/script>');}</script>
 <script>
 const $=s=>document.querySelector(s),au=$('#au');
 
@@ -3401,11 +3478,8 @@ async function init(){
    }catch(x){}
    songs=[...seen.values()];
   }
-  for(const s of songs){
-   if(s.artist && s.artist !== 'Artista sconosciuto' && s.title && s.title !== s.file){
-    s.hasReadTags = true;
-   }
-  }
+  // Preserva hasReadTags solo dopo effettiva lettura
+
   restoreDirHandle();
   if(db&&db.objectStoreNames.contains('covers')){
    try{
@@ -3473,6 +3547,7 @@ async function pickLocalDirectory(){
   }
   toast(`Cartella collegata! ${count} nuovi brani pronti per lo streaming on-demand.`,4000);
   render();
+  setTimeout(backgroundScanMissingTags,400);
  }catch(e){
   if(e.name!=='AbortError')toast('Operazione annullata o non supportata',3000);
  }
@@ -3615,7 +3690,7 @@ async function backgroundScanMissingTags(){
  if(!d)return;
  isScanningTags=true;
  try{
-  let missing=songs.filter(s=>!s.hasReadTags && (!s.artist || s.artist==='Artista sconosciuto' || s.title===s.file));
+  let missing=songs.filter(s=>!s.hasReadTags || (!coverUrls.has(s.id) && !s.noCover));
   if(!missing.length) return;
   let dirPermissionDenied=false;
   while(missing.length>0){
@@ -3663,7 +3738,29 @@ async function backgroundScanMissingTags(){
          ph.replaceWith(img);
         }
        }
+       const curSong=byId(ctx.list[ctx.i]);
+       if(curSong&&curSong.id===s.id){
+        drawMini();
+        if($('#full')&&$('#full').style.display==='flex')drawFull();
+       }
       }catch(x){}
+     }else{
+      s.noCover=true;
+     }
+     if(t.lyrics||t.USLT){
+      let lyr=typeof t.lyrics==='string'?t.lyrics:(t.lyrics?.lyrics||t.USLT?.lyrics||'');
+      if(lyr&&!s.lyrics){s.lyrics=lyr;changed=true;}
+     }
+     if(s.isHandle&&dirHandle&&!s.lyrics){
+      try{
+       const lrcName=s.file.replace(/\.[^.]+$/,'.lrc');
+       const lrcH=await dirHandle.getFileHandle(lrcName);
+       if(lrcH){
+        const lrcF=await lrcH.getFile();
+        const lrcTxt=await lrcF.text();
+        if(lrcTxt){s.lyrics=lrcTxt;changed=true;}
+       }
+      }catch(e){}
      }
      if(changed){
       await tx('readwrite',st=>st.put(s)).catch(()=>{});
@@ -3702,7 +3799,7 @@ function render(dir=''){
  if(tab==='lib'){
   h=(db?'':'<div class="empty" style="padding:12px">Salvataggio non disponibile: i brani si perdono alla chiusura.</div>')+
     `<div class="bar">
-      <label class="pri imp-wrap" style="position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;"><span>Importa brani</span><input type="file" class="file-picker-overlay" accept="audio/*,.mp3,.m4a,.wav,.flac,.aac,.ogg,.opus" multiple title="Seleziona file musicali"></label>
+      <label class="pri imp-wrap" style="position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;"><span>Importa brani</span><input type="file" class="file-picker-overlay" accept="audio/*,.mp3,.m4a,.wav,.flac,.aac,.ogg,.opus,.lrc" multiple title="Seleziona file musicali"></label>
       <select id="srt"><option value="title">Per nome</option><option value="artist">Per artista</option><option value="album">Per album</option></select>
       <button id="shf" class="${shuffle?'on':''}" title="Casuale">${SVG_SHUF}</button>
       <button id="fv" class="${favOnly?'on':''}" title="Preferiti">${favOnly?SVG_HFULL:SVG_HOUT}</button>
@@ -3732,7 +3829,7 @@ function render(dir=''){
       <div class="empty-icon-wrap">${SVG_DISC}</div>
       <b style="font-size:17px;display:block;margin-bottom:6px">Libreria vuota</b>
       <p style="color:var(--mut);font-size:13px;max-width:320px;margin:0 auto 18px">Seleziona e importa i tuoi brani (MP3/M4A) dalla memoria del tuo dispositivo.</p>
-      <label class="pri empty-imp-wrap" style="position:relative;overflow:hidden;cursor:pointer;padding:14px 34px;font-size:15px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;"><span>Scegli file musicali</span><input type="file" class="file-picker-overlay" accept="audio/*,.mp3,.m4a,.wav,.flac,.aac,.ogg,.opus" multiple title="Seleziona file musicali"></label>
+      <label class="pri empty-imp-wrap" style="position:relative;overflow:hidden;cursor:pointer;padding:14px 34px;font-size:15px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;"><span>Scegli file musicali</span><input type="file" class="file-picker-overlay" accept="audio/*,.mp3,.m4a,.wav,.flac,.aac,.ogg,.opus,.lrc" multiple title="Seleziona file musicali"></label>
     </div>`;
   }
  }else if(tab==='pl'){
@@ -4513,13 +4610,20 @@ function load(id){
   readTags(blob).then(t=>{
    if(!t||thisToken!==currentPlayToken)return;
    let changed=false;
-   if(t.picture&&!curCoverUrl){
+   if(t.picture){
     try{
      const b=new Blob([new Uint8Array(t.picture.data)],{type:t.picture.format||'image/jpeg'});
-     curCoverUrl=URL.createObjectURL(b);
-     coverUrls.set(s.id, curCoverUrl);
+     txCover('readwrite',st=>st.put({id:s.id,blob:b})).catch(()=>{});
+     if(!curCoverUrl){
+      curCoverUrl=URL.createObjectURL(b);
+      coverUrls.set(s.id, curCoverUrl);
+     }
      changed=true;
     }catch(x){}
+   }
+   if(t.lyrics||t.USLT){
+    let lyr=typeof t.lyrics==='string'?t.lyrics:(t.lyrics?.lyrics||t.USLT?.lyrics||'');
+    if(lyr&&!s.lyrics){s.lyrics=lyr;changed=true;}
    }
    if(!s.hasReadTags){
     const I=info({name:s.file||s.title},t);
@@ -4587,6 +4691,140 @@ function prev(force=false){
 function smoothNext(){if(!isIOS&&xfade>0&&!au.paused)fadeVol(0,220,()=>next());else next()}
 function smoothPrev(force=false){if(!isIOS&&xfade>0&&!au.paused)fadeVol(0,220,()=>prev(force));else prev(force)}
 const SVG_THEME_AUTO = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" stroke="currentColor"/><path d="M12 3a9 9 0 0 1 0 18" fill="currentColor"/><text x="12" y="15.5" font-size="8.5" font-weight="900" font-family="sans-serif" text-anchor="middle" fill="#00f0ff" stroke="none">A</text></svg>`;
+const SVG_LYRICS = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>`;
+
+let showLyrics = false;
+let parsedLyrics = [];
+let lastActiveLyricIdx = -1;
+
+function parseLrc(lrcText){
+  if(!lrcText || typeof lrcText !== 'string') return [];
+  const lines = lrcText.split('\n');
+  const result = [];
+  const timeRegex = /\[(\d{2}):(\d{2}(?:\.\d{1,3})?)\]/g;
+  for(const line of lines){
+    let match;
+    const times = [];
+    timeRegex.lastIndex = 0;
+    while((match = timeRegex.exec(line)) !== null){
+      const min = parseInt(match[1], 10);
+      const sec = parseFloat(match[2]);
+      times.push(min * 60 + sec);
+    }
+    const text = line.replace(timeRegex, '').trim();
+    if(times.length > 0){
+      for(const t of times){
+        result.push({ time: t, text });
+      }
+    } else if(text && !line.startsWith('[ti:') && !line.startsWith('[ar:') && !line.startsWith('[al:') && !line.startsWith('[by:')) {
+      result.push({ time: null, text });
+    }
+  }
+  return result.sort((a,b) => {
+    if(a.time === null && b.time === null) return 0;
+    if(a.time === null) return 1;
+    if(b.time === null) return -1;
+    return a.time - b.time;
+  });
+}
+
+async function fetchLyricsForSong(song){
+  if(!song) return null;
+  if(song.lyrics && song.lyrics.trim()) return song.lyrics;
+  
+  if(song.isHandle && dirHandle){
+    try{
+      const lrcName = song.file.replace(/\.[^.]+$/, '.lrc');
+      const fh = await dirHandle.getFileHandle(lrcName);
+      if(fh){
+        const f = await fh.getFile();
+        const text = await f.text();
+        if(text && text.trim()){
+          song.lyrics = text;
+          tx('readwrite', st => st.put(song)).catch(()=>{});
+          return text;
+        }
+      }
+    }catch(e){}
+  }
+  
+  try{
+    const cleanArt = (song.artist || '').replace(/\s*-\s*Topic$/i, '').replace(/,.*$/, '').trim();
+    const cleanTit = (song.title || '').replace(/\s*[\(\[].*?[\)\]]/g, '').trim();
+    if(cleanTit && cleanArt && cleanArt !== 'Artista sconosciuto'){
+      const url = `https://lrclib.net/api/get?artist_name=${encodeURIComponent(cleanArt)}&track_name=${encodeURIComponent(cleanTit)}`;
+      const res = await fetch(url);
+      if(res.ok){
+        const data = await res.json();
+        const lyr = data.syncedLyrics || data.plainLyrics || '';
+        if(lyr){
+          song.lyrics = lyr;
+          tx('readwrite', st => st.put(song)).catch(()=>{});
+          return lyr;
+        }
+      }
+    }
+  }catch(e){
+    console.warn('LRCLIB fetch error:', e);
+  }
+  return null;
+}
+
+function updateLyricsProgress(curTime){
+  if(!parsedLyrics || !parsedLyrics.length) return;
+  const hasTimestamps = parsedLyrics.some(l => l.time !== null);
+  if(!hasTimestamps) return;
+  
+  let activeIdx = -1;
+  for(let i = 0; i < parsedLyrics.length; i++){
+    if(parsedLyrics[i].time !== null && parsedLyrics[i].time <= curTime + 0.25){
+      activeIdx = i;
+    } else if(parsedLyrics[i].time !== null && parsedLyrics[i].time > curTime + 0.25){
+      break;
+    }
+  }
+  
+  if(activeIdx !== lastActiveLyricIdx){
+    lastActiveLyricIdx = activeIdx;
+    const container = document.getElementById('full-lyrics-container');
+    if(!container) return;
+    
+    container.querySelectorAll('.lyrics-line.active').forEach(el => el.classList.remove('active'));
+    if(activeIdx >= 0){
+      const el = container.querySelector(`.lyrics-line[data-idx="${activeIdx}"]`);
+      if(el){
+        el.classList.add('active');
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  }
+}
+
+function renderLyricsHtml(s){
+  if(!s) return `<div class="lyrics-status">Nessun brano in riproduzione</div>`;
+  if(!s.lyrics || !s.lyrics.trim()){
+    return `<div class="lyrics-status">
+      <div>${SVG_LYRICS}</div>
+      <div style="font-weight:600;font-size:16px;">Nessun testo presente</div>
+      <div style="font-size:13px;opacity:0.7;">Puoi cercare il testo e sincronizzarlo online</div>
+      <button class="pill" id="btn-search-lyrics" style="margin-top:10px;padding:8px 18px;font-size:13px;border-radius:999px;background:var(--g);color:#02121f;font-weight:700;">Cerca testo online</button>
+    </div>`;
+  }
+  parsedLyrics = parseLrc(s.lyrics);
+  const hasTimestamps = parsedLyrics.some(l => l.time !== null);
+  if(hasTimestamps){
+    return parsedLyrics.map((l, i) => `
+      <div class="lyrics-line" data-time="${l.time !== null ? l.time : ''}" data-idx="${i}">
+        ${esc(l.text || '...')}
+      </div>
+    `).join('');
+  } else {
+    return s.lyrics.split('\n').map(line => `
+      <div class="lyrics-plain-line">${esc(line)}</div>
+    `).join('');
+  }
+}
+
 let thm='auto';try{thm=localStorage.getItem('theme')||'auto'}catch(e){}
 function applyTheme(){
  const r=document.documentElement;
@@ -5148,12 +5386,18 @@ function drawFull(force=false){
   <div class="full-header-title">In riproduzione</div>
   <button class="sheet-close-btn" id="fc-locate" title="Mostra nella lista">${SVG_LOCATE}</button>
  </div>
+ ${showLyrics ? `
+ <div class="lyrics-container" id="full-lyrics-container">
+   ${renderLyricsHtml(s)}
+ </div>
+ ` : `
  <div class="cov-wrap">
   <div class="cov-ambient" ${coverSrc?`style="background-image:url('${coverSrc}')"`:''}></div>
   <div class="cov ${au.paused?'paused':''}" ${coverSrc?`style="background:url('${coverSrc}') center/cover"`:''}>
    ${coverSrc?'':`<div style="opacity:0.35">${SVG_NOTE_LG}</div>`}
   </div>
  </div>
+ `}
  <div class="meta-wrap">
   <h2 class="full-title">${esc(s.title)}</h2>
   <p class="full-subtitle">
@@ -5182,6 +5426,7 @@ function drawFull(force=false){
   <button class="sub-btn ${spd!==1?'on':''}" id="fsp" title="Velocità"><span class="speed-label">${spd}x</span></button>
   <button class="sub-btn ${sleepT?'on':''}" id="fz" title="Timer">${SVG_TM}</button>
   <button class="sub-btn ${eqV.some(Boolean)?'on':''}" id="feq" title="Equalizzatore">${SVG_EQ}</button>
+  <button class="sub-btn ${showLyrics?'on':''}" id="flyr" title="Testo / Lyrics">${SVG_LYRICS}</button>
   <button class="sub-btn" id="fi" title="Informazioni">${SVG_INFO}</button>
  </div>`;
 
@@ -5222,6 +5467,42 @@ function drawFull(force=false){
  $('#fq').onclick=()=>{const curSong=cur();if(curSong){if(!uq.includes(curSong.id))uq.push(curSong.id);toast('Brano aggiunto alla coda',1800);const b=$('#fq');if(b){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),800)}}};
  $('#fl').onclick=()=>{const curSong=cur();if(curSong)menu(curSong.id,'l')};
  $('#fi').onclick=()=>{const curSong=cur();if(curSong)menu(curSong.id,'i')};
+ const flyr=$('#flyr');
+ if(flyr){
+  flyr.onclick=async ()=>{
+   showLyrics=!showLyrics;
+   drawFull();
+   if(showLyrics){
+    const curSong=cur();
+    if(curSong&&(!curSong.lyrics||!curSong.lyrics.trim())){
+     const container=$('#full-lyrics-container');
+     if(container){
+      container.innerHTML=`<div class="lyrics-status"><span class="spin-anim" style="display:inline-block">${SVG_SHUF}</span><span>Ricerca testo online...</span></div>`;
+     }
+     await fetchLyricsForSong(curSong);
+     if(showLyrics)drawFull();
+    }
+   }
+  };
+ }
+ const lyrContainer=$('#full-lyrics-container');
+ if(lyrContainer){
+  lyrContainer.onclick=e=>{
+   const lineEl=e.target.closest('.lyrics-line');
+   if(lineEl&&lineEl.dataset.time!==''){
+    const t=parseFloat(lineEl.dataset.time);
+    if(!isNaN(t)){
+     au.currentTime=t;
+     tick();
+    }
+   }
+   const btnSearch=e.target.closest('#btn-search-lyrics');
+   if(btnSearch){
+    btnSearch.innerHTML='Ricerca in corso...';
+    fetchLyricsForSong(s).then(()=>drawFull());
+   }
+  };
+ }
 
  setupSeekEvents(f.querySelector('.seek-wrap'), $('#seek'));
  tick();
@@ -5491,6 +5772,9 @@ function tick(){
  if(!seeking&&t2){
   const rem=Math.max(0,dur-curTime);
   t2.textContent='-'+fmt(rem);
+ }
+ if(showLyrics){
+  updateLyricsProgress(curTime);
  }
  const mp=$('#mprog');
  if(mp)mp.style.width=pct+'%';
@@ -5910,7 +6194,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=70').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=71').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;

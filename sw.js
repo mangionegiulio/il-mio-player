@@ -1,8 +1,9 @@
-const CACHE_NAME = 'gmusic-v70';
+const CACHE_NAME = 'gmusic-v71';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './jsmediatags.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js'
 ];
 
