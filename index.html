@@ -3170,6 +3170,219 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   gap: 12px;
 }
 
+
+/* ========================================================
+   FULL SCREEN PLAYER PC & DARK THEME BUTTON FIX
+   ======================================================== */
+#full .main-ctl {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr auto 1fr 1fr !important;
+  align-items: center !important;
+  justify-items: center !important;
+  width: 100% !important;
+  max-width: 420px !important;
+  margin: 14px auto 18px !important;
+  padding: 0 8px !important;
+}
+
+#full .main-ctl .ctl-btn {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 50% !important;
+  background: rgba(18, 36, 76, 0.85) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), inset 0 1px 1.5px rgba(255, 255, 255, 0.3) !important;
+  color: #f8fafc !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  opacity: 0.95 !important;
+}
+
+#full .main-ctl .ctl-btn svg {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #full .main-ctl .ctl-btn:hover {
+    background: rgba(56, 189, 248, 0.35) !important;
+    border-color: #00f0ff !important;
+    color: #00f0ff !important;
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.5) !important;
+    transform: scale(1.12) !important;
+    opacity: 1 !important;
+  }
+}
+
+#full .main-ctl .ctl-btn.on {
+  color: #00f0ff !important;
+  background: rgba(0, 240, 255, 0.25) !important;
+  border-color: #00f0ff !important;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.6), inset 0 0 8px rgba(0, 240, 255, 0.4) !important;
+  opacity: 1 !important;
+}
+
+#full .play-btn {
+  width: 76px !important;
+  height: 76px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, #00f0ff 0%, #00b4d8 50%, #0284c7 100%) !important;
+  border: 2px solid rgba(255, 255, 255, 0.8) !important;
+  box-shadow: 0 8px 32px rgba(0, 210, 255, 0.6), inset 0 2px 3px rgba(255, 255, 255, 0.7) !important;
+  color: #020713 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 1 !important;
+  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #full .play-btn:hover {
+    transform: scale(1.08) !important;
+    box-shadow: 0 12px 40px rgba(0, 210, 255, 0.85), inset 0 2px 4px #ffffff !important;
+  }
+}
+
+#full .player-sub-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  max-width: 440px !important;
+  padding: 8px 12px !important;
+  border-radius: 20px !important;
+  background: rgba(14, 28, 62, 0.88) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.4) !important;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;
+}
+
+#full .player-sub-bar .sub-btn {
+  flex: 1 !important;
+  height: 38px !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(56, 189, 248, 0.25) !important;
+  color: #f1f5f9 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  opacity: 0.92 !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #full .player-sub-bar .sub-btn:hover {
+    background: rgba(56, 189, 248, 0.3) !important;
+    border-color: #38e1ff !important;
+    color: #38e1ff !important;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.55) !important;
+    transform: translateY(-2px) scale(1.06) !important;
+    opacity: 1 !important;
+  }
+}
+
+#full .player-sub-bar .sub-btn.on {
+  color: #00f0ff !important;
+  border-color: rgba(0, 240, 255, 0.75) !important;
+  background: rgba(0, 240, 255, 0.25) !important;
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.3) !important;
+  opacity: 1 !important;
+}
+
+#full .player-sub-bar .sub-btn#ff.on {
+  color: #ef4444 !important;
+  border-color: rgba(239, 68, 68, 0.75) !important;
+  background: rgba(239, 68, 68, 0.25) !important;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.5) !important;
+}
+
+#full .sheet-close-btn#fc, #full .sheet-close-btn#fc-locate {
+  background: rgba(18, 36, 76, 0.88) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), inset 0 1px 1.5px rgba(255, 255, 255, 0.35) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #full .sheet-close-btn#fc:hover, #full .sheet-close-btn#fc-locate:hover {
+    background: rgba(56, 189, 248, 0.3) !important;
+    border-color: #00f0ff !important;
+    color: #00f0ff !important;
+    box-shadow: 0 0 18px rgba(0, 240, 255, 0.6) !important;
+  }
+}
+
+/* ========================================================
+   SUBTITLE / ARTIST / ALBUM SCROLLING & OVERLAP FIX
+   ======================================================== */
+#full .meta-wrap {
+  text-align: center !important;
+  width: 100% !important;
+  max-width: min(92vw, 460px) !important;
+  margin: 10px auto !important;
+  position: relative !important;
+  z-index: 10 !important;
+  overflow: hidden !important;
+}
+
+#full .full-title {
+  margin: 0 auto 6px auto !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  color: #f8fafc !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  text-align: center !important;
+  max-width: 100% !important;
+  display: block !important;
+}
+
+#full .full-subtitle {
+  margin: 0 auto !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  color: #94a3b8 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  text-align: center !important;
+  max-width: 100% !important;
+  display: block !important;
+}
+
+#full .full-subtitle .meta-art {
+  color: var(--acc) !important;
+  font-weight: 600 !important;
+  display: inline !important;
+}
+
+#full .full-subtitle .meta-dot {
+  opacity: 0.55 !important;
+  margin: 0 6px !important;
+  display: inline !important;
+  color: #94a3b8 !important;
+}
+
+#full .full-subtitle .meta-alb {
+  color: #cbd5e1 !important;
+  display: inline !important;
+}
+
+/* Disabilita marquee translateX che faceva scontrare l'artista con il punto */
+#full .meta-art.zen-scrolling,
+#full.zen-active .meta-art.zen-scrolling {
+  animation: none !important;
+  transform: none !important;
+}
+
 </style></head><body>
 <header>
   <div class="header-row">
@@ -3478,7 +3691,13 @@ async function init(){
    }catch(x){}
    songs=[...seen.values()];
   }
-  // Preserva hasReadTags solo dopo effettiva lettura
+  // Resetta hasReadTags per tutti i brani che non hanno ancora una copertina estratta
+  for(const s of songs){
+   if(!coverUrls.has(s.id)){
+    s.hasReadTags = false;
+    delete s.noCover;
+   }
+  }
 
   restoreDirHandle();
   if(db&&db.objectStoreNames.contains('covers')){
@@ -3542,12 +3761,17 @@ async function pickLocalDirectory(){
      count++;
     }else{
      same.isHandle=true;
+     if(!coverUrls.has(same.id)){
+      same.hasReadTags=false;
+      delete same.noCover;
+     }
     }
    }
   }
-  toast(`Cartella collegata! ${count} nuovi brani pronti per lo streaming on-demand.`,4000);
+  dirPermissionDenied = false;
+  toast(`Cartella collegata! Scansione copertine in corso...`, 3500);
   render();
-  setTimeout(backgroundScanMissingTags,400);
+  setTimeout(backgroundScanMissingTags, 200);
  }catch(e){
   if(e.name!=='AbortError')toast('Operazione annullata o non supportata',3000);
  }
@@ -4654,7 +4878,7 @@ function load(id){
    const u=await getTrackAudioUrl(id);
    if(thisToken!==currentPlayToken)return;
    playUrl(u);
-   if(s&&!s.hasReadTags){
+   if(s&&(!s.hasReadTags || !coverUrls.has(s.id))){
     let b=null;
     if(s.isHandle&&dirHandle){
      try{const fh=await dirHandle.getFileHandle(s.file);b=await fh.getFile();}catch(x){}
@@ -5337,6 +5561,15 @@ function drawFull(force=false){
  const repHtml=rep===0?`<button class="ctl-btn rep-btn" id="fr" title="Ripetizione: Off" style="opacity:0.38">${SVG_REP}</button>`:rep===1?`<button class="ctl-btn on rep-btn rep-all" id="fr" title="Ripeti: Tutti">${SVG_REP}<span class="rep-badge all">ALL</span><span class="rep-dot"></span></button>`:`<button class="ctl-btn on rep-btn rep-one" id="fr" title="Ripeti: Questo">${SVG_REP}<span class="rep-badge one">1</span><span class="rep-dot"></span></button>`;
  const existingCov=f.querySelector('.cov');
  if(existingCov && $('#fc')){
+  const covWrap = $('#full-cov-wrap');
+  const lyrWrap = $('#full-lyrics-container');
+  if(covWrap) covWrap.style.display = showLyrics ? 'none' : 'flex';
+  if(lyrWrap){
+    lyrWrap.style.display = showLyrics ? 'block' : 'none';
+    if(showLyrics) lyrWrap.innerHTML = renderLyricsHtml(s);
+  }
+  const flyr = $('#flyr');
+  if(flyr) flyr.classList.toggle('on', showLyrics);
   const bgc=f.querySelector('.bgc');
   if(bgc)bgc.style.backgroundImage=coverSrc?`url('${coverSrc}')`:'';
   const covAmb=f.querySelector('.cov-ambient');
@@ -5386,18 +5619,15 @@ function drawFull(force=false){
   <div class="full-header-title">In riproduzione</div>
   <button class="sheet-close-btn" id="fc-locate" title="Mostra nella lista">${SVG_LOCATE}</button>
  </div>
- ${showLyrics ? `
- <div class="lyrics-container" id="full-lyrics-container">
-   ${renderLyricsHtml(s)}
- </div>
- ` : `
- <div class="cov-wrap">
+ <div class="cov-wrap" id="full-cov-wrap" style="${showLyrics ? 'display:none;' : ''}">
   <div class="cov-ambient" ${coverSrc?`style="background-image:url('${coverSrc}')"`:''}></div>
   <div class="cov ${au.paused?'paused':''}" ${coverSrc?`style="background:url('${coverSrc}') center/cover"`:''}>
    ${coverSrc?'':`<div style="opacity:0.35">${SVG_NOTE_LG}</div>`}
   </div>
  </div>
- `}
+ <div class="lyrics-container" id="full-lyrics-container" style="${showLyrics ? 'display:block;' : 'display:none;'}">
+   ${showLyrics ? renderLyricsHtml(s) : ''}
+ </div>
  <div class="meta-wrap">
   <h2 class="full-title">${esc(s.title)}</h2>
   <p class="full-subtitle">
@@ -5469,18 +5699,25 @@ function drawFull(force=false){
  $('#fi').onclick=()=>{const curSong=cur();if(curSong)menu(curSong.id,'i')};
  const flyr=$('#flyr');
  if(flyr){
-  flyr.onclick=async ()=>{
+  flyr.onclick=async (e)=>{
+   e.stopPropagation();
    showLyrics=!showLyrics;
-   drawFull();
+   const covWrap = $('#full-cov-wrap');
+   const lyrWrap = $('#full-lyrics-container');
+   if(flyr) flyr.classList.toggle('on', showLyrics);
+   if(covWrap) covWrap.style.display = showLyrics ? 'none' : 'flex';
+   if(lyrWrap) lyrWrap.style.display = showLyrics ? 'block' : 'none';
    if(showLyrics){
     const curSong=cur();
-    if(curSong&&(!curSong.lyrics||!curSong.lyrics.trim())){
-     const container=$('#full-lyrics-container');
-     if(container){
-      container.innerHTML=`<div class="lyrics-status"><span class="spin-anim" style="display:inline-block">${SVG_SHUF}</span><span>Ricerca testo online...</span></div>`;
+    if(curSong){
+     if(lyrWrap) lyrWrap.innerHTML = renderLyricsHtml(curSong);
+     if(!curSong.lyrics || !curSong.lyrics.trim()){
+      if(lyrWrap) lyrWrap.innerHTML = `<div class="lyrics-status"><span class="spin-anim" style="display:inline-block">${SVG_SHUF}</span><span>Ricerca testo online...</span></div>`;
+      const lyr = await fetchLyricsForSong(curSong);
+      if(showLyrics && lyrWrap){
+       lyrWrap.innerHTML = renderLyricsHtml(curSong);
+      }
      }
-     await fetchLyricsForSong(curSong);
-     if(showLyrics)drawFull();
     }
    }
   };
@@ -5975,8 +6212,9 @@ function spotifyImportModal(){
 
 function backupMenu(){
  const d={playlists:Object.fromEntries(Object.entries(pls).map(([n,l])=>[n,l.map(id=>byId(id)?.file).filter(Boolean)])),fav:songs.filter(s=>s.fav).map(s=>s.file)};
- const e=sheet(`<h3>Backup playlist e preferiti</h3><textarea id="bt">${esc(JSON.stringify(d))}</textarea><button id="bc">Copia</button><button id="bi">Ripristina dal testo qui sopra</button><button id="b-refresh" style="background:var(--g);color:#02121f;font-weight:700;margin-top:6px">Forza aggiornamento / Svuota cache PWA</button><button id="bx">Chiudi</button>`);
+ const e=sheet(`<h3>Backup playlist e preferiti</h3><textarea id="bt">${esc(JSON.stringify(d))}</textarea><button id="bc">Copia</button><button id="bi">Ripristina dal testo qui sopra</button><button id="b-rescan" style="background:linear-gradient(135deg,#00f0ff,#0284c7);color:#02121f;font-weight:700;margin-top:6px">🔄 Riscansiona tutte le copertine</button><button id="b-refresh" style="background:var(--g);color:#02121f;font-weight:700;margin-top:6px">Forza aggiornamento / Svuota cache PWA</button><button id="bx">Chiudi</button>`);
  const ta=$('#bt');
+ const bRescan=$('#b-rescan');if(bRescan)bRescan.onclick=()=>{songs.forEach(s=>{s.hasReadTags=false;delete s.noCover});dirPermissionDenied=false;toast('Riscansione copertine avviata in background...',3000);backgroundScanMissingTags();$('#sheet').style.display='none';};
  $('#bc').onclick=async()=>{try{await navigator.clipboard.writeText(ta.value)}catch(x){ta.select();document.execCommand('copy')}$('#bc').textContent='Copiato'};
  $('#bi').onclick=async()=>{try{const j=JSON.parse(ta.value),fid=f=>songs.find(s=>s.file===f)?.id;
   for(const n in j.playlists||{}){const l=pls[n]=pls[n]||[];j.playlists[n].map(fid).filter(Boolean).forEach(i=>{if(!l.includes(i))l.push(i)})}
@@ -6194,7 +6432,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=71').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=72').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
