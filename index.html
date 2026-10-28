@@ -7,6 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#030712">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>G MUSIC</title>
 <style>
 *, *::before, *::after {
@@ -3180,6 +3185,26 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   text-shadow: 0 0 12px rgba(0, 210, 255, 0.3);
 }
 
+.lyrics-sync-warning {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  border-radius: 999px;
+  padding: 6px 16px;
+  margin: 6px auto 14px auto;
+  color: #fbbf24;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.28);
+  text-align: center;
+}
+
 /* ========================================================
    MODALITA' FOCUS (ZEN MODE) SLIDE DOWN VOLUME/SEEK BAR FIX
    ======================================================== */
@@ -3419,6 +3444,7 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 <script>if(typeof jsmediatags==="undefined"){document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"><\/script>');}</script>
 <script>
 const $=s=>document.querySelector(s),au=$('#au');
+const isIOS=typeof navigator!=='undefined'&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
 
 const SVG_PLAY = `<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
 const SVG_PAUSE = `<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="2"/><rect x="14" y="4" width="4" height="16" rx="2"/></svg>`;
@@ -3572,6 +3598,28 @@ function getTrackAudioUrlSync(id){
   if(s.src)return s.src;
   if(audioUrlCache.has(id))return audioUrlCache.get(id);
   return null;
+}
+
+let preloadLyricsTimer = null;
+async function preloadAdjacentLyrics(){
+  if(!ctx.list || ctx.list.length < 2) return;
+  const len = ctx.list.length;
+  const curIdx = ctx.i;
+  
+  const nextId = uq.length ? uq[0] : (len > 1 ? ctx.list[(curIdx + 1) % len] : null);
+  const prevId = len > 1 ? ctx.list[(curIdx - 1 + len) % len] : null;
+
+  const targetIds = [nextId, prevId].filter(id => id && id !== ctx.list[curIdx]);
+  
+  for(const tid of targetIds){
+    const s = byId(tid);
+    if(s && (!s.lyrics || !s.lyrics.trim())){
+      try{
+        await fetchLyricsForSong(s, 1, 2);
+      }catch(e){}
+      await new Promise(r => setTimeout(r, 600));
+    }
+  }
 }
 async function getTrackAudioUrl(id){
   const sync=getTrackAudioUrlSync(id);
@@ -4752,17 +4800,20 @@ let mediaSessionTimer=null;
 function updateMediaSessionMetadata(s, customCover){
  if(!('mediaSession' in navigator)||!s)return;
  try{
-  const c=customCover||curCoverUrl||getCover(s);
+  const c=customCover||getCover(s);
   const applyMeta=(coverUrl)=>{
    try{
     const art=coverUrl?[
-     {src:coverUrl,sizes:'96x96',type:'image/jpeg'},
-     {src:coverUrl,sizes:'128x128',type:'image/jpeg'},
-     {src:coverUrl,sizes:'192x192',type:'image/jpeg'},
-     {src:coverUrl,sizes:'256x256',type:'image/jpeg'},
-     {src:coverUrl,sizes:'384x384',type:'image/jpeg'},
-     {src:coverUrl,sizes:'512x512',type:'image/jpeg'}
-    ]:[];
+     {src:coverUrl,sizes:'96x96'},
+     {src:coverUrl,sizes:'128x128'},
+     {src:coverUrl,sizes:'192x192'},
+     {src:coverUrl,sizes:'256x256'},
+     {src:coverUrl,sizes:'384x384'},
+     {src:coverUrl,sizes:'512x512'}
+    ]:[
+     {src:'icon-512.png',sizes:'512x512',type:'image/png'},
+     {src:'icon-192.png',sizes:'192x192',type:'image/png'}
+    ];
     navigator.mediaSession.metadata=new MediaMetadata({
      title:s.title||'',
      artist:s.artist||'',
@@ -4773,7 +4824,18 @@ function updateMediaSessionMetadata(s, customCover){
   };
 
   if(!c){
-   applyMeta(null);
+   // Check local IndexedDB covers cache if not yet loaded in memory
+   txCover('readonly',st=>st.get(s.id)).then(rec=>{
+    if(rec&&rec.blob&&cur()&&cur().id===s.id){
+     const u=URL.createObjectURL(rec.blob);
+     coverUrls.set(s.id,u);
+     applyMeta(u);
+     drawMini();
+     if($('#full')&&$('#full').style.display==='flex')drawFull();
+    }else{
+     applyMeta(null);
+    }
+   }).catch(()=>applyMeta(null));
    return;
   }
   if(squareCoverCache.has(c)){
@@ -4794,17 +4856,19 @@ function debounceMediaSession(s, customCover){
  if(mediaSessionTimer)clearTimeout(mediaSessionTimer);
  mediaSessionTimer=setTimeout(()=>{
   updateMediaSessionMetadata(s, customCover);
- },100);
+ },60);
 }
 
 function load(id){
  const s=byId(id);if(!s){const k=ctx.list.indexOf(id);if(k>=0){ctx.list.splice(k,1);ctx.i=k-1;if(ctx.list.length)next()}return}
  cntDone=false;rec=[id,...rec.filter(x=>x!==id)].slice(0,90);try{localStorage.setItem('rec',JSON.stringify(rec))}catch(e){}
  curUrl=null;
- if(curCoverUrl&&curCoverUrl.startsWith('blob:')&&!coverUrls.has(s.id)){try{URL.revokeObjectURL(curCoverUrl)}catch(x){}curCoverUrl=null}
  au.defaultPlaybackRate=au.playbackRate=spd;
  if(!isIOS&&(eqV.some(Boolean)||eqCtx))eqApply();
  fadingOut=false;
+
+ // Update Apple lockscreen preview metadata IMMEDIATELY on track change
+ updateMediaSessionMetadata(s);
 
  const thisToken=++currentPlayToken;
  let preloadTimer=null;
@@ -4837,6 +4901,8 @@ function load(id){
   if($('#full')&&$('#full').style.display==='flex')drawFull();
   clearTimeout(preloadTimer);
   preloadTimer=setTimeout(preloadAdjacentTracks,2200);
+  clearTimeout(preloadLyricsTimer);
+  preloadLyricsTimer=setTimeout(preloadAdjacentLyrics,2800);
  }
 
  const extractCoverAndTagsOnDemand=blob=>{
@@ -4848,11 +4914,12 @@ function load(id){
     try{
      const b=new Blob([new Uint8Array(t.picture.data)],{type:t.picture.format||'image/jpeg'});
      txCover('readwrite',st=>st.put({id:s.id,blob:b})).catch(()=>{});
-     if(!curCoverUrl){
-      curCoverUrl=URL.createObjectURL(b);
-      coverUrls.set(s.id, curCoverUrl);
-     }
+     const u=URL.createObjectURL(b);
+     coverUrls.set(s.id, u);
      changed=true;
+     if(cur()&&cur().id===s.id){
+      updateMediaSessionMetadata(s, u);
+     }
     }catch(x){}
    }
    if(t.lyrics||t.USLT){
@@ -4872,7 +4939,7 @@ function load(id){
    }
    if(changed&&thisToken===currentPlayToken){
     drawMini();drawFull();
-    debounceMediaSession(s, curCoverUrl);
+    updateMediaSessionMetadata(s, getCover(s));
    }
   }).catch(()=>{});
  };
@@ -4978,6 +5045,15 @@ function normStr(str) {
     .replace(/[^a-z0-9]/g, '');
 }
 
+function stripLrcTimestamps(lrcText){
+  if(!lrcText || typeof lrcText !== 'string') return '';
+  return lrcText
+    .split('\n')
+    .map(line => line.replace(/\[\d{2}:\d{2}(?:\.\d{1,3})?\]/g, '').trim())
+    .filter(line => line && !line.startsWith('[ti:') && !line.startsWith('[ar:') && !line.startsWith('[al:') && !line.startsWith('[by:'))
+    .join('\n');
+}
+
 function scoreLrcItem(item, targetArt, targetTit, targetDur) {
   if (!item || (!item.syncedLyrics && !item.plainLyrics)) return -1;
   let score = 0;
@@ -5017,22 +5093,24 @@ function scoreLrcItem(item, targetArt, targetTit, targetDur) {
     }
   }
 
-  if (targetDur && targetDur > 25 && item.duration) {
+  // Strictly prioritize 100% duration match (diff nearest 0)
+  if (targetDur && targetDur > 15 && item.duration) {
     const diff = Math.abs(item.duration - targetDur);
-    if (diff <= 2.5) {
-      score += 35;
-    } else if (diff <= 5.5) {
-      score += 20;
-    } else if (diff <= 11) {
-      score += 8;
-    } else if (diff <= 22) {
-      score -= 16;
+    if (diff <= 1.5) {
+      score += 65; // Perfect 100% duration match
+    } else if (diff <= 3.5) {
+      score += 45;
+    } else if (diff <= 6.5) {
+      score += 25;
+    } else if (diff <= 10.0) {
+      score += 10;
     } else {
-      score -= 45;
+      // Exceeds 10s difference: penalize because it cannot be synced
+      score -= 40;
     }
   }
 
-  if (item.syncedLyrics) score += 12;
+  if (item.syncedLyrics) score += 10;
 
   return score;
 }
@@ -5084,11 +5162,47 @@ async function fetchLyricsForSong(song, attempt = 1, maxAttempts = 3, onStatusUp
     }catch(e){}
   }
 
-  // 2. Query LRCLIB with multiple fallback strategies and duration scoring
+  // 2. Query LRCLIB with 100% duration matching & 10s max difference limit
   async function queryOnline(s){
     const { cleanArt, cleanTit } = getSongSearchMeta(s);
     if(!cleanTit) return null;
     const songDur = Math.round(s.duration || (au && au.duration) || 0);
+
+    function evaluateCandidates(items){
+      if(!Array.isArray(items) || !items.length) return null;
+      const valid = items.filter(it => it && (it.syncedLyrics || it.plainLyrics));
+      if(!valid.length) return null;
+
+      const scored = valid.map(it => {
+        const sc = scoreLrcItem(it, cleanArt, cleanTit, songDur);
+        const diff = (songDur > 15 && it.duration) ? Math.abs(it.duration - songDur) : 999;
+        return { item: it, score: sc, diff };
+      });
+      scored.sort((a,b) => b.score - a.score);
+
+      // Strategy 1: Find best synced candidate within <= 10s difference
+      const syncedMatchesWithin10s = scored.filter(x => x.item.syncedLyrics && x.diff <= 10.0 && x.score >= 25);
+      if(syncedMatchesWithin10s.length > 0){
+        // Pick the one closest to exact duration match (diff nearest 0)
+        syncedMatchesWithin10s.sort((a,b) => a.diff - b.diff || b.score - a.score);
+        const best = syncedMatchesWithin10s[0];
+        s.lyricsSyncDisabled = false;
+        return best.item.syncedLyrics;
+      }
+
+      // Strategy 2: If no synced match <= 10s difference exists, take the best text match anyway,
+      // but without synchronization and with warning notice
+      if(scored[0].score >= 25){
+        const best = scored[0];
+        const plain = best.item.plainLyrics || stripLrcTimestamps(best.item.syncedLyrics);
+        if(plain && plain.trim()){
+          s.lyricsSyncDisabled = true;
+          return plain.trim();
+        }
+      }
+
+      return null;
+    }
 
     // Strategy A: Exact match /api/get with duration
     if(cleanArt && cleanArt !== 'Artista sconosciuto'){
@@ -5098,8 +5212,8 @@ async function fetchLyricsForSong(song, attempt = 1, maxAttempts = 3, onStatusUp
         const res = await fetchWithTimeout(url, 4200);
         if(res && res.ok){
           const d = await res.json();
-          const lyr = d.syncedLyrics || d.plainLyrics || '';
-          if(lyr && lyr.trim()) return lyr;
+          const evaluated = evaluateCandidates([d]);
+          if(evaluated) return evaluated;
         }
       }catch(e){}
 
@@ -5109,19 +5223,13 @@ async function fetchLyricsForSong(song, attempt = 1, maxAttempts = 3, onStatusUp
         const res = await fetchWithTimeout(url, 4200);
         if(res && res.ok){
           const items = await res.json();
-          if(Array.isArray(items) && items.length > 0){
-            const scored = items.map(it => ({ item: it, score: scoreLrcItem(it, cleanArt, cleanTit, songDur) }));
-            scored.sort((a,b) => b.score - a.score);
-            if(scored[0].score >= 35){
-              const lyr = scored[0].item.syncedLyrics || scored[0].item.plainLyrics || '';
-              if(lyr && lyr.trim()) return lyr;
-            }
-          }
+          const evaluated = evaluateCandidates(items);
+          if(evaluated) return evaluated;
         }
       }catch(e){}
     }
 
-    // Strategy C: Broad free-text query search with strict score threshold >= 35
+    // Strategy C: Broad free-text query search
     try{
       const q = `${cleanArt && cleanArt !== 'Artista sconosciuto' ? cleanArt : ''} ${cleanTit}`.trim();
       if(q){
@@ -5129,14 +5237,8 @@ async function fetchLyricsForSong(song, attempt = 1, maxAttempts = 3, onStatusUp
         const res = await fetchWithTimeout(url, 4500);
         if(res && res.ok){
           const items = await res.json();
-          if(Array.isArray(items) && items.length > 0){
-            const scored = items.map(it => ({ item: it, score: scoreLrcItem(it, cleanArt, cleanTit, songDur) }));
-            scored.sort((a,b) => b.score - a.score);
-            if(scored[0].score >= 35){
-              const lyr = scored[0].item.syncedLyrics || scored[0].item.plainLyrics || '';
-              if(lyr && lyr.trim()) return lyr;
-            }
-          }
+          const evaluated = evaluateCandidates(items);
+          if(evaluated) return evaluated;
         }
       }
     }catch(e){}
@@ -5289,10 +5391,11 @@ async function openLyricsChooserModal(song){
 
 function updateLyricsProgress(curTime){
   if(!parsedLyrics || !parsedLyrics.length) return;
+  const curSong = cur();
+  if(curSong && curSong.lyricsSyncDisabled) return; // Do not auto-scroll if sync disabled due to duration mismatch
   const hasTimestamps = parsedLyrics.some(l => l.time !== null);
   if(!hasTimestamps) return;
   
-  const curSong = cur();
   const offset = (curSong && typeof curSong.lyricsOffset === 'number') ? curSong.lyricsOffset : 0;
   const targetTime = curTime + offset;
   
@@ -5335,17 +5438,25 @@ function renderLyricsHtml(s){
       <button class="pill" id="btn-search-lyrics" style="margin-top:10px;padding:8px 18px;font-size:13px;border-radius:999px;background:var(--g);color:#02121f;font-weight:700;">Cerca testo online</button>
     </div>`;
   }
+  
   parsedLyrics = parseLrc(s.lyrics);
   const hasTimestamps = parsedLyrics.some(l => l.time !== null);
-  if(hasTimestamps){
-    return parsedLyrics.map((l, i) => `
+  
+  let noticeHtml = '';
+  if(s.lyricsSyncDisabled){
+    noticeHtml = `<div class="lyrics-sync-warning"><span style="font-size:14px">⚠️</span> Sincronizzazione audio non disponibile (durata non corrispondente)</div>`;
+  }
+
+  if(hasTimestamps && !s.lyricsSyncDisabled){
+    return noticeHtml + parsedLyrics.map((l, i) => `
       <div class="lyrics-line" data-time="${l.time !== null ? l.time : ''}" data-idx="${i}">
         ${esc(l.text || '...')}
       </div>
     `).join('');
   } else {
-    return s.lyrics.split('\n').map(line => `
-      <div class="lyrics-plain-line">${esc(line)}</div>
+    const rawLines = s.lyrics.split('\n').filter(line => line.trim() && !line.trim().startsWith('[ti:') && !line.trim().startsWith('[ar:') && !line.trim().startsWith('[al:'));
+    return noticeHtml + rawLines.map(line => `
+      <div class="lyrics-plain-line">${esc(line.replace(/\[\d{2}:\d{2}(?:\.\d{1,3})?\]/g, '').trim())}</div>
     `).join('');
   }
 }
@@ -5451,35 +5562,86 @@ au.onended=()=>{
 };
 function updatePlayState(){
  drawMini();drawFull();
- if('mediaSession' in navigator){navigator.mediaSession.playbackState=au.paused?'paused':'playing';updateMediaSessionPosition()}
+ if('mediaSession' in navigator){
+  try{
+   navigator.mediaSession.playbackState=au.paused?'paused':'playing';
+   updateMediaSessionPosition();
+  }catch(e){}
+ }
  const p=au.paused;
  document.querySelectorAll('.eq-bars, .mini-eq').forEach(e=>e.classList.toggle('paused',p));
  const cov=$('#full .cov');if(cov)cov.classList.toggle('paused',p);
  const fy=$('#fy');if(fy)fy.classList.toggle('playing',!p);
+ const mp=$('#mp');if(mp)mp.innerHTML=p?SVG_PLAY:SVG_PAUSE;
  updateLavaRhythm();
 }
 au.onplay=au.onpause=updatePlayState;
+
+let isTogglingPlay = false;
+async function togglePlay(e){
+  if(e){
+    try{ e.preventDefault(); e.stopPropagation(); }catch(x){}
+  }
+  if(isTogglingPlay) return;
+  isTogglingPlay = true;
+  try{
+    const s = cur();
+    if(!s){
+      if(ctx.list && ctx.list.length) load(ctx.list[0]);
+      return;
+    }
+    if(au.paused){
+      setAudioVol(1);
+      fadingOut = false;
+      if(!isIOS && eqCtx && eqCtx.state === 'suspended'){
+        try{ await eqCtx.resume(); }catch(x){}
+      }
+      try{
+        await au.play();
+      }catch(err){
+        console.warn('Riproduzione fallita da dispositivo, avvio procedura recupero iOS:', err);
+        try{
+          const savedTime = au.currentTime || 0;
+          const trackUrl = getTrackAudioUrlSync(s.id) || curUrl;
+          if(trackUrl && (!au.src || au.error || au.readyState === 0)){
+            au.src = trackUrl;
+          }
+          if(savedTime > 0 && Math.abs(au.currentTime - savedTime) > 1){
+            try{ au.currentTime = savedTime; }catch(tErr){}
+          }
+          await au.play();
+        }catch(e2){
+          console.error('Recupero audio non riuscito:', e2);
+        }
+      }
+    }else{
+      try{
+        au.pause();
+      }catch(err){}
+    }
+  }finally{
+    updatePlayState();
+    setTimeout(() => { isTogglingPlay = false; }, 160);
+  }
+}
+
 if('mediaSession' in navigator){
  const ms=navigator.mediaSession;
  ms.playbackState='none';
  try{
-  ms.setActionHandler('nexttrack',smoothNext);
-  ms.setActionHandler('previoustrack',smoothPrev);
-  ms.setActionHandler('play',()=>au.play());
-  ms.setActionHandler('pause',()=>au.pause());
-  ms.setActionHandler('seekto',details=>{
-   if(details.fastSeek&&'fastSeek' in au)au.fastSeek(details.seekTime);
-   else if(Number.isFinite(details.seekTime))au.currentTime=details.seekTime;
-   tick();updateMediaSessionPosition();
+  ms.setActionHandler('nexttrack', () => smoothNext());
+  ms.setActionHandler('previoustrack', () => smoothPrev(false));
+  ms.setActionHandler('play', () => togglePlay());
+  ms.setActionHandler('pause', () => togglePlay());
+  ms.setActionHandler('seekto', details => {
+   if(details.fastSeek && 'fastSeek' in au) au.fastSeek(details.seekTime);
+   else if(Number.isFinite(details.seekTime)) au.currentTime = details.seekTime;
+   tick();
+   updateMediaSessionPosition();
   });
-  ms.setActionHandler('seekforward',details=>{
-   au.currentTime=Math.min((au.duration||0),au.currentTime+(details.seekOffset||10));
-   tick();updateMediaSessionPosition();
-  });
-  ms.setActionHandler('seekbackward',details=>{
-   au.currentTime=Math.max(0,au.currentTime-(details.seekOffset||10));
-   tick();updateMediaSessionPosition();
-  });
+  // OMETTERE seekforward e seekbackward permette ad iOS di mostrare i pulsanti SKIP CANZONE (avanti/indietro) nella preview lockscreen!
+  try{ ms.setActionHandler('seekforward', null); }catch(x){}
+  try{ ms.setActionHandler('seekbackward', null); }catch(x){}
  }catch(x){}
 }
 const cur=()=>byId(ctx.list[ctx.i]);
@@ -5578,7 +5740,7 @@ function drawMini(){
  <button class="ic" id="mp" title="Play/Pausa">${isP?SVG_PAUSE:SVG_PLAY}</button>
  <button class="ic" id="mn" title="Successivo">${SVG_NEXT}</button>`;
  $('#mo').onclick=openFullPlayer;
- $('#mp').onclick=()=>au.paused?au.play():au.pause();
+ $('#mp').onclick=togglePlay;$('#mp').addEventListener('pointerup',togglePlay);
  $('#mn').onclick=smoothNext;
  setupMiniSwipeUp();
 }
@@ -6080,7 +6242,7 @@ function drawFull(force=false){
   const topBarEl = f.querySelector('.full-top');
   if(topBarEl) topBarEl.onclick = e => e.stopPropagation();
 
-  $('#fy').onclick=e=>{if(e)e.stopPropagation();au.paused?au.play():au.pause();};
+  $('#fy').onclick=togglePlay;$('#fy').addEventListener('pointerup',togglePlay);
   $('#fn').onclick=e=>{if(e)e.stopPropagation();smoothNext();};
   $('#fp').onclick=e=>{if(e)e.stopPropagation();smoothPrev(false);};
   $('#fs').onclick=e=>{
@@ -6706,7 +6868,7 @@ function backupMenu(){
   for(const f of j.fav||[]){const s=songs.find(x=>x.file===f);if(s&&!s.fav){s.fav=true;await tx('readwrite',st=>st.put(s))}}
   savePl();e.style.display='none';render()}catch(x){$('#bi').textContent='Testo non valido'}};
  const brf=$('#b-refresh');if(brf)brf.onclick=async()=>{if('caches' in window){try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(x){}}if('serviceWorker' in navigator){try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(x){}}window.location.reload(true)};$('#bx').onclick=()=>e.style.display='none'}
-const isIOS=typeof navigator!=='undefined'&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+// isIOS initialized at top
 let eqCtx,eqF=[],eqV=[0,0,0];
 try{
  if(isIOS){
@@ -6899,7 +7061,7 @@ let lastTapTime=0;
 document.addEventListener('touchend',e=>{
  const now=Date.now();
  if(now-lastTapTime<=300){
-  if(!e.target.closest('input, textarea, select')){
+  if(!e.target.closest('input, textarea, select, button, .ctl-btn, .sub-btn, #mp, #fy, .ic, .pill, a')){
    e.preventDefault();
   }
  }
@@ -6917,7 +7079,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=76').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=77').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Background Gradient -->
+    <radialGradient id="bgG" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#121838"/>
+      <stop offset="60%" stop-color="#070a18"/>
+      <stop offset="100%" stop-color="#020308"/>
+    </radialGradient>
+    
+    <!-- Neon Emblems Gradient -->
+    <linearGradient id="neonG" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f2fe"/>
+      <stop offset="45%" stop-color="#4facfe"/>
+      <stop offset="75%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+
+    <linearGradient id="borderG" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f2fe" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#a855f7" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.7"/>
+    </linearGradient>
+
+    <!-- Glow Filter -->
+    <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16" result="blur1"/>
+      <feGaussianBlur stdDeviation="6" result="blur2"/>
+      <feMerge>
+        <feMergeNode in="blur1"/>
+        <feMergeNode in="blur2"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Ambient background light filter -->
+    <filter id="ambientLight" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="50"/>
+    </filter>
+  </defs>
+
+  <!-- Squircle Clip -->
+  <clipPath id="squircle">
+    <rect width="512" height="512" rx="116" ry="116"/>
+  </clipPath>
+
+  <g clip-path="url(#squircle)">
+    <!-- Main Background -->
+    <rect width="512" height="512" fill="url(#bgG)"/>
+
+    <!-- Ambient Glows -->
+    <circle cx="420" cy="100" r="140" fill="#a855f7" opacity="0.22" filter="url(#ambientLight)"/>
+    <circle cx="90" cy="420" r="140" fill="#00f2fe" opacity="0.18" filter="url(#ambientLight)"/>
+
+    <!-- Border Glow Rim -->
+    <rect x="2" y="2" width="508" height="508" rx="114" ry="114" fill="none" stroke="url(#borderG)" stroke-width="3" opacity="0.7"/>
+
+    <!-- Center Emblem (G Music Monogram + Dual Notes) -->
+    <g filter="url(#neonGlow)">
+      <!-- G Outer Arc -->
+      <path d="M 330 170 A 120 120 0 1 0 350 310 L 256 310" 
+            fill="none" 
+            stroke="url(#neonG)" 
+            stroke-width="26" 
+            stroke-linecap="round" 
+            stroke-linejoin="round"/>
+
+      <!-- Note 1 Stem & Head -->
+      <line x1="226" y1="180" x2="226" y2="284" stroke="url(#neonG)" stroke-width="18" stroke-linecap="round"/>
+      <ellipse cx="204" cy="288" rx="26" ry="19" transform="rotate(-20 204 288)" fill="#00f2fe"/>
+
+      <!-- Note 2 Stem & Head -->
+      <line x1="286" y1="196" x2="286" y2="260" stroke="url(#neonG)" stroke-width="18" stroke-linecap="round"/>
+      <ellipse cx="266" cy="264" rx="22" ry="16" transform="rotate(-20 266 264)" fill="#a855f7"/>
+
+      <!-- Beamed Note Top -->
+      <polygon points="217,180 295,196 295,214 217,198" fill="url(#neonG)"/>
+    </g>
+
+    <!-- Modern Soundwave Bars -->
+    <g filter="url(#neonGlow)">
+      <rect x="156" y="394" width="9" height="24" rx="4.5" fill="#00f2fe"/>
+      <rect x="175" y="380" width="9" height="38" rx="4.5" fill="#13e1fe"/>
+      <rect x="194" y="360" width="9" height="58" rx="4.5" fill="#38bdf8"/>
+      <rect x="213" y="374" width="9" height="44" rx="4.5" fill="#60a5fa"/>
+      <rect x="232" y="350" width="9" height="68" rx="4.5" fill="#818cf8"/>
+      <rect x="251" y="340" width="9" height="78" rx="4.5" fill="#a855f7"/>
+      <rect x="270" y="354" width="9" height="64" rx="4.5" fill="#c084fc"/>
+      <rect x="289" y="368" width="9" height="50" rx="4.5" fill="#e879f9"/>
+      <rect x="308" y="382" width="9" height="36" rx="4.5" fill="#f43f5e"/>
+      <rect x="327" y="394" width="9" height="24" rx="4.5" fill="#fb7185"/>
+      <rect x="346" y="402" width="9" height="16" rx="4.5" fill="#fda4af"/>
+    </g>
+
+    <!-- Specular Glass Highlight -->
+    <ellipse cx="256" cy="70" rx="320" ry="160" fill="#ffffff" opacity="0.08"/>
+  </g>
+</svg>
