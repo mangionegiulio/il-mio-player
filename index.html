@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-title" content="G MUSIC">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#030712">
-<link rel="manifest" href="manifest.json?v=82">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=82">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=82">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=82">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=82">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=82">
+<link rel="manifest" href="manifest.json?v=83">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=83">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=83">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=83">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=83">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=83">
 <title>G MUSIC</title>
 <style>
 *, *::before, *::after {
@@ -3922,49 +3922,98 @@ async function init(){
 }
 async function pickLocalDirectory(){
  if(!('showDirectoryPicker' in window)){
-  toast('La selezione cartella diretta è supportata su PC/Chrome/Edge.',4000);return;
+  toast('La selezione cartella diretta è supportata su PC (Chrome, Edge, Opera).',4000);return;
  }
  try{
   dirHandle=await window.showDirectoryPicker({mode:'read'});
   await txHandles('readwrite',st=>st.put({key:'library',handle:dirHandle}));
-  toast('Collegamento cartella in corso…',2000);
+  toast('Collegamento cartella in corso...',2000);
   let count=0;
-  const normF=x=>String(x||'').replace(/[ \s]+/g,' ').trim().toLowerCase();
+  const normF=x=>String(x||'').replace(/[\xa0\s]+/g,' ').trim().toLowerCase();
   for await(const entry of dirHandle.values()){
    if(entry.kind==='file'&&entry.name.match(/\.(mp3|m4a|wav|flac)$/i)){
     const same=songs.find(s=>normF(s.file)===normF(entry.name));
     if(!same){
      const file=await entry.getFile();
      const N=parseName(entry.name);
+     let tit=cleanT(N.title)||cleanT(entry.name.replace(/\.[^.]+$/,''));
+     let art=cleanA(N.artist)||'Artista sconosciuto';
+     let alb=cleanAl(N.album)||'Album sconosciuto';
+     let yr=yrOf(N.year)||'';
+     let gen=cleanG(N.genre)||'';
+     let hasReadTags=false;
+     let noCover=false;
+     let coverBlob=null;
+     let songLyrics='';
+     try{
+      const t=await readTags(file);
+      if(t&&(t.title||t.artist||t.picture||t.lyrics||t.USLT)){
+       hasReadTags=true;
+       const I=info({name:entry.name},t);
+       if(I.title&&I.title!==entry.name) tit=I.title;
+       if(I.artist&&I.artist!=='Artista sconosciuto') art=I.artist;
+       if(I.album&&I.album!=='Album sconosciuto') alb=I.album;
+       if(I.genre) gen=I.genre;
+       if(I.year) yr=I.year;
+       if(t.picture&&t.picture.data){
+        coverBlob=new Blob([new Uint8Array(t.picture.data)],{type:t.picture.format||'image/jpeg'});
+       }else{
+        noCover=true;
+       }
+       if(t.lyrics||t.USLT){
+        songLyrics=typeof t.lyrics==='string'?t.lyrics:(t.lyrics?.lyrics||t.USLT?.lyrics||'');
+       }
+      }
+     }catch(x){}
+
+     const sid='dir_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+count;
      const s={
-      id:'dir_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+      id:sid,
       file:entry.name,
       size:file.size,
       mod:file.lastModified,
       isHandle:true,
-      title:cleanT(N.title)||cleanT(entry.name.replace(/\.[^.]+$/,'')),
-      artist:cleanA(N.artist)||'Artista sconosciuto',
-      album:cleanAl(N.album)||'Album sconosciuto',
-      year:yrOf(N.year)||'',
-      genre:cleanG(N.genre)||'',
-      fav:false
+      title:tit,
+      artist:art,
+      album:alb,
+      year:yr,
+      genre:gen,
+      fav:false,
+      hasReadTags:hasReadTags,
+      noCover:noCover
      };
+     if(songLyrics) s.lyrics=songLyrics;
+     if(coverBlob){
+      const u=URL.createObjectURL(coverBlob);
+      coverUrls.set(sid,u);
+      await txCover('readwrite',st=>st.put({id:sid,blob:coverBlob})).catch(()=>{});
+     }
      await tx('readwrite',st=>st.put(s));
      songs.push(s);
      count++;
     }else{
      same.isHandle=true;
      if(!coverUrls.has(same.id)){
-      same.hasReadTags=false;
-      delete same.noCover;
+      try{
+       const file=await entry.getFile();
+       const t=await readTags(file);
+       if(t&&t.picture&&t.picture.data){
+        const cb=new Blob([new Uint8Array(t.picture.data)],{type:t.picture.format||'image/jpeg'});
+        const u=URL.createObjectURL(cb);
+        coverUrls.set(same.id,u);
+        await txCover('readwrite',st=>st.put({id:same.id,blob:cb})).catch(()=>{});
+        same.noCover=false;
+        same.hasReadTags=true;
+        await tx('readwrite',st=>st.put(same)).catch(()=>{});
+       }
+      }catch(err){}
      }
     }
    }
   }
-  dirPermissionDenied = false;
-  toast(`Cartella collegata! Scansione copertine in corso...`, 3500);
+  toast(`Cartella collegata! ${count} brani aggiunti con copertine`, 3500);
   render();
-  setTimeout(backgroundScanMissingTags, 200);
+  setTimeout(backgroundScanMissingTags, 300);
  }catch(e){
   if(e.name!=='AbortError')toast('Operazione annullata o non supportata',3000);
  }
@@ -4154,34 +4203,38 @@ function rows(list, offset=0){
 }
 
 let isScanningTags=false;
+let hasPendingScan=false;
 async function backgroundScanMissingTags(){
- if(isScanningTags)return;
+ if(isScanningTags){
+  hasPendingScan=true;
+  return;
+ }
  const d=await ensureDb();
  if(!d)return;
  isScanningTags=true;
  try{
   let missing=songs.filter(s=>!s.hasReadTags || (!coverUrls.has(s.id) && !s.noCover));
   if(!missing.length) return;
-  let dirPermissionDenied=false;
   while(missing.length>0){
    const chunk=missing.slice(0,4);
    await Promise.all(chunk.map(async s=>{
     try{
      let b=null;
      if(s.isHandle&&dirHandle){
-      if(dirPermissionDenied) return;
       try{
        const fh=await dirHandle.getFileHandle(s.file);
        b=await fh.getFile();
       }catch(err){
-       dirPermissionDenied=true;
        return;
       }
      }else{
       const rec=await txAudio('readonly',st=>st.get(s.id));
       b=rec?rec.blob:(s.blob||null);
      }
-     if(!b) return;
+     if(!b){
+      s.hasReadTags=true;
+      return;
+     }
      const t=await readTags(b);
      if(!t){
       // Non contrassegnare noCover se il timeout o il parsing fallisce temporaneamente
@@ -4253,6 +4306,10 @@ async function backgroundScanMissingTags(){
   }
  }finally{
   isScanningTags=false;
+  if(hasPendingScan){
+   hasPendingScan=false;
+   setTimeout(backgroundScanMissingTags, 400);
+  }
  }
 }
 
@@ -5000,13 +5057,16 @@ function updateMediaSessionMetadata(s, customCover){
   const artMime=coverUrl?mime:'image/png';
   
   const art=[
-   {src:artUrl,sizes:'96x96',type:artMime},
-   {src:artUrl,sizes:'128x128',type:artMime},
-   {src:artUrl,sizes:'192x192',type:artMime},
-   {src:artUrl,sizes:'256x256',type:artMime},
+   {src:artUrl,sizes:'512x512',type:artMime},
    {src:artUrl,sizes:'384x384',type:artMime},
-   {src:artUrl,sizes:'512x512',type:artMime}
+   {src:artUrl,sizes:'256x256',type:artMime},
+   {src:artUrl,sizes:'192x192',type:artMime},
+   {src:artUrl,sizes:'128x128',type:artMime},
+   {src:artUrl,sizes:'96x96',type:artMime}
   ];
+
+  // Reset esplicito null -> new per forzare iOS WebKit ad invalidare la cache di MPNowPlayingInfoCenter
+  try{ navigator.mediaSession.metadata=null; }catch(x){}
 
   navigator.mediaSession.metadata=new MediaMetadata({
    title:s.title||'',
@@ -5014,6 +5074,20 @@ function updateMediaSessionMetadata(s, customCover){
    album:(s.album&&s.album!=='Album sconosciuto'&&s.album!==s.title)?s.album:'G Music',
    artwork:art
   });
+
+  navigator.mediaSession.playbackState=au.paused?'paused':'playing';
+
+  if('setPositionState' in navigator.mediaSession && Number.isFinite(au.duration) && au.duration > 0){
+   try{
+    navigator.mediaSession.setPositionState({
+     duration: au.duration,
+     playbackRate: au.playbackRate || 1,
+     position: Math.min(Math.max(0, au.currentTime), au.duration)
+    });
+   }catch(x){}
+  }
+
+  document.title=(s.title ? (s.title + ' · ' + (s.artist || '')) : 'G MUSIC');
 
   // Se la copertina non era ancora in memoria RAM, leggila da IndexedDB e aggiorna appena pronta
   if(!coverUrl&&!s.noCover){
@@ -5150,8 +5224,25 @@ function load(id){
   }
  })();
 }
-function play(list,i){ctx.list=[...list];ctx.i=i;if(shuffle){const cur=list[i],rest=list.filter((_,k)=>k!==i).sort(()=>Math.random()-.5);ctx.list=[cur,...rest];ctx.i=0}load(ctx.list[ctx.i]);preloadAdjacentTracks();}
-function playOne(id){ctx.list.splice(ctx.i+1,0,id);ctx.i++;load(id)}
+function play(list,i){
+ ctx.origList=[...list];
+ ctx.list=[...list];
+ ctx.i=i;
+ if(shuffle){
+  const cur=list[i],rest=list.filter((_,k)=>k!==i).sort(()=>Math.random()-.5);
+  ctx.list=[cur,...rest];
+  ctx.i=0;
+ }
+ load(ctx.list[ctx.i]);
+ preloadAdjacentTracks();
+}
+function playOne(id){
+ if(!ctx.origList)ctx.origList=[...ctx.list];
+ ctx.origList.splice(ctx.i+1,0,id);
+ ctx.list.splice(ctx.i+1,0,id);
+ ctx.i++;
+ load(id);
+}
 function next(){
  if(uq.length)return playOne(uq.shift());
  if(!ctx.list.length)return;
@@ -5762,6 +5853,11 @@ au.addEventListener('timeupdate',()=>{
 });
 au.addEventListener('pause',saveLast);au.addEventListener('play',()=>{if(eqV.some(Boolean)||eqCtx)eqApply()});
 au.addEventListener('seeked',()=>{seeking=false;tick();updateMediaSessionPosition()});
+au.addEventListener('loadedmetadata',()=>{
+ const s=cur();
+ if(s)updateMediaSessionMetadata(s);
+ updateMediaSessionPosition();
+});
 au.addEventListener('durationchange',()=>{
  tick();
  updateMediaSessionPosition();
@@ -6541,10 +6637,22 @@ function drawFull(force=false){
   $('#fs').onclick=e=>{
    if(e)e.stopPropagation();
    shuffle=!shuffle;
+   const curId=ctx.list[ctx.i];
    if(shuffle){
-    const c=ctx.list[ctx.i],r=ctx.list.filter((_,k)=>k!==ctx.i).sort(()=>Math.random()-.5);
-    ctx.list=[c,...r];ctx.i=0;
+    const source=(ctx.origList&&ctx.origList.length)?ctx.origList:ctx.list;
+    const rest=source.filter(id=>id!==curId).sort(()=>Math.random()-.5);
+    ctx.list=[curId,...rest];
+    ctx.i=0;
+    toast('Riproduzione casuale attiva',1200);
+   }else{
+    if(ctx.origList&&ctx.origList.length){
+     ctx.list=[...ctx.origList];
+     const newIdx=ctx.list.indexOf(curId);
+     ctx.i=(newIdx>=0)?newIdx:0;
+    }
+    toast('Riproduzione in ordine ripristinata',1200);
    }
+   preloadAdjacentTracks();
    drawFull();
    const b=$('#fs');if(b){b.classList.add('spin-anim');setTimeout(()=>b.classList.remove('spin-anim'),500)}
   };
@@ -7372,7 +7480,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=82').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=83').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
