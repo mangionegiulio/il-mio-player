@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-title" content="G MUSIC">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#030712">
-<link rel="manifest" href="manifest.json?v=81">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=81">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=81">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=81">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=81">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=81">
+<link rel="manifest" href="manifest.json?v=82">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=82">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=82">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=82">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=82">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=82">
 <title>G MUSIC</title>
 <style>
 *, *::before, *::after {
@@ -4990,68 +4990,44 @@ function getSquareCoverUrl(srcUrl){
  });
 }
 
-let mediaSessionTimer=null;
 function updateMediaSessionMetadata(s, customCover){
  if(!('mediaSession' in navigator)||!s)return;
  try{
-  const c=customCover||getCover(s);
-  const applyMeta=(coverUrl)=>{
-   try{
-    const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
-    const art=coverUrl?[
-     {src:coverUrl,sizes:'96x96',type:mime},
-     {src:coverUrl,sizes:'128x128',type:mime},
-     {src:coverUrl,sizes:'192x192',type:mime},
-     {src:coverUrl,sizes:'256x256',type:mime},
-     {src:coverUrl,sizes:'384x384',type:mime},
-     {src:coverUrl,sizes:'512x512',type:mime}
-    ]:[
-     {src:'icon-512.png',sizes:'512x512',type:'image/png'},
-     {src:'icon-192.png',sizes:'192x192',type:'image/png'}
-    ];
-    navigator.mediaSession.metadata=new MediaMetadata({
-     title:s.title||'',
-     artist:s.artist||'',
-     album:(s.album&&s.album!=='Album sconosciuto'&&s.album!==s.title)?s.album:'G Music',
-     artwork:art
-    });
-   }catch(x){}
-  };
+  const coverUrl=customCover||getCover(s);
+  const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
+  const fallbackIcon=new URL('icon-512.png', window.location.href).href;
+  const artUrl=coverUrl||fallbackIcon;
+  const artMime=coverUrl?mime:'image/png';
+  
+  const art=[
+   {src:artUrl,sizes:'96x96',type:artMime},
+   {src:artUrl,sizes:'128x128',type:artMime},
+   {src:artUrl,sizes:'192x192',type:artMime},
+   {src:artUrl,sizes:'256x256',type:artMime},
+   {src:artUrl,sizes:'384x384',type:artMime},
+   {src:artUrl,sizes:'512x512',type:artMime}
+  ];
 
-  if(!c){
-   // Check local IndexedDB covers cache if not yet loaded in memory
+  navigator.mediaSession.metadata=new MediaMetadata({
+   title:s.title||'',
+   artist:s.artist||'',
+   album:(s.album&&s.album!=='Album sconosciuto'&&s.album!==s.title)?s.album:'G Music',
+   artwork:art
+  });
+
+  // Se la copertina non era ancora in memoria RAM, leggila da IndexedDB e aggiorna appena pronta
+  if(!coverUrl&&!s.noCover){
    txCover('readonly',st=>st.get(s.id)).then(rec=>{
     if(rec&&rec.blob&&cur()&&cur().id===s.id){
      const u=URL.createObjectURL(rec.blob);
      coverUrls.set(s.id,u);
-     applyMeta(u);
+     updateMediaSessionMetadata(s,u);
      drawMini();
      if($('#full')&&$('#full').style.display==='flex')drawFull();
-    }else{
-     applyMeta(null);
     }
-   }).catch(()=>applyMeta(null));
-   return;
+   }).catch(()=>{});
   }
-  if(squareCoverCache.has(c)){
-   applyMeta(squareCoverCache.get(c));
-   return;
-  }
-  applyMeta(c);
-  getSquareCoverUrl(c).then(sqCover=>{
-   if(sqCover&&cur()&&cur().id===s.id){
-    applyMeta(sqCover);
-   }
-  }).catch(()=>{});
  }catch(err){}
-}
-
-function debounceMediaSession(s, customCover){
- if(!('mediaSession' in navigator)||!s)return;
- if(mediaSessionTimer)clearTimeout(mediaSessionTimer);
- mediaSessionTimer=setTimeout(()=>{
-  updateMediaSessionMetadata(s, customCover);
- },60);
 }
 
 function load(id){
@@ -5077,6 +5053,7 @@ function load(id){
   curUrl=u;
   au.src=curUrl;
   setAudioVol(1);
+  updateMediaSessionMetadata(s);
   const p=au.play();
   if(p&&p.then){
    p.then(()=>{
@@ -5090,7 +5067,6 @@ function load(id){
     }
    });
   }
-  debounceMediaSession(s);
   updateActiveRow();
   drawMini();
   if($('#full')&&$('#full').style.display==='flex')drawFull();
@@ -5865,7 +5841,12 @@ function updatePlayState(){
  const mp=$('#mp');if(mp)mp.innerHTML=p?SVG_PLAY:SVG_PAUSE;
  updateLavaRhythm();
 }
-au.onplay=au.onpause=updatePlayState;
+au.onplay=()=>{
+ updatePlayState();
+ const s=cur();
+ if(s)updateMediaSessionMetadata(s);
+};
+au.onpause=updatePlayState;
 
 let isTogglingPlay = false;
 async function togglePlay(e){
@@ -7391,7 +7372,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=81').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=82').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
