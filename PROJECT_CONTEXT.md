@@ -123,6 +123,10 @@ Player/
 3. **Fisica delle Animazioni**:
    - Mantenere rigorosamente l'approccio **Liquid Glass**: zero rimbalzi esagerati, zero curve con overshoot superiore a 1.0 (evitare `1.56`, `1.35`, ecc.). Privilegiare curve `cubic-bezier(0.22, 1, 0.36, 1)` e `cubic-bezier(0.16, 1, 0.3, 1)`.
 4. **Gestione Cache Service Worker**:
-   - Quando si effettuano aggiornamenti significativi su `index.html` o risorse statiche, incrementare il valore di `CACHE_NAME` in `sw.js` (es. `gmusic-v85`) e i parametri `?v=XX` nei tag `<link>` in `index.html`, in modo da forzare il refresh immediato nei client PWA installati.
+   - Quando si effettuano aggiornamenti significativi su `index.html` o risorse statiche, incrementare il valore di `CACHE_NAME` in `sw.js` (es. `gmusic-v86`) e i parametri `?v=XX` nei tag `<link>` in `index.html`, in modo da forzare il refresh immediato nei client PWA installati.
 5. **Preservazione Layout Monolitico**:
    - Tutte le funzionalità rimangono integrate nel file unico ad alte prestazioni senza frammentazione non necessaria in bundle build complessi.
+6. **Gestione Fine Traccia & Crossfade Engine**:
+   - Utilizzare sempre `clearFade()` per annullare i timer di dissolvenza residui prima di avviare un nuovo brano o durante lo scrubbing.
+   - Quando la barra di avanzamento viene trascinata a fine corsa (`>= 99.2%`), attivare la transizione immediata a `next()` per evitare che il tag `<audio>` rimanga bloccato in stallo su EOF senza emettere eventi.
+   - Ripristinare sempre il volume a 1 (`setAudioVol(1)`) all'inizio di ogni riproduzione per prevenire brani mutati in background.

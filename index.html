@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-title" content="G MUSIC">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#030712">
-<link rel="manifest" href="manifest.json?v=85">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=85">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=85">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=85">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=85">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=85">
+<link rel="manifest" href="manifest.json?v=86">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=86">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=86">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=86">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=86">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=86">
 <title>G MUSIC</title>
 <style>
 *, *::before, *::after {
@@ -3561,7 +3561,7 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
 </style></head><body>
 <header>
   <div class="header-row">
-    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge"><img src="icon.svg" style="width:100%;height:100%;object-fit:cover;border-radius:7px;display:block;" alt="G"></span> G MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v85</span></h1>
+    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge"><img src="icon.svg" style="width:100%;height:100%;object-fit:cover;border-radius:7px;display:block;" alt="G"></span> G MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v86</span></h1>
     <button class="theme-btn" id="th" title="Tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
   <div class="tabs" data-active="lib">
@@ -5127,7 +5127,17 @@ function updateMediaSessionMetadata(s, customCover){
  }catch(err){}
 }
 
+function clearFade(){
+ if(fadeTimer){
+  clearInterval(fadeTimer);
+  fadeTimer=null;
+ }
+ fadingOut=false;
+}
+
 function load(id){
+ clearFade();
+ setAudioVol(1);
  const s=byId(id);if(!s){const k=ctx.list.indexOf(id);if(k>=0){ctx.list.splice(k,1);ctx.i=k-1;if(ctx.list.length)next()}return}
  cntDone=false;rec=[id,...rec.filter(x=>x!==id)].slice(0,90);try{localStorage.setItem('rec',JSON.stringify(rec))}catch(e){}
  curUrl=null;
@@ -5149,7 +5159,11 @@ function load(id){
   }
   curUrl=u;
   au.src=curUrl;
+  clearFade();
   setAudioVol(1);
+  if(!isIOS && eqCtx && eqCtx.state === 'suspended'){
+   try{ eqCtx.resume(); }catch(x){}
+  }
   bindMediaSessionActions();
   updateMediaSessionMetadata(s);
   const p=au.play();
@@ -5268,12 +5282,16 @@ function playOne(id){
  load(id);
 }
 function next(){
+ clearFade();
+ setAudioVol(1);
  if(uq.length)return playOne(uq.shift());
  if(!ctx.list.length)return;
  if(ctx.i+1>=ctx.list.length){ctx.i=-1}
  ctx.i++;load(ctx.list[ctx.i]);
 }
 function prev(force=false){
+ clearFade();
+ setAudioVol(1);
  if(!force&&au.currentTime>3){
   au.currentTime=0;
  }else{
@@ -5949,13 +5967,14 @@ au.onerror=()=>{
  console.warn('Errore sorgente audio:',au.error);
  if(++errN>3){errN=0;toast('Impossibile riprodurre il brano',2500)}
 };
-au.onended=()=>{
+function handleTrackEnd(){
  if(au.loop)return;
- fadingOut=false;
+ clearFade();
  setAudioVol(1);
  if(rep===2){au.currentTime=0;au.play().catch(()=>{});return}
  next();
-};
+}
+au.onended=handleTrackEnd;
 function updatePlayState(){
  drawMini();drawFull();
  if('mediaSession' in navigator){
@@ -5992,10 +6011,13 @@ async function togglePlay(e){
       return;
     }
     if(au.paused){
+      clearFade();
       setAudioVol(1);
-      fadingOut = false;
       if(!isIOS && eqCtx && eqCtx.state === 'suspended'){
         try{ await eqCtx.resume(); }catch(x){}
+      }
+      if(Number.isFinite(au.duration) && au.duration > 0 && au.currentTime >= au.duration - 0.25){
+        au.currentTime = 0;
       }
       try{
         await au.play();
@@ -6807,8 +6829,25 @@ function commitSeek(val){
  const sk=$('#seek');
  const dur=(Number.isFinite(au.duration)&&au.duration>0)?au.duration:0;
  const seekVal=(val!==undefined&&Number.isFinite(val))?val:(sk?+sk.value:0);
+ clearFade();
+ setAudioVol(1);
  if(dur>0){
-  try{au.currentTime=(seekVal/1000)*dur}catch(err){}
+  // Se l'utente trascina la barra a fine corsa (>= 992 su 1000, cioè l'ultimo 0.8% del brano):
+  // Non bloccare il player a fine corsa con audio spento; avanza pulito al brano successivo!
+  if(seekVal >= 992){
+   seeking=false;
+   const seekWrap=$('#full .seek-wrap');
+   if(seekWrap)seekWrap.classList.remove('is-scrubbing');
+   if(sk){try{sk.blur()}catch(x){}}
+   if(rep===2){
+    au.currentTime=0;
+    au.play().catch(()=>{});
+   }else{
+    next();
+   }
+   return;
+  }
+  try{au.currentTime=Math.min((seekVal/1000)*dur, Math.max(0, dur-0.25))}catch(err){}
  }
  seeking=false;
  const seekWrap=$('#full .seek-wrap');
@@ -7075,10 +7114,21 @@ function tick(){
  if(mp)mp.style.width=pct+'%';
  if(!isIOS&&xfade>0&&!fadingOut&&!au.paused&&!document.hidden&&au.duration&&au.duration>(xfade*1.5)){
   const rem=au.duration-au.currentTime;
-  if(rem<=xfade&&rem>0.2){
+  if(rem<=xfade&&rem>0.35){
    fadingOut=true;
-   fadeVol(0,rem*1000,()=>{if(fadingOut){fadingOut=false;next()}});
+   fadeVol(0,rem*1000,()=>{
+    if(fadingOut){
+     clearFade();
+     setAudioVol(1);
+     next();
+    }
+   });
   }
+ }
+ // Guardrail fine brano: se il brano e arrivato all'ultimo decimo di secondo e non e ancora scattato onended
+ if(dur>0&&curTime>=dur-0.15&&!au.paused&&!seeking&&!fadingOut){
+  handleTrackEnd();
+  return;
  }
 }
 au.ontimeupdate=tick;
@@ -7331,15 +7381,18 @@ function eqInit(){
 function setAudioVol(v){
  curVol=Math.max(0,Math.min(1,v));
  try{au.volume=curVol}catch(e){}
- if(fadeGain&&eqCtx){
+ if(fadeGain){
   try{
-   fadeGain.gain.cancelScheduledValues(eqCtx.currentTime);
-   fadeGain.gain.setValueAtTime(curVol,eqCtx.currentTime);
+   fadeGain.gain.value=curVol;
+   if(eqCtx&&eqCtx.currentTime!==undefined){
+    fadeGain.gain.cancelScheduledValues(eqCtx.currentTime);
+    fadeGain.gain.setValueAtTime(curVol,eqCtx.currentTime);
+   }
   }catch(e){}
  }
 }
 function fadeVol(targetVol,durationMs,onDone){
- clearInterval(fadeTimer);
+ clearFade();
  if(!xfade||durationMs<=50){
   setAudioVol(targetVol);
   if(onDone)onDone();
@@ -7353,7 +7406,7 @@ function fadeVol(targetVol,durationMs,onDone){
   const progress=Math.min(1,elapsed/durationMs);
   setAudioVol(startVol+diff*progress);
   if(progress>=1){
-   clearInterval(fadeTimer);
+   clearFade();
    setAudioVol(targetVol);
    if(onDone)onDone();
   }
@@ -7502,7 +7555,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=85').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=86').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
