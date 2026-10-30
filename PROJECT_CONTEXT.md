@@ -36,7 +36,7 @@ Il lettore adotta una filosofia visiva e cinetica chiamata **Liquid Glass**:
 - **Dinamica dei Movimenti (No Bouncy / Fluid Glass)**:
   - **Zero rimbalzi gommosi**: eliminati gli overshoot elastici tipici degli spring aggressivi (curve tipo `1.56` o `1.35`), sostituiti da curve di decelerazione fluida e ammortizzata.
   - **Curve Standard del Sistema**:
-    - `--fluid-glass: cubic-bezier(0.22, 1, 0.36, 1)`: Movimento standard fluidissimo, simile alle transizioni di sistema iOS/macOS.
+    - `--fluid-glass: cubic-bezier(0.22, 1, 0.36, 1)` / `cubic-bezier(0.18, 1, 0.32, 1)`: Movimento standard fluidissimo per transizioni di sistema e carosello tracce.
     - `--fluid-smooth: cubic-bezier(0.16, 1, 0.3, 1)`: Scorrimento fluido per indicatori, sheet modali e notifiche toast.
     - `--fluid-press: cubic-bezier(0.25, 1, 0.5, 1)`: Compressione tattile immediata ma morbida.
     - `--fluid-release: cubic-bezier(0.2, 0.95, 0.3, 1)`: Ritorno rilassato senza rimbalzo.
@@ -76,6 +76,11 @@ Il lettore adotta una filosofia visiva e cinetica chiamata **Liquid Glass**:
   - Testi sincronizzati (LRC) con scorrimento automatico, sfocatura alto/basso e focus lenticolare sulla strofa corrente.
   - Controlli: Shuffle, Repeat (Tutti / Singolo brano), Crossfade regolabile (0-12s), Sleep Timer, Regolazione Pitch/Velocità.
   - Chiusura gestuale tramite drag verso il basso con ritorno fluido.
+  - **Liquid Glass Track Carousel**:
+    - Scorrimento orizzontale 1:1 con deformazione ottica refrattiva (inclinazione dinamica `rotate`, compressione di scala `scale` e parallasse sui metadati).
+    - Transizione a carosello continua: il brano uscente continua a scivolare fluidamente fuori dallo schermo nella direzione dello swipe tramite un clone fantasma temporaneo, mentre il nuovo brano entra dal lato opposto con decelerazione morbida `cubic-bezier(0.18, 1, 0.32, 1)`.
+    - Riconoscimento della velocità di flick per transizioni immediate con sfioramento rapido.
+    - Supporto bidirezionale fluido sia in modalità copertina sia in modalità testi sincronizzati.
 - **Mini Player**:
   - Barra flottante con backdrop blur, sottile barra di avanzamento superiore, copertina, titolo scorrevole (marquee zen) e controlli essenziali Play/Pausa e Successivo.
 
@@ -95,8 +100,25 @@ Il lettore adotta una filosofia visiva e cinetica chiamata **Liquid Glass**:
 - **Soluzione Architetturale Implementata**:
   1. **Safe Zone di Sistema**: I tocchi che si originano negli 85px inferiori dello schermo (`t.clientY >= window.innerHeight - 85`) o entro 25px dai bordi laterali (`t.clientX <= 25 || t.clientX >= window.innerWidth - 25`) vengono bloccati immediatamente in `touchstart`.
   2. **Vincolo Contestuale per lo Skip**: Lo swipe orizzontale per cambiare brano è abilitato unicamente se il tocco si origina sulla copertina, sui metadati o sul container del testo (`fullCanHorizontalSkip`), e a distanza di sicurezza dai controlli inferiori.
-  3. **Soglia Intenzionale Aumentata**: La soglia di attivazione dello swipe orizzontale è elevata a 75px per impedire trigger accidentali.
+  3. **Soglia Intenzionale Aumentata**: La soglia di attivazione dello swipe orizzontale è elevata a 65px (o 35px con flick rapido) per impedire trigger accidentali.
   4. **Interruzione al Multitasking (`touchcancel` & Background)**: Aggiunta di listener per `touchcancel`, `window.blur` e `visibilitychange` che invocano immediatamente `resetFullSwipe()`, annullando qualsiasi animazione o salto traccia pendente quando iOS passa all'App Switcher o l'app perde visibilità.
+
+### 4.5. Motore di Ricerca & Sincronizzazione Testi ad Alta Precisione
+- **Problema Risolto**: Brani con titoli brevi o comuni (es. "One", "Stay", "Hold On") o scaricati da YouTube/video con diciture accessorie ricevevano testi errati o completamente fuori sincronia temporale (>10s di sfasamento).
+- **Architettura di Matching Multi-Livello**:
+  1. **Sanitizzazione & Estrazione Intelligente (`getSongSearchMeta`)**:
+     - Preservazione dei nomi d'arte complessi con caratteri speciali (`AC/DC`, `Simon & Garfunkel`, `Earth, Wind & Fire`, `Lil Nas X`, `DMX`).
+     - Estrazione automatica del pattern `Artista - Titolo` qualora il tag artista sia assente o "Artista sconosciuto".
+     - Eliminazione chirurgica del rumore da video YouTube, festival e versioni speciali (`Sanremo`, `Videoclip Ufficiale`, `Testo Ufficiale`, `Visualizer`, `Remastered`).
+  2. **Scoring Semantico a Parole Intere (`scoreLrcItem`)**:
+     - Utilizzo del coefficiente Dice su insiemi di parole intere anziché banali inclusioni di sottostringhe, impedendo a parole come "Love" di abbinare brani non correlati.
+     - Vincolo stringente sull'artista: se l'artista è noto e il candidato non vi corrisponde, viene penalizzato drasticamente (-80pt) escludendolo dalla selezione.
+  3. **Tolleranza Temporale Rigida & Protezione da Fuori-Sincronia**:
+     - Testi sincronizzati approvati con massima confidenza solo per scarti di durata $\le 3.5	ext{s}$ (o $\le 6.0	ext{s}$ con score elevatissimo).
+     - Se lo scarto di durata supera $7.5	ext{s}$, il testo viene servito in modalità plain-text (`lyricsSyncDisabled = true`) per evitare che il player salti a strofe sbagliate durante l'ascolto.
+  4. **Fallback Multi-Provider & Modal di Selezione Alternativa**:
+     - Query a cascata: `/api/get` esatto con durata -> `/api/get` flessibile -> `/api/search` strutturato -> query pulita senza parentesi -> fallback di emergenza plain-text su `lyrics.ovh`.
+     - Nel modale "Cambia versione testo", badge visivi chiari per la corrispondenza esatta della durata (`⭐ Durata identica`, `⏱️ Durata compatibile`).
 
 ---
 
@@ -129,9 +151,9 @@ Player/
 2. **Preview Apple & Media Session**:
    - Mantenere sempre attivi gli handler `nexttrack` e `previoustrack` ed escludere categoricamente `seekforward` e `seekbackward` per impedire la comparsa indesiderata dei tasti +10s / -10s sulla lockscreen di iOS.
 3. **Fisica delle Animazioni**:
-   - Mantenere rigorosamente l'approccio **Liquid Glass**: zero rimbalzi esagerati, zero curve con overshoot superiore a 1.0 (evitare `1.56`, `1.35`, ecc.). Privilegiare curve `cubic-bezier(0.22, 1, 0.36, 1)` e `cubic-bezier(0.16, 1, 0.3, 1)`.
+   - Mantenere rigorosamente l'approccio **Liquid Glass**: zero rimbalzi esagerati, zero curve con overshoot superiore a 1.0 (evitare `1.56`, `1.35`, ecc.). Privilegiare curve `cubic-bezier(0.22, 1, 0.36, 1)` e `cubic-bezier(0.18, 1, 0.32, 1)`.
 4. **Gestione Cache Service Worker**:
-   - Quando si effettuano aggiornamenti significativi su `index.html` o risorse statiche, incrementare il valore di `CACHE_NAME` in `sw.js` (es. `gmusic-v87`) e i parametri `?v=XX` nei tag `<link>` in `index.html`, in modo da forzare il refresh immediato nei client PWA installati.
+   - Quando si effettuano aggiornamenti significativi su `index.html` o risorse statiche, incrementare il valore di `CACHE_NAME` in `sw.js` (es. `gmusic-v88`) e i parametri `?v=XX` nei tag `<link>` in `index.html`, in modo da forzare il refresh immediato nei client PWA installati.
 5. **Preservazione Layout Monolitico**:
    - Tutte le funzionalità rimangono integrate nel file unico ad alte prestazioni senza frammentazione non necessaria in bundle build complessi.
 6. **Gestione Fine Traccia & Crossfade Engine**:
@@ -141,3 +163,6 @@ Player/
 7. **Isolamento Gesture & Home Bar iOS**:
    - Non rimuovere mai l'esclusione della Safe Zone inferiore (85px) e laterale (25px) dagli eventi touch di `#full`, `#main` e `#mini`.
    - Il cambio brano via swipe deve sempre richiedere l'origine sulla copertina o sui metadati e gestire il rollback immediato su `touchcancel`, `window.blur` e `visibilitychange`.
+8. **Precisione Testi & Corrispondenza Temporale**:
+   - Non associare mai testi sincronizzati a brani con scostamento di durata superiore a 7.5s rispetto al file audio reale.
+   - Mantenere la bonifica dei metadati per non compromettere artisti con caratteri speciali e ripulire il rumore da video YouTube.
