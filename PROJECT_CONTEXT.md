@@ -90,6 +90,14 @@ Il lettore adotta una filosofia visiva e cinetica chiamata **Liquid Glass**:
     3. Calcolo della durata finita `getEffectiveDuration(s)` con passaggio immediato a `navigator.mediaSession.setPositionState`, impedendo a WebKit di trattare la musica come podcast o live stream.
     4. Re-binding dinamico degli action handlers tramite `bindMediaSessionActions()` ad ogni evento di riproduzione (`play`, `playing`, `loadedmetadata` e cambio traccia).
 
+### 4.4. Isolamento Gesture iOS & Prevenzione Conflitti con l'App Switcher (Home Indicator)
+- **Problema Risolto**: Su iPhone, lo scorrimento orizzontale sulla barra inferiore (Home Indicator) serve per passare istantaneamente da un'app all'altra. L'engine gestuale del Full Player intercettava tale movimento scambiandolo per il gesto di cambio brano (`smoothNext()` / `smoothPrev()`), causando cambi traccia involontari durante il multitasking.
+- **Soluzione Architetturale Implementata**:
+  1. **Safe Zone di Sistema**: I tocchi che si originano negli 85px inferiori dello schermo (`t.clientY >= window.innerHeight - 85`) o entro 25px dai bordi laterali (`t.clientX <= 25 || t.clientX >= window.innerWidth - 25`) vengono bloccati immediatamente in `touchstart`.
+  2. **Vincolo Contestuale per lo Skip**: Lo swipe orizzontale per cambiare brano è abilitato unicamente se il tocco si origina sulla copertina, sui metadati o sul container del testo (`fullCanHorizontalSkip`), e a distanza di sicurezza dai controlli inferiori.
+  3. **Soglia Intenzionale Aumentata**: La soglia di attivazione dello swipe orizzontale è elevata a 75px per impedire trigger accidentali.
+  4. **Interruzione al Multitasking (`touchcancel` & Background)**: Aggiunta di listener per `touchcancel`, `window.blur` e `visibilitychange` che invocano immediatamente `resetFullSwipe()`, annullando qualsiasi animazione o salto traccia pendente quando iOS passa all'App Switcher o l'app perde visibilità.
+
 ---
 
 ## 5. Struttura dei File
@@ -123,10 +131,13 @@ Player/
 3. **Fisica delle Animazioni**:
    - Mantenere rigorosamente l'approccio **Liquid Glass**: zero rimbalzi esagerati, zero curve con overshoot superiore a 1.0 (evitare `1.56`, `1.35`, ecc.). Privilegiare curve `cubic-bezier(0.22, 1, 0.36, 1)` e `cubic-bezier(0.16, 1, 0.3, 1)`.
 4. **Gestione Cache Service Worker**:
-   - Quando si effettuano aggiornamenti significativi su `index.html` o risorse statiche, incrementare il valore di `CACHE_NAME` in `sw.js` (es. `gmusic-v86`) e i parametri `?v=XX` nei tag `<link>` in `index.html`, in modo da forzare il refresh immediato nei client PWA installati.
+   - Quando si effettuano aggiornamenti significativi su `index.html` o risorse statiche, incrementare il valore di `CACHE_NAME` in `sw.js` (es. `gmusic-v87`) e i parametri `?v=XX` nei tag `<link>` in `index.html`, in modo da forzare il refresh immediato nei client PWA installati.
 5. **Preservazione Layout Monolitico**:
    - Tutte le funzionalità rimangono integrate nel file unico ad alte prestazioni senza frammentazione non necessaria in bundle build complessi.
 6. **Gestione Fine Traccia & Crossfade Engine**:
    - Utilizzare sempre `clearFade()` per annullare i timer di dissolvenza residui prima di avviare un nuovo brano o durante lo scrubbing.
    - Quando la barra di avanzamento viene trascinata a fine corsa (`>= 99.2%`), attivare la transizione immediata a `next()` per evitare che il tag `<audio>` rimanga bloccato in stallo su EOF senza emettere eventi.
    - Ripristinare sempre il volume a 1 (`setAudioVol(1)`) all'inizio di ogni riproduzione per prevenire brani mutati in background.
+7. **Isolamento Gesture & Home Bar iOS**:
+   - Non rimuovere mai l'esclusione della Safe Zone inferiore (85px) e laterale (25px) dagli eventi touch di `#full`, `#main` e `#mini`.
+   - Il cambio brano via swipe deve sempre richiedere l'origine sulla copertina o sui metadati e gestire il rollback immediato su `touchcancel`, `window.blur` e `visibilitychange`.
