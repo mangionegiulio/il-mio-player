@@ -372,32 +372,28 @@ html.theme-cross-fading *::after {
   box-shadow: 0 3px 12px var(--glow) !important;
 }
 
-.sort-select-wrap {
-  position: relative !important;
-  display: inline-flex !important;
-  align-items: center !important;
-}
-.sort-select-wrap select#srt {
-  height: 40px !important;
-  padding: 0 28px 0 12px !important;
-  border-radius: 12px !important;
-  background: var(--card) !important;
+.bar select.sort-select {
+  flex: 1.5 !important;
+  min-width: 110px !important;
+  height: 44px !important;
+  padding: 0 28px 0 14px !important;
+  border-radius: 14px !important;
+  background: var(--btn-neutral-bg) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
   border: 1px solid var(--bd) !important;
   border-top: 1.5px solid var(--border-highlight) !important;
+  box-shadow: var(--sh), inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
   color: var(--fg) !important;
-  font-size: 13px !important;
+  font-size: 13.5px !important;
   font-weight: 600 !important;
   cursor: pointer !important;
+  outline: none !important;
   -webkit-appearance: none !important;
   appearance: none !important;
-}
-.sort-select-wrap::after {
-  content: '▾' !important;
-  position: absolute !important;
-  right: 10px !important;
-  pointer-events: none !important;
-  color: var(--mut) !important;
-  font-size: 11px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2338bdf8' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
 }
 
 /* Button & Interactive Animations */
@@ -2151,25 +2147,54 @@ header.nav-hidden {
   pointer-events: auto !important;
 }
 .row-actions-left {
-  left: 6px;
-  width: auto;
-  justify-content: flex-start;
-  background: transparent !important;
-  padding: 0 4px;
-  border-radius: 16px;
-  box-sizing: border-box;
-  box-shadow: none !important;
-  gap: 8px;
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  background: linear-gradient(90deg, #00d2ff 0%, #0284c7 100%) !important;
+  border-radius: 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding-left: 16px !important;
+  box-sizing: border-box !important;
+  gap: 10px !important;
+  z-index: 1 !important;
+  opacity: 0;
+  transition: opacity 0.15s ease;
 }
 .row-actions-right {
-  right: 6px;
-  width: auto;
-  justify-content: flex-end;
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  background: linear-gradient(270deg, #ef4444 0%, #dc2626 100%) !important;
+  border-radius: 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  padding-right: 18px !important;
+  box-sizing: border-box !important;
+  z-index: 1 !important;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.row-act-btn {
   background: transparent !important;
-  padding: 0 4px;
-  border-radius: 16px;
-  box-sizing: border-box;
-  box-shadow: none !important;
+  border: none !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 13.5px !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important;
+  cursor: pointer !important;
+}
+.row-act-btn svg {
+  stroke: #ffffff !important;
 }
 .row-act-btn {
   display: inline-flex;
@@ -4452,13 +4477,22 @@ const gh=(l,i)=>{
 const MOOD_FILTERS = {
   energy: {
     label: '⚡ Energia',
-    keywords: ['hip hop', 'rap', 'trap', 'rock', 'metal', 'electronic', 'dance', 'pop', 'edm', 'techno', 'house', 'punk', 'hardstyle', 'drum and bass', 'dnb', 'dubstep', 'electro', 'party', 'workout', 'club', 'reggaeton', 'latin']
+    keywords: ['hip hop', 'hip-hop', 'hiphop', 'rap', 'trap', 'rock', 'metal', 'electronic', 'elettronica', 'dance', 'pop', 'edm', 'techno', 'house', 'punk', 'hardstyle', 'drum and bass', 'dnb', 'dubstep', 'electro', 'party', 'workout', 'club', 'reggaeton', 'latin', 'energetic', 'bass', 'drill', 'phonk', 'funk', 'hard rock', 'heavy metal', 'alt rock', 'alternative', 'disco']
   },
   chill: {
     label: '☕ Chill',
-    keywords: ['lo-fi', 'lofi', 'chill', 'chillout', 'acoustic', 'indie', 'r&b', 'soul', 'classical', 'ambient', 'jazz', 'blues', 'lounge', 'folk', 'downtempo', 'sleep', 'relax', 'piano', 'instrumental', 'soft']
+    keywords: ['lo-fi', 'lofi', 'chill', 'chillout', 'acoustic', 'acustico', 'indie', 'r&b', 'soul', 'classical', 'classica', 'ambient', 'jazz', 'blues', 'lounge', 'folk', 'downtempo', 'sleep', 'relax', 'piano', 'instrumental', 'strumentale', 'soft', 'calm', 'quiet', 'meditation', 'slow', 'ballad', 'cantautore']
   }
 };
+
+function shuffleArray(arr){
+  const a = [...arr];
+  for(let j = a.length - 1; j > 0; j--){
+    const r = Math.floor(Math.random() * (j + 1));
+    [a[j], a[r]] = [a[r], a[j]];
+  }
+  return a;
+}
 const TABS_ORDER = ['lib', 'pl', 'q', 'r'];
 function render(dir=''){
  const tabsEl = $('.tabs');
@@ -4469,9 +4503,7 @@ function render(dir=''){
   h=(db?'':'<div class="empty" style="padding:12px">Salvataggio non disponibile: i brani si perdono alla chiusura.</div>')+
     `<div class="bar bar-toolbar">
       <label class="pri imp-wrap" style="position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;"><span>Importa brani</span><input type="file" class="file-picker-overlay" accept="audio/*,.mp3,.m4a,.wav,.flac,.aac,.ogg,.opus,.lrc" multiple title="Seleziona file musicali"></label>
-      <div class="sort-select-wrap">
-        <select id="srt" aria-label="Ordina brani"><option value="title" ${sortBy==='title'?'selected':''}>Per nome</option><option value="artist" ${sortBy==='artist'?'selected':''}>Per artista</option><option value="album" ${sortBy==='album'?'selected':''}>Per album</option></select>
-      </div>
+      <select id="srt" class="sort-select" aria-label="Ordina brani"><option value="title" ${sortBy==='title'?'selected':''}>Per nome</option><option value="artist" ${sortBy==='artist'?'selected':''}>Per artista</option><option value="album" ${sortBy==='album'?'selected':''}>Per album</option></select>
       <button id="shf" class="${shuffle?'on':''}" title="Casuale">${SVG_SHUF}</button>
       <button id="fv" class="${favOnly?'on':''}" title="Preferiti">${favOnly?SVG_HFULL:SVG_HOUT}</button>
     </div>`;
@@ -4545,12 +4577,33 @@ function render(dir=''){
  
  if(g('srt')){g('srt').value=sortBy;g('srt').onchange=e=>{sortBy=e.target.value;render()}}
  
- m.querySelectorAll('.genre-chip').forEach(btn=>{
-  btn.onclick=()=>{
-   genreF=btn.dataset.gf;
-   render();
+ const chipsWrap = m.querySelector('.genre-chips-wrap');
+ if(chipsWrap){
+  let isDown = false, startX = 0, scrollLeft = 0, hasDragged = false;
+  chipsWrap.onmousedown = e => {
+   isDown = true;
+   hasDragged = false;
+   startX = e.pageX - chipsWrap.offsetLeft;
+   scrollLeft = chipsWrap.scrollLeft;
   };
- });
+  chipsWrap.onmouseleave = () => { isDown = false; };
+  chipsWrap.onmouseup = () => { setTimeout(()=>{ isDown = false; }, 20); };
+  chipsWrap.onmousemove = e => {
+   if(!isDown) return;
+   e.preventDefault();
+   const x = e.pageX - chipsWrap.offsetLeft;
+   const walk = (x - startX) * 1.5;
+   if(Math.abs(walk) > 4) hasDragged = true;
+   chipsWrap.scrollLeft = scrollLeft - walk;
+  };
+  chipsWrap.querySelectorAll('.genre-chip').forEach(btn=>{
+   btn.onclick=e=>{
+    if(hasDragged){ e.preventDefault(); e.stopPropagation(); return; }
+    genreF = btn.dataset.gf;
+    render();
+   };
+  });
+ }
  const sqInput=g('sq');
  const sqClear=g('sq-clear');
  const gfSelect=g('gf');
@@ -4564,12 +4617,14 @@ function render(dir=''){
      const mk=genreF.replace('mood:','');
      const mood=MOOD_FILTERS[mk];
      if(mood){
-      const fullText=((cleanG(s.genre)||'')+' '+(s.title||'')+' '+(s.album||'')+' '+(s.artist||'')).toLowerCase();
+      const fullText=((cleanG(s.genre)||'')+' '+(s.genre||'')+' '+(s.title||'')+' '+(s.album||'')+' '+(s.artist||'')).toLowerCase();
       const hasWord=mood.keywords.some(kw=>fullText.includes(kw));
       if(!hasWord)return false;
      }
     }else{
-     if(cleanG(s.genre)!==genreF)return false;
+     const sg = (cleanG(s.genre) || s.genre || '').trim().toLowerCase();
+     const gf = genreF.trim().toLowerCase();
+     if(sg !== gf && !sg.includes(gf) && !gf.includes(sg)) return false;
     }
    }
    if(qLow){
@@ -4897,6 +4952,7 @@ const mainEl=$('#main');
 if(mainEl){
  mainEl.addEventListener('touchstart',e=>{
   if(!e.touches || !e.touches[0]) return;
+  if(e.target.closest('.genre-chips-wrap')) return;
   const t=e.touches[0];
   if(t.clientY >= window.innerHeight - 80 || t.clientX <= 20 || t.clientX >= window.innerWidth - 20) return;
   mainTouchStartX=t.clientX;
@@ -4967,13 +5023,11 @@ if(mainEl){
     curActiveRow.classList.remove('row-swiping-left');
     const actLeft = curActiveRow.querySelector('.row-actions-left');
     if(actLeft){
-     const fillRatio = Math.min(1, rawTranslate / 160);
+     actLeft.style.setProperty('opacity', '1', 'important');
      if(rawTranslate >= 180){
-      actLeft.style.background = 'linear-gradient(90deg, rgba(0, 240, 255, 0.85), rgba(0, 210, 255, 0.95))';
-      actLeft.style.boxShadow = '0 0 16px rgba(0, 240, 255, 0.45)';
+      actLeft.style.setProperty('box-shadow', '0 0 24px rgba(0, 240, 255, 0.6)', 'important');
      }else{
-      actLeft.style.background = `linear-gradient(90deg, rgba(0, 240, 255, ${fillRatio * 0.45}), rgba(0, 210, 255, ${fillRatio * 0.75}))`;
-      actLeft.style.boxShadow = 'none';
+      actLeft.style.setProperty('box-shadow', 'none', 'important');
      }
     }
     if(rawTranslate <= LIMIT_RIGHT){
@@ -4987,13 +5041,11 @@ if(mainEl){
     curActiveRow.classList.remove('row-swiping-right');
     const actRight = curActiveRow.querySelector('.row-actions-right');
     if(actRight){
-     const fillRatio = Math.min(1, Math.abs(rawTranslate) / 130);
+     actRight.style.setProperty('opacity', '1', 'important');
      if(rawTranslate <= -150){
-      actRight.style.background = 'linear-gradient(270deg, rgba(239, 68, 68, 0.90), rgba(220, 38, 38, 0.98))';
-      actRight.style.boxShadow = '0 0 16px rgba(239, 68, 68, 0.45)';
+      actRight.style.setProperty('box-shadow', '0 0 24px rgba(239, 68, 68, 0.6)', 'important');
      }else{
-      actRight.style.background = `linear-gradient(270deg, rgba(239, 68, 68, ${fillRatio * 0.45}), rgba(220, 38, 38, ${fillRatio * 0.80}))`;
-      actRight.style.boxShadow = 'none';
+      actRight.style.setProperty('box-shadow', 'none', 'important');
      }
     }
     if(rawTranslate >= LIMIT_LEFT){
@@ -5103,7 +5155,6 @@ if(mainEl){
  },{passive:true});
 }
 function updateActiveRow(){
- if(tab==='r'){render();return}
  const activeId=ctx.list[ctx.i];
  document.querySelectorAll('.row.cur').forEach(r=>{
   r.classList.remove('cur');
@@ -5449,8 +5500,8 @@ function play(list,i){
  ctx.list=[...list];
  ctx.i=i;
  if(shuffle){
-  const cur=list[i],rest=list.filter((_,k)=>k!==i).sort(()=>Math.random()-.5);
-  ctx.list=[cur,...rest];
+  const cur=list[i],rest=list.filter((_,k)=>k!==i);
+  ctx.list=[cur,...shuffleArray(rest)];
   ctx.i=0;
  }
  load(ctx.list[ctx.i]);
@@ -6446,7 +6497,7 @@ function drawMini(){
  <button class="ic" id="mn" title="Successivo">${SVG_NEXT}</button>`;
  $('#mo').onclick=openFullPlayer;
  $('#mp').onclick=togglePlay;$('#mp').addEventListener('pointerup',togglePlay);
- $('#mn').onclick=smoothNext;
+ $('#mn').onclick=()=>next();
  setupMiniSwipeUp();
 }
 let isMiniTracking=false, miniStartY=0;
@@ -6959,19 +7010,11 @@ function drawFull(force=false){
   $('#fy').onclick=togglePlay;$('#fy').addEventListener('pointerup',togglePlay);
   $('#fn').onclick=e=>{
    if(e)e.stopPropagation();
-   if(fullEl && fullEl.style.display==='flex'){
-    executeTrackSwipe(true);
-   }else{
-    smoothNext();
-   }
+   next();
   };
   $('#fp').onclick=e=>{
    if(e)e.stopPropagation();
-   if(fullEl && fullEl.style.display==='flex'){
-    executeTrackSwipe(false);
-   }else{
-    smoothPrev(false);
-   }
+   prev(true);
   };
   $('#fs').onclick=e=>{
    if(e)e.stopPropagation();

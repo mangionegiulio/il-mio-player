@@ -113,6 +113,7 @@ Il design system unisce l'estetica **Liquid Glass** (vetro satinato ad alta rifr
 Player/
 ├── il-mio-player/
 │   ├── index.html              # Core monolitico: markup, stili CSS e logica JS (PWA v89)
+│   ├── index_optimized.html    # Versione snella ottimizzata ad alte prestazioni
 │   ├── sw.js                   # Service Worker PWA (caching & offline manager, cache gmusic-v89)
 │   ├── manifest.json           # Configurazione PWA (icone, temi, display standalone)
 │   ├── vercel.json             # Regole di routing e intestazioni HTTP no-cache per Vercel
