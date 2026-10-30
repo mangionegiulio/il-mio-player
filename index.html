@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-title" content="G MUSIC">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#030712">
-<link rel="manifest" href="manifest.json?v=83">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=83">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=83">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=83">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=83">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=83">
+<link rel="manifest" href="manifest.json?v=85">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=85">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=85">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=85">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=85">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=85">
 <title>G MUSIC</title>
 <style>
 *, *::before, *::after {
@@ -337,7 +337,7 @@ button:active {
   font-size: 18px;
   cursor: pointer;
   color: var(--fg);
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .theme-btn:hover {
   transform: rotate(20deg) scale(1.12);
@@ -507,7 +507,7 @@ select option {
   background: var(--card-solid);
   flex: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .row:hover img, .row:hover .ph {
   transform: scale(1.06);
@@ -666,7 +666,7 @@ select option {
   padding: 6px 12px;
   border-radius: 12px;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -726,7 +726,7 @@ select option {
   -webkit-backdrop-filter: blur(28px);
   z-index: 15;
   overflow: hidden;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s;
   animation: miniSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @keyframes miniSlideIn {
@@ -774,7 +774,7 @@ select option {
   font-size: 20px;
   padding: 0;
   color: var(--fg);
-  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   cursor: pointer;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -790,7 +790,7 @@ select option {
   border: 1px solid rgba(255, 255, 255, 0.35) !important;
   color: #fff !important;
   box-shadow: 0 4px 16px var(--glow), inset 0 1px 1px rgba(255, 255, 255, 0.35);
-  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   -webkit-tap-highlight-color: transparent !important;
   outline: none !important;
 }
@@ -1041,7 +1041,7 @@ body.full-active #btn-locate-float {
   color: var(--fg);
   cursor: pointer;
   padding: 0;
-  transition: all 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 #fc:hover {
   background: var(--card-hover);
@@ -1187,7 +1187,7 @@ body.full-active #btn-locate-float {
   padding: 8px;
   border-radius: 50%;
   cursor: pointer;
-  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1271,7 +1271,7 @@ body.full-active #btn-locate-float {
   align-items: center;
   justify-content: center;
   box-shadow: 0 10px 32px var(--glow), inset 0 2px 2px rgba(255, 255, 255, 0.4);
-  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   border: 2px solid rgba(255, 255, 255, 0.35) !important;
   cursor: pointer;
   position: relative;
@@ -1304,7 +1304,7 @@ body.full-active #btn-locate-float {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -1448,11 +1448,10 @@ body.full-active #btn-locate-float {
   box-shadow: var(--specular), var(--sh-lg), 0 0 20px var(--glow);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  animation: toastPop 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  animation: toastPop 0.32s cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes toastPop {
-  0% { transform: translateY(-30px) scale(0.85); opacity: 0; }
-  65% { transform: translateY(4px) scale(1.03); opacity: 1; }
+  0% { transform: translateY(-22px) scale(0.94); opacity: 0; }
   100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 
@@ -1499,7 +1498,7 @@ body.full-active #btn-locate-float {
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   border: 1px solid var(--bd);
   box-shadow: var(--specular);
 }
@@ -1594,7 +1593,7 @@ header.nav-hidden {
   flex-shrink: 0;
   border: 1px solid var(--bd);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .ph-cover {
   width: 44px;
@@ -1633,7 +1632,7 @@ header.nav-hidden {
   color: var(--fg);
   cursor: pointer;
   padding: 0;
-  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -1770,7 +1769,7 @@ header.nav-hidden {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   -webkit-tap-highlight-color: transparent;
   outline: none;
   opacity: 0.85;
@@ -3093,7 +3092,7 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   background: var(--card);
   color: var(--acc);
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 #btn-locate:active {
   transform: scale(0.92);
@@ -3420,143 +3419,149 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 }
 
 /* ========================================================
-   G MUSIC FLUID BUBBLE & ELASTIC SPRING ENGINE
+   G MUSIC FLUID LIQUID GLASS MOTION ENGINE
+   Refined tactile physics: silky damping, zero bouncy rubber recoil,
+   luminous liquid glass depth and organic deceleration.
    ======================================================== */
 :root {
-  --spring-bubble: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --fluid-glass: cubic-bezier(0.22, 1, 0.36, 1);
+  --fluid-press: cubic-bezier(0.25, 1, 0.5, 1);
+  --fluid-release: cubic-bezier(0.2, 0.95, 0.3, 1);
+  --fluid-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring-bubble: cubic-bezier(0.22, 1, 0.36, 1);
   --spring-squish: cubic-bezier(0.25, 1, 0.5, 1);
-  --spring-pop: cubic-bezier(0.175, 0.885, 0.32, 1.35);
-  --spring-smooth: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --spring-pop: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring-smooth: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Universal Tactile Bubble Press Effect */
+/* Universal Tactile Liquid Glass Press Effect */
 button, .ctl-btn, .sub-btn, .pill, .tab, .theme-btn, .row-act-btn, #btn-locate, #btn-locate-float, .sheet-close-btn, #mp, #mn, .logo-badge {
-  transition: transform 0.36s var(--spring-bubble), box-shadow 0.28s ease, background 0.2s ease, opacity 0.2s ease !important;
+  transition: transform 0.28s var(--fluid-release), box-shadow 0.28s var(--fluid-glass), background 0.2s ease, opacity 0.2s ease, filter 0.2s ease !important;
   will-change: transform;
 }
 button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .theme-btn:active, .row-act-btn:active, #btn-locate:active, #btn-locate-float:active, .sheet-close-btn:active, #mp:active, #mn:active, .logo-badge:active {
-  transform: scale(0.88) translateZ(0) !important;
-  transition: transform 0.08s var(--spring-squish) !important;
+  transform: scale(0.955) translateZ(0) !important;
+  transition: transform 0.1s var(--fluid-press) !important;
+  filter: brightness(1.08) !important;
 }
 
-/* Bouncy Track Row Click */
+/* Fluid Track Row Click (Silky Glass Depth) */
 .row {
-  transition: transform 0.32s var(--spring-bubble), background 0.2s ease !important;
+  transition: transform 0.26s var(--fluid-release), background 0.2s ease !important;
   will-change: transform;
 }
 .row:active {
-  transform: scale(0.975) translateZ(0) !important;
-  transition: transform 0.08s var(--spring-squish) !important;
+  transform: scale(0.985) translateZ(0) !important;
+  transition: transform 0.1s var(--fluid-press) !important;
 }
 
-/* Hero Play Button Bubble Physics */
+/* Hero Play Button - Translucent Liquid Glass Disc Physics */
 .play-btn {
-  transition: transform 0.45s var(--spring-pop), box-shadow 0.35s ease, background 0.2s ease !important;
+  transition: transform 0.32s var(--fluid-release), box-shadow 0.32s var(--fluid-glass), background 0.2s ease !important;
   will-change: transform;
 }
 .play-btn:active {
-  transform: scale(0.84) translateZ(0) !important;
-  transition: transform 0.08s var(--spring-squish) !important;
+  transform: scale(0.94) translateY(1px) translateZ(0) !important;
+  transition: transform 0.1s var(--fluid-press) !important;
+  box-shadow: 0 4px 18px var(--glow), inset 0 2px 3px rgba(255, 255, 255, 0.75) !important;
 }
-@keyframes bubbleHeroBreath {
+@keyframes liquidGlassHeroBreath {
   0%, 100% {
     transform: scale(1) translateZ(0);
-    box-shadow: 0 8px 30px var(--glow), inset 0 2px 2px rgba(255, 255, 255, 0.45);
+    box-shadow: 0 8px 30px var(--glow), inset 0 2px 2px rgba(255, 255, 255, 0.5);
   }
   50% {
-    transform: scale(1.048) translateZ(0);
-    box-shadow: 0 14px 44px var(--glow), 0 0 24px rgba(0, 240, 255, 0.65), inset 0 2px 3px rgba(255, 255, 255, 0.7);
+    transform: scale(1.026) translateZ(0);
+    box-shadow: 0 12px 38px var(--glow), 0 0 20px rgba(0, 240, 255, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.75);
   }
 }
 .play-btn.playing {
-  animation: bubbleHeroBreath 3.2s ease-in-out infinite;
+  animation: liquidGlassHeroBreath 3.6s ease-in-out infinite;
 }
 
-/* Skip & Prev Bubble Burst */
+/* Skip & Prev Smooth Liquid Response */
 .main-ctl #fp:active,
 .main-ctl #fn:active {
-  transform: scale(0.82) translateZ(0) !important;
-  transition: transform 0.08s var(--spring-squish) !important;
+  transform: scale(0.92) translateZ(0) !important;
+  transition: transform 0.1s var(--fluid-press) !important;
 }
 
-/* Album Cover Floating Bubble Breathing */
+/* Album Cover Floating - Liquid Glass Suspension */
 #full .cov {
-  animation: coverBubbleFloat 5.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
-  transition: transform 0.6s var(--spring-bubble), box-shadow 0.6s ease !important;
+  animation: coverLiquidFloat 6s cubic-bezier(0.42, 0, 0.58, 1) infinite alternate;
+  transition: transform 0.45s var(--fluid-glass), box-shadow 0.45s ease !important;
   will-change: transform;
 }
 #full .cov.paused {
   animation-play-state: paused;
-  transform: scale(0.965) translateZ(0);
+  transform: scale(0.98) translateZ(0);
 }
-@keyframes coverBubbleFloat {
+@keyframes coverLiquidFloat {
   0% { transform: translateY(0px) scale(1) translateZ(0); }
-  50% { transform: translateY(-7px) scale(1.025) translateZ(0); }
-  100% { transform: translateY(-12px) scale(1.035) translateZ(0); }
+  50% { transform: translateY(-5px) scale(1.01) translateZ(0); }
+  100% { transform: translateY(-8px) scale(1.016) translateZ(0); }
 }
 
-/* Sliding Tab Indicator with Elastic Bubble Glide */
+/* Sliding Tab Indicator with Liquid Glide */
 .tabs-indicator {
-  transition: transform 0.42s var(--spring-bubble) !important;
+  transition: transform 0.32s var(--fluid-smooth) !important;
   will-change: transform;
 }
 
-/* Bubble Pill Feedback */
+/* Liquid Glass Pill Feedback */
 .pill.on {
-  transform: scale(1.04) translateZ(0);
+  transform: scale(1.02) translateZ(0);
 }
 
-/* Bottom Sheet & Modal Spring In */
+/* Bottom Sheet & Modal Liquid Slide */
 #sheet > div {
-  animation: sheetBubbleSlideUp 0.38s var(--spring-bubble) forwards !important;
+  animation: sheetFluidSlideUp 0.32s var(--fluid-smooth) forwards !important;
   will-change: transform, opacity;
 }
-@keyframes sheetBubbleSlideUp {
-  0% { transform: translateY(100%) scale(0.96); opacity: 0.5; }
-  70% { transform: translateY(-5px) scale(1.012); opacity: 1; }
+@keyframes sheetFluidSlideUp {
+  0% { transform: translateY(100%) scale(0.98); opacity: 0.7; }
   100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 
-/* Floating Toast Bubble Pill */
+/* Floating Toast Liquid Glass Pill */
 #toast {
-  animation: toastBubblePop 0.42s var(--spring-bubble) forwards !important;
+  animation: toastFluidPop 0.34s var(--fluid-smooth) forwards !important;
   will-change: transform, opacity;
 }
-@keyframes toastBubblePop {
-  0% { transform: translateY(-30px) scale(0.82); opacity: 0; }
-  65% { transform: translateY(5px) scale(1.05); opacity: 1; }
+@keyframes toastFluidPop {
+  0% { transform: translateY(-22px) scale(0.94); opacity: 0; }
   100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 
-/* Lyrics Active Line Bubble Lens */
+/* Lyrics Active Line Liquid Lens */
 .lyrics-line {
-  transition: color 0.4s ease, opacity 0.4s ease, transform 0.5s var(--spring-bubble), text-shadow 0.4s ease !important;
+  transition: color 0.35s ease, opacity 0.35s ease, transform 0.38s var(--fluid-glass), text-shadow 0.35s ease !important;
   will-change: transform, opacity;
 }
 .lyrics-line.active {
-  transform: scale(1.06) translateZ(0) !important;
+  transform: scale(1.035) translateZ(0) !important;
 }
 
-/* Scrubber Thumb Bubble Expand on Scrub */
+/* Scrubber Thumb Liquid Expansion */
 .ios-scrubber input[type=range]::-webkit-slider-thumb {
-  transition: transform 0.25s var(--spring-bubble), box-shadow 0.25s ease !important;
+  transition: transform 0.22s var(--fluid-glass), box-shadow 0.22s ease !important;
   will-change: transform;
 }
 .ios-scrubber input[type=range]:active::-webkit-slider-thumb {
-  transform: scale(1.48) translateZ(0) !important;
-  box-shadow: 0 0 18px var(--acc), 0 0 32px var(--glow) !important;
-  transition: transform 0.08s var(--spring-squish) !important;
+  transform: scale(1.22) translateZ(0) !important;
+  box-shadow: 0 0 14px var(--acc), 0 0 24px var(--glow), inset 0 1px 1px rgba(255, 255, 255, 0.8) !important;
+  transition: transform 0.1s var(--fluid-press) !important;
 }
 
-/* Mini Player Press Squish */
+/* Mini Player Press Liquid Squish */
 #mini:active {
-  transform: scale(0.985) translateZ(0);
-  transition: transform 0.08s var(--spring-squish) !important;
+  transform: scale(0.988) translateZ(0);
+  transition: transform 0.1s var(--fluid-press) !important;
 }
 </style></head><body>
 <header>
   <div class="header-row">
-    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge"><img src="icon.svg" style="width:100%;height:100%;object-fit:cover;border-radius:7px;display:block;" alt="G"></span> G MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v79</span></h1>
+    <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge"><img src="icon.svg" style="width:100%;height:100%;object-fit:cover;border-radius:7px;display:block;" alt="G"></span> G MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v85</span></h1>
     <button class="theme-btn" id="th" title="Tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
   <div class="tabs" data-active="lib">
@@ -4880,7 +4885,7 @@ if(mainEl){
 
    // PARTIAL SWIPE RIGHT (da 45px a 179px): Ancoraggio a fine corsa bottoni con rimbalzo elastico
    if(finalTranslate >= 45){
-    curActiveTrack.style.transition='transform 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.15)';
+    curActiveTrack.style.transition='transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
     curActiveTrack.style.transform=`translate3d(${LIMIT_RIGHT}px, 0, 0)`;
     curActiveRow.classList.add('row-swiped', 'row-swiped-right');
     curActiveRow.classList.remove('row-swiped-left');
@@ -4889,7 +4894,7 @@ if(mainEl){
 
    // PARTIAL SWIPE LEFT (da -32px a -149px): Ancoraggio a fine corsa bottone elimina con rimbalzo elastico
    if(finalTranslate <= -32){
-    curActiveTrack.style.transition='transform 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.15)';
+    curActiveTrack.style.transition='transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
     curActiveTrack.style.transform=`translate3d(${LIMIT_LEFT}px, 0, 0)`;
     curActiveRow.classList.add('row-swiped', 'row-swiped-left');
     curActiveRow.classList.remove('row-swiped-right');
@@ -5047,9 +5052,39 @@ function getSquareCoverUrl(srcUrl){
  });
 }
 
+function getEffectiveDuration(s){
+ if(Number.isFinite(au.duration) && au.duration > 0 && au.duration !== Infinity) return au.duration;
+ const song = s || (typeof cur === 'function' ? cur() : null);
+ if(song && Number.isFinite(song.duration) && song.duration > 0 && song.duration !== Infinity) return song.duration;
+ return 0;
+}
+function bindMediaSessionActions(){
+ if(!('mediaSession' in navigator)) return;
+ const ms = navigator.mediaSession;
+ try{
+  ms.setActionHandler('nexttrack', () => smoothNext());
+  ms.setActionHandler('previoustrack', () => smoothPrev(false));
+  ms.setActionHandler('play', () => togglePlay());
+  ms.setActionHandler('pause', () => togglePlay());
+  try{
+   ms.setActionHandler('seekto', details => {
+    if(details.fastSeek && 'fastSeek' in au) au.fastSeek(details.seekTime);
+    else if(Number.isFinite(details.seekTime)) au.currentTime = details.seekTime;
+    tick();
+    updateMediaSessionPosition();
+   });
+  }catch(x){}
+  // FONDAMENTALE PER iOS / PREVIEW APPLE (Lockscreen e Control Center):
+  // Omettere o azzerare esplicitamente seekforward e seekbackward impedisce ad iOS di mostrare
+  // i tasti +10s / -10s (+15s) e forza la comparsa dei pulsanti di SALTO BRANO (skip avanti >> e skip indietro <<).
+  try{ ms.setActionHandler('seekforward', null); }catch(x){}
+  try{ ms.setActionHandler('seekbackward', null); }catch(x){}
+ }catch(x){}
+}
 function updateMediaSessionMetadata(s, customCover){
  if(!('mediaSession' in navigator)||!s)return;
  try{
+  bindMediaSessionActions();
   const coverUrl=customCover||getCover(s);
   const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
   const fallbackIcon=new URL('icon-512.png', window.location.href).href;
@@ -5064,30 +5099,18 @@ function updateMediaSessionMetadata(s, customCover){
    {src:artUrl,sizes:'128x128',type:artMime},
    {src:artUrl,sizes:'96x96',type:artMime}
   ];
-
   // Reset esplicito null -> new per forzare iOS WebKit ad invalidare la cache di MPNowPlayingInfoCenter
   try{ navigator.mediaSession.metadata=null; }catch(x){}
-
   navigator.mediaSession.metadata=new MediaMetadata({
    title:s.title||'',
    artist:s.artist||'',
    album:(s.album&&s.album!=='Album sconosciuto'&&s.album!==s.title)?s.album:'G Music',
    artwork:art
   });
-
   navigator.mediaSession.playbackState=au.paused?'paused':'playing';
-
-  if('setPositionState' in navigator.mediaSession && Number.isFinite(au.duration) && au.duration > 0){
-   try{
-    navigator.mediaSession.setPositionState({
-     duration: au.duration,
-     playbackRate: au.playbackRate || 1,
-     position: Math.min(Math.max(0, au.currentTime), au.duration)
-    });
-   }catch(x){}
-  }
-
-  document.title=(s.title ? (s.title + ' · ' + (s.artist || '')) : 'G MUSIC');
+  updateMediaSessionPosition(s);
+  bindMediaSessionActions();
+  document.title=(s.title ? (s.title + ' • ' + (s.artist || '')) : 'G MUSIC');
 
   // Se la copertina non era ancora in memoria RAM, leggila da IndexedDB e aggiorna appena pronta
   if(!coverUrl&&!s.noCover){
@@ -5127,6 +5150,7 @@ function load(id){
   curUrl=u;
   au.src=curUrl;
   setAudioVol(1);
+  bindMediaSessionActions();
   updateMediaSessionMetadata(s);
   const p=au.play();
   if(p&&p.then){
@@ -5851,12 +5875,22 @@ au.addEventListener('timeupdate',()=>{
   }
  }
 });
-au.addEventListener('pause',saveLast);au.addEventListener('play',()=>{if(eqV.some(Boolean)||eqCtx)eqApply()});
+au.addEventListener('pause',saveLast);
+au.addEventListener('play',()=>{
+ bindMediaSessionActions();
+ updateMediaSessionPosition();
+ if(eqV.some(Boolean)||eqCtx)eqApply();
+});
+au.addEventListener('playing',()=>{
+ bindMediaSessionActions();
+ updateMediaSessionPosition();
+});
 au.addEventListener('seeked',()=>{seeking=false;tick();updateMediaSessionPosition()});
 au.addEventListener('loadedmetadata',()=>{
  const s=cur();
  if(s)updateMediaSessionMetadata(s);
  updateMediaSessionPosition();
+ bindMediaSessionActions();
 });
 au.addEventListener('durationchange',()=>{
  tick();
@@ -5993,35 +6027,23 @@ async function togglePlay(e){
 }
 
 if('mediaSession' in navigator){
- const ms=navigator.mediaSession;
- ms.playbackState='none';
- try{
-  ms.setActionHandler('nexttrack', () => smoothNext());
-  ms.setActionHandler('previoustrack', () => smoothPrev(false));
-  ms.setActionHandler('play', () => togglePlay());
-  ms.setActionHandler('pause', () => togglePlay());
-  ms.setActionHandler('seekto', details => {
-   if(details.fastSeek && 'fastSeek' in au) au.fastSeek(details.seekTime);
-   else if(Number.isFinite(details.seekTime)) au.currentTime = details.seekTime;
-   tick();
-   updateMediaSessionPosition();
-  });
-  // OMETTERE seekforward e seekbackward permette ad iOS di mostrare i pulsanti SKIP CANZONE (avanti/indietro) nella preview lockscreen!
-  try{ ms.setActionHandler('seekforward', null); }catch(x){}
-  try{ ms.setActionHandler('seekbackward', null); }catch(x){}
- }catch(x){}
+ bindMediaSessionActions();
 }
 const cur=()=>byId(ctx.list[ctx.i]);
 
-function updateMediaSessionPosition(){
- if('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession && Number.isFinite(au.duration) && au.duration > 0){
-  try{
-   navigator.mediaSession.setPositionState({
-    duration: au.duration,
-    playbackRate: au.playbackRate || 1,
-    position: Math.min(Math.max(0, au.currentTime), au.duration)
-   });
-  }catch(e){}
+function updateMediaSessionPosition(s){
+ if('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession){
+  const dur = getEffectiveDuration(s);
+  if(dur > 0){
+   try{
+    const pos = Number.isFinite(au.currentTime) ? Math.min(Math.max(0, au.currentTime), dur) : 0;
+    navigator.mediaSession.setPositionState({
+     duration: dur,
+     playbackRate: au.playbackRate || 1,
+     position: pos
+    });
+   }catch(e){}
+  }
  }
 }
 
@@ -6947,7 +6969,7 @@ if(fullEl){
    if(dy>50){
     closeFullPlayer();
    }else{
-    fullEl.style.transition='transform 0.20s cubic-bezier(0.18, 0.89, 0.32, 1.2)';
+    fullEl.style.transition='transform 0.20s cubic-bezier(0.22, 1, 0.36, 1)';
     fullEl.style.transform='translate3d(0, 0, 0)';
     setTimeout(()=>{
      if(fullEl.style.transform.includes('0'))fullEl.style.transition='';
@@ -7480,7 +7502,7 @@ init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=83').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=85').then(reg => {
       reg.update();
       reg.onupdatefound = () => {
         const inst = reg.installing;
