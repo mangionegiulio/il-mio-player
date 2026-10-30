@@ -411,6 +411,12 @@ h1 {
   border-color: transparent !important;
   box-shadow: 0 4px 18px rgba(100, 116, 139, 0.45) !important;
 }
+.mood-pill[data-mood="mood:english"].on {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 50%, #dc2626 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 18px rgba(59, 130, 246, 0.5) !important;
+}
 
 .genres-section-wrap {
   max-width: 820px !important;
@@ -3295,14 +3301,28 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   transform: translateY(2px) scale(0.96) !important;
 }
 
-/* Mini Player Floating Capsule */
+/* Mini Player Floating Capsule with Minimal Cover Neon Aura */
 #mini {
   background: var(--mini-bg) !important;
   backdrop-filter: blur(32px) saturate(210%) !important;
   -webkit-backdrop-filter: blur(32px) saturate(210%) !important;
-  border: 1px solid var(--bd) !important;
+  border: 1px solid var(--mini-cover-border, var(--bd)) !important;
   border-top: 1.5px solid var(--border-highlight) !important;
-  box-shadow: var(--sh-lg), 0 0 24px var(--glow), inset 0 1px 1.5px rgba(255, 255, 255, 0.25) !important;
+  box-shadow: var(--sh-lg),
+              0 0 22px var(--mini-cover-glow, var(--glow)),
+              0 2px 10px var(--mini-cover-glow-subtle, rgba(0, 0, 0, 0.2)),
+              inset 0 1px 1.5px rgba(255, 255, 255, 0.25) !important;
+  transition: border-color 0.45s ease, box-shadow 0.45s ease !important;
+}
+
+#mini .mini-prog {
+  background: linear-gradient(90deg, var(--mini-cover-c1, var(--acc)) 0%, var(--mini-cover-c2, var(--acc2)) 100%) !important;
+  box-shadow: 0 0 10px var(--mini-cover-glow, var(--glow)) !important;
+}
+
+.row.cur .row-track {
+  border-color: var(--active-track-border, var(--bd-glow)) !important;
+  box-shadow: var(--specular), 0 4px 18px var(--active-track-glow, var(--glow)) !important;
 }
 #mini .t b {
   color: var(--fg) !important;
@@ -4684,34 +4704,100 @@ const gh=(l,i)=>{
  return (curVal.toLowerCase() !== prevVal.toLowerCase()) ? `<div class="gh">${esc(curVal)}</div>` : '';
 };
 
+const EN_WORDS_SET = new Set([
+  'the', 'you', 'and', 'that', 'with', 'have', 'this', 'from', 'they', 'will', 'would', 'there', 'their',
+  'what', 'about', 'which', 'when', 'make', 'time', 'just', 'know', 'take', 'into', 'year', 'your',
+  'good', 'some', 'could', 'them', 'other', 'than', 'then', 'look', 'only', 'come', 'over', 'think', 'also',
+  'back', 'after', 'use', 'how', 'our', 'work', 'first', 'well', 'way', 'even', 'new', 'want', 'because', 'any',
+  'these', 'give', 'day', 'most', 'us', 'love', 'baby', 'yeah', 'girl', 'boy', 'night', 'tonight', 'heart', 'feel',
+  'never', 'always', 'life', 'eyes', 'down', 'away', 'tell', 'need', 'let', 'keep', 'myself', 'yourself', "can't",
+  "don't", "won't", "i'm", "you're", "we're", "they're", "it's", "ain't", 'cause', 'bout', 'gonna', 'wanna',
+  'like', 'too', 'my', 'me', 'she', 'he', 'his', 'her', 'we', 'they', 'all', 'one', 'two', 'up', 'out', 'man',
+  'song', 'music', 'world', 'little', 'stop', 'right', 'said', 'say', 'go', 'see', 'get', 'got', 'bad', 'bitch',
+  'forever', 'tonight', 'remember', 'everything', 'something', 'nothing', 'someone', 'anyone', 'together', 'without'
+]);
+
+const IT_WORDS_SET = new Set([
+  'che', 'non', 'per', 'una', 'uno', 'sono', 'con', 'nel', 'della', 'delle', 'degli', 'del', 'tutto', 'tutti',
+  'come', 'mio', 'mia', 'miei', 'mie', 'questo', 'questa', 'questi', 'queste', 'quando', 'sempre', 'perché',
+  'anche', 'dove', 'cosa', 'più', 'solo', 'prima', 'dopo', 'vita', 'cuore', 'notte', 'mondo', 'ancora', 'mai',
+  'oggi', 'ieri', 'mentre', 'senza', 'dentro', 'fuori', 'bene', 'male', 'così', 'niente', 'qualche', 'ogni',
+  'quello', 'quella', 'quelli', 'quelle', 'sotto', 'sopra', 'insieme', 'stesso', 'stessa', 'stessi', 'stesse',
+  'canzone', 'amore', 'occhi', 'giorno', 'anni', 'parole', 'casa', 'strada', 'cielo', 'sole', 'nella', 'negli',
+  'nei', 'sui', 'sulle', 'sugli', 'sul', 'sulla', 'tra', 'fra', 'lui', 'lei', 'noi', 'voi', 'loro', 'sei', 'era',
+  'siamo', 'sarà', 'fatto', 'fare', 'tempo', 'modo', 'posto', 'notte', 'giorni', 'notti', 'volte', 'volta'
+]);
+
+function isEnglishSong(s){
+  if(!s) return false;
+  const sg = (s.genre || '').toLowerCase();
+  if(sg.includes('english') || sg.includes('uk') || sg.includes('us pop') || sg.includes('american')) return true;
+
+  const lyr = (s.lyrics || '').toLowerCase();
+  if(lyr.length > 30){
+    const words = lyr.match(/[a-z']+/g) || [];
+    let enCount = 0, itCount = 0;
+    for(const w of words){
+      if(EN_WORDS_SET.has(w)) enCount++;
+      if(IT_WORDS_SET.has(w)) itCount++;
+    }
+    if(itCount >= 3 && itCount >= enCount) return false;
+    if(enCount >= 3) return true;
+  }
+
+  const title = (s.title || '').toLowerCase();
+  const artist = (s.artist || '').toLowerCase();
+  const tWords = title.match(/[a-z']+/g) || [];
+  let tEn = 0, tIt = 0;
+  for(const w of tWords){
+    if(EN_WORDS_SET.has(w)) tEn++;
+    if(IT_WORDS_SET.has(w)) tIt++;
+  }
+  if(tIt > 0 && tEn === 0) return false;
+  if(tEn > 0) return true;
+
+  const aWords = (title + ' ' + artist).match(/[a-z']+/g) || [];
+  let aEn = 0, aIt = 0;
+  for(const w of aWords){
+    if(EN_WORDS_SET.has(w)) aEn++;
+    if(IT_WORDS_SET.has(w)) aIt++;
+  }
+  return aEn > aIt;
+}
+
+// I generi creati da noi sono ESCLUSIVAMENTE un mix di generi musicali presenti nei tag audio (+ filtro canzoni inglesi)
 const MOOD_FILTERS = {
   energy: {
     label: '⚡ Energia',
-    keywords: ['hip hop', 'hip-hop', 'hiphop', 'rap', 'trap', 'rock', 'metal', 'electronic', 'elettronica', 'dance', 'pop', 'edm', 'techno', 'house', 'punk', 'hardstyle', 'drum and bass', 'dnb', 'dubstep', 'electro', 'party', 'workout', 'club', 'reggaeton', 'latin', 'energetic', 'bass', 'drill', 'phonk', 'funk', 'hard rock', 'heavy metal', 'alt rock', 'alternative', 'disco']
+    genres: ['hip hop', 'hip-hop', 'hiphop', 'rap', 'trap', 'rock', 'metal', 'electronic', 'elettronica', 'dance', 'pop', 'edm', 'techno', 'house', 'punk', 'hardstyle', 'drum and bass', 'dnb', 'dubstep', 'electro', 'drill', 'phonk', 'funk', 'hard rock', 'heavy metal', 'alt rock', 'disco']
   },
   chill: {
     label: '☕ Chill',
-    keywords: ['lo-fi', 'lofi', 'chill', 'chillout', 'acoustic', 'acustico', 'indie', 'r&b', 'soul', 'classical', 'classica', 'ambient', 'jazz', 'blues', 'lounge', 'folk', 'downtempo', 'sleep', 'relax', 'piano', 'instrumental', 'strumentale', 'soft', 'calm', 'quiet', 'meditation', 'slow', 'ballad', 'cantautore', 'neo-soul']
+    genres: ['lo-fi', 'lofi', 'chill', 'chillout', 'acoustic', 'acustico', 'indie', 'r&b', 'soul', 'classical', 'classica', 'ambient', 'jazz', 'blues', 'lounge', 'folk', 'downtempo', 'piano', 'instrumental', 'strumentale', 'neo-soul']
   },
   workout: {
     label: '🔥 Allenamento',
-    keywords: ['workout', 'gym', 'fitness', 'power', 'hardstyle', 'bass', 'dubstep', 'running', 'electro', 'eurodance', 'trap', 'hard rock', 'metal', 'motivation', 'beast', 'training', 'allenamento']
+    genres: ['workout', 'gym', 'fitness', 'power', 'hardstyle', 'bass', 'dubstep', 'running', 'electro', 'eurodance', 'trap', 'hard rock', 'metal']
   },
   focus: {
     label: '🎯 Focus & Studio',
-    keywords: ['focus', 'study', 'lo-fi', 'lofi', 'instrumental', 'classical', 'classica', 'soundtrack', 'colonna sonora', 'ost', 'ambient', 'piano', 'neoclassical', 'post-rock', 'meditation', 'studio', 'concentrazione']
+    genres: ['focus', 'study', 'lo-fi', 'lofi', 'instrumental', 'classical', 'classica', 'soundtrack', 'colonna sonora', 'ost', 'ambient', 'piano', 'neoclassical', 'post-rock', 'meditation']
   },
   night: {
     label: '🌙 Notte & Relax',
-    keywords: ['night', 'notte', 'deep', 'dark', 'synthwave', 'dreampop', 'slow', 'ballad', 'nocturnal', 'sleep', 'chillout', 'atmospheric', 'dark ambient', 'dream', 'notturno']
+    genres: ['night', 'notte', 'deep', 'dark', 'synthwave', 'dreampop', 'slow', 'ballad', 'nocturnal', 'sleep', 'chillout', 'atmospheric', 'dark ambient', 'dream']
   },
   party: {
     label: '🎉 Party & Festa',
-    keywords: ['party', 'festa', 'dance', 'pop', 'latin', 'reggaeton', 'club', 'disco', 'funk', 'afrobeat', 'dancehall', 'commerciale', 'eurodance', 'fiesta']
+    genres: ['party', 'festa', 'dance', 'pop', 'latin', 'reggaeton', 'club', 'disco', 'funk', 'afrobeat', 'dancehall', 'commerciale', 'eurodance', 'fiesta']
   },
   sad: {
     label: '🌧️ Malinconia',
-    keywords: ['sad', 'melancholy', 'malinconia', 'emotive', 'ballad', 'heartbreak', 'blues', 'acoustic', 'nostalgia', 'sentimental', 'slow', 'triste', 'emozionale', 'lacrime']
+    genres: ['sad', 'melancholy', 'malinconia', 'emotive', 'ballad', 'heartbreak', 'blues', 'acoustic', 'nostalgia', 'sentimental', 'slow']
+  },
+  english: {
+    label: '🇬🇧 Solo Inglesi',
+    isEnglish: true
   }
 };
 
@@ -4887,9 +4973,15 @@ function render(dir=''){
      const mk=genreF.replace('mood:','');
      const mood=MOOD_FILTERS[mk];
      if(mood){
-      const fullText=((cleanG(s.genre)||'')+' '+(s.genre||'')+' '+(s.title||'')+' '+(s.album||'')+' '+(s.artist||'')).toLowerCase();
-      const hasWord=mood.keywords.some(kw=>fullText.includes(kw));
-      if(!hasWord)return false;
+      if(mood.isEnglish){
+       if(!isEnglishSong(s)) return false;
+      }else if(mood.genres && mood.genres.length){
+       // ESCLUSIVAMENTE mix di generi musicali presenti nei tag audio (non parole chiave o titoli)
+       const sg = (cleanG(s.genre) || s.genre || '').trim().toLowerCase();
+       if(!sg) return false;
+       const matchGenre = mood.genres.some(g => sg === g || sg.includes(g) || g.includes(sg));
+       if(!matchGenre) return false;
+      }
      }
     }else{
      const sg = (cleanG(s.genre) || s.genre || '').trim().toLowerCase();
@@ -6859,6 +6951,9 @@ function drawMini(){
  m.style.display='flex';
  const isP=!au.paused;
  const coverSrc=getCover(s);
+ if(coverSrc){
+  applyLavaCoverColors(coverSrc);
+ }
  const mo=$('#mo'),mp=$('#mp'),mn=$('#mn');
  if(mo&&mp&&mn){
   const artWrap=mo.querySelector('.mini-art');
@@ -7058,6 +7153,18 @@ function applyLavaCoverColors(coverUrl){
    f.style.setProperty('--cover-glow-ambient',c.glowAmbient||'rgba(0, 240, 255, 0.35)');
    f.style.setProperty('--cover-avg',c.avg||'#00f0ff');
   }
+
+  // Barra canzone in riproduzione (#mini) ed elemento traccia attiva (.row.cur): aura neon minimal del colore copertina
+  const m=$('#mini');
+  if(m){
+   m.style.setProperty('--mini-cover-glow', c.glowAmbient || 'rgba(0, 240, 255, 0.28)');
+   m.style.setProperty('--mini-cover-glow-subtle', c.glowAmbient ? c.glowAmbient.replace(/[\d\.]+\)$/, '0.14)') : 'rgba(0, 240, 255, 0.14)');
+   m.style.setProperty('--mini-cover-border', c.glowOuter ? c.glowOuter.replace(/[\d\.]+\)$/, '0.36)') : 'rgba(0, 240, 255, 0.36)');
+   m.style.setProperty('--mini-cover-c1', c.c1);
+   m.style.setProperty('--mini-cover-c2', c.c2);
+  }
+  document.documentElement.style.setProperty('--active-track-glow', c.glowAmbient || 'rgba(0, 240, 255, 0.22)');
+  document.documentElement.style.setProperty('--active-track-border', c.glowOuter ? c.glowOuter.replace(/[\d\.]+\)$/, '0.36)') : 'rgba(0, 240, 255, 0.36)');
  }
 }
 

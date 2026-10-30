@@ -127,7 +127,7 @@ Il design system unisce l'estetica **Liquid Glass** (vetro satinato ad alta rifr
 Player/
 ├── il-mio-player/
 │   ├── index.html              # Core monolitico: markup, stili CSS e logica JS (versione ottimizzata e consolidata, cache v91)
-│   ├── sw.js                   # Service Worker PWA (caching & offline manager, cache gmusic-v92)
+│   ├── sw.js                   # Service Worker PWA (caching & offline manager, cache gmusic-v93)
 │   ├── manifest.json           # Configurazione PWA (icone, temi, display standalone)
 │   ├── vercel.json             # Regole di routing e intestazioni HTTP no-cache per Vercel
 │   ├── jsmediatags.min.js      # Libreria locale estrazione ID3 / cover art
@@ -154,7 +154,7 @@ Player/
 3. **Fisica delle Animazioni**:
    - Mantenere rigorosamente l'approccio **Liquid Glass**: zero rimbalzi esagerati, zero rotazioni innaturali durante lo swipe tra brani. Privilegiare curve `cubic-bezier(0.22, 1, 0.36, 1)`, `cubic-bezier(0.2, 0.9, 0.3, 1)` e `cubic-bezier(0.18, 1, 0.32, 1)`.
 4. **Gestione Cache Service Worker**:
-   - Quando si effettuano aggiornamenti significativi su `index.html` o risorse statiche, incrementare il valore di `CACHE_NAME` in `sw.js` (es. `gmusic-v92`) e i parametri `?v=XX` nei tag `<link>` e `<script>` in `index.html`, in modo da forzare il refresh immediato nei client PWA installati.
+   - Quando si effettuano aggiornamenti significativi su `index.html` o risorse statiche, incrementare il valore di `CACHE_NAME` in `sw.js` (es. `gmusic-v93`) e i parametri `?v=XX` nei tag `<link>` e `<script>` in `index.html`, in modo da forzare il refresh immediato nei client PWA installati.
 5. **Preservazione Layout Monolitico**:
    - Tutte le funzionalità rimangono integrate nel file unico ad alte prestazioni senza frammentazione non necessaria in bundle build complessi.
 6. **Gestione Fine Traccia & Crossfade Engine**:
