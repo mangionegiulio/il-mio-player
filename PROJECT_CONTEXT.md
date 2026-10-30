@@ -86,6 +86,10 @@ Il design system unisce l'estetica **Liquid Glass** (vetro satinato ad alta rifr
   - **Guardrail Fine Brano da Remoto**: Se lo scrub raggiunge l'ultimo tratto della canzone (`targetTime >= dur - 0.45s`), viene attivato `next()` (o ripetizione da inizio se `rep === 2`), prevenendo lo stallo del decoder audio hardware WebKit a fine file.
   - **Clamping di Sicurezza & Protezione AVPlayer**: La posizione richiesta viene agganciata entro `[0, dur - 0.35s]`. Se l'audio si è interrotto o sospeso durante lo scrub frenetico, viene invocato `au.play()` e sincronizzato il tick dell'interfaccia.
   - **Risoluzione ReferenceError `handleTrackEnd`**: Centralizzazione della gestione di fine brano nella funzione unificata `handleTrackEnd()`, condivisa tra `au.onended` e il guardrail in `tick()`.
+- **Resilienza Audio in Background & Risveglio da Blocco Schermo iOS**:
+  - **Eliminazione Dummy Audio WAV**: Rimossa l'impostazione temporanea di `au.src` su WAV vuoto a 44-byte, che provocava la chiusura precoce del buffer di riproduzione CoreAudio e la sospensione forzata del WebProcess da parte di iOS a schermo spento.
+  - **Auto-Recupero Sorgente Asincrono**: Gli action handler remoti (`play`, `pause`, `nexttrack`, `previoustrack`) gestiscono il risveglio post-sospensione prolungata interrogando IndexedDB (`getTrackAudioUrl`) qualora l'ObjectURL sia stato deallocato dal browser durante lo sleep.
+  - **Sincronizzazione Permanente di `playbackState`**: Mantenimento rigoroso dello stato `'playing'` o `'paused'` per prevenire il kill della sessione multimediale remota da parte di iOS AVFoundation.
 
 ### 4.4. Isolamento Gesture iOS & Prevenzione Conflitti con l'App Switcher (Home Indicator)
 - **Problema Risolto**: Evitare cambi traccia accidentali quando l'utente effettua lo swipe per cambiare app su iPhone o sfiora il bordo inferiore.
@@ -123,7 +127,7 @@ Il design system unisce l'estetica **Liquid Glass** (vetro satinato ad alta rifr
 Player/
 ├── il-mio-player/
 │   ├── index.html              # Core monolitico: markup, stili CSS e logica JS (versione ottimizzata e consolidata, cache v91)
-│   ├── sw.js                   # Service Worker PWA (caching & offline manager, cache gmusic-v91)
+│   ├── sw.js                   # Service Worker PWA (caching & offline manager, cache gmusic-v92)
 │   ├── manifest.json           # Configurazione PWA (icone, temi, display standalone)
 │   ├── vercel.json             # Regole di routing e intestazioni HTTP no-cache per Vercel
 │   ├── jsmediatags.min.js      # Libreria locale estrazione ID3 / cover art
@@ -150,7 +154,7 @@ Player/
 3. **Fisica delle Animazioni**:
    - Mantenere rigorosamente l'approccio **Liquid Glass**: zero rimbalzi esagerati, zero rotazioni innaturali durante lo swipe tra brani. Privilegiare curve `cubic-bezier(0.22, 1, 0.36, 1)`, `cubic-bezier(0.2, 0.9, 0.3, 1)` e `cubic-bezier(0.18, 1, 0.32, 1)`.
 4. **Gestione Cache Service Worker**:
-   - Quando si effettuano aggiornamenti significativi su `index.html` o risorse statiche, incrementare il valore di `CACHE_NAME` in `sw.js` (es. `gmusic-v91`) e i parametri `?v=XX` nei tag `<link>` e `<script>` in `index.html`, in modo da forzare il refresh immediato nei client PWA installati.
+   - Quando si effettuano aggiornamenti significativi su `index.html` o risorse statiche, incrementare il valore di `CACHE_NAME` in `sw.js` (es. `gmusic-v92`) e i parametri `?v=XX` nei tag `<link>` e `<script>` in `index.html`, in modo da forzare il refresh immediato nei client PWA installati.
 5. **Preservazione Layout Monolitico**:
    - Tutte le funzionalità rimangono integrate nel file unico ad alte prestazioni senza frammentazione non necessaria in bundle build complessi.
 6. **Gestione Fine Traccia & Crossfade Engine**:

@@ -381,6 +381,36 @@ h1 {
   border-color: transparent !important;
   box-shadow: 0 4px 18px rgba(6, 182, 212, 0.45) !important;
 }
+.mood-pill[data-mood="mood:workout"].on {
+  background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 18px rgba(236, 72, 153, 0.45) !important;
+}
+.mood-pill[data-mood="mood:focus"].on {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 18px rgba(139, 92, 246, 0.45) !important;
+}
+.mood-pill[data-mood="mood:night"].on {
+  background: linear-gradient(135deg, #6366f1 0%, #312e81 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 18px rgba(99, 102, 241, 0.45) !important;
+}
+.mood-pill[data-mood="mood:party"].on {
+  background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 18px rgba(168, 85, 247, 0.45) !important;
+}
+.mood-pill[data-mood="mood:sad"].on {
+  background: linear-gradient(135deg, #64748b 0%, #334155 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 18px rgba(100, 116, 139, 0.45) !important;
+}
 
 .genres-section-wrap {
   max-width: 820px !important;
@@ -392,34 +422,56 @@ h1 {
   position: absolute !important;
   top: 0 !important;
   bottom: 0 !important;
-  width: 0% !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
   border-radius: 16px !important;
-  transition: width 0.26s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.22s ease !important;
   opacity: 0 !important;
   z-index: 1 !important;
   pointer-events: none !important;
+  will-change: transform, opacity !important;
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.22s ease !important;
 }
+
+/* AZIONE CODA (SWIPE A DESTRA):
+   Colore VERDE smeraldo dell'azione Coda (#10b981 / #059669) - coordinato con il bottone Coda */
 .row-actions-left .row-action-fill {
-  left: 0 !important;
-  background: linear-gradient(90deg, #00d2ff 0%, #0284c7 100%) !important;
-  box-shadow: 0 0 20px rgba(0, 210, 255, 0.5) !important;
+  background: linear-gradient(90deg, #10b981 0%, #059669 100%) !important;
+  box-shadow: 0 0 25px rgba(16, 185, 129, 0.55) !important;
+  transform: scaleX(0) !important;
+  transform-origin: left center !important;
 }
+
+/* AZIONE ELIMINAZIONE (SWIPE A SINISTRA):
+   Colore ROSSO vivo dell'azione Eliminazione (#ef4444 / #dc2626) */
 .row-actions-right .row-action-fill {
-  right: 0 !important;
   background: linear-gradient(270deg, #ef4444 0%, #dc2626 100%) !important;
-  box-shadow: 0 0 20px rgba(239, 68, 68, 0.5) !important;
+  box-shadow: 0 0 25px rgba(239, 68, 68, 0.55) !important;
+  transform: scaleX(0) !important;
+  transform-origin: right center !important;
 }
+
+/* Superamento della soglia: entra con effetto slide riempimento */
 .row-actions-left.threshold-active .row-action-fill {
-  width: 100% !important;
+  transform: scaleX(1) !important;
   opacity: 1 !important;
 }
 .row-actions-right.threshold-active .row-action-fill {
-  width: 100% !important;
+  transform: scaleX(1) !important;
   opacity: 1 !important;
 }
 .row-actions {
   overflow: hidden !important;
   border-radius: 16px !important;
+}
+.row-actions-left.threshold-active .act-queue {
+  transform: scale(1.08) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 14px rgba(255, 255, 255, 0.9) !important;
+}
+.row-actions-right.threshold-active .act-delete {
+  transform: scale(1.08) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 14px rgba(255, 255, 255, 0.9) !important;
 }
 .row-act-btn {
   position: relative !important;
@@ -2264,7 +2316,10 @@ header.nav-hidden {
   bottom: 0 !important;
   left: 0 !important;
   width: 100% !important;
-  background: linear-gradient(90deg, #00d2ff 0%, #0284c7 100%) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid var(--bd) !important;
   border-radius: 16px !important;
   display: flex !important;
   align-items: center !important;
@@ -2274,6 +2329,7 @@ header.nav-hidden {
   gap: 10px !important;
   z-index: 1 !important;
   opacity: 0;
+  overflow: hidden !important;
   transition: opacity 0.15s ease;
 }
 .row-actions-right {
@@ -2282,7 +2338,10 @@ header.nav-hidden {
   bottom: 0 !important;
   right: 0 !important;
   width: 100% !important;
-  background: linear-gradient(270deg, #ef4444 0%, #dc2626 100%) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid var(--bd) !important;
   border-radius: 16px !important;
   display: flex !important;
   align-items: center !important;
@@ -2291,6 +2350,7 @@ header.nav-hidden {
   box-sizing: border-box !important;
   z-index: 1 !important;
   opacity: 0;
+  overflow: hidden !important;
   transition: opacity 0.15s ease;
 }
 .row-act-btn {
@@ -4631,7 +4691,27 @@ const MOOD_FILTERS = {
   },
   chill: {
     label: '☕ Chill',
-    keywords: ['lo-fi', 'lofi', 'chill', 'chillout', 'acoustic', 'acustico', 'indie', 'r&b', 'soul', 'classical', 'classica', 'ambient', 'jazz', 'blues', 'lounge', 'folk', 'downtempo', 'sleep', 'relax', 'piano', 'instrumental', 'strumentale', 'soft', 'calm', 'quiet', 'meditation', 'slow', 'ballad', 'cantautore']
+    keywords: ['lo-fi', 'lofi', 'chill', 'chillout', 'acoustic', 'acustico', 'indie', 'r&b', 'soul', 'classical', 'classica', 'ambient', 'jazz', 'blues', 'lounge', 'folk', 'downtempo', 'sleep', 'relax', 'piano', 'instrumental', 'strumentale', 'soft', 'calm', 'quiet', 'meditation', 'slow', 'ballad', 'cantautore', 'neo-soul']
+  },
+  workout: {
+    label: '🔥 Allenamento',
+    keywords: ['workout', 'gym', 'fitness', 'power', 'hardstyle', 'bass', 'dubstep', 'running', 'electro', 'eurodance', 'trap', 'hard rock', 'metal', 'motivation', 'beast', 'training', 'allenamento']
+  },
+  focus: {
+    label: '🎯 Focus & Studio',
+    keywords: ['focus', 'study', 'lo-fi', 'lofi', 'instrumental', 'classical', 'classica', 'soundtrack', 'colonna sonora', 'ost', 'ambient', 'piano', 'neoclassical', 'post-rock', 'meditation', 'studio', 'concentrazione']
+  },
+  night: {
+    label: '🌙 Notte & Relax',
+    keywords: ['night', 'notte', 'deep', 'dark', 'synthwave', 'dreampop', 'slow', 'ballad', 'nocturnal', 'sleep', 'chillout', 'atmospheric', 'dark ambient', 'dream', 'notturno']
+  },
+  party: {
+    label: '🎉 Party & Festa',
+    keywords: ['party', 'festa', 'dance', 'pop', 'latin', 'reggaeton', 'club', 'disco', 'funk', 'afrobeat', 'dancehall', 'commerciale', 'eurodance', 'fiesta']
+  },
+  sad: {
+    label: '🌧️ Malinconia',
+    keywords: ['sad', 'melancholy', 'malinconia', 'emotive', 'ballad', 'heartbreak', 'blues', 'acoustic', 'nostalgia', 'sentimental', 'slow', 'triste', 'emozionale', 'lacrime']
   }
 };
 
@@ -4668,10 +4748,11 @@ function render(dir=''){
     </div>
   </div>
   <div class="mood-bar-wrap">
-    <div class="filter-group-header"><span class="filter-group-title">Mix per Mood</span></div>
+    <div class="filter-group-header"><span class="filter-group-title">Mix per Mood (${Object.keys(MOOD_FILTERS).length} generi creati da noi)</span></div>
     <div class="mood-pills-row">
-      <button class="mood-pill ${genreF==='mood:energy'?'on':''}" data-mood="mood:energy"><span class="mood-icon">⚡</span> Energia</button>
-      <button class="mood-pill ${genreF==='mood:chill'?'on':''}" data-mood="mood:chill"><span class="mood-icon">☕</span> Chill</button>
+      ${Object.entries(MOOD_FILTERS).map(([k, m]) => `
+        <button class="mood-pill ${genreF === ('mood:' + k) ? 'on' : ''}" data-mood="mood:${k}">${m.label}</button>
+      `).join('')}
     </div>
   </div>
   <div class="genres-section-wrap">
@@ -4735,14 +4816,35 @@ function render(dir=''){
  
  if(g('srt')){g('srt').value=sortBy;g('srt').onchange=e=>{sortBy=e.target.value;render()}}
  
- // Mood pills binding
- m.querySelectorAll('.mood-pill').forEach(btn=>{
-  btn.onclick=()=>{
-   const targetMood = btn.dataset.mood;
-   genreF = (genreF === targetMood) ? '' : targetMood;
-   render();
+ // Mood pills binding with silky drag-to-scroll
+ const moodWrap = m.querySelector('.mood-pills-row');
+ if(moodWrap){
+  let isDown = false, startX = 0, scrollLeft = 0, hasDragged = false;
+  moodWrap.onmousedown = e => {
+   isDown = true;
+   hasDragged = false;
+   startX = e.pageX - moodWrap.offsetLeft;
+   scrollLeft = moodWrap.scrollLeft;
   };
- });
+  moodWrap.onmouseleave = () => { isDown = false; };
+  moodWrap.onmouseup = () => { setTimeout(()=>{ isDown = false; }, 20); };
+  moodWrap.onmousemove = e => {
+   if(!isDown) return;
+   e.preventDefault();
+   const x = e.pageX - moodWrap.offsetLeft;
+   const walk = (x - startX) * 1.5;
+   if(Math.abs(walk) > 4) hasDragged = true;
+   moodWrap.scrollLeft = scrollLeft - walk;
+  };
+  moodWrap.querySelectorAll('.mood-pill').forEach(btn => {
+   btn.onclick = e => {
+    if(hasDragged){ e.preventDefault(); e.stopPropagation(); return; }
+    const targetMood = btn.dataset.mood;
+    genreF = (genreF === targetMood) ? '' : targetMood;
+    render();
+   };
+  });
+ }
 
  // Genre chips binding with drag-to-scroll
  const chipsWrap = m.querySelector('.genre-chips-wrap');
@@ -5254,8 +5356,11 @@ if(mainEl){
    const LIMIT_RIGHT = 132;
    const LIMIT_LEFT = -72;
 
-   // FULL SWIPE RIGHT (>= 180px): Se l'utente scorre tanto a destra, esegue l'azione desiderata (Metti in coda)
-   if(finalTranslate >= 180){
+   const isThresholdActiveLeft = curActiveRow.querySelector('.row-actions-left')?.classList.contains('threshold-active') || finalTranslate >= 120;
+   const isThresholdActiveRight = curActiveRow.querySelector('.row-actions-right')?.classList.contains('threshold-active') || finalTranslate <= -65;
+
+   // FULL SWIPE RIGHT (soglia superata): Se l'utente ha superato la soglia con effetto riempimento, esegue l'azione (Metti in coda)
+   if(isThresholdActiveLeft){
     curActiveTrack.style.transition='transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1)';
     curActiveTrack.style.transform='translate3d(0, 0, 0)';
     curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
@@ -5270,8 +5375,8 @@ if(mainEl){
     return;
    }
 
-   // FULL SWIPE LEFT (<= -150px): Se l'utente scorre tanto a sinistra, esegue l'azione desiderata (Conferma eliminazione)
-   if(finalTranslate <= -150){
+   // FULL SWIPE LEFT (soglia superata): Se l'utente ha superato la soglia con effetto riempimento, esegue l'azione (Elimina)
+   if(isThresholdActiveRight){
     curActiveTrack.style.transition='transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1)';
     curActiveTrack.style.transform='translate3d(0, 0, 0)';
     curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
@@ -5479,10 +5584,61 @@ function bindMediaSessionActions(){
  if(!('mediaSession' in navigator)) return;
  const ms = navigator.mediaSession;
  try{
-  ms.setActionHandler('nexttrack', () => next());
-  ms.setActionHandler('previoustrack', () => prev(true));
-  ms.setActionHandler('play', () => togglePlay());
-  ms.setActionHandler('pause', () => togglePlay());
+  ms.setActionHandler('nexttrack', () => {
+   clearFade();
+   fadingOut = false;
+   setAudioVol(1);
+   try{ navigator.mediaSession.playbackState = 'playing'; }catch(x){}
+   next();
+  });
+  ms.setActionHandler('previoustrack', () => {
+   clearFade();
+   fadingOut = false;
+   setAudioVol(1);
+   try{ navigator.mediaSession.playbackState = 'playing'; }catch(x){}
+   prev(true);
+  });
+  ms.setActionHandler('play', async () => {
+   clearFade();
+   fadingOut = false;
+   setAudioVol(1);
+   if(au.muted) au.muted = false;
+   try{ navigator.mediaSession.playbackState = 'playing'; }catch(x){}
+   const s = cur();
+   if(!s){
+    if(ctx.list && ctx.list.length) load(ctx.list[0]);
+    return;
+   }
+   if(au.paused){
+    try{
+     await au.play();
+    }catch(err){
+     console.warn('iOS Lockscreen play recovery:', err);
+     try{
+      let u = getTrackAudioUrlSync(s.id);
+      if(!u) u = await getTrackAudioUrl(s.id);
+      if(u){
+       const savedTime = au.currentTime || 0;
+       au.src = u;
+       if(savedTime > 0){
+        try{ au.currentTime = savedTime; }catch(tErr){}
+       }
+       await au.play();
+      }
+     }catch(e2){
+      console.error('Final lockscreen audio recovery failed:', e2);
+     }
+    }
+    updatePlayState();
+   }
+  });
+  ms.setActionHandler('pause', () => {
+   clearFade();
+   fadingOut = false;
+   try{ navigator.mediaSession.playbackState = 'paused'; }catch(x){}
+   try{ au.pause(); }catch(x){}
+   updatePlayState();
+  });
   try{
    ms.setActionHandler('seekto', details => {
     if(!details || !Number.isFinite(details.seekTime)) return;
@@ -5693,15 +5849,7 @@ function load(id){
   return;
  }
 
- // Su iOS / blocco schermo: mantieni viva la sessione audio in modo sincrono per impedire la sospensione da parte di iOS
- if(isIOS || ('mediaSession' in navigator)){
-  try{
-   au.loop=true;
-   au.src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==";
-   const sp=au.play();
-   if(sp&&sp.catch)sp.catch(()=>{});
-  }catch(x){}
- }
+ // Su iOS / blocco schermo: mantieni attiva la traccia precedente fino a sorgente pronta per evitare stalli AVFoundation
 
  (async()=>{
   try{
@@ -6582,8 +6730,11 @@ async function togglePlay(e){
         console.warn('Riproduzione fallita da dispositivo, avvio procedura recupero iOS:', err);
         try{
           const savedTime = au.currentTime || 0;
-          const trackUrl = getTrackAudioUrlSync(s.id) || curUrl;
-          if(trackUrl && (!au.src || au.error || au.readyState === 0)){
+          let trackUrl = getTrackAudioUrlSync(s.id);
+          if(!trackUrl || !au.src || au.error || au.readyState === 0){
+            try{ trackUrl = await getTrackAudioUrl(s.id); }catch(x){}
+          }
+          if(trackUrl){
             au.src = trackUrl;
           }
           if(savedTime > 0 && Math.abs(au.currentTime - savedTime) > 1){
