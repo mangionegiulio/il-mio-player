@@ -18,7 +18,7 @@ L'applicazione funziona completamente nel browser e offline grazie a Service Wor
 | :--- | :--- | :--- |
 | **Frontend Core** | Vanilla JavaScript (ES6+), HTML5, CSS3 Custom Properties | UI reattiva monolitica ad altissima velocità senza framework esterni pesanti |
 | **Audio Engine** | HTML5 `<audio>` API & Web Audio API | Riproduzione audio, equalizzatore multibanda, spatializer 3D, bass boost, visualizzatore FFT su Canvas |
-| **PWA & Offline** | Service Worker (`sw.js`, cache `gmusic-v89`) & Web App Manifest (`manifest.json`) | Installabilità nativa su iOS/Android/Desktop, caching delle risorse e funzionamento offline |
+| **PWA & Offline** | Service Worker (`sw.js`, cache `gmusic-v90`) & Web App Manifest (`manifest.json`) | Installabilità nativa su iOS/Android/Desktop, caching delle risorse e funzionamento offline |
 | **Metadati Audio** | `jsmediatags.min.js` | Estrazione locale di tag ID3 (titolo, artista, album, genere, anno) e copertine incorporate (estratte come Blob URL) |
 | **Persistenza** | IndexedDB & LocalStorage | Salvataggio persistente dei file audio nella libreria, cronologia ascolti, playlist personalizzate, preferiti e impostazioni |
 | **Backend API** | Vercel Serverless Function (`api/spotify.js`) | Estrazione metadati da URL Spotify (album/playlist) tramite scraping dell'embed per importazione tracce |
@@ -49,13 +49,13 @@ Il design system unisce l'estetica **Liquid Glass** (vetro satinato ad alta rifr
 - **Brani (Libreria)**:
   - Toolbar superiore con pulsante "Importa brani", selettore d'ordinamento (`Per nome`, `Per artista`, `Per album`), pulsanti Casuale e Preferiti.
   - Barra di ricerca a pillola Liquid Glass con icona lente e tasto di cancellazione rapida.
-  - **Filtri a Chip Orizzontali & Mood Mix**: chip a scorrimento orizzontale con glassmorphism per tutti i generi musicali presenti nella libreria, più filtri speciali basati sul mood:
-    - `⚡ Energia`: aggrega brani hip hop, rap, trap, rock, metal, electronic, dance, pop, edm, techno, house, punk, reggaeton, workout.
-    - `☕ Chill`: aggrega brani lo-fi, chillout, acoustic, indie, r&b, soul, ambient, jazz, blues, lounge, downtempo, relax, piano.
+  - **Pulsanti Mood Mix & Chip Generi Separati**:
+    - Sezione **Mix per Mood** dedicata e indipendente (`.mood-bar-wrap`): pulsanti pillola satinati con accenti neon distinti per `⚡ Energia` (hip hop, trap, rock, metal, electronic, edm, dance, drill, phonk, latin) e `☕ Chill` (lo-fi, acoustic, indie, r&b, soul, ambient, jazz, blues, relax, piano).
+    - Sezione **Generi Musicali** dedicata (`.genres-section-wrap`): barra orizzontale drag-to-scroll con chip Liquid Glass per i singoli generi estratti dai file (`Tutti i generi`, `Pop`, `Rock`, ecc.), isolata dai gestori touch di cambio scheda per impedire attivazioni o salti involontari.
   - **Gestione Featuring e Collaborazioni**: quando si ordina per artista, brani con più artisti (`feat.`, `ft.`, `featuring`, `with`, `&`, `,`, `/`) vengono suddivisi in modo da comparire sotto ogni singolo collaboratore (1°, 2°, n-esimo), preservando al contempo gruppi come gli `AC/DC`.
-  - **Swipe su Riga con Riempimento Cromatico Dinamico**:
-    - Swipe verso destra: rivela l'azione "Aggiungi alla coda" con l'area sottostante che si riempie gradualmente di un gradiente ciano dinamico brillante (`linear-gradient(90deg, ...)`) e bagliore reattivo all'estensione del tocco. La card del brano rimane pulita ed elegante.
-    - Swipe verso sinistra: rivela l'azione "Elimina" con riempimento dinamico rosso vivo (`linear-gradient(270deg, ...)`).
+  - **Swipe su Riga con Effetto Slide Riempimento a Soglia Superata**:
+    - Layer di riempimento dedicato (`.row-action-fill`): prima di raggiungere la soglia di attivazione dell'azione, lo sfondo rimane pulito e mostra solo i pulsanti di controllo.
+    - Non appena la soglia di attivazione viene superata (`LIMIT_RIGHT >= 132px` per Coda o `LIMIT_LEFT <= -72px` per Elimina), il colore dinamico (ciano brillante per Coda, rosso vivo per Elimina) entra con un fluido **effetto slide di riempimento** (`width: 100%`) ad accompagnamento del gesto e feedback aptico. Ritirando il dito prima del rilascio, il riempimento si ritrae con effetto slide inverso.
 - **Playlist**: Creazione, esportazione JSON, importazione e cover dinamiche a mosaico.
 - **Coda (Queue)**: Gestione scaletta, riordinamento drag-and-drop e pulizia rapida.
 - **Ascolti (Statistiche & Cronologia)**: Tracciamento brani più ascoltati, cronologia e tempo totale d'ascolto.
@@ -75,12 +75,17 @@ Il design system unisce l'estetica **Liquid Glass** (vetro satinato ad alta rifr
 ### 4.3. Preview Apple (Schermata di Blocco & Centro di Controllo iOS/iPadOS)
 - **Definizione**: Il termine **"Preview Apple"** designa la schermata multimediale con copertina d'album, barra di avanzamento e controlli remoti che compare quando un iPhone o un iPad è bloccato (Lock Screen), nel Centro di Controllo o nella Dynamic Island.
 - **Controlli di Navigazione Traccia vs Salto Temporale**:
-  - I pulsanti laterali mostrano **Skip Avanti (`>>`)** e **Skip Indietro (`<<`)** per saltare al brano successivo o precedente nella coda.
-  - **Eliminazione dei tasti +10s / -10s**:
+  - I pulsanti laterali mostrano **Skip Avanti (`>>`)** e **Skip Indietro (`<<`)** per saltare istantaneamente al brano successivo o precedente nella coda.
+  - **Eliminazione dei tasti +10s / -10s & Skip Istantaneo**:
     1. Rimozione forzata (`null`) degli handler `seekforward` e `seekbackward`.
-    2. Registrazione attiva e permanente di `nexttrack` (`smoothNext`) e `previoustrack` (`smoothPrev`).
-    3. Calcolo della durata finita `getEffectiveDuration(s)` con passaggio immediato a `navigator.mediaSession.setPositionState`, impedendo a WebKit di trattare la musica come podcast o live stream.
-    4. Re-binding dinamico degli action handlers tramite `bindMediaSessionActions()` ad ogni evento di riproduzione.
+    2. Registrazione attiva di `nexttrack` (`() => next()`) e `previoustrack` (`() => prev(true)`) per salto traccia istantaneo a zero delay anche da lockscreen.
+    3. Calcolo della durata finita con passaggio a `navigator.mediaSession.setPositionState({ duration, playbackRate, position })` limitando `position` rigidamente a `duration - 0.05` per prevenire eccezioni WebKit.
+    4. Binding centralizzato e protetto tramite `bindMediaSessionActions()`, eliminando handler duplicati o concorrenti.
+- **Scrubbing Robusto & Seeking Senza Bug (Barra di Avanzamento Lock Screen)**:
+  - **Prevenzione Muting & Reset Dissolvenze**: Se l'utente tocca e trascina la barra temporale da lockscreen, `clearFade()`, `fadingOut = false` e `setAudioVol(1)` resettano istantaneamente qualsiasi attenuazione o dissolvenza residua, ripristinando il volume al 100% e impedendo che il brano continui in silenzio.
+  - **Guardrail Fine Brano da Remoto**: Se lo scrub raggiunge l'ultimo tratto della canzone (`targetTime >= dur - 0.45s`), viene attivato `next()` (o ripetizione da inizio se `rep === 2`), prevenendo lo stallo del decoder audio hardware WebKit a fine file.
+  - **Clamping di Sicurezza & Protezione AVPlayer**: La posizione richiesta viene agganciata entro `[0, dur - 0.35s]`. Se l'audio si è interrotto o sospeso durante lo scrub frenetico, viene invocato `au.play()` e sincronizzato il tick dell'interfaccia.
+  - **Risoluzione ReferenceError `handleTrackEnd`**: Centralizzazione della gestione di fine brano nella funzione unificata `handleTrackEnd()`, condivisa tra `au.onended` e il guardrail in `tick()`.
 
 ### 4.4. Isolamento Gesture iOS & Prevenzione Conflitti con l'App Switcher (Home Indicator)
 - **Problema Risolto**: Evitare cambi traccia accidentali quando l'utente effettua lo swipe per cambiare app su iPhone o sfiora il bordo inferiore.
@@ -101,7 +106,12 @@ Il design system unisce l'estetica **Liquid Glass** (vetro satinato ad alta rifr
   3. **Tolleranza Temporale Rigida & Protezione da Fuori-Sincronia**:
      - Testi sincronizzati approvati con massima confidenza solo per scarti di durata $\le 3.5\text{s}$ (o $\le 6.0\text{s}$ con score elevatissimo).
      - Se lo scarto di durata supera $7.5\text{s}$, il testo viene servito in modalità plain-text (`lyricsSyncDisabled = true`) per evitare salti a strofe errate.
-  4. **Fallback Multi-Provider & Modal di Selezione Alternativa**:
+  4. **Caricamento Testi a Priorità Rigida (Brano Corrente -> Successivo -> Precedente)**:
+     - **Priorità 1 Assoluta (Brano Corrente)**: non appena un brano viene caricato (`load(id)`), la ricerca del testo per il brano attualmente in riproduzione parte immediatamente ad altissima priorità, aggiornando in tempo reale la vista testi qualora il Full Player sia aperto.
+     - **Priorità 2 & 3 Sequenziale (Brano Successivo e Precedente)**: solo dopo l'avvio del brano corrente, un timer sequenziale precarica in background prima il brano successivo (`nextId`) e successivamente quello precedente (`prevId`).
+     - **De-duplicazione Richieste (`inFlightLyricsRequests`)**: impedisce doppie richieste di rete parallele sullo stesso brano.
+     - **Annullamento Dinamico su Skip**: se l'utente cambia traccia, qualsiasi precaricamento residuo delle tracce adiacenti precedenti viene istantaneamente invalidato tramite token (`currentLyricsPreloadToken`) per dare precedenza immediata e totale al nuovo brano in esecuzione.
+  5. **Fallback Multi-Provider & Modal di Selezione Alternativa**:
      - Query a cascata: `/api/get` esatto con durata -> `/api/get` flessibile -> `/api/search` strutturato -> query pulita senza parentesi -> fallback di emergenza plain-text su `lyrics.ovh`.
      - Nel modale "Cambia versione testo", badge visivi chiari per la corrispondenza esatta della durata (`⭐ Durata identica`, `⏱️ Durata compatibile`).
 
@@ -112,9 +122,8 @@ Il design system unisce l'estetica **Liquid Glass** (vetro satinato ad alta rifr
 ```
 Player/
 ├── il-mio-player/
-│   ├── index.html              # Core monolitico: markup, stili CSS e logica JS (PWA v89)
-│   ├── index_optimized.html    # Versione snella ottimizzata ad alte prestazioni
-│   ├── sw.js                   # Service Worker PWA (caching & offline manager, cache gmusic-v89)
+│   ├── index.html              # Core monolitico: markup, stili CSS e logica JS (versione ottimizzata e consolidata, cache v91)
+│   ├── sw.js                   # Service Worker PWA (caching & offline manager, cache gmusic-v91)
 │   ├── manifest.json           # Configurazione PWA (icone, temi, display standalone)
 │   ├── vercel.json             # Regole di routing e intestazioni HTTP no-cache per Vercel
 │   ├── jsmediatags.min.js      # Libreria locale estrazione ID3 / cover art
@@ -136,11 +145,12 @@ Player/
 1. **Gestione Git**:
    - Tutte le operazioni Git (`commit`, `push`, `branch`, ecc.) sono gestite manualmente dall'utente. Nessun tool o agente automatico deve eseguire comandi git.
 2. **Preview Apple & Media Session**:
-   - Mantenere sempre attivi gli handler `nexttrack` e `previoustrack` ed escludere categoricamente `seekforward` e `seekbackward` per impedire la comparsa indesiderata dei tasti +10s / -10s sulla lockscreen di iOS.
+   - Mantenere sempre attivi gli handler `nexttrack` (`next()`) e `previoustrack` (`prev(true)`) ed escludere categoricamente `seekforward` e `seekbackward` per impedire la comparsa indesiderata dei tasti +10s / -10s sulla lockscreen di iOS.
+   - Nello scrub temporale (`seekto`), invocare sempre `clearFade()`, `fadingOut = false` e `setAudioVol(1)` per ripristinare il volume al 100%, applicare clamping a `dur - 0.35s` e avanzare a `next()` se lo scrub supera `dur - 0.45s` per non mandare in stallo il decoder audio iOS su EOF.
 3. **Fisica delle Animazioni**:
    - Mantenere rigorosamente l'approccio **Liquid Glass**: zero rimbalzi esagerati, zero rotazioni innaturali durante lo swipe tra brani. Privilegiare curve `cubic-bezier(0.22, 1, 0.36, 1)`, `cubic-bezier(0.2, 0.9, 0.3, 1)` e `cubic-bezier(0.18, 1, 0.32, 1)`.
 4. **Gestione Cache Service Worker**:
-   - Quando si effettuano aggiornamenti significativi su `index.html` o risorse statiche, incrementare il valore di `CACHE_NAME` in `sw.js` (es. `gmusic-v89`) e i parametri `?v=XX` nei tag `<link>` e `<script>` in `index.html`, in modo da forzare il refresh immediato nei client PWA installati.
+   - Quando si effettuano aggiornamenti significativi su `index.html` o risorse statiche, incrementare il valore di `CACHE_NAME` in `sw.js` (es. `gmusic-v91`) e i parametri `?v=XX` nei tag `<link>` e `<script>` in `index.html`, in modo da forzare il refresh immediato nei client PWA installati.
 5. **Preservazione Layout Monolitico**:
    - Tutte le funzionalità rimangono integrate nel file unico ad alte prestazioni senza frammentazione non necessaria in bundle build complessi.
 6. **Gestione Fine Traccia & Crossfade Engine**:
