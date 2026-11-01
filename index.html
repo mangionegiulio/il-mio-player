@@ -3945,7 +3945,7 @@ function renderPlaylistCover(name){
 }
 try{rep=+(localStorage.getItem('rep')||0)}catch(e){}
 let xfade=0;try{xfade=+(localStorage.getItem('xfade')||0)}catch(e){}
-let curVol=1,fadeTimer=null,fadingOut=false,fadeGain=null,seeking=false,seekSec=0;
+let curVol=1,fadeTimer=null,fadingOut=false,fadeGain=null,seeking=false,seekSec=0,lastTickTime=0,preloadedNextTrackForCur=false;
 try{pls=JSON.parse(localStorage.getItem('pl')||'{}')}catch(e){}
 let rec=[];try{rec=JSON.parse(localStorage.getItem('rec')||'[]')}catch(e){}
 let cnt={},recMode='r',cntDone=false;try{cnt=JSON.parse(localStorage.getItem('cnt')||'{}')}catch(e){}
@@ -5846,7 +5846,7 @@ function load(id){
  clearFade();
  setAudioVol(1);
  const s=byId(id);if(!s){const k=ctx.list.indexOf(id);if(k>=0){ctx.list.splice(k,1);ctx.i=k-1;if(ctx.list.length)next()}return}
- cntDone=false;rec=[id,...rec.filter(x=>x!==id)].slice(0,90);try{localStorage.setItem('rec',JSON.stringify(rec))}catch(e){}
+ cntDone=false;preloadedNextTrackForCur=false;lastTickTime=0;rec=[id,...rec.filter(x=>x!==id)].slice(0,90);try{localStorage.setItem('rec',JSON.stringify(rec))}catch(e){}
  curUrl=null;
  au.defaultPlaybackRate=au.playbackRate=spd;
  if(!isIOS&&(eqV.some(Boolean)||eqCtx))eqApply();
@@ -5889,7 +5889,7 @@ function load(id){
   updateActiveRow();
   drawMini();
   if($('#full')&&$('#full').style.display==='flex')drawFull();
-  au.loop=(rep===2);
+  au.loop=true; // ALWAYS true on iOS to prevent WebKit from firing natural 'ended' and terminating the background audio session
   preloadAdjacentTracks();
   clearTimeout(preloadLyricsTimer);
   // Start prioritized lyrics search for CURRENT song immediately, then adjacent
@@ -6755,7 +6755,7 @@ try{
  }
 }catch(e){}
 let errN=0;
-au.onplaying=()=>{errN=0;updatePlayState()};
+au.onplaying=()=>{errN=0;bindMediaSessionActions();updatePlayState();};
 au.onwaiting=()=>{updatePlayState()};
 au.onerror=()=>{
  if(!au.src||au.src===''||au.src===window.location.href)return;
@@ -6763,7 +6763,6 @@ au.onerror=()=>{
  if(++errN>3){errN=0;toast('Impossibile riprodurre il brano',2500)}
 };
 function handleTrackEnd(){
- if(au.loop)return;
  clearFade();
  fadingOut=false;
  setAudioVol(1);
@@ -8129,11 +8128,38 @@ function tick(){
    });
   }
  }
- // Guardrail fine brano: se il brano e arrivato all'ultimo decimo di secondo e non e ancora scattato onended
- if(dur>0&&curTime>=dur-0.15&&!au.paused&&!seeking&&!fadingOut){
-  handleTrackEnd();
-  return;
+ // Precaricamento proattivo della traccia successiva 15 secondi prima della fine:
+ // garantisce che syncUrl sia gia in RAM cache per l'handoff sincrono e istantaneo a schermo bloccato!
+ const rem = dur > 0 ? (dur - curTime) : 999;
+ if(dur > 15 && rem <= 15 && !preloadedNextTrackForCur && !au.paused){
+  preloadedNextTrackForCur = true;
+  const nextId = uq.length ? uq[0] : (ctx.list && ctx.list.length ? ctx.list[(ctx.i + 1) % ctx.list.length] : null);
+  if(nextId && !getTrackAudioUrlSync(nextId)){
+   getTrackAudioUrl(nextId).catch(()=>{});
+  }
  }
+
+ // SEAMLESS BACKGROUND AUDIO HANDOFF (FONDAMENTALE PER iOS / DISPLAY BLOCCATO):
+ // Su iOS WebKit, se scatta l'evento 'ended', il sistema chiude brutalmente la sessione audio
+ // e rifiuta qualsiasi chiamata a .play() in background, congelando l'app.
+ // Mantenendo au.loop=true, WebKit non invoca mai 'ended'. Intercettiamo la fine brano
+ // a rem <= 0.45s (oppure al wrap-around a 0) per passare istantaneamente alla traccia successiva
+ // senza mai interrompere il flusso audio hardware di CoreAudio!
+ if(dur > 2 && !au.paused && !seeking && !fadingOut){
+  if(rep === 2){
+   // Ripetizione singolo brano attiva: lascia che continui il loop hardware da zero
+  }else if(rem <= 0.45){
+   lastTickTime = 0;
+   next();
+   return;
+  }else if(curTime < 0.6 && lastTickTime > (dur - 2.5)){
+   // Raro caso di wrap-around se un tick e stato saltato: avanza subito
+   lastTickTime = 0;
+   next();
+   return;
+  }
+ }
+ lastTickTime = curTime;
 }
 au.ontimeupdate=tick;
 function sheet(h){const e=$('#sheet');e.innerHTML='<div>'+h+'</div>';e.style.display='flex';e.onclick=ev=>{if(ev.target===e)e.style.display='none'};return e}
