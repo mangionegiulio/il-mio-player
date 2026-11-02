@@ -351,3 +351,19 @@ Player/
    - Pattern di strumenti musicali convertito in `<pattern>` SVG modulare a ripetizione fissa: non si deforma né si allunga su schermi grandi (iPad e Desktop).
 5. **Toast sempre sotto l'header**: Posizionato a `top: calc(72px + env(safe-area-inset-top, 0px))` con animazione `translate(-50%, ...)`, visibile sempre subito sotto l'header sia a inizio corsa (`scrollY = 0`) che durante lo scroll.
 6. **Ultra Liquid Glass**: `#mini` e `.tabs` potenziati con blur a 36px, saturation 210%, bordi speculari da 1.5px e pulsante `#btn-locate` / `#fc-locate` in pura rifrazione vitrea satinata.
+
+
+### Aggiornamento v106 (Novembre 2026):
+1. **Header G MUSIC riempie completamente la barra superiore**:
+   - `<header>` occupa l'intera larghezza (`width: 100%`) da bordo a bordo con sfondo liquid glass `var(--glass)`, bordo inferiore satinato e pattern modulare di strumenti musicali continuo lungo tutta la barra senza spazi vuoti ai lati o sopra.
+2. **Posizionamento dinamico infallibile del Toast**:
+   - `toast()` legge dinamicamente in tempo reale `h.getBoundingClientRect().bottom + 12px`, garantendo che i messaggi di notifica (incluso cambio tema) si posizionino categoricamente **sempre al di sotto dell'header** senza mai sovrapporsi ad esso.
+3. **Ripristino dell'animazione Pop-Up 3D originale delle canzoni**:
+   - Rimosso qualsiasi vincolo statico su `.row` e ripristinata la formula matematica sinusoidale 3D (`scaleX`, `scaleY`, `rotX`, `transZ`) in `handleStandUpScroll`, restituendo l'animazione naturale e fluida originale.
+4. **Rimozione del blocco di caricamento brani (Infinite loading fix)**:
+   - Rimosso il throttling artificiale e i flag di blocco da `libObserver`: il caricamento dei chunk riprende a funzionare istantaneamente e senza intoppi o caricamenti infiniti.
+5. **Rimbalzo di chiusura `#mini` riattivato e reso armonico**:
+   - Riattivato l'assorbimento elastico su `#mini` in `closeFullPlayer` con curva a molla `cubic-bezier(0.34, 1.56, 0.64, 1)`, eliminando lo scatto precedente causato da reflow o animazioni interrotte.
+6. **Risoluzione splash screen a scatto / doppio avvio**:
+   - Rimosso `window.location.reload()` dal Service Worker `onstatechange` che forzava un ricaricamento brutale all'avvio.
+   - Aggiunta persistenza `sessionStorage` in `dismissSplash()` per prevenire qualsiasi ricomparsa o sfarfallio della splash screen.

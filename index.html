@@ -5549,21 +5549,10 @@ function render(dir=''){
  if(g('cq'))g('cq').onclick=()=>{uq=[];render()};
  if(libObserver){libObserver.disconnect();libObserver=null;}
  const sentinel=g('lib-sentinel');
- let isChunkLoading = false;
- let lastChunkLoadTime = 0;
  if(sentinel && 'IntersectionObserver' in window){
   libObserver = new IntersectionObserver((entries)=>{
    if(tab!=='lib'&&tab!=='pl'){if(libObserver){libObserver.disconnect();libObserver=null;}return;}
-   const now = Date.now();
    if(entries[0].isIntersecting && renderedCount < view.length){
-    // Throttle chunk appending to avoid memory thrashing and mobile browser crashes
-    if(isChunkLoading || (now - lastChunkLoadTime < 180)) return;
-    if(dynamicScrollVelocity > 2.8){
-      setTimeout(() => { if(sentinel) handleStandUpScroll(); }, 120);
-      return;
-    }
-    isChunkLoading = true;
-    lastChunkLoadTime = now;
     const nextChunk = view.slice(renderedCount, renderedCount + CHUNK_SIZE);
     const rowsContainer = g('song-rows');
     if(rowsContainer && nextChunk.length){
@@ -5572,9 +5561,8 @@ function render(dir=''){
      sentinel.style.display = (renderedCount >= view.length) ? 'none' : 'flex';
      handleStandUpScroll();
     }
-    isChunkLoading = false;
    }
-  },{rootMargin:'320px'});
+  },{rootMargin:'600px'});
   libObserver.observe(sentinel);
  }
 
@@ -8000,9 +7988,17 @@ function closeFullPlayer(fromProgress = 0){
     updateLavaRhythm();
 
     if(miniEl){
-      miniEl.style.transition = '';
-      miniEl.style.transform = '';
-      miniEl.classList.remove('mini-fuse-bounce');
+      // Rimbalzo elastico armonico senza scatto o interruzione: ammortizza e rilascia fluidamente
+      miniEl.style.transition = 'transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1)';
+      miniEl.style.transform = 'translateY(4px) scale(1.025, 0.96)';
+      setTimeout(() => {
+        miniEl.style.transition = 'transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)';
+        miniEl.style.transform = 'translateY(0) scale(1, 1)';
+        setTimeout(() => {
+          miniEl.style.transition = '';
+          miniEl.style.transform = '';
+        }, 290);
+      }, 160);
     }
   });
 }
@@ -9209,57 +9205,35 @@ function handleStandUpScroll(){
   if(standUpRaf) return;
   standUpRaf = window.requestAnimationFrame(()=>{
     standUpRaf = null;
-    const rowsContainer = document.getElementById('song-rows');
-    if(!rowsContainer) return;
-    const rows = rowsContainer.children;
-    const total = rows.length;
-    if(!total) return;
-
+    const rows = document.querySelectorAll('.row');
+    if(!rows.length) return;
     const winH = window.innerHeight;
-    const triggerBottom = winH - 65;
-    const triggerTop = 75;
+    const triggerBottom = winH - 55; // just above mini player
 
-    // Normalized velocity factor (0 = stationary/slow, 1 = rapid fling)
-    const speedFactor = Math.min(1.0, dynamicScrollVelocity / 2.6);
-
-    // Dynamic viewport windowing to prevent forced reflow layout thrashing and mobile crashes
-    const containerRect = rowsContainer.getBoundingClientRect();
-    const approxRowH = 68;
-    const startIdx = Math.max(0, Math.floor((-containerRect.top - 200) / approxRowH));
-    const endIdx = Math.min(total - 1, Math.ceil((-containerRect.top + winH + 200) / approxRowH));
-
-    for(let i = startIdx; i <= endIdx; i++){
+    for(let i = 0; i < rows.length; i++){
       const r = rows[i];
-      if(!r || !r.classList || r.classList.contains('row-swiping')) continue;
+      if(r.classList.contains('row-swiping')) continue;
       const rect = r.getBoundingClientRect();
 
-      // Outside viewport bounds: keep as compact rectangle
-      if(rect.bottom < triggerTop || rect.top > triggerBottom){
-        if(r.classList.contains('row-settled')){
-          r.classList.remove('row-settled');
-        }
-        r.style.transform = '';
-        r.style.opacity = '';
-        continue;
-      }
+      // Row entering from bottom of viewport: starts smaller in width from center and stands up in 3D
+      if(rect.top >= triggerBottom - 180 && rect.top <= winH + 45){
+        const span = 220;
+        const progress = Math.max(0, Math.min(1, (winH + 45 - rect.top) / span));
+        const scaleX = 0.82 + 0.18 * Math.sin(progress * Math.PI / 2);
+        const scaleY = 0.92 + 0.08 * progress;
+        const rotX = (1 - progress) * 14;
+        const transZ = (1 - progress) * -22;
+        const op = 0.65 + 0.35 * progress;
 
-      // Inside visible bounds:
-      // If user is scrolling rapidly, songs do NOT have time to expand and stay compact small rectangles!
-      if(speedFactor > 0.28){
-        if(r.classList.contains('row-settled')){
-          r.classList.remove('row-settled');
-        }
-        const fastScaleX = 0.48 - 0.08 * speedFactor;
-        const fastScaleY = 0.72 - 0.06 * speedFactor;
-        r.style.transform = `perspective(900px) scale3d(${fastScaleX.toFixed(3)}, ${fastScaleY.toFixed(3)}, 1)`;
-        r.style.opacity = '0.55';
-      } else {
-        // Scroll slowed down or stopped: smoothly expand into full settled rectangle!
+        r.style.transform = `perspective(900px) scale3d(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
+        r.style.opacity = op.toFixed(2);
+        r.style.transformOrigin = 'center center';
+        r._is3DStandUp = true;
+      } else if(r._is3DStandUp && rect.top < triggerBottom - 180 && rect.bottom > 80){
         r.style.transform = '';
         r.style.opacity = '';
-        if(!r.classList.contains('row-settled')){
-          r.classList.add('row-settled');
-        }
+        r.style.transformOrigin = '';
+        r._is3DStandUp = false;
       }
     }
   });
@@ -9350,34 +9324,31 @@ document.addEventListener('touchstart',e=>{
 document.addEventListener('wheel',e=>{
  if(e.ctrlKey)e.preventDefault();
 },{passive:false});
-// Dismiss splash screen
+// Dismiss splash screen (single smooth launch, no repeated flash)
 function dismissSplash(){
   const sp = document.getElementById('splash-screen');
-  if(sp && !sp.classList.contains('fade-out')){
-    sp.classList.add('fade-out');
-    setTimeout(() => { try{ sp.remove(); }catch(x){} }, 450);
-  }
+  if(!sp) return;
+  if(sp.classList.contains('fade-out')) return;
+  sp.classList.add('fade-out');
+  try{ sessionStorage.setItem('gmusic_splash_seen', '1'); }catch(x){}
+  setTimeout(() => { try{ sp.remove(); }catch(x){} }, 420);
 }
-setTimeout(dismissSplash, 550);
-window.addEventListener('load', () => setTimeout(dismissSplash, 250));
+try {
+  if(sessionStorage.getItem('gmusic_splash_seen') === '1'){
+    const sp = document.getElementById('splash-screen');
+    if(sp) sp.remove();
+  }
+}catch(x){}
+setTimeout(dismissSplash, 500);
+window.addEventListener('load', () => setTimeout(dismissSplash, 200));
 
 setupToastGestures();
 init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=90').then(reg => {
+    navigator.serviceWorker.register('sw.js').then(reg => {
       reg.update();
-      reg.onupdatefound = () => {
-        const inst = reg.installing;
-        if(inst){
-          inst.onstatechange = () => {
-            if(inst.state === 'installed' && navigator.serviceWorker.controller){
-              window.location.reload();
-            }
-          };
-        }
-      };
     }).catch(()=>{});
   });
 }
