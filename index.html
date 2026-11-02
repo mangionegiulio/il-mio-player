@@ -179,7 +179,7 @@ body {
   background-position: center top;
   color: var(--fg);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
   -webkit-tap-highlight-color: transparent;
   min-height: 100vh;
   position: relative;
@@ -187,7 +187,7 @@ body {
   transition: padding-bottom 0.25s ease;
 }
 body.has-mini {
-  padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)) !important;
 }
 body.full-active .tabs {
   pointer-events: none !important;
@@ -377,17 +377,17 @@ h1 {
 /* Floating Bottom Utility Bar */
 .tabs {
   position: fixed !important;
-  bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
   left: 12px !important;
   right: 12px !important;
   max-width: 840px !important;
   margin: 0 auto !important;
   display: flex !important;
-  background: rgba(15, 23, 42, 0.60) !important;
+  background: rgba(15, 23, 42, 0.65) !important;
   backdrop-filter: blur(32px) saturate(200%) !important;
   -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
-  padding: 4px !important;
-  border-radius: 18px !important;
+  padding: 6px !important;
+  border-radius: 22px !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.24) !important;
   box-shadow: var(--specular), var(--sh-lg), 0 4px 20px rgba(0, 0, 0, 0.28) !important;
@@ -396,18 +396,18 @@ h1 {
   transition: transform 0.25s ease, opacity 0.25s ease !important;
 }
 body.light .tabs {
-  background: rgba(255, 255, 255, 0.55) !important;
+  background: rgba(255, 255, 255, 0.60) !important;
   border: 1px solid rgba(0, 0, 0, 0.08) !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.8) !important;
 }
 .tabs-indicator {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  width: calc((100% - 8px) / 4);
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: calc((100% - 12px) / 4);
   background: var(--g);
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: 0 4px 16px var(--glow), inset 0 1px 1px rgba(255, 255, 255, 0.35);
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
@@ -435,36 +435,27 @@ body.light .tabs {
 
 @keyframes miniFuseBounce {
   0% {
-    transform: scale(0.96, 1.08) translateY(-4px);
-    border-radius: 28px 28px 18px 18px;
-    box-shadow: 0 0 32px var(--glow), 0 10px 30px rgba(0, 0, 0, 0.45);
+    transform: translateY(0) scale(1, 1);
   }
-  35% {
-    transform: scale(1.03, 0.94) translateY(2px);
-    border-radius: 18px 18px 22px 22px;
-  }
-  65% {
-    transform: scale(0.99, 1.01) translateY(-1px);
-    border-radius: 22px;
+  42% {
+    transform: translateY(3.5px) scale(1.025, 0.96);
   }
   100% {
-    transform: scale(1, 1) translateY(0);
-    border-radius: 20px;
-    box-shadow: var(--specular), var(--sh-lg), 0 4px 20px rgba(0, 0, 0, 0.35);
+    transform: translateY(0) scale(1, 1);
   }
 }
 .mini-fuse-bounce {
-  animation: miniFuseBounce 0.48s cubic-bezier(0.25, 1.25, 0.4, 1) forwards !important;
-  will-change: transform, border-radius, box-shadow;
+  animation: miniFuseBounce 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) forwards !important;
+  will-change: transform;
 }
 .tabs button {
   flex: 1;
-  padding: 9px 8px;
+  padding: 12px 10px !important;
   border: 0;
-  border-radius: 12px;
+  border-radius: 16px;
   background: transparent;
   color: var(--mut);
-  font-size: 13.5px;
+  font-size: 15px !important;
   font-weight: 600;
   cursor: pointer;
   position: relative;
@@ -1167,27 +1158,27 @@ select option {
   right: 12px !important;
   max-width: 840px !important;
   margin: 0 auto !important;
-  bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
   /* Sfumatura continua a tutto campo con la gamma di colori medi della canzone */
   background: linear-gradient(115deg, 
-    var(--mini-c1, rgba(14, 165, 233, 0.32)) 0%, 
-    var(--mini-c3, rgba(99, 102, 241, 0.26)) 35%, 
-    var(--mini-c2, rgba(6, 182, 212, 0.30)) 70%, 
-    var(--mini-c4, rgba(56, 189, 248, 0.24)) 100%
-  ), var(--glass) !important;
+    var(--mini-c1, rgba(14, 165, 233, 0.44)) 0%, 
+    var(--mini-c3, rgba(99, 102, 241, 0.38)) 35%, 
+    var(--mini-c2, rgba(6, 182, 212, 0.42)) 70%, 
+    var(--mini-c4, rgba(56, 189, 248, 0.36)) 100%
+  ), var(--card-solid, rgba(15, 23, 42, 0.85)) !important;
   border-radius: 26px !important;
   display: none;
   align-items: center;
   gap: 14px !important;
   padding: 10px 16px !important;
-  min-height: 68px !important;
-  box-shadow: var(--specular), var(--sh-lg), 0 0 28px var(--mini-cover-glow, rgba(0, 240, 255, 0.28)) !important;
-  border: 1px solid var(--mini-cover-border, var(--bd)) !important;
-  backdrop-filter: blur(30px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(30px) saturate(190%) !important;
+  min-height: 70px !important;
+  box-shadow: var(--specular), var(--sh-lg), 0 0 32px var(--mini-cover-glow, rgba(0, 240, 255, 0.35)) !important;
+  border: 1.5px solid var(--mini-cover-border, rgba(0, 240, 255, 0.42)) !important;
+  backdrop-filter: blur(32px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(210%) !important;
   z-index: 92 !important;
   overflow: hidden;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease, background 0.45s ease;
   animation: miniSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .mini-content {
@@ -1553,24 +1544,27 @@ body.full-active #btn-locate-float {
 }
 
 .cov-wrap {
-  width: min(74vw, 40vh, 320px);
-  max-height: min(74vw, 40vh, 320px);
+  width: min(72vw, 36vh, 310px);
+  max-height: min(72vw, 36vh, 310px);
   aspect-ratio: 1 / 1;
-  margin: 6px auto;
+  margin: auto auto !important;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 1;
+  flex-shrink: 1 !important; /* Si sposta verso l'alto e riduce le dimensioni per fare spazio ai testi */
+  min-height: 100px !important;
   transition: width 0.35s ease, max-height 0.35s ease, aspect-ratio 0.35s ease, border-radius 0.35s ease;
 }
 
 /* Widescreen / Horizontal Screens (PC, iPad Landscape, Laptop): original horizontal cover aspect ratio */
 @media (orientation: landscape) and (min-aspect-ratio: 1.15) {
   #full .cov-wrap {
-    width: min(58vw, 520px) !important;
-    max-height: min(46vh, 340px) !important;
+    width: min(54vw, 480px) !important;
+    max-height: min(38vh, 260px) !important;
     aspect-ratio: 16 / 9 !important;
+    margin: auto auto !important;
+    flex-shrink: 1 !important;
     border-radius: 22px !important;
   }
   #full .cov {
@@ -1642,38 +1636,83 @@ body.full-active #btn-locate-float {
   100% { transform: translateY(-5px); }
 }
 .meta-wrap {
-  text-align: center;
-  width: 100%;
-  max-width: 420px;
-  margin-bottom: 12px;
-  position: relative;
-  z-index: 1;
+  text-align: center !important;
+  width: 100% !important;
+  max-width: min(92vw, 480px) !important;
+  margin: 4px auto 8px auto !important;
+  position: relative !important;
+  z-index: 2 !important;
+  flex-shrink: 0 !important; /* Non si restringe e non viene mai tagliato o coperto */
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
-#full h2 {
-  margin: 0 0 6px;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.4px;
-  color: var(--fg);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+#full h2, #full .full-title {
+  margin: 0 0 3px 0 !important;
+  padding: 0 !important;
+  font-size: clamp(18px, 4.2vw, 24px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.4px !important;
+  color: var(--fg) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+  line-height: 1.25 !important;
+}
+#full .full-subtitle {
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  max-width: 100% !important;
+  line-height: 1.25 !important;
 }
 #full .meta-art {
-  margin: 0 0 4px;
-  color: var(--acc);
-  font-size: 17px;
-  font-weight: 500;
+  margin: 0 !important;
+  color: var(--acc) !important;
+  font-size: clamp(14px, 3.2vw, 17px) !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 #full .meta-alb {
-  margin: 0;
-  color: var(--mut);
-  font-size: 14px;
+  margin: 0 !important;
+  color: var(--mut) !important;
+  font-size: 13.5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 .seek-wrap {
+  flex-shrink: 0 !important; /* La barra non si sposta per fare spazio */
   width: 100% !important;
   max-width: min(88vw, 680px) !important;
-  margin: 10px auto 8px !important;
+  margin: 8px auto 6px !important;
+}
+.main-ctl {
+  flex-shrink: 0 !important;
+  margin: 8px auto !important;
+}
+.player-sub-bar {
+  flex-shrink: 0 !important;
+  margin-top: 6px !important;
+}
+@media (max-height: 680px) {
+  .cov-wrap {
+    width: min(50vw, 26vh, 190px) !important;
+    max-height: min(50vw, 26vh, 190px) !important;
+  }
+  .seek-wrap {
+    margin: 4px auto 4px !important;
+  }
+  .main-ctl {
+    margin: 4px auto !important;
+  }
 }
 #seek {
   width: 100%;
@@ -3154,12 +3193,12 @@ body {
   color: var(--fg) !important;
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
   -webkit-tap-highlight-color: transparent;
   transition: padding-bottom 0.25s ease;
 }
 body.has-mini {
-  padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 header {
@@ -3607,13 +3646,10 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 
 /* Mini Player Floating Capsule with Minimal Cover Neon Aura */
 #mini {
-  background: var(--mini-bg) !important;
-  backdrop-filter: blur(32px) saturate(210%) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(210%) !important;
-  border: 1px solid var(--mini-cover-border, var(--bd)) !important;
+  border: 1.5px solid var(--mini-cover-border, rgba(0, 240, 255, 0.42)) !important;
   border-top: 1.5px solid var(--border-highlight) !important;
   box-shadow: var(--sh-lg),
-              0 0 22px var(--mini-cover-glow, var(--glow)),
+              0 0 28px var(--mini-cover-glow, var(--glow)),
               0 2px 10px var(--mini-cover-glow-subtle, rgba(0, 0, 0, 0.2)),
               inset 0 1px 1.5px rgba(255, 255, 255, 0.25) !important;
   transition: border-color 0.45s ease, box-shadow 0.45s ease !important;
@@ -7384,6 +7420,8 @@ function drawMini(){
  const coverSrc=getCover(s);
  if(coverSrc){
   applyLavaCoverColors(coverSrc);
+ }else{
+  setLavaVars(getSongFallbackColors(s));
  }
  const mo=$('#mo'),mp=$('#mp'),mn=$('#mn');
  if(mo&&mp&&mn){
@@ -7463,95 +7501,32 @@ function setupMiniSwipeUp(){
  });
 }
 
+function getSongFallbackColors(s){
+  let hash = 0;
+  const str = (s ? ((s.title || '') + (s.artist || '')) : 'gmusic');
+  for(let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash |= 0;
+  }
+  const h1 = Math.abs(hash) % 360;
+  const h2 = (h1 + 45) % 360;
+  const h3 = (h1 + 140) % 360;
+  const h4 = (h1 + 215) % 360;
+  return {
+    c1: `hsla(${h1}, 85%, 56%, 0.50)`,
+    c2: `hsla(${h2}, 80%, 52%, 0.46)`,
+    c3: `hsla(${h3}, 75%, 55%, 0.42)`,
+    c4: `hsla(${h4}, 82%, 54%, 0.40)`,
+    glow: `hsla(${h1}, 95%, 62%, 0.60)`,
+    glowOuter: `hsla(${h1}, 90%, 58%, 0.50)`,
+    glowAmbient: `hsla(${h1}, 85%, 52%, 0.25)`,
+    avg: `hsl(${h1}, 85%, 56%)`
+  };
+}
+
 const coverColorCache=new Map();
-function applyLavaCoverColors(coverUrl){
- const lamp=document.querySelector('#full .lava-lamp')||$('#full');
- const f=$('#full');
- if(!coverUrl){
-  if(lamp){
-   lamp.style.setProperty('--lava-c1','rgba(0, 240, 255, 0.85)');
-   lamp.style.setProperty('--lava-c2','rgba(14, 165, 233, 0.70)');
-   lamp.style.setProperty('--lava-c3','rgba(99, 102, 241, 0.65)');
-   lamp.style.setProperty('--lava-c4','rgba(56, 189, 248, 0.75)');
-  }
-  if(f){
-   f.style.setProperty('--cover-c1','rgba(0, 240, 255, 0.85)');
-   f.style.setProperty('--cover-c2','rgba(14, 165, 233, 0.70)');
-   f.style.setProperty('--cover-glow','rgba(0, 240, 255, 0.95)');
-   f.style.setProperty('--cover-glow-outer','rgba(0, 240, 255, 0.65)');
-   f.style.setProperty('--cover-glow-ambient','rgba(0, 240, 255, 0.35)');
-   f.style.setProperty('--cover-avg','#00f0ff');
-  }
-  return;
- }
- if(coverColorCache.has(coverUrl)){
-  setLavaVars(coverColorCache.get(coverUrl));
-  return;
- }
- const img=new Image();
- if(!coverUrl.startsWith('data:')&&!coverUrl.startsWith('blob:')){
-  img.crossOrigin='anonymous';
- }
- img.onload=()=>{
-  try{
-   const canvas=document.createElement('canvas');
-   canvas.width=16;canvas.height=16;
-   const ctx=canvas.getContext('2d');
-   if(!ctx)return;
-   ctx.drawImage(img,0,0,16,16);
-   const d=ctx.getImageData(0,0,16,16).data;
-   const p1=[d[(3*16+3)*4],d[(3*16+3)*4+1],d[(3*16+3)*4+2]];
-   const p2=[d[(3*16+12)*4],d[(3*16+12)*4+1],d[(3*16+12)*4+2]];
-   const p3=[d[(8*16+8)*4],d[(8*16+8)*4+1],d[(8*16+8)*4+2]];
-   const p4=[d[(12*16+4)*4],d[(12*16+4)*4+1],d[(12*16+4)*4+2]];
-   
-   const avgR = Math.round((p1[0] + p2[0] + p3[0] + p4[0]) / 4);
-   const avgG = Math.round((p1[1] + p2[1] + p3[1] + p4[1]) / 4);
-   const avgB = Math.round((p1[2] + p2[2] + p3[2] + p4[2]) / 4);
-
-   // Find the most vibrant sample from cover
-   const samples = [p1, p2, p3, p4];
-   let bestSample = p1;
-   let maxSat = -1;
-   for(const p of samples){
-     const sat = Math.max(p[0], p[1], p[2]) - Math.min(p[0], p[1], p[2]);
-     if(sat > maxSat){
-       maxSat = sat;
-       bestSample = p;
-     }
-   }
-
-   // Blend average and most vibrant sample to get authentic signature cover tone
-   let neonR = Math.round((avgR * 0.35) + (bestSample[0] * 0.65));
-   let neonG = Math.round((avgG * 0.35) + (bestSample[1] * 0.65));
-   let neonB = Math.round((avgB * 0.35) + (bestSample[2] * 0.65));
-
-   // Ensure radiant neon brightness against dark player background
-   const maxVal = Math.max(neonR, neonG, neonB, 1);
-   if(maxVal < 165){
-     const boost = 165 / maxVal;
-     neonR = Math.min(255, Math.round(neonR * boost));
-     neonG = Math.min(255, Math.round(neonG * boost));
-     neonB = Math.min(255, Math.round(neonB * boost));
-   }
-
-   const colors={
-    c1:`rgba(${p1.join(',')}, 0.88)`,
-    c2:`rgba(${p2.join(',')}, 0.75)`,
-    c3:`rgba(${p3.join(',')}, 0.82)`,
-    c4:`rgba(${p4.join(',')}, 0.70)`,
-    glow:`rgba(${neonR}, ${neonG}, ${neonB}, 0.95)`,
-    glowOuter:`rgba(${neonR}, ${neonG}, ${neonB}, 0.65)`,
-    glowAmbient:`rgba(${neonR}, ${neonG}, ${neonB}, 0.35)`,
-    avg:`rgb(${neonR}, ${neonG}, ${neonB})`
-   };
-   coverColorCache.set(coverUrl,colors);
-   setLavaVars(colors);
-  }catch(e){}
- };
- img.src=coverUrl;
-
- function setLavaVars(c){
+function setLavaVars(c){
+  if(!c) return;
   const target=document.querySelector('#full .lava-lamp')||$('#full');
   if(target){
    target.style.setProperty('--lava-c1',c.c1);
@@ -7569,20 +7544,111 @@ function applyLavaCoverColors(coverUrl){
    f.style.setProperty('--cover-avg',c.avg||'#00f0ff');
   }
 
-  // Barra canzone in riproduzione (#mini) ed elemento traccia attiva (.row.cur): aura neon minimal del colore copertina
+  // Barra canzone in riproduzione (#mini): gamma di colori medi in fade + bagliore neon
   const m=$('#mini');
   if(m){
-   m.style.setProperty('--mini-cover-glow', c.glowAmbient || 'rgba(0, 240, 255, 0.28)');
-   m.style.setProperty('--mini-cover-glow-subtle', c.glowAmbient ? c.glowAmbient.replace(/[\d\.]+\)$/, '0.14)') : 'rgba(0, 240, 255, 0.14)');
-   m.style.setProperty('--mini-cover-border', c.glowOuter ? c.glowOuter.replace(/[\d\.]+\)$/, '0.36)') : 'rgba(0, 240, 255, 0.36)');
-   m.style.setProperty('--mini-c1', c.c1 || 'rgba(14, 165, 233, 0.24)');
-   m.style.setProperty('--mini-c2', c.c2 || 'rgba(6, 182, 212, 0.22)');
-   m.style.setProperty('--mini-c3', c.c3 || 'rgba(99, 102, 241, 0.20)');
-   m.style.setProperty('--mini-c4', c.c4 || 'rgba(56, 189, 248, 0.18)');
+   m.style.setProperty('--mini-c1', c.c1 || 'rgba(14, 165, 233, 0.48)');
+   m.style.setProperty('--mini-c2', c.c2 || 'rgba(6, 182, 212, 0.44)');
+   m.style.setProperty('--mini-c3', c.c3 || 'rgba(99, 102, 241, 0.40)');
+   m.style.setProperty('--mini-c4', c.c4 || 'rgba(56, 189, 248, 0.38)');
+   m.style.setProperty('--mini-cover-glow', c.glow || 'rgba(0, 240, 255, 0.45)');
+   m.style.setProperty('--mini-cover-glow-subtle', c.glowAmbient || 'rgba(0, 240, 255, 0.20)');
+   m.style.setProperty('--mini-cover-border', c.glowOuter || 'rgba(0, 240, 255, 0.48)');
+   m.style.setProperty('--mini-cover-c1', c.glow || 'var(--acc)');
+   m.style.setProperty('--mini-cover-c2', c.glowOuter || 'var(--acc2)');
   }
-  document.documentElement.style.setProperty('--active-track-glow', c.glowAmbient || 'rgba(0, 240, 255, 0.22)');
-  document.documentElement.style.setProperty('--active-track-border', c.glowOuter ? c.glowOuter.replace(/[\d\.]+\)$/, '0.36)') : 'rgba(0, 240, 255, 0.36)');
+  document.documentElement.style.setProperty('--active-track-glow', c.glowAmbient || 'rgba(0, 240, 255, 0.25)');
+  document.documentElement.style.setProperty('--active-track-border', c.glowOuter || 'rgba(0, 240, 255, 0.42)');
+}
+
+function applyLavaCoverColors(coverUrl){
+ const curSong = cur();
+ if(!coverUrl){
+  setLavaVars(getSongFallbackColors(curSong));
+  return;
  }
+ if(coverColorCache.has(coverUrl)){
+  setLavaVars(coverColorCache.get(coverUrl));
+  return;
+ }
+ const img=new Image();
+ if(!coverUrl.startsWith('data:')&&!coverUrl.startsWith('blob:')){
+  img.crossOrigin='anonymous';
+ }
+ img.onerror=()=>{
+  setLavaVars(getSongFallbackColors(curSong));
+ };
+ img.onload=()=>{
+  try{
+   const canvas=document.createElement('canvas');
+   canvas.width=16;canvas.height=16;
+   const ctx=canvas.getContext('2d');
+   if(!ctx){
+    setLavaVars(getSongFallbackColors(curSong));
+    return;
+   }
+   ctx.drawImage(img,0,0,16,16);
+   const d=ctx.getImageData(0,0,16,16).data;
+   
+   // Extract vibrant pixels across the entire 16x16 thumbnail (excluding pure black/white borders)
+   const pool = [];
+   for(let i=0; i<256; i++){
+     const r = d[i*4], g = d[i*4+1], b = d[i*4+2];
+     const lum = 0.299*r + 0.587*g + 0.114*b;
+     const sat = Math.max(r, g, b) - Math.min(r, g, b);
+     if(lum > 18 && lum < 245 && sat > 12){
+       pool.push({ r, g, b, sat, lum, score: sat * 1.6 + (lum > 50 && lum < 210 ? 55 : 0) });
+     }
+   }
+   pool.sort((a,b) => b.score - a.score);
+
+   let p1, p2, p3, p4;
+   if(pool.length >= 4){
+     p1 = [pool[0].r, pool[0].g, pool[0].b];
+     // Choose diverse hues for rich multi-tone fade
+     p2 = [pool[Math.floor(pool.length * 0.33)].r, pool[Math.floor(pool.length * 0.33)].g, pool[Math.floor(pool.length * 0.33)].b];
+     p3 = [pool[Math.floor(pool.length * 0.66)].r, pool[Math.floor(pool.length * 0.66)].g, pool[Math.floor(pool.length * 0.66)].b];
+     p4 = [pool[pool.length - 1].r, pool[pool.length - 1].g, pool[pool.length - 1].b];
+   } else {
+     p1 = [d[(3*16+3)*4]||14, d[(3*16+3)*4+1]||165, d[(3*16+3)*4+2]||233];
+     p2 = [d[(3*16+12)*4]||99, d[(3*16+12)*4+1]||102, d[(3*16+12)*4+2]||241];
+     p3 = [d[(8*16+8)*4]||6, d[(8*16+8)*4+1]||182, d[(8*16+8)*4+2]||212];
+     p4 = [d[(12*16+4)*4]||56, d[(12*16+4)*4+1]||189, d[(12*16+4)*4+2]||248];
+   }
+
+   const avgR = Math.round((p1[0] + p2[0] + p3[0] + p4[0]) / 4);
+   const avgG = Math.round((p1[1] + p2[1] + p3[1] + p4[1]) / 4);
+   const avgB = Math.round((p1[2] + p2[2] + p3[2] + p4[2]) / 4);
+
+   let neonR = Math.round((avgR * 0.30) + (p1[0] * 0.70));
+   let neonG = Math.round((avgG * 0.30) + (p1[0] * 0.70));
+   let neonB = Math.round((avgB * 0.30) + (p1[2] * 0.70));
+
+   const maxVal = Math.max(neonR, neonG, neonB, 1);
+   if(maxVal < 175){
+     const boost = 175 / maxVal;
+     neonR = Math.min(255, Math.round(neonR * boost));
+     neonG = Math.min(255, Math.round(neonG * boost));
+     neonB = Math.min(255, Math.round(neonB * boost));
+   }
+
+   const colors={
+    c1:`rgba(${p1.join(',')}, 0.52)`,
+    c2:`rgba(${p2.join(',')}, 0.46)`,
+    c3:`rgba(${p3.join(',')}, 0.42)`,
+    c4:`rgba(${p4.join(',')}, 0.38)`,
+    glow:`rgba(${neonR}, ${neonG}, ${neonB}, 0.58)`,
+    glowOuter:`rgba(${neonR}, ${neonG}, ${neonB}, 0.48)`,
+    glowAmbient:`rgba(${neonR}, ${neonG}, ${neonB}, 0.24)`,
+    avg:`rgb(${neonR}, ${neonG}, ${neonB})`
+   };
+   coverColorCache.set(coverUrl,colors);
+   setLavaVars(colors);
+  }catch(e){
+   setLavaVars(getSongFallbackColors(curSong));
+  }
+ };
+ img.src=coverUrl;
 }
 
 function updateZenMarquee(){
@@ -7798,13 +7864,8 @@ function applySlimeMorph(progress){
   if(subWrap){ subWrap.style.transition = 'none'; subWrap.style.opacity = ctlOpacity; }
   if(header){ header.style.transition = 'none'; header.style.opacity = ctlOpacity; }
 
-  // Reactive elastic mini player response
-  if(miniEl && progress > 0.55){
-    const fuseP = (progress - 0.55) / 0.45;
-    const stretchY = fuseP * 5;
-    miniEl.style.transition = 'none';
-    miniEl.style.transform = `translateY(-${stretchY.toFixed(1)}px) scale(${1 + fuseP * 0.02}, ${1 - fuseP * 0.03})`;
-  } else if(miniEl && !miniEl.classList.contains('mini-fuse-bounce')) {
+  // Clean resting transform so the landing mini-fuse-bounce executes exactly once
+  if(miniEl && !miniEl.classList.contains('mini-fuse-bounce')) {
     miniEl.style.transform = '';
   }
 }
@@ -9095,8 +9156,45 @@ function menu(id,dir){
   else if(a==='r'){pls[openPl]=pls[openPl].filter(x=>x!==id);savePl();render()}
   else if(a==='d'){dlg('Eliminare il brano?','Elimina',async()=>{const k=ctx.list.indexOf(id);if(k>=0){const was=k===ctx.i;ctx.list.splice(k,1);if(k<ctx.i)ctx.i--;else if(was){au.pause();au.removeAttribute('src');au.load();ctx.i=-1;$('#full').style.display='none'}}songs=songs.filter(x=>x.id!==id);uq=uq.filter(x=>x!==id);for(const n in pls)pls[n]=pls[n].filter(x=>x!==id);savePl();await tx('readwrite',st=>st.delete(id));await txAudio('readwrite',st=>st.delete(id));render()})}})}
 
-/* 3D STAND UP SCROLL ENGINE (Cards appear narrower from center and expand upright) */
+/* DYNAMIC VELOCITY-RESPONSIVE 3D STAND-UP SCROLL ENGINE */
 let standUpRaf = null;
+let lastScrollYPos = window.scrollY;
+let lastScrollTimestamp = performance.now();
+let dynamicScrollVelocity = 0; // px / ms
+let velocityDecayRaf = null;
+
+function updateScrollVelocity(){
+  const now = performance.now();
+  const dt = Math.max(1, now - lastScrollTimestamp);
+  const dy = Math.abs(window.scrollY - lastScrollYPos);
+  const instV = dy / dt;
+  lastScrollYPos = window.scrollY;
+  lastScrollTimestamp = now;
+
+  dynamicScrollVelocity = Math.max(instV, dynamicScrollVelocity * 0.75 + instV * 0.25);
+  startVelocityDecayLoop();
+}
+
+function startVelocityDecayLoop(){
+  if(velocityDecayRaf) return;
+  function decayStep(){
+    const now = performance.now();
+    const dt = now - lastScrollTimestamp;
+    if(dt > 20){
+      dynamicScrollVelocity *= 0.86;
+    }
+    if(dynamicScrollVelocity > 0.05){
+      handleStandUpScroll();
+      velocityDecayRaf = requestAnimationFrame(decayStep);
+    } else {
+      dynamicScrollVelocity = 0;
+      velocityDecayRaf = null;
+      handleStandUpScroll();
+    }
+  }
+  velocityDecayRaf = requestAnimationFrame(decayStep);
+}
+
 function handleStandUpScroll(){
   if(standUpRaf) return;
   standUpRaf = window.requestAnimationFrame(()=>{
@@ -9107,20 +9205,31 @@ function handleStandUpScroll(){
     const triggerBottom = winH - 65;
     const triggerTop = 75;
 
+    // Normalized velocity factor (0 = stationary/slow, 1 = rapid fling)
+    const speedFactor = Math.min(1.0, dynamicScrollVelocity / 3.0);
+
+    // Dynamic scale bounds: when scrolling fast, cards entering start significantly smaller
+    // from a compact centered rectangle (e.g. 42% width) and stay compact until scroll decelerates
+    const baseScaleX = 0.65 - 0.23 * speedFactor; // 0.65 down to 0.42
+    const baseScaleY = 0.88 - 0.16 * speedFactor; // 0.88 down to 0.72
+    const targetScaleX = 1.0 - 0.16 * speedFactor; // 1.0 down to 0.84 during rapid scroll
+    const targetScaleY = 1.0 - 0.06 * speedFactor;
+
+    const span = Math.min(320, winH * 0.42);
+
     for(let i = 0; i < rows.length; i++){
       const r = rows[i];
       if(r.classList.contains('row-swiping')) continue;
       const rect = r.getBoundingClientRect();
 
       // 1. Bottom entering (scrolling down): pop up from center bottom
-      if(rect.top >= triggerBottom - 260 && rect.top <= winH + 80){
-        const span = 280;
-        const progress = Math.max(0, Math.min(1, (winH + 80 - rect.top) / span));
-        const scaleX = 0.82 + 0.18 * Math.sin(progress * Math.PI / 2);
-        const scaleY = 0.92 + 0.08 * progress;
-        const rotX = (1 - progress) * 14;
-        const transZ = (1 - progress) * -22;
-        const op = 0.65 + 0.35 * progress;
+      if(rect.top >= triggerBottom - span && rect.top <= winH + 100){
+        const progress = Math.max(0, Math.min(1, (winH + 100 - rect.top) / span));
+        const scaleX = baseScaleX + (targetScaleX - baseScaleX) * Math.pow(progress, 1.25);
+        const scaleY = baseScaleY + (targetScaleY - baseScaleY) * progress;
+        const rotX = (1 - progress) * (15 + 14 * speedFactor);
+        const transZ = (1 - progress) * (-24 - 40 * speedFactor);
+        const op = Math.max(0.55, 0.60 + 0.40 * progress);
 
         r.style.transform = `perspective(900px) scale3d(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
         r.style.opacity = op.toFixed(2);
@@ -9128,29 +9237,34 @@ function handleStandUpScroll(){
         r._is3DStandUp = true;
       }
       // 2. Top entering (scrolling up): pop up from center top
-      else if(rect.bottom <= triggerTop + 260 && rect.bottom >= -80){
-        const spanTop = 280;
-        const progressTop = Math.max(0, Math.min(1, (rect.bottom - (-80)) / spanTop));
-        const scaleX = 0.82 + 0.18 * Math.sin(progressTop * Math.PI / 2);
-        const scaleY = 0.92 + 0.08 * progressTop;
-        const rotX = -(1 - progressTop) * 14;
-        const transZ = (1 - progressTop) * -22;
-        const op = 0.65 + 0.35 * progressTop;
+      else if(rect.bottom <= triggerTop + span && rect.bottom >= -100){
+        const progressTop = Math.max(0, Math.min(1, (rect.bottom - (-100)) / span));
+        const scaleX = baseScaleX + (targetScaleX - baseScaleX) * Math.pow(progressTop, 1.25);
+        const scaleY = baseScaleY + (targetScaleY - baseScaleY) * progressTop;
+        const rotX = -(1 - progressTop) * (15 + 14 * speedFactor);
+        const transZ = (1 - progressTop) * (-24 - 40 * speedFactor);
+        const op = Math.max(0.55, 0.60 + 0.40 * progressTop);
 
         r.style.transform = `perspective(900px) scale3d(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
         r.style.opacity = op.toFixed(2);
         r.style.transformOrigin = 'center center';
         r._is3DStandUp = true;
       }
-      // 3. Normal middle view
-      else if(r._is3DStandUp && rect.top < triggerBottom - 260 && rect.bottom > triggerTop + 260){
-        r.style.transform = '';
-        r.style.opacity = '';
-        r.style.transformOrigin = '';
-        r._is3DStandUp = false;
+      // 3. Middle view: if scrolling fast, apply dynamic stream compression; if settled, clean up to pristine
+      else if(r._is3DStandUp && rect.top < triggerBottom - span && rect.bottom > triggerTop + span){
+        if(speedFactor > 0.15){
+          const streamScaleX = 1.0 - 0.08 * speedFactor;
+          r.style.transform = `perspective(900px) scale3d(${streamScaleX.toFixed(3)}, 1, 1)`;
+          r.style.opacity = '1';
+        } else {
+          r.style.transform = '';
+          r.style.opacity = '';
+          r.style.transformOrigin = '';
+          r._is3DStandUp = false;
+        }
       }
       // 4. Outside view cleanup so nothing is left stuck
-      else if(r._is3DStandUp && (rect.top > winH + 80 || rect.bottom < -80)){
+      else if(r._is3DStandUp && (rect.top > winH + 100 || rect.bottom < -100)){
         r.style.transform = '';
         r.style.opacity = '';
         r.style.transformOrigin = '';
@@ -9159,7 +9273,10 @@ function handleStandUpScroll(){
     }
   });
 }
-window.addEventListener('scroll', handleStandUpScroll, { passive: true });
+window.addEventListener('scroll', () => {
+  updateScrollVelocity();
+  handleStandUpScroll();
+}, { passive: true });
 
 /* SMART SCROLL HEADER (slide up on scroll down, slide down on scroll up) */
 let lastScrollY = window.scrollY;

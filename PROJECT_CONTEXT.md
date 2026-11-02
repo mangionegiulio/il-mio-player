@@ -303,3 +303,34 @@ Player/
 4. **Tracciamento Tattile Bidirezionale in Tempo Reale**:
    - **Swipe-down su `#full`**: `touchmove` interpola la forma organica istante per istante sotto il dito; al rilascio (>55px o flick rapido) completa la fusione nel mini player con rimbalzo elastico assorbente (`mini-fuse-bounce`), oppure risale morbidamente a tutto schermo.
    - **Swipe-up su `#mini`**: sboccia verso l'alto emergendo direttamente dalla pillola fluttuante con movimento attivo coordinato di copertina, testi e comandi.
+
+
+### 3.15 Colorazione Dinamica Mini Player, Rimbalzo Singolo & Utility Bar Ingrandita (v103)
+1. **Colorazione Integrale & Continua della Barra in Riproduzione (`#mini`)**:
+   - Risolto il conflitto CSS per cui una regola residua (`background: var(--mini-bg) !important;`) sovrascriveva la sfumatura policromatica dei colori medi.
+   - Potenziato l'algoritmo di campionamento in `applyLavaCoverColors`: anziché campionare 4 pixel fissi (che potevano coincidere con bande nere di letterboxing), il sistema analizza l'intera miniatura a 256 pixel filtrando bordi scuri e bianchi per estrarre 4 tonalità medie autentiche, sature e non monocromatiche (`--mini-c1..c4`), accompagnate da bordo e bagliore neon coordinati.
+   - Introdotta la funzione `getSongFallbackColors(s)` basata sull'hash univoco di titolo e artista, garantendo che anche brani privi di copertina colorino sempre il mini player in modo brillante e personalizzato.
+2. **Rimbalzo Finale Singolo all'Atterraggio (No Doppio Rimbalzo)**:
+   - Rimossa la pre-deformazione elastica in risalita durante lo swipe-down in `applySlimeMorph`.
+   - Ridisegnata la keyframe `@keyframes miniFuseBounce` a un unico movimento fisico naturale di assorbimento: compressione ammortizzata verso il basso a $t=42\%$ (`translateY(3.5px) scale(1.025, 0.96)`) e ritorno dolce alla quiete a $t=100\%$, eseguito esattamente una sola volta in 0.28s.
+3. **Ingrandimento Proporzionato della Barra di Navigazione Inferiore (`.tabs`)**:
+   - Ingrandita la barra inferiore delle tab portando l'altezza totale a ~54px:
+     - Padding contenitore elevato a 6px e raggio di curvatura a 22px.
+     - Pulsanti con padding maggiorato `12px 10px`, font-size a `15px` e raggio pillola a 16px per un tocco ergonomico e confortevole.
+     - Indicatore di scorrimento sincronizzato a 16px di raggio.
+   - Rispettata la gerarchia visiva: la barra delle tab (~54px) è visibilmente più grande e comoda rispetto a prima, ma rimane elegantemente più compatta della barra brano in esecuzione (`#mini`, ~70px).
+   - Posizione di `#mini` elevata a `bottom: calc(76px + env(safe-area-inset-bottom, 0px))` per mantenere uno spazio di respiro perfetto di 10px sopra le tab, con padding inferiore della pagina aggiornato a 168px.
+
+
+### 3.16 Stand-Up 3D Dinamico con Velocità di Scorrimento & Visibilità Permanente Metadati (v104)
+1. **Stand-Up 3D Reattivo alla Velocità (Velocity-Responsive Fling)**:
+   - Integrato il calcolo in tempo reale della velocità istantanea di scorrimento (`dynamicScrollVelocity` in px/ms con anello di decadimento smorzato via `requestAnimationFrame`).
+   - **Durante lo scorrimento veloce / fling**:
+     - I brani entranti non hanno il tempo di completare il pop-up ed appaiono progressivamente più compatti e contenuti, partendo da un rettangolo centrale significativamente ridotto (larghezza iniziale scalata fino al 42% rispetto al 65% standard).
+     - Durante il passaggio rapido le righe conservano una contrazione fluida proporzionale alla velocità (`streamScaleX`).
+     - Al rallentare dello scorrimento (`startVelocityDecayLoop`), le card sbocciano ed espandono dolcemente fino a raggiungere il 100% della larghezza a riposo.
+2. **Visibilità Totale di Titolo e Artista & Ancoraggio Barra Canzone (`#full`)**:
+   - Risolto il problema per cui il nome dell'artista finiva occasionalmente nascosto sotto la barra di avanzamento (`.seek-wrap`):
+     - Rimosso il margine verticale parassita di default del tag `<p class="full-subtitle">` che spingeva l'artista verso il basso.
+     - Applicato `flex-shrink: 0 !important;` sia su `.meta-wrap` sia sulla barra di avanzamento `.seek-wrap`, sui comandi principali `.main-ctl` e sulla barra secondaria `.player-sub-bar`, impedendo loro di spostarsi o subire compressioni verticali.
+     - Assegnato `flex-shrink: 1 !important;` alla copertina `.cov-wrap` superiore: è la sezione in alto a cedere automaticamente spazio e sollevarsi, garantendo che sia il titolo sia il nome dell'artista siano sempre al 100% visibili e leggibili su qualsiasi schermo e orientamento.
