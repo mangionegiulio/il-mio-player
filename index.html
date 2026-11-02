@@ -268,31 +268,40 @@ body.full-active .tabs {
 
 header {
   position: sticky;
-  top: env(safe-area-inset-top, 0px);
+  top: 0;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 4px !important;
   background: transparent !important;
-  padding: 8px 12px;
-  z-index: 20;
-  border-bottom: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  z-index: 80;
+  pointer-events: none;
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
   will-change: transform;
 }
 .unified-header {
+  pointer-events: auto;
   position: relative;
-  max-width: 840px;
+  width: auto;
+  min-width: 190px;
+  max-width: min(92vw, 400px);
   margin: 0 auto;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 18px;
-  border-radius: 20px;
+  padding: 8px 24px;
+  border-radius: 999px;
   background: var(--glass) !important;
-  backdrop-filter: blur(28px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
-  border: 1px solid var(--bd);
-  border-top: 1.5px solid var(--border-highlight);
-  box-shadow: var(--specular), var(--sh-lg), 0 4px 18px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(32px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+  border: 1px solid var(--bd) !important;
+  border-top: 1.5px solid var(--border-highlight) !important;
+  box-shadow: var(--specular), var(--sh-lg), 0 8px 28px rgba(0, 0, 0, 0.32) !important;
   overflow: hidden;
   cursor: pointer;
   user-select: none;
@@ -300,7 +309,7 @@ header {
   transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
 }
 .unified-header:active {
-  transform: scale(0.985);
+  transform: scale(0.975);
 }
 .header-pattern {
   position: absolute;
@@ -2011,15 +2020,15 @@ body.full-active #btn-locate-float {
 }
 
 #toast {
-  position: fixed;
+  position: fixed !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
-  top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  top: calc(72px + env(safe-area-inset-top, 0px)) !important;
   width: auto !important;
   max-width: min(84vw, 360px) !important;
-  background: var(--glass-sheet);
-  color: var(--fg);
-  padding: 6px 16px !important;
+  background: var(--glass-sheet) !important;
+  color: var(--fg) !important;
+  padding: 7px 18px !important;
   border-radius: 999px !important;
   font-size: 13px !important;
   font-weight: 500;
@@ -2029,10 +2038,11 @@ body.full-active #btn-locate-float {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  border: 1px solid var(--bd-glow);
-  box-shadow: var(--specular), var(--sh-lg), 0 4px 18px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--bd-glow) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.5) !important;
+  box-shadow: var(--specular), var(--sh-lg), 0 6px 22px rgba(0, 0, 0, 0.38) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
   animation: toastPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: auto;
   cursor: pointer;
@@ -2141,17 +2151,9 @@ body.full-active #btn-locate-float {
 /* ========================================================
    G MUSIC MODERN MOBILE & MINIMAL UI ENHANCEMENTS
    ======================================================== */
+/* Header unified floating pill container */
 header {
-  position: sticky;
-  top: 0;
-  background: var(--glass);
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
-  z-index: 80;
-  border-bottom: 1px solid var(--bd);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
-  will-change: transform;
+  pointer-events: none;
 }
 header.nav-hidden {
   transform: translateY(-110%);
@@ -3201,16 +3203,7 @@ body.has-mini {
   padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
-header {
-  background: var(--glass) !important;
-  backdrop-filter: blur(28px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
-  border-bottom: 1px solid var(--bd) !important;
-  position: sticky;
-  top: 0;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
-  z-index: 80;
-}
+/* Header floating pill backdrop override neutralized */
 
 /* Control Bar Layout */
 .bar {
@@ -4197,12 +4190,12 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
 
 /* Floating Toast Liquid Glass Pill */
 #toast {
-  animation: toastFluidPop 0.34s var(--fluid-smooth) forwards !important;
+  animation: toastFluidPop 0.32s var(--fluid-smooth) forwards !important;
   will-change: transform, opacity;
 }
 @keyframes toastFluidPop {
-  0% { transform: translateY(-22px) scale(0.94); opacity: 0; }
-  100% { transform: translateY(0) scale(1); opacity: 1; }
+  0% { transform: translate(-50%, -10px) scale(0.95); opacity: 0; }
+  100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
 }
 
 /* Lyrics Active Line Liquid Lens */
@@ -4243,42 +4236,36 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
 <header>
   <div class="unified-header" id="header-unified" role="button" tabindex="0" title="Tocca per cambiare tema (Scuro / Chiaro / Automatico)">
     <div class="header-pattern" aria-hidden="true">
-      <svg class="instruments-bg" viewBox="0 0 1200 60" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor">
-        <!-- Chitarra / Basso -->
-        <path d="M40 30 Q50 18 65 24 Q78 30 72 40 Q65 48 50 44 Q40 40 40 30 Z M65 24 L100 12 M95 10 L102 14" stroke-width="1.3" opacity="0.45"/>
-        <circle cx="56" cy="33" r="4" fill="currentColor" opacity="0.3"/>
-        <!-- Note musicali -->
-        <path d="M140 38 L140 18 L160 14 L160 34 M140 24 L160 20" stroke-width="1.5" opacity="0.5"/>
-        <ellipse cx="134" cy="38" rx="6" ry="4" fill="currentColor" opacity="0.5"/>
-        <ellipse cx="154" cy="34" rx="6" ry="4" fill="currentColor" opacity="0.5"/>
-        <!-- Cuffie DJ -->
-        <path d="M220 36 A20 20 0 0 1 260 36" stroke-width="1.8" opacity="0.4"/>
-        <rect x="215" y="32" width="7" height="14" rx="3.5" fill="currentColor" opacity="0.45"/>
-        <rect x="258" y="32" width="7" height="14" rx="3.5" fill="currentColor" opacity="0.45"/>
-        <!-- Onde Equalizzatore / Synth -->
-        <path d="M310 30 L315 20 L320 40 L325 15 L330 45 L335 25 L340 35 L345 30" stroke-width="1.5" opacity="0.45"/>
-        <!-- Sassofono / Tromba -->
-        <path d="M480 18 Q495 18 500 28 L500 40 Q495 48 485 45 Q478 40 484 32 L490 32" stroke-width="1.3" opacity="0.4"/>
-        <ellipse cx="482" cy="42" rx="7" ry="5" fill="currentColor" opacity="0.25"/>
-        <!-- Tastiera Pianoforte -->
-        <rect x="540" y="20" width="45" height="20" rx="3" stroke-width="1.2" opacity="0.35"/>
-        <line x1="549" y1="20" x2="549" y2="40" stroke-width="1" opacity="0.3"/>
-        <line x1="558" y1="20" x2="558" y2="40" stroke-width="1" opacity="0.3"/>
-        <line x1="567" y1="20" x2="567" y2="40" stroke-width="1" opacity="0.3"/>
-        <line x1="576" y1="20" x2="576" y2="40" stroke-width="1" opacity="0.3"/>
-        <rect x="546" y="20" width="5" height="12" fill="currentColor" opacity="0.45"/>
-        <rect x="555" y="20" width="5" height="12" fill="currentColor" opacity="0.45"/>
-        <rect x="573" y="20" width="5" height="12" fill="currentColor" opacity="0.45"/>
-        <!-- Vinile / Disco -->
-        <circle cx="660" cy="30" r="16" stroke-width="1.3" opacity="0.4"/>
-        <circle cx="660" cy="30" r="10" stroke-width="0.8" opacity="0.3"/>
-        <circle cx="660" cy="30" r="4" fill="currentColor" opacity="0.35"/>
-        <!-- Chiave di violino -->
-        <path d="M730 44 C725 44 722 40 725 35 C728 30 735 25 732 15 C730 10 726 12 728 17 C730 22 722 30 722 36 C722 42 727 46 731 46 C734 46 736 43 735 40" stroke-width="1.4" opacity="0.4"/>
+      <svg class="instruments-bg" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="musicPattern" x="0" y="0" width="260" height="48" patternUnits="userSpaceOnUse">
+            <!-- Chitarra acustica ed elettrica stilizzata -->
+            <path d="M12 28 C16 20, 24 22, 28 26 C32 30, 30 36, 24 38 C18 40, 10 36, 12 28 Z" stroke="currentColor" stroke-width="1.2" fill="none" opacity="0.4"/>
+            <path d="M28 26 L48 14 M44 12 L50 16" stroke="currentColor" stroke-width="1.2" opacity="0.4"/>
+            <circle cx="21" cy="31" r="3.2" fill="currentColor" opacity="0.25"/>
+            <!-- Cuffie Over-Ear -->
+            <path d="M72 32 A13 13 0 0 1 98 32" stroke="currentColor" stroke-width="1.5" fill="none" opacity="0.45"/>
+            <rect x="68" y="30" width="5" height="11" rx="2.5" fill="currentColor" opacity="0.4"/>
+            <rect x="97" y="30" width="5" height="11" rx="2.5" fill="currentColor" opacity="0.4"/>
+            <!-- Note musicali (Doppia croma) -->
+            <path d="M122 36 L122 18 L138 14 L138 32 M122 23 L138 19" stroke="currentColor" stroke-width="1.4" fill="none" opacity="0.5"/>
+            <ellipse cx="117" cy="36" rx="5" ry="3.5" fill="currentColor" opacity="0.45"/>
+            <ellipse cx="133" cy="32" rx="5" ry="3.5" fill="currentColor" opacity="0.45"/>
+            <!-- Onde Equalizzatore / Soundwave -->
+            <path d="M152 26 L156 16 L160 34 L164 12 L168 38 L172 20 L176 30 L180 24" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.42"/>
+            <!-- Sassofono / Tromba Jazz -->
+            <path d="M196 16 Q206 16 210 24 L210 34 Q206 41 198 38 Q192 34 197 27 L202 27" stroke="currentColor" stroke-width="1.2" fill="none" opacity="0.4"/>
+            <ellipse cx="196" cy="36" rx="5.5" ry="4" fill="currentColor" opacity="0.25"/>
+            <!-- Vinile con microsolchi -->
+            <circle cx="236" cy="26" r="14" stroke="currentColor" stroke-width="1.2" fill="none" opacity="0.4"/>
+            <circle cx="236" cy="26" r="8.5" stroke="currentColor" stroke-width="0.8" fill="none" opacity="0.28"/>
+            <circle cx="236" cy="26" r="3.2" fill="currentColor" opacity="0.4"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#musicPattern)"/>
       </svg>
     </div>
     <div class="header-center-wrap">
-      <span class="logo-badge" style="width:28px;height:28px;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px var(--glow);flex-shrink:0;"><img src="icon.svg" style="width:100%;height:100%;object-fit:cover;display:block;" alt="G"></span>
       <h1 class="unified-title" id="logo">G MUSIC</h1>
       <span class="theme-mode-pill" id="th-indicator" title="Tema">
         <span class="theme-icon-wrap" id="th"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
@@ -5562,10 +5549,21 @@ function render(dir=''){
  if(g('cq'))g('cq').onclick=()=>{uq=[];render()};
  if(libObserver){libObserver.disconnect();libObserver=null;}
  const sentinel=g('lib-sentinel');
+ let isChunkLoading = false;
+ let lastChunkLoadTime = 0;
  if(sentinel && 'IntersectionObserver' in window){
   libObserver = new IntersectionObserver((entries)=>{
    if(tab!=='lib'&&tab!=='pl'){if(libObserver){libObserver.disconnect();libObserver=null;}return;}
+   const now = Date.now();
    if(entries[0].isIntersecting && renderedCount < view.length){
+    // Throttle chunk appending to avoid memory thrashing and mobile browser crashes
+    if(isChunkLoading || (now - lastChunkLoadTime < 180)) return;
+    if(dynamicScrollVelocity > 2.8){
+      setTimeout(() => { if(sentinel) handleStandUpScroll(); }, 120);
+      return;
+    }
+    isChunkLoading = true;
+    lastChunkLoadTime = now;
     const nextChunk = view.slice(renderedCount, renderedCount + CHUNK_SIZE);
     const rowsContainer = g('song-rows');
     if(rowsContainer && nextChunk.length){
@@ -5574,8 +5572,9 @@ function render(dir=''){
      sentinel.style.display = (renderedCount >= view.length) ? 'none' : 'flex';
      handleStandUpScroll();
     }
+    isChunkLoading = false;
    }
-  },{rootMargin:'600px'});
+  },{rootMargin:'320px'});
   libObserver.observe(sentinel);
  }
 
@@ -5861,6 +5860,13 @@ if(mainEl){
     const actLeft = curActiveRow.querySelector('.row-actions-left');
     if(actLeft){
      actLeft.style.setProperty('opacity', '1', 'important');
+     const fill = actLeft.querySelector('.row-action-fill');
+     const fillProgress = Math.min(1.0, Math.max(0, rawTranslate / LIMIT_RIGHT));
+     if(fill){
+       fill.style.transition = 'none';
+       fill.style.transform = `scaleX(${fillProgress.toFixed(3)})`;
+       fill.style.opacity = Math.max(0.20, fillProgress).toFixed(2);
+     }
      if(rawTranslate >= LIMIT_RIGHT){
       if(!actLeft.classList.contains('threshold-active')){
        actLeft.classList.add('threshold-active');
@@ -5882,6 +5888,13 @@ if(mainEl){
     const actRight = curActiveRow.querySelector('.row-actions-right');
     if(actRight){
      actRight.style.setProperty('opacity', '1', 'important');
+     const fill = actRight.querySelector('.row-action-fill');
+     const fillProgress = Math.min(1.0, Math.max(0, Math.abs(rawTranslate) / Math.abs(LIMIT_LEFT)));
+     if(fill){
+       fill.style.transition = 'none';
+       fill.style.transform = `scaleX(${fillProgress.toFixed(3)})`;
+       fill.style.opacity = Math.max(0.20, fillProgress).toFixed(2);
+     }
      if(rawTranslate <= LIMIT_LEFT){
       if(!actRight.classList.contains('threshold-active')){
        actRight.classList.add('threshold-active');
@@ -5930,8 +5943,8 @@ if(mainEl){
     curActiveTrack.style.transform='translate3d(0, 0, 0)';
     curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
     const _aL=curActiveRow.querySelector('.row-actions-left'), _aR=curActiveRow.querySelector('.row-actions-right');
-    if(_aL)_aL.classList.remove('threshold-active');
-    if(_aR)_aR.classList.remove('threshold-active');
+    if(_aL){ _aL.classList.remove('threshold-active'); const f=_aL.querySelector('.row-action-fill'); if(f){ f.style.transition='transform 0.24s ease, opacity 0.24s ease'; f.style.transform='scaleX(0)'; f.style.opacity='0'; } }
+    if(_aR){ _aR.classList.remove('threshold-active'); const f=_aR.querySelector('.row-action-fill'); if(f){ f.style.transition='transform 0.24s ease, opacity 0.24s ease'; f.style.transform='scaleX(0)'; f.style.opacity='0'; } }
     if(songId){
      if(!uq.includes(songId)) uq.push(songId);
      const sItem = byId(songId);
@@ -5947,8 +5960,8 @@ if(mainEl){
     curActiveTrack.style.transform='translate3d(0, 0, 0)';
     curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
     const _aL=curActiveRow.querySelector('.row-actions-left'), _aR=curActiveRow.querySelector('.row-actions-right');
-    if(_aL)_aL.classList.remove('threshold-active');
-    if(_aR)_aR.classList.remove('threshold-active');
+    if(_aL){ _aL.classList.remove('threshold-active'); const f=_aL.querySelector('.row-action-fill'); if(f){ f.style.transition='transform 0.24s ease, opacity 0.24s ease'; f.style.transform='scaleX(0)'; f.style.opacity='0'; } }
+    if(_aR){ _aR.classList.remove('threshold-active'); const f=_aR.querySelector('.row-action-fill'); if(f){ f.style.transition='transform 0.24s ease, opacity 0.24s ease'; f.style.transform='scaleX(0)'; f.style.opacity='0'; } }
     if(songId){
      try{if(navigator.vibrate)navigator.vibrate(30)}catch(x){}
      if(tab==='q'){
@@ -7990,9 +8003,6 @@ function closeFullPlayer(fromProgress = 0){
       miniEl.style.transition = '';
       miniEl.style.transform = '';
       miniEl.classList.remove('mini-fuse-bounce');
-      void miniEl.offsetWidth;
-      miniEl.classList.add('mini-fuse-bounce');
-      setTimeout(() => miniEl.classList.remove('mini-fuse-bounce'), 500);
     }
   });
 }
@@ -9199,76 +9209,57 @@ function handleStandUpScroll(){
   if(standUpRaf) return;
   standUpRaf = window.requestAnimationFrame(()=>{
     standUpRaf = null;
-    const rows = document.querySelectorAll('.row');
-    if(!rows.length) return;
+    const rowsContainer = document.getElementById('song-rows');
+    if(!rowsContainer) return;
+    const rows = rowsContainer.children;
+    const total = rows.length;
+    if(!total) return;
+
     const winH = window.innerHeight;
     const triggerBottom = winH - 65;
     const triggerTop = 75;
 
     // Normalized velocity factor (0 = stationary/slow, 1 = rapid fling)
-    const speedFactor = Math.min(1.0, dynamicScrollVelocity / 3.0);
+    const speedFactor = Math.min(1.0, dynamicScrollVelocity / 2.6);
 
-    // Dynamic scale bounds: when scrolling fast, cards entering start significantly smaller
-    // from a compact centered rectangle (e.g. 42% width) and stay compact until scroll decelerates
-    const baseScaleX = 0.65 - 0.23 * speedFactor; // 0.65 down to 0.42
-    const baseScaleY = 0.88 - 0.16 * speedFactor; // 0.88 down to 0.72
-    const targetScaleX = 1.0 - 0.16 * speedFactor; // 1.0 down to 0.84 during rapid scroll
-    const targetScaleY = 1.0 - 0.06 * speedFactor;
+    // Dynamic viewport windowing to prevent forced reflow layout thrashing and mobile crashes
+    const containerRect = rowsContainer.getBoundingClientRect();
+    const approxRowH = 68;
+    const startIdx = Math.max(0, Math.floor((-containerRect.top - 200) / approxRowH));
+    const endIdx = Math.min(total - 1, Math.ceil((-containerRect.top + winH + 200) / approxRowH));
 
-    const span = Math.min(320, winH * 0.42);
-
-    for(let i = 0; i < rows.length; i++){
+    for(let i = startIdx; i <= endIdx; i++){
       const r = rows[i];
-      if(r.classList.contains('row-swiping')) continue;
+      if(!r || !r.classList || r.classList.contains('row-swiping')) continue;
       const rect = r.getBoundingClientRect();
 
-      // 1. Bottom entering (scrolling down): pop up from center bottom
-      if(rect.top >= triggerBottom - span && rect.top <= winH + 100){
-        const progress = Math.max(0, Math.min(1, (winH + 100 - rect.top) / span));
-        const scaleX = baseScaleX + (targetScaleX - baseScaleX) * Math.pow(progress, 1.25);
-        const scaleY = baseScaleY + (targetScaleY - baseScaleY) * progress;
-        const rotX = (1 - progress) * (15 + 14 * speedFactor);
-        const transZ = (1 - progress) * (-24 - 40 * speedFactor);
-        const op = Math.max(0.55, 0.60 + 0.40 * progress);
-
-        r.style.transform = `perspective(900px) scale3d(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
-        r.style.opacity = op.toFixed(2);
-        r.style.transformOrigin = 'center center';
-        r._is3DStandUp = true;
-      }
-      // 2. Top entering (scrolling up): pop up from center top
-      else if(rect.bottom <= triggerTop + span && rect.bottom >= -100){
-        const progressTop = Math.max(0, Math.min(1, (rect.bottom - (-100)) / span));
-        const scaleX = baseScaleX + (targetScaleX - baseScaleX) * Math.pow(progressTop, 1.25);
-        const scaleY = baseScaleY + (targetScaleY - baseScaleY) * progressTop;
-        const rotX = -(1 - progressTop) * (15 + 14 * speedFactor);
-        const transZ = (1 - progressTop) * (-24 - 40 * speedFactor);
-        const op = Math.max(0.55, 0.60 + 0.40 * progressTop);
-
-        r.style.transform = `perspective(900px) scale3d(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
-        r.style.opacity = op.toFixed(2);
-        r.style.transformOrigin = 'center center';
-        r._is3DStandUp = true;
-      }
-      // 3. Middle view: if scrolling fast, apply dynamic stream compression; if settled, clean up to pristine
-      else if(r._is3DStandUp && rect.top < triggerBottom - span && rect.bottom > triggerTop + span){
-        if(speedFactor > 0.15){
-          const streamScaleX = 1.0 - 0.08 * speedFactor;
-          r.style.transform = `perspective(900px) scale3d(${streamScaleX.toFixed(3)}, 1, 1)`;
-          r.style.opacity = '1';
-        } else {
-          r.style.transform = '';
-          r.style.opacity = '';
-          r.style.transformOrigin = '';
-          r._is3DStandUp = false;
+      // Outside viewport bounds: keep as compact rectangle
+      if(rect.bottom < triggerTop || rect.top > triggerBottom){
+        if(r.classList.contains('row-settled')){
+          r.classList.remove('row-settled');
         }
-      }
-      // 4. Outside view cleanup so nothing is left stuck
-      else if(r._is3DStandUp && (rect.top > winH + 100 || rect.bottom < -100)){
         r.style.transform = '';
         r.style.opacity = '';
-        r.style.transformOrigin = '';
-        r._is3DStandUp = false;
+        continue;
+      }
+
+      // Inside visible bounds:
+      // If user is scrolling rapidly, songs do NOT have time to expand and stay compact small rectangles!
+      if(speedFactor > 0.28){
+        if(r.classList.contains('row-settled')){
+          r.classList.remove('row-settled');
+        }
+        const fastScaleX = 0.48 - 0.08 * speedFactor;
+        const fastScaleY = 0.72 - 0.06 * speedFactor;
+        r.style.transform = `perspective(900px) scale3d(${fastScaleX.toFixed(3)}, ${fastScaleY.toFixed(3)}, 1)`;
+        r.style.opacity = '0.55';
+      } else {
+        // Scroll slowed down or stopped: smoothly expand into full settled rectangle!
+        r.style.transform = '';
+        r.style.opacity = '';
+        if(!r.classList.contains('row-settled')){
+          r.classList.add('row-settled');
+        }
       }
     }
   });

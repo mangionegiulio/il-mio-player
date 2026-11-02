@@ -334,3 +334,20 @@ Player/
      - Rimosso il margine verticale parassita di default del tag `<p class="full-subtitle">` che spingeva l'artista verso il basso.
      - Applicato `flex-shrink: 0 !important;` sia su `.meta-wrap` sia sulla barra di avanzamento `.seek-wrap`, sui comandi principali `.main-ctl` e sulla barra secondaria `.player-sub-bar`, impedendo loro di spostarsi o subire compressioni verticali.
      - Assegnato `flex-shrink: 1 !important;` alla copertina `.cov-wrap` superiore: è la sezione in alto a cedere automaticamente spazio e sollevarsi, garantendo che sia il titolo sia il nome dell'artista siano sempre al 100% visibili e leggibili su qualsiasi schermo e orientamento.
+
+
+### Aggiornamento v105 (Novembre 2026):
+1. **Rimozione del secondo rimbalzo post-chiusura `#mini`**: Chiusura mediante singolo assorbimento naturale del morphing organico, eliminando la classe `mini-fuse-bounce` post-animazione.
+2. **Stand-Up 3D uniforme e risoluzione crash mobile su fast scroll**:
+   - Tutte le card `.row` nascono come piccoli rettangolini compatti (`scale3d(0.52, 0.76, 1)`, `opacity: 0.55`).
+   - Durante lo scorrimento veloce non hanno il tempo di espandersi e rimangono compatti rettangolini (anche quelle appena entrate o senza copertina). Quando lo scroll rallenta o si sofferma nella viewport, sbocciano a dimensione intera con classe `.row-settled`.
+   - Risolto il crash su smartphone con throttling di 180ms in `libObserver` e calcolo windowing in `handleStandUpScroll` (eliminati centinaia di reflow sincroni a 60fps).
+3. **Swipe brani con riempimento colore progressivo dell'underlayer**:
+   - Swipe a destra (coda): il colore verde smeraldo parte da sinistra (pulsante Coda) e si espande proporzionalmente allo scorrimento riempiendo tutta la parte sottostante.
+   - Swipe a sinistra (elimina): il colore rosso vivo parte da destra (pulsante Elimina) e si espande proporzionalmente allo scorrimento riempiendo tutta la parte sottostante.
+4. **Header unificato a pillola singola "il tutt'uno" & Pattern SVG anti-stretch**:
+   - Rimosso lo sfondo rettangolare full-width: `<header>` è trasparente e l'elemento visibile è unicamente la pillola fluttuante arrotondata (`border-radius: 999px`) centrata.
+   - Rimosso il logo badge icona, lasciando unicamente il testo "G MUSIC".
+   - Pattern di strumenti musicali convertito in `<pattern>` SVG modulare a ripetizione fissa: non si deforma né si allunga su schermi grandi (iPad e Desktop).
+5. **Toast sempre sotto l'header**: Posizionato a `top: calc(72px + env(safe-area-inset-top, 0px))` con animazione `translate(-50%, ...)`, visibile sempre subito sotto l'header sia a inizio corsa (`scrollY = 0`) che durante lo scroll.
+6. **Ultra Liquid Glass**: `#mini` e `.tabs` potenziati con blur a 36px, saturation 210%, bordi speculari da 1.5px e pulsante `#btn-locate` / `#fc-locate` in pura rifrazione vitrea satinata.
