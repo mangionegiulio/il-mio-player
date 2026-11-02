@@ -266,7 +266,7 @@ body.full-active .tabs {
   100% { opacity: 1; transform: scale(1); }
 }
 
-/* Header Dinamico: Bel Rettangolone a tutta larghezza in cima, Mini Rettangolino al centro durante lo scroll */
+/* Header Dinamico: Bel Rettangolone a tutta larghezza in cima (un tutt'uno senza scatole interne), Mini Rettangolino al centro durante lo scroll */
 header {
   position: sticky;
   top: 0;
@@ -274,12 +274,12 @@ header {
   display: flex !important;
   justify-content: center !important;
   align-items: center !important;
-  padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 14px !important;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 0 14px !important;
   background: var(--glass) !important;
   backdrop-filter: blur(32px) saturate(200%) !important;
   -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
   border-bottom: 1.5px solid var(--bd) !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.28) !important;
   z-index: 80;
   transition: padding 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease !important;
   will-change: transform, padding;
@@ -291,16 +291,16 @@ header.nav-hidden {
   pointer-events: auto;
   position: relative;
   width: 100%;
-  max-width: 860px;
-  margin: 0 auto;
+  max-width: 100%;
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 20px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.04) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  padding: 6px 16px;
+  border-radius: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
   overflow: hidden;
   cursor: pointer;
   user-select: none;
@@ -326,8 +326,9 @@ header.header-scrolled .unified-header {
   width: auto;
   min-width: 180px;
   max-width: min(92vw, 360px);
+  margin: 0 auto;
   padding: 7px 22px;
-  border-radius: 999px;
+  border-radius: 999px !important;
   background: var(--glass) !important;
   backdrop-filter: blur(32px) saturate(200%) !important;
   -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
@@ -2179,12 +2180,7 @@ body.full-active #btn-locate-float {
    G MUSIC MODERN MOBILE & MINIMAL UI ENHANCEMENTS
    ======================================================== */
 /* Header unified floating pill container */
-header {
-  pointer-events: none;
-}
-header.nav-hidden {
-  transform: translateY(-110%);
-}
+/* pointer-events managed dynamically by header.header-scrolled */
 .logo-badge {
   display: inline-flex;
   align-items: center;
@@ -4867,6 +4863,19 @@ function toast(m,ms=2400){
   e.classList.remove('dismissing');
   e.style.transform='';
   e.style.opacity='';
+  
+  // Posizionamento dinamico: sempre e rigorosamente al di sotto dell'header
+  const h = document.querySelector('header');
+  let topPx = 90;
+  if(h){
+    const r = h.getBoundingClientRect();
+    if(r.height > 0 && r.bottom > 20){
+      topPx = Math.round(r.bottom + 12);
+    } else {
+      topPx = Math.round(20 + (window.visualViewport ? window.visualViewport.offsetTop : 0));
+    }
+  }
+  e.style.setProperty('top', topPx + 'px', 'important');
   e.style.display='flex';
   clearTimeout(toastT);
   if(ms)toastT=setTimeout(hideToast,ms);
@@ -7469,17 +7478,17 @@ function drawMini(){
   if(artWrap){
    artWrap.innerHTML=coverSrc?`<img src="${coverSrc}" class="mini-cov" alt="cover">`:`<div class="mini-ph">${SVG_NOTE_SM}</div>`;
   }
-  const titleEl=mo.querySelector('.t b');
+  const titleEl=mo.querySelector('.mini-title')||mo.querySelector('.t b');
   if(titleEl)titleEl.innerHTML=`${esc(s.title)} <span class="mini-eq ${isP?'':'paused'}"><span></span><span></span><span></span></span>`;
-  const artistEl=mo.querySelector('.t span');
-  if(artistEl)artistEl.textContent=s.artist||'';
+  const artistEl=mo.querySelector('.mini-artist')||mo.querySelector('.t > span:last-child');
+  if(artistEl)artistEl.textContent=s.artist||'Artista sconosciuto';
   mp.innerHTML=isP?SVG_PAUSE:SVG_PLAY;
   return;
  }
  m.innerHTML=`<div class="mini-bar"><div class="mini-prog" id="mprog"></div></div>
  <div class="mini-content" id="mo">
   <div class="mini-art">${coverSrc?`<img src="${coverSrc}" class="mini-cov" alt="cover">`:`<div class="mini-ph">${SVG_NOTE_SM}</div>`}</div>
-  <div class="t"><b>${esc(s.title)} <span class="mini-eq ${isP?'':'paused'}"><span></span><span></span><span></span></span></b><span>${esc(s.artist)}</span></div>
+  <div class="t"><b class="mini-title">${esc(s.title)} <span class="mini-eq ${isP?'':'paused'}"><span></span><span></span><span></span></span></b><span class="mini-artist">${esc(s.artist||'Artista sconosciuto')}</span></div>
  </div>
  <button class="ic" id="mp" title="Play/Pausa">${isP?SVG_PAUSE:SVG_PLAY}</button>
  <button class="ic" id="mn" title="Successivo">${SVG_NEXT}</button>`;
@@ -9253,25 +9262,38 @@ function handleStandUpScroll(){
     const winH = window.innerHeight;
     const triggerBottom = winH - 55; // just above mini player
 
+    const velocityFactor = Math.min(0.18, dynamicScrollVelocity * 0.08);
+
     for(let i = 0; i < rows.length; i++){
       const r = rows[i];
       if(r.classList.contains('row-swiping')) continue;
       const rect = r.getBoundingClientRect();
 
-      // Row entering from bottom of viewport: starts smaller in width from center and stands up in 3D
-      if(rect.top >= triggerBottom - 180 && rect.top <= winH + 45){
+      // Row in transizione dal basso: parte da piccolo rettangolino compatto e compie il pop-up
+      if(rect.top >= triggerBottom - 180 && rect.top <= winH + 120){
         const span = 220;
-        const progress = Math.max(0, Math.min(1, (winH + 45 - rect.top) / span));
-        const scaleX = 0.82 + 0.18 * Math.sin(progress * Math.PI / 2);
-        const scaleY = 0.92 + 0.08 * progress;
-        const rotX = (1 - progress) * 14;
-        const transZ = (1 - progress) * -22;
-        const op = 0.65 + 0.35 * progress;
+        const progress = Math.max(0, Math.min(1, (winH + 80 - rect.top) / span));
+        // Se si scorre velocemente, la card rimane più compressa a rettangolino
+        const effectiveProgress = Math.max(0, progress - velocityFactor);
+        const scaleX = (0.80 - velocityFactor * 0.5) + (0.20 + velocityFactor * 0.5) * Math.sin(effectiveProgress * Math.PI / 2);
+        const scaleY = 0.90 + 0.10 * effectiveProgress;
+        const rotX = (1 - effectiveProgress) * 14;
+        const transZ = (1 - effectiveProgress) * -22;
+        const op = 0.55 + 0.45 * effectiveProgress;
 
         r.style.transform = `perspective(900px) scale3d(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
         r.style.opacity = op.toFixed(2);
         r.style.transformOrigin = 'center center';
         r._is3DStandUp = true;
+      } else if(rect.top > winH + 120){
+        // Righe completamente al di sotto del viewport: partono SEMPRE come piccolo rettangolino compatto
+        if(!r._is3DStandUp || dynamicScrollVelocity > 0.1){
+          const minScaleX = Math.max(0.72, 0.80 - velocityFactor);
+          r.style.transform = `perspective(900px) scale3d(${minScaleX.toFixed(3)}, 0.90, 1) rotateX(14deg) translateZ(-22px)`;
+          r.style.opacity = '0.5';
+          r.style.transformOrigin = 'center center';
+          r._is3DStandUp = true;
+        }
       } else if(r._is3DStandUp && rect.top < triggerBottom - 180 && rect.bottom > 80){
         r.style.transform = '';
         r.style.opacity = '';

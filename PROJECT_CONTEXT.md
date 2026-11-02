@@ -382,3 +382,18 @@ Player/
    - In `toast()` il posizionamento viene calcolato in pixel leggendo `h.getBoundingClientRect().bottom + 12px`, garantendo che sia col rettangolone in cima sia col mini rettangolino scrollato il messaggio non possa mai sovrapporsi a G MUSIC.
 5. **Rimosso il ricaricamento forzato all'avvio**:
    - Rimosso `window.location.reload()` dal Service Worker e integrato guardrail `sessionStorage` in `dismissSplash`, eliminando definitivamente il doppio caricamento a scatto all'avvio.
+
+### Aggiornamento v108 (Novembre 2026):
+1. **Risolto bug autore fisso nella barra inferiore (`#mini`)**:
+   - In `drawMini()`, il selettore `.t span` intercettava erroneamente lo `<span class="mini-eq">` (le barre dell'equalizzatore grafico all'interno di `<b>`) anziché lo span del nome autore, impedendo qualsiasi aggiornamento e lasciando l'autore perennemente bloccato sul primo brano.
+   - Aggiunta classe e selettore mirato `.mini-artist` (con fallback `.t > span:last-child`) e `.mini-title`, garantendo che l'autore e il titolo si aggiornino sempre istantaneamente e correttamente ad ogni cambio canzone.
+2. **Posizionamento dinamico delle notifiche Toast (`#toast`) sempre categoricamente sotto l'header**:
+   - Rimossa la forzatura statica CSS con `!important` a `top: 72px`.
+   - Nella funzione `toast(m, ms)`, `e.style.setProperty('top', topPx + 'px', 'important')` calcola in tempo reale la coordinata esatta leggendo `h.getBoundingClientRect().bottom + 12px` (e fallback viewport), posizionando la notifica (incluso il cambio tema toccando l'header) sempre e infallibilmente 12px al di sotto dell'header, senza mai sovrapporsi al logo G MUSIC quando si è a inizio corsa (`scrollY = 0`).
+3. **Header G MUSIC "Un Tutt'uno" in cima & Mini Rettangolino al centro durante lo scroll**:
+   - Risolto il problema del "rettangolino dentro il rettangolo": quando si è in cima (`header:not(.header-scrolled)`), l'header riempie l'intera barra superiore (`width: 100%`) con il pattern musicale esteso lungo tutta la superficie e sfondo glass continuo, senza doppi bordi o scatole interne staccate.
+   - Rimosso il duplicato CSS `header { pointer-events: none; }` che causava conflitti.
+   - Durante lo scroll verso il basso (`header.header-scrolled`), l'header diventa trasparente e `.unified-header` si contrae fluidamente nel mini rettangolino compatto con bordi arrotondati (`border-radius: 999px`) fluttuante al centro sui brani.
+4. **Scorrimento brani e Pop-up proporzionale alla velocità**:
+   - In `handleStandUpScroll()`, integrata la reattività dinamica a `dynamicScrollVelocity`: durante scorrimenti ad altissima velocità le canzoni in arrivo partono come piccoli rettangolini compatti (scala compressa fino a 0.72) poiché non hanno il tempo di espandersi immediatamente.
+   - Quando lo scorrimento rallenta o le canzoni entrano nel campo visivo, completano la salita in 3D con un pop-up morbido ed elastico fino a dimensione normale (1.0), senza che alcuna traccia salti l'animazione o appaia già al 100% prima del pop-up.
