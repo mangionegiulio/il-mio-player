@@ -199,6 +199,68 @@ body.full-active .tabs {
 ::-webkit-scrollbar-thumb:hover { background: var(--acc); }
 
 /* UNIFIED HEADER (Logo, Centered Title & Auto Theme Toggle in One Beautiful Pill) */
+/* SPLASH SCREEN AT APP LAUNCH */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s;
+  pointer-events: auto;
+}
+.splash-screen.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.splash-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  animation: splashPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.splash-logo-wrap {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 24px;
+  box-shadow: 0 12px 36px var(--glow), 0 0 24px rgba(0, 240, 255, 0.45);
+}
+.splash-logo {
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  object-fit: cover;
+  display: block;
+}
+.splash-glow {
+  position: absolute;
+  inset: -8px;
+  border-radius: 32px;
+  background: var(--glow);
+  filter: blur(16px);
+  opacity: 0.45;
+  z-index: -1;
+  animation: auraBreath 2.5s ease-in-out infinite alternate;
+}
+.splash-title {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #00d2ff 0%, #38bdf8 50%, #2563eb 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@keyframes splashPop {
+  0% { opacity: 0; transform: scale(0.88); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
 header {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
@@ -1101,14 +1163,20 @@ select option {
   max-width: 840px !important;
   margin: 0 auto !important;
   bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
-  background: var(--glass) !important;
+  /* Sfumatura continua a tutto campo con la gamma di colori medi della canzone */
+  background: linear-gradient(115deg, 
+    var(--mini-c1, rgba(14, 165, 233, 0.32)) 0%, 
+    var(--mini-c3, rgba(99, 102, 241, 0.26)) 35%, 
+    var(--mini-c2, rgba(6, 182, 212, 0.30)) 70%, 
+    var(--mini-c4, rgba(56, 189, 248, 0.24)) 100%
+  ), var(--glass) !important;
   border-radius: 26px !important;
   display: none;
   align-items: center;
   gap: 14px !important;
-  padding: 10px 14px !important;
+  padding: 10px 16px !important;
   min-height: 68px !important;
-  box-shadow: var(--specular), var(--sh-lg), 0 0 26px var(--mini-cover-glow, rgba(0, 240, 255, 0.24)) !important;
+  box-shadow: var(--specular), var(--sh-lg), 0 0 28px var(--mini-cover-glow, rgba(0, 240, 255, 0.28)) !important;
   border: 1px solid var(--mini-cover-border, var(--bd)) !important;
   backdrop-filter: blur(30px) saturate(190%) !important;
   -webkit-backdrop-filter: blur(30px) saturate(190%) !important;
@@ -1124,12 +1192,11 @@ select option {
   min-width: 0 !important;
   align-items: center !important;
   cursor: pointer !important;
-  padding: 6px 12px !important;
-  border-radius: 18px !important;
-  background: linear-gradient(115deg, var(--mini-c1, rgba(14, 165, 233, 0.22)) 0%, var(--mini-c3, rgba(99, 102, 241, 0.18)) 35%, var(--mini-c2, rgba(6, 182, 212, 0.24)) 70%, var(--mini-c4, rgba(56, 189, 248, 0.16)) 100%) !important;
-  border: 1px solid var(--mini-cover-border, rgba(0, 240, 255, 0.30)) !important;
-  box-shadow: 0 0 16px var(--mini-cover-glow, rgba(0, 240, 255, 0.18)), inset 0 1px 1px rgba(255, 255, 255, 0.22) !important;
-  transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease, transform 0.15s ease !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transition: transform 0.15s ease !important;
 }
 .mini-content:active {
   transform: scale(0.985);
@@ -1315,10 +1382,10 @@ body.full-active #btn-locate-float {
   transition: all 0.42s cubic-bezier(0.16, 1, 0.3, 1);
 }
 #full.zen-active .cov-wrap {
-  width: min(82vw, 44vh, 340px) !important;
-  max-height: min(82vw, 44vh, 340px) !important;
+  width: min(88vw, 52vh, 420px) !important;
+  max-height: min(88vw, 52vh, 420px) !important;
   margin: auto 0 !important;
-  transform: translateY(28px) !important;
+  transform: translateY(18px) !important;
 }
 
 #full .meta-wrap {
@@ -1496,8 +1563,8 @@ body.full-active #btn-locate-float {
 /* Widescreen / Horizontal Screens (PC, iPad Landscape, Laptop): original horizontal cover aspect ratio */
 @media (orientation: landscape) and (min-aspect-ratio: 1.15) {
   #full .cov-wrap {
-    width: min(58vw, 500px) !important;
-    max-height: min(45vh, 330px) !important;
+    width: min(58vw, 520px) !important;
+    max-height: min(46vh, 340px) !important;
     aspect-ratio: 16 / 9 !important;
     border-radius: 22px !important;
   }
@@ -1505,9 +1572,28 @@ body.full-active #btn-locate-float {
     width: 100% !important;
     height: 100% !important;
     aspect-ratio: 16 / 9 !important;
-    object-fit: contain !important;
-    background: transparent !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
     border-radius: 22px !important;
+  }
+
+  /* In modalità Focus / Zen orizzontale, la copertina rettangolare SI INGRANDISCE a pieno schermo */
+  #full.zen-active .cov-wrap {
+    width: min(78vw, 760px) !important;
+    max-height: min(65vh, 480px) !important;
+    aspect-ratio: 16 / 9 !important;
+    margin: auto auto !important;
+    transform: translateY(8px) !important;
+  }
+  #full.zen-active .cov {
+    width: 100% !important;
+    height: 100% !important;
+    aspect-ratio: 16 / 9 !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    border-radius: 28px !important;
   }
 }
 .cov-wrap::before {
@@ -3674,11 +3760,11 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   display: none !important;
 }
 .lyrics-line {
-  padding: 10px 18px;
+  padding: 12px 20px;
   margin: 6px 0;
-  font-size: clamp(16px, 1.8vw + 8px, 22px);
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.42);
+  font-size: clamp(18.5px, 2.2vw + 10px, 26px);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.45);
   cursor: pointer;
   transition: color 0.5s ease, opacity 0.5s ease, transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1), text-shadow 0.5s ease;
   font-weight: 500;
@@ -3687,17 +3773,17 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   box-shadow: none !important;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
   transform: scale(0.98);
-  opacity: 0.65;
+  opacity: 0.68;
 }
 .lyrics-line:hover {
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.92);
   transform: scale(1.01);
-  opacity: 0.9;
+  opacity: 0.92;
 }
 .lyrics-line.active {
   color: #ffffff !important;
   font-weight: 800 !important;
-  font-size: clamp(20px, 2.6vw + 10px, 30px) !important;
+  font-size: clamp(24px, 3.2vw + 12px, 36px) !important;
   line-height: 1.55 !important;
   text-shadow: 
     0 0 6px #ffffff,
@@ -3840,9 +3926,9 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 
 #full.zen-active .lyrics-container {
   margin: auto auto !important;
-  height: min(60vh, 520px) !important;
-  max-height: min(60vh, 520px) !important;
-  width: min(86vw, 700px) !important;
+  height: min(66vh, 560px) !important;
+  max-height: min(66vh, 560px) !important;
+  width: min(88vw, 760px) !important;
 }
 
 #full.zen-active .full-title {
@@ -4104,10 +4190,19 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
   transition: transform 0.1s var(--fluid-press) !important;
 }
 </style></head><body>
+<div id="splash-screen" class="splash-screen">
+  <div class="splash-content">
+    <div class="splash-logo-wrap">
+      <img src="icon.svg" class="splash-logo" alt="G MUSIC">
+      <div class="splash-glow"></div>
+    </div>
+    <div class="splash-title">G MUSIC</div>
+  </div>
+</div>
 <header>
   <div class="unified-header" id="header-unified" role="button" tabindex="0" title="Tocca per cambiare tema (Scuro / Chiaro / Automatico)">
     <div class="header-pattern" aria-hidden="true">
-      <svg class="instruments-bg" viewBox="0 0 800 60" preserveAspectRatio="none" fill="none" stroke="currentColor">
+      <svg class="instruments-bg" viewBox="0 0 1200 60" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor">
         <!-- Chitarra / Basso -->
         <path d="M40 30 Q50 18 65 24 Q78 30 72 40 Q65 48 50 44 Q40 40 40 30 Z M65 24 L100 12 M95 10 L102 14" stroke-width="1.3" opacity="0.45"/>
         <circle cx="56" cy="33" r="4" fill="currentColor" opacity="0.3"/>
@@ -4549,6 +4644,7 @@ async function init(){
   setTimeout(backgroundScanMissingTags,1200);
  }catch(e){}
  resume();render();
+  dismissSplash();
 }
 async function pickLocalDirectory(){
  if(!('showDirectoryPicker' in window)){
@@ -5428,6 +5524,7 @@ function render(dir=''){
      rowsContainer.insertAdjacentHTML('beforeend', rows(nextChunk, renderedCount));
      renderedCount += nextChunk.length;
      sentinel.style.display = (renderedCount >= view.length) ? 'none' : 'flex';
+     handleStandUpScroll();
     }
    }
   },{rootMargin:'600px'});
@@ -7307,13 +7404,10 @@ function setupMiniSwipeUp(){
  if(!miniEl||miniEl._swipeSetup)return;
  miniEl._swipeSetup=true;
  let miniStartY=0;
- let miniOriginY=0;
  let isMiniTracking=false;
 
  miniEl.addEventListener('touchstart',e=>{
   if(e.target.closest('#mp')||e.target.closest('#mn'))return;
-  const rect=miniEl.getBoundingClientRect();
-  miniOriginY=rect.top;
   miniStartY=e.touches[0].clientY;
   isMiniTracking=false;
  },{passive:true});
@@ -7328,14 +7422,15 @@ function setupMiniSwipeUp(){
    if(!isMiniTracking){
     isMiniTracking=true;
     f.style.display='flex';
+    f.style.opacity='1';
     document.body.classList.add('full-active');
     drawFull(true);
+    syncCoverOrientation();
    }
-   f.style.transition='none';
-   const currentSheetTop=Math.max(0, miniOriginY-dy);
-   f.style.transform=`translate3d(0, ${currentSheetTop}px, 0)`;
-   f.style.borderRadius='28px 28px 0 0';
-   f.style.opacity='1';
+   const winH = window.innerHeight;
+   // Morphing palloncino in espansione/gonfiaggio verso l'alto
+   const progress = Math.max(0, Math.min(1, 1 - (dy / (winH * 0.55))));
+   applyBalloonMorph(progress);
   }
  },{passive:false});
 
@@ -7347,26 +7442,11 @@ function setupMiniSwipeUp(){
   const f=$('#full');
   if(!f)return;
   if(dy>55){
-   f.style.transition='transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), border-radius 0.28s ease';
-   f.style.transform='translate3d(0, 0, 0)';
-   f.style.borderRadius='0px';
-   updateLavaRhythm();
+   openFullPlayer();
   }else{
-   f.style.transition='transform 0.24s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.2s ease, border-radius 0.24s ease';
-   f.style.transform=`translate3d(0, ${miniOriginY}px, 0)`;
-   f.style.borderRadius='28px 28px 0 0';
-   f.style.opacity='0';
-   setTimeout(()=>{
-    f.style.display='none';
-    f.style.transform='';
-    f.style.transition='';
-    f.style.borderRadius='';
-    f.style.opacity='';
-    document.body.classList.remove('full-active');
-    updateLavaRhythm();
-   },240);
+   closeFullPlayer();
   }
- },{passive:true});
+ });
 }
 
 const coverColorCache=new Map();
@@ -7593,37 +7673,147 @@ function syncCoverOrientation(){
 window.addEventListener('resize', syncCoverOrientation, { passive: true });
 window.addEventListener('orientationchange', syncCoverOrientation, { passive: true });
 
+/* HOT-AIR BALLOON DEFLATION & INFLATION MORPHING (Non-quadratic, active inner element motion) */
+function applyBalloonMorph(progress){
+  const f = $('#full');
+  const miniEl = $('#mini');
+  if(!f) return;
+  const winW = window.innerWidth;
+  const winH = window.innerHeight;
+  const miniRect = miniEl ? miniEl.getBoundingClientRect() : null;
+
+  f.style.transition = 'none';
+  f.style.transform = 'translate3d(0, 0, 0)';
+
+  if(miniRect && progress > 0.005){
+    const miniL = miniRect.left;
+    const miniR = miniRect.right;
+    const miniT = miniRect.top;
+    const miniB = miniRect.bottom;
+
+    // Hot-air balloon geometry: wide rounded dome on top, bulbous belly, curving inward neck into mini basket
+    const topY = miniT * progress * 0.35;
+    const botY = winH - (winH - miniB) * progress;
+    const neckY = miniT * (0.65 + 0.35 * progress);
+
+    const bellySpan = winH * 0.45;
+    const bellyY = topY + bellySpan * (1 - progress * 0.3);
+
+    const topInset = miniL * progress * 0.25;
+    const topL = topInset;
+    const topR = winW - (winW - miniR) * progress * 0.25;
+
+    const bellyL = miniL * progress * 0.10;
+    const bellyR = winW - (winW - miniR) * progress * 0.10;
+
+    const neckL = miniL * (0.45 + 0.55 * progress);
+    const neckR = winW - (winW - miniR) * (0.45 + 0.55 * progress);
+
+    const botL = miniL * progress;
+    const botR = winW - (winW - miniR) * progress;
+
+    const topRadius = Math.max(16, 36 * (1 - progress * 0.4));
+    const botRadius = Math.max(16, 26 * progress);
+
+    f.style.clipPath = `polygon(
+      ${topL.toFixed(1)}px ${topY.toFixed(1)}px,
+      ${topR.toFixed(1)}px ${topY.toFixed(1)}px,
+      ${bellyR.toFixed(1)}px ${bellyY.toFixed(1)}px,
+      ${neckR.toFixed(1)}px ${neckY.toFixed(1)}px,
+      ${botR.toFixed(1)}px ${botY.toFixed(1)}px,
+      ${botL.toFixed(1)}px ${botY.toFixed(1)}px,
+      ${neckL.toFixed(1)}px ${neckY.toFixed(1)}px,
+      ${bellyL.toFixed(1)}px ${bellyY.toFixed(1)}px
+    )`;
+    f.style.borderRadius = `${topRadius.toFixed(1)}px ${topRadius.toFixed(1)}px ${botRadius.toFixed(1)}px ${botRadius.toFixed(1)}px`;
+  } else {
+    f.style.clipPath = '';
+    f.style.borderRadius = '0px';
+  }
+
+  // Active motion of internal elements (cover art, metadata, controls)
+  const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
+  const metaWrap = f.querySelector('.meta-wrap');
+  const ctlWrap = f.querySelector('.main-ctl');
+  const seekWrap = f.querySelector('.seek-wrap');
+
+  if(covWrap){
+    const covScale = Math.max(0.42, 1 - progress * 0.52);
+    const covTransY = progress * (winH * 0.32);
+    covWrap.style.transition = 'none';
+    covWrap.style.transform = `translate3d(0, ${covTransY.toFixed(1)}px, 0) scale(${covScale.toFixed(3)})`;
+    covWrap.style.opacity = String(Math.max(0.2, 1 - progress * 1.1));
+  }
+  if(metaWrap){
+    const metaTransY = progress * (winH * 0.38);
+    metaWrap.style.transition = 'none';
+    metaWrap.style.transform = `translate3d(0, ${metaTransY.toFixed(1)}px, 0) scale(${Math.max(0.72, 1 - progress * 0.28)})`;
+    metaWrap.style.opacity = String(Math.max(0.15, 1 - progress * 1.4));
+  }
+  if(ctlWrap){
+    ctlWrap.style.transition = 'none';
+    ctlWrap.style.transform = `translate3d(0, ${(progress * 26).toFixed(1)}px, 0)`;
+    ctlWrap.style.opacity = String(Math.max(0, 1 - progress * 1.8));
+  }
+  if(seekWrap){
+    seekWrap.style.transition = 'none';
+    seekWrap.style.opacity = String(Math.max(0, 1 - progress * 2.0));
+  }
+}
+
+function resetInternalElements(){
+  const f = $('#full');
+  if(!f) return;
+  const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
+  const metaWrap = f.querySelector('.meta-wrap');
+  const ctlWrap = f.querySelector('.main-ctl');
+  const seekWrap = f.querySelector('.seek-wrap');
+  [covWrap, metaWrap, ctlWrap, seekWrap].forEach(el => {
+    if(el){
+      el.style.transform = '';
+      el.style.opacity = '';
+      el.style.transition = '';
+    }
+  });
+}
+
 function openFullPlayer(){
  const f=$('#full');if(!f)return;
  f.style.display='flex';
+ f.style.opacity='1';
  document.body.classList.add('full-active');
  drawFull(true);
  syncCoverOrientation();
 
  const miniEl=$('#mini');
  const rect=miniEl?miniEl.getBoundingClientRect():null;
- const winW=window.innerWidth;
- const winH=window.innerHeight;
 
  if(rect){
-   const sTop = rect.top;
-   const sRight = winW - rect.right;
-   const sBottom = winH - rect.bottom;
-   const sLeft = rect.left;
-   f.style.transition='none';
-   f.style.transform='translate3d(0, 0, 0)';
-   f.style.clipPath=`inset(${sTop.toFixed(1)}px ${sRight.toFixed(1)}px ${sBottom.toFixed(1)}px ${sLeft.toFixed(1)}px round 26px)`;
-   f.style.borderRadius='26px';
-   f.style.opacity='1';
+   // Start deflated at mini player position
+   applyBalloonMorph(1);
    void f.offsetHeight;
 
+   // Inflate balloon upwards to full screen with fluid spring
    f.style.transition='clip-path 0.34s cubic-bezier(0.18, 1, 0.32, 1), border-radius 0.34s ease';
-   f.style.clipPath='inset(0px 0px 0px 0px round 0px)';
-   f.style.borderRadius='0px';
+   const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
+   const metaWrap = f.querySelector('.meta-wrap');
+   const ctlWrap = f.querySelector('.main-ctl');
+   const seekWrap = f.querySelector('.seek-wrap');
+   [covWrap, metaWrap, ctlWrap, seekWrap].forEach(el => {
+     if(el) el.style.transition = 'transform 0.34s cubic-bezier(0.18, 1, 0.32, 1), opacity 0.3s ease';
+   });
+
+   applyBalloonMorph(0);
+   setTimeout(()=>{
+     f.style.clipPath='';
+     f.style.borderRadius='0px';
+     f.style.transition='';
+     resetInternalElements();
+   }, 350);
  } else {
    f.style.transition='transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1), border-radius 0.32s ease';
    f.style.transform='translate3d(0, 0, 0)';
-   f.style.clipPath='inset(0px 0px 0px 0px round 0px)';
+   f.style.clipPath='';
    f.style.borderRadius='0px';
  }
  updateLavaRhythm();
@@ -7633,20 +7823,17 @@ function closeFullPlayer(){
  const f=$('#full');if(!f||f.style.display!=='flex')return;
  toggleZenMode(false);
  const miniEl=$('#mini');
- const rect=miniEl?miniEl.getBoundingClientRect():null;
- const winW=window.innerWidth;
- const winH=window.innerHeight;
 
- const targetTop = rect ? rect.top : winH - 72;
- const targetRight = rect ? (winW - rect.right) : 12;
- const targetBottom = rect ? (winH - rect.bottom) : 12;
- const targetLeft = rect ? rect.left : 12;
-
- // Flat slime-like floating window morphing: contracts smoothly from all 4 sides without perspective bending
  f.style.transition='clip-path 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.24s ease, border-radius 0.28s ease';
- f.style.transform='translate3d(0, 0, 0)';
- f.style.clipPath=`inset(${targetTop.toFixed(1)}px ${targetRight.toFixed(1)}px ${targetBottom.toFixed(1)}px ${targetLeft.toFixed(1)}px round 26px)`;
- f.style.borderRadius='26px';
+ const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
+ const metaWrap = f.querySelector('.meta-wrap');
+ const ctlWrap = f.querySelector('.main-ctl');
+ const seekWrap = f.querySelector('.seek-wrap');
+ [covWrap, metaWrap, ctlWrap, seekWrap].forEach(el => {
+   if(el) el.style.transition = 'transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.22s ease';
+ });
+
+ applyBalloonMorph(1);
  f.style.opacity='0';
 
  if(miniEl){
@@ -7662,17 +7849,11 @@ function closeFullPlayer(){
  setTimeout(()=>{
   f.style.display='none';
   f.style.transform='';
-  f.style.transformOrigin='';
   f.style.transition='';
-  f.style.borderRadius='';
   f.style.clipPath='';
+  f.style.borderRadius='';
   f.style.opacity='';
-  const ctl = f.querySelector('.main-ctl');
-  const sub = f.querySelector('.player-sub-bar');
-  const skWrap = f.querySelector('.seek-wrap');
-  if(ctl) ctl.style.opacity='';
-  if(sub) sub.style.opacity='';
-  if(skWrap) skWrap.style.opacity='';
+  resetInternalElements();
   document.body.classList.remove('full-active');
   updateLavaRhythm();
  }, 280);
@@ -8883,50 +9064,69 @@ function menu(id,dir){
 
 /* 3D STAND UP SCROLL ENGINE (Cards appear narrower from center and expand upright) */
 let standUpRaf = null;
-let standUpObserver = null;
-let lastScrollYPos = window.scrollY;
-let scrollMoveDir = 'down';
-
-window.addEventListener('scroll', () => {
-  const curY = window.scrollY;
-  scrollMoveDir = curY >= lastScrollYPos ? 'down' : 'up';
-  lastScrollYPos = curY;
-}, { passive: true });
-
 function handleStandUpScroll(){
-  if(!('IntersectionObserver' in window)) return;
-  if(standUpObserver) standUpObserver.disconnect();
+  if(standUpRaf) return;
+  standUpRaf = window.requestAnimationFrame(()=>{
+    standUpRaf = null;
+    const rows = document.querySelectorAll('.row');
+    if(!rows.length) return;
+    const winH = window.innerHeight;
+    const triggerBottom = winH - 65;
+    const triggerTop = 75;
 
-  standUpObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      const el = entry.target;
-      if(entry.isIntersecting){
-        if(!el.dataset.stood){
-          el.dataset.stood = '1';
-          const animClass = scrollMoveDir === 'down' ? 'standup-anim-bottom' : 'standup-anim-top';
-          el.classList.add(animClass);
-          setTimeout(() => {
-            el.classList.remove('standup-anim-bottom', 'standup-anim-top');
-          }, 340);
-        }
-      } else {
-        delete el.dataset.stood;
-        el.classList.remove('standup-anim-bottom', 'standup-anim-top');
+    for(let i = 0; i < rows.length; i++){
+      const r = rows[i];
+      if(r.classList.contains('row-swiping')) continue;
+      const rect = r.getBoundingClientRect();
+
+      // 1. Bottom entering (scrolling down): pop up from center bottom
+      if(rect.top >= triggerBottom - 260 && rect.top <= winH + 80){
+        const span = 280;
+        const progress = Math.max(0, Math.min(1, (winH + 80 - rect.top) / span));
+        const scaleX = 0.82 + 0.18 * Math.sin(progress * Math.PI / 2);
+        const scaleY = 0.92 + 0.08 * progress;
+        const rotX = (1 - progress) * 14;
+        const transZ = (1 - progress) * -22;
+        const op = 0.65 + 0.35 * progress;
+
+        r.style.transform = `perspective(900px) scale3d(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
+        r.style.opacity = op.toFixed(2);
+        r.style.transformOrigin = 'center center';
+        r._is3DStandUp = true;
       }
-    });
-  }, {
-    rootMargin: '12px 0px 12px 0px',
-    threshold: 0.02
-  });
+      // 2. Top entering (scrolling up): pop up from center top
+      else if(rect.bottom <= triggerTop + 260 && rect.bottom >= -80){
+        const spanTop = 280;
+        const progressTop = Math.max(0, Math.min(1, (rect.bottom - (-80)) / spanTop));
+        const scaleX = 0.82 + 0.18 * Math.sin(progressTop * Math.PI / 2);
+        const scaleY = 0.92 + 0.08 * progressTop;
+        const rotX = -(1 - progressTop) * 14;
+        const transZ = (1 - progressTop) * -22;
+        const op = 0.65 + 0.35 * progressTop;
 
-  const rows = document.querySelectorAll('.row');
-  for(let i = 0; i < rows.length; i++){
-    if(!rows[i].classList.contains('row-swiping')) standUpObserver.observe(rows[i]);
-  }
+        r.style.transform = `perspective(900px) scale3d(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
+        r.style.opacity = op.toFixed(2);
+        r.style.transformOrigin = 'center center';
+        r._is3DStandUp = true;
+      }
+      // 3. Normal middle view
+      else if(r._is3DStandUp && rect.top < triggerBottom - 260 && rect.bottom > triggerTop + 260){
+        r.style.transform = '';
+        r.style.opacity = '';
+        r.style.transformOrigin = '';
+        r._is3DStandUp = false;
+      }
+      // 4. Outside view cleanup so nothing is left stuck
+      else if(r._is3DStandUp && (rect.top > winH + 80 || rect.bottom < -80)){
+        r.style.transform = '';
+        r.style.opacity = '';
+        r.style.transformOrigin = '';
+        r._is3DStandUp = false;
+      }
+    }
+  });
 }
-window.addEventListener('scroll', () => {
-  if(!standUpObserver) handleStandUpScroll();
-}, { passive: true });
+window.addEventListener('scroll', handleStandUpScroll, { passive: true });
 
 /* SMART SCROLL HEADER (slide up on scroll down, slide down on scroll up) */
 let lastScrollY = window.scrollY;
@@ -9031,3 +9231,13 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
 }
 </script>
 </body></html>
+// Dismiss splash screen
+function dismissSplash(){
+  const sp = document.getElementById('splash-screen');
+  if(sp && !sp.classList.contains('fade-out')){
+    sp.classList.add('fade-out');
+    setTimeout(() => { try{ sp.remove(); }catch(x){} }, 500);
+  }
+}
+setTimeout(dismissSplash, 650);
+window.addEventListener('load', () => setTimeout(dismissSplash, 350));

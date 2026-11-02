@@ -18,7 +18,7 @@ L'applicazione funziona completamente nel browser e offline grazie a Service Wor
 | :--- | :--- | :--- |
 | **Frontend Core** | Vanilla JavaScript (ES6+), HTML5, CSS3 Custom Properties | UI reattiva monolitica ad altissima velocità senza framework esterni pesanti |
 | **Audio Engine** | HTML5 `<audio>` API & Web Audio API | Riproduzione audio, equalizzatore multibanda, spatializer 3D, bass boost, visualizzatore FFT su Canvas |
-| **PWA & Offline** | Service Worker (`sw.js`, cache `gmusic-v98`) & Web App Manifest (`manifest.json`) | Installabilità nativa su iOS/Android/Desktop, caching delle risorse e funzionamento offline |
+| **PWA & Offline** | Service Worker (`sw.js`, cache `gmusic-v100`) & Web App Manifest (`manifest.json`) | Installabilità nativa su iOS/Android/Desktop, caching delle risorse e funzionamento offline |
 | **Metadati Audio** | `jsmediatags.min.js` | Estrazione locale di tag ID3 (titolo, artista, album, genere, anno) e copertine incorporate (estratte come Blob URL) |
 | **Persistenza** | IndexedDB & LocalStorage | Salvataggio persistente dei file audio nella libreria, cronologia ascolti, playlist personalizzate, preferiti e impostazioni |
 | **Backend API** | Vercel Serverless Function (`api/spotify.js`) | Estrazione metadati da URL Spotify (album/playlist) tramite scraping dell'embed per importazione tracce |
@@ -246,3 +246,34 @@ Player/
    - Rimosso `#btn-locate-float` sopra la barra e integrata l'icona navigatore a bussola direttamente nel pulsante `#fc-locate` della schermata estesa.
 9. **Barra Mood**:
    - Titolo semplificato in "Mix per Mood" e filtraggio rigorosamente basato solo su generi audio e lingua testi (nessun matching su titoli canzone).
+
+
+### 3.11 Aggiornamenti Splash Screen, Morphing Mongolfiera Bidirezionale, Header & Cover Landscape (v99)
+1. **Splash Screen all'Avvio dell'App**:
+   - Schermata di caricamento a tutto schermo (`#splash-screen`) con il logo centrale di G MUSIC in risalto, aura neon respirante e titolo coordinato. Dissolvenza morbida (fade-out 0.45s) non appena la libreria completa il rendering.
+2. **Animazione a Palloncino di Mongolfiera (Gonfiaggio & Sgonfiaggio)**:
+   - Sostituito il vecchio bounding rettangolare rigido con un morphing organico a sagoma di mongolfiera (`polygon` con cupola superiore arrotondata, pancia espansa e collo che converge a imbuto verso la cesta del mini player).
+   - **Bidirezionale (Apertura e Chiusura)**:
+     - *Chiusura via swipe-down*: la mongolfiera si sgonfia fluidamente scendendo dentro il mini player.
+     - *Apertura via swipe-up / tocco*: la mongolfiera si gonfia verso l'alto emergendo dal mini player ed espandendosi a tutto schermo.
+   - **Movimento Attivo dei Contenuti**: La copertina, i metadati e i controlli non sono statici, ma si rimpiccioliscono e scivolano verso il basso durante lo sgonfiamento, espandendosi durante il gonfiaggio.
+3. **Colore Diffuso a Tutta la Barra (#mini) Senza Box Interno**:
+   - Rimosso il bordo/box separato attorno a `.mini-content`. La sfumatura multi-tonale della gamma di colori medi e il bagliore neon avvolgono l'intera barra del mini player in modo uniforme.
+4. **Header con Figure Musicali Non Deformate su Schermi Ampi**:
+   - Impostato `preserveAspectRatio="xMidYMid meet"` su viewBox 1200x60 per preservare le proporzioni geometriche naturali degli strumenti musicali anche su iPad e desktop widescreen, evitando ogni allungamento anomalo.
+5. **Risoluzione Copertine Orizzontali in Landscape**:
+   - Rimosso `background: transparent !important` che azzerava l'immagine di sfondo della cover nei display orizzontali. Ora la copertina widescreen viene visualizzata perfettamente in 16:9 (`background-size: cover; background-position: center`).
+6. **Stand-Up 3D Persistente su Tutto lo Scroll & Nuovi Chunk**:
+   - Reintrodotto il motore RAF con soglie estese (280px) e aggancio automatico sui nuovi blocchi di brani aggiunti dal caricamento infinito (`libObserver`), garantendo che l'effetto pop-up 3D non scompaia mai, anche durante flick rapidissimi.
+
+
+### 3.12 Aggiornamenti Focus Mode Copertina Orizzontale & Testi Lyrics Maggiorati (v100)
+1. **Espansione Copertina Rettangolare in Modalità Focus (`#full.zen-active`)**:
+   - Risolto il problema per cui in modalità Focus la copertina orizzontale (16:9) si rimpiccioliva a 340px.
+   - Aggiunta regola specifica per layout orizzontale in zen mode (`@media (orientation: landscape) and (min-aspect-ratio: 1.15)`): la copertina si espande in un suggestivo banner cinematografico a `width: min(78vw, 760px) !important` e `max-height: min(65vh, 480px) !important` con raggio curvatura 28px.
+   - In modalità portrait verticale, la copertina quadrata in zen mode si ingrandisce ora fino a `min(88vw, 52vh, 420px)`.
+2. **Dimensioni Testi Sincronizzati (Lyrics) Maggiorate & Adattive**:
+   - Incrementata la scala tipografica delle righe testo:
+     - Riga standard: elevata a `font-size: clamp(18.5px, 2.2vw + 10px, 26px)` (line-height 1.65).
+     - Riga attiva sincronizzata: elevata a `font-size: clamp(24px, 3.2vw + 12px, 36px) !important` con glow neon e contrasto potenziato.
+   - Contenitore testi in modalità Zen espanso a `width: min(88vw, 760px)` e `height: min(66vh, 560px)` per la massima leggibilità a qualsiasi distanza su iPad, tablet e schermi desktop.
