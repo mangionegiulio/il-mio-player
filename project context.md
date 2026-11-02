@@ -43,6 +43,40 @@ Il design system unisce l'estetica **Liquid Glass** (vetro satinato ad alta rifr
 
 ---
 
+
+### 3.12 Layout Floating Bottom Bar & Mini-Player Superiore (v95)
+- **Barra delle Utilità (.tabs) Posizionata in Basso**:
+  - Trasferita dall'header superiore alla parte inferiore dello schermo come pillola floating in stile Liquid Glass (`position: fixed`, `bottom: calc(10px + env(safe-area-inset-bottom, 0px))`, `max-width: 820px`, `z-index: 90`).
+  - Distanziata con un elegante spazietto dal fondo dello schermo e dalla Safe Area di iOS per garantire ergonomia da pollice e prevenire interferenze con la gesture home bar.
+- **Canale di Riproduzione Mini-Player (#mini) Sovrastante**:
+  - Posizionato direttamente sopra la barra di navigazione (`bottom: calc(62px + env(safe-area-inset-bottom, 0px))`, `z-index: 92`).
+  - Mantiene l'aura neon dinamica del colore della copertina, il progresso lineare integrato e il gesture swipe up fluido verso il player full-screen.
+- **Floating Locate Button (#btn-locate-float)**:
+  - Posizionato direttamente al di sopra del mini-player (`bottom: calc(138px + env(safe-area-inset-bottom, 0px))`, `z-index: 94`) sul lato destro.
+- **Compatibilità Multi-Stato Dinamica (has-mini)**:
+  - *Brano Attivo / In Riproduzione*: `#mini` visibile, classe `body.has-mini` attiva, padding inferiore di `#main`/`body` a `calc(150px + env(safe-area-inset-bottom, 0px))` per permettere lo scrolling completo di tutti i brani.
+  - *Nessun Brano / Avvio / Coda Vuota*: `#mini` nascosto, classe `body.has-mini` rimossa, padding inferiore ridotto a `calc(74px + env(safe-area-inset-bottom, 0px))` eliminando spazi vuoti superflui.
+  - *Full Player Attivo*: `#full` a copertura totale (`z-index: 99999`), transizioni di apertura/chiusura collegate direttamente alle coordinate del mini-player.
+- **Header Superiore Essenziale**:
+  - Header sticky compatto dedicato unicamente al logo "G MUSIC v90" (con ritorno a inizio libreria al tocco) e al pulsante tema.
+
+
+### 3.13 Toast Notifiche Compatti, Dismissibili via Swipe Up & Dettaglio Coda (v96)
+- **Toast Pillola Compatto & Non Invasivo**: Il banner di sistema `#toast` è stato ridisegnato come pillola centrata fluttuante (`max-width: min(84vw, 360px)`, `padding: 7px 16px`, `border-radius: 999px`, `font-size: 12.5px`). Non copre più l'header o il pulsante tema (`#th`), lasciando sempre accessibili i controlli superiori.
+- **Chiusura Rapida via Swipe verso l'Alto**: Aggiunto supporto gesture touch su `#toast`: uno swipe verso l'alto (o tap) chiude istantaneamente la notifica con transizione fluida verso l'alto (`.dismissing`).
+- **Nome del Brano Aggiunto in Coda**: L'azione di aggiunta alla coda (sia via swipe laterale sulla traccia, pulsante rapido `act-queue`, pulsante `#fq` nel player full screen o menu di opzioni) notifica sempre il titolo esatto del brano (es. `"[Titolo]" aggiunto in coda`).
+
+### 3.14 Scorrimento 3D "Stand Up" in Libreria & Gesture Swipe a Tutto Schermo (v96)
+- **3D Stand Up Scroll Engine**: Durante lo scorrimento verso il basso della libreria, le canzoni che entrano dal fondo dello schermo appaiono inizialmente come rettangoli più stretti dal centro in prospettiva 3D (`scaleX: 0.82`, `rotateX: 14deg`, `translateZ: -22px`) e si espandono elasticamente a piena larghezza (`scaleX: 1.0`, `rotateX: 0deg`) man mano che si scorre, dando un profondo effetto 3D rolodex/stand-up.
+- **Scorrimento Canzoni a Tutto Schermo (Supporto iPad)**: Rimossa la limitazione che costringeva a toccare esclusivamente la copertina centrale per cambiare brano via swipe nel Full Player. Ora lo swipe orizzontale è attivo su tutta la superficie dello schermo (perfetto su iPad e tablet), salvaguardando solo i pulsanti interattivi e la safe zone inferiore (85px) per il multitasking di sistema.
+
+### 3.15 Animazione di Fusione Liquida con "In Riproduzione" (Disegni Pannelli 2, 3, 4)
+- **Morphing di Fusione e Rientro Elastico**: Durante il trascinamento verso il basso del Full Player per minimizzarlo verso `#mini` ("In riproduzione"), i bordi inferiori si incurvano ad imbuto organico (`border-radius: ... 48px 48px`), mentre `#mini` si allunga verso l'alto per accoglierlo (`scale(1.04, 0.95)`). Al rilascio, la scheda si fonde direttamente nella capsula e `#mini` assorbe il colpo con un rimbalzo elastico (`miniFuseBounce`), tornando perfetto alla forma iniziale.
+
+### 3.16 Barra di Avanzamento e Dimensioni Testi Adattive (Full Player Responsive)
+- **Barra del Progresso Adattiva**: `.seek-wrap` e `.seek-wrap.ios-scrubber` non sono più bloccati a 420px fissi, ma si adattano proporzionalmente alla larghezza del display (`max-width: min(88vw, 680px)`), rendendo lo scrubber ampio e proporzionato su iPad, tablet e schermi grandi.
+- **Tipografia Testi Dinamica e Spaziosa**: `.lyrics-container` si espande a `min(84vw, 680px)` in larghezza e `min(52vh, 460px)` in altezza (fino a 700px in Zen mode), con dimensione dei caratteri sincronizzata in proporzione tramite `clamp(16px, 1.8vw + 8px, 22px)` e riga attiva a `clamp(20px, 2.6vw + 10px, 30px)`, occupando una generosa porzione dello schermo senza sovraffollarlo.
+
 ## 4. Mappa delle Funzionalità
 
 ### 4.1. Schede Principali (Tabs) & Azioni su Brani
@@ -130,8 +164,8 @@ Il design system unisce l'estetica **Liquid Glass** (vetro satinato ad alta rifr
 ```
 Player/
 ├── il-mio-player/
-│   ├── index.html              # Core monolitico: markup, stili CSS e logica JS (versione ottimizzata e consolidata, cache v91)
-│   ├── sw.js                   # Service Worker PWA (caching & offline manager, cache gmusic-v94)
+│   ├── index.html              # Core monolitico: markup, stili CSS e logica JS (versione ottimizzata e consolidata, cache v96)
+│   ├── sw.js                   # Service Worker PWA (caching & offline manager, cache gmusic-v96)
 │   ├── manifest.json           # Configurazione PWA (icone, temi, display standalone)
 │   ├── vercel.json             # Regole di routing e intestazioni HTTP no-cache per Vercel
 │   ├── jsmediatags.min.js      # Libreria locale estrazione ID3 / cover art
@@ -158,7 +192,7 @@ Player/
 3. **Fisica delle Animazioni**:
    - Mantenere rigorosamente l'approccio **Liquid Glass**: zero rimbalzi esagerati, zero rotazioni innaturali durante lo swipe tra brani. Privilegiare curve `cubic-bezier(0.22, 1, 0.36, 1)`, `cubic-bezier(0.2, 0.9, 0.3, 1)` e `cubic-bezier(0.18, 1, 0.32, 1)`.
 4. **Gestione Cache Service Worker**:
-   - Quando si effettuano aggiornamenti significativi su `index.html` o risorse statiche, incrementare il valore di `CACHE_NAME` in `sw.js` (es. `gmusic-v94`) e i parametri `?v=XX` nei tag `<link>` e `<script>` in `index.html`, in modo da forzare il refresh immediato nei client PWA installati.
+   - Quando si effettuano aggiornamenti significativi su `index.html` o risorse statiche, incrementare il valore di `CACHE_NAME` in `sw.js` (es. `gmusic-v96`) e i parametri `?v=XX` nei tag `<link>` e `<script>` in `index.html`, in modo da forzare il refresh immediato nei client PWA installati.
 5. **Preservazione Layout Monolitico**:
    - Tutte le funzionalità rimangono integrate nel file unico ad alte prestazioni senza frammentazione non necessaria in bundle build complessi.
 6. **Gestione Fine Traccia & Crossfade Engine**:

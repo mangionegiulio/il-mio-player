@@ -179,11 +179,18 @@ body {
   background-position: center top;
   color: var(--fg);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-  padding-bottom: 150px;
+  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
   -webkit-tap-highlight-color: transparent;
   min-height: 100vh;
   position: relative;
   overflow-x: hidden;
+  transition: padding-bottom 0.25s ease;
+}
+body.has-mini {
+  padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)) !important;
+}
+body.full-active .tabs {
+  pointer-events: none !important;
 }
 
 ::-webkit-scrollbar { width: 6px; }
@@ -195,17 +202,19 @@ header {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
   background: var(--glass);
-  padding: 12px 16px 10px;
+  padding: 10px 16px;
   z-index: 20;
   border-bottom: 1px solid var(--bd);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+  will-change: transform;
 }
 .header-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 0;
 }
 h1 {
   margin: 0;
@@ -224,15 +233,26 @@ h1 {
 /* ========================================================
    CONNECTED TABS (Sliding Indicator Pill)
    ======================================================== */
+/* Floating Bottom Utility Bar */
 .tabs {
-  position: relative;
-  display: flex;
-  background: var(--glass);
-  padding: 4px;
-  border-radius: 16px;
-  border: 1px solid var(--bd);
-  box-shadow: var(--specular), var(--sh);
-  overflow: hidden;
+  position: fixed !important;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 12px !important;
+  right: 12px !important;
+  max-width: 820px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  background: var(--glass) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  padding: 4px !important;
+  border-radius: 18px !important;
+  border: 1px solid var(--bd) !important;
+  border-top: 1.5px solid var(--border-highlight) !important;
+  box-shadow: var(--specular), var(--sh-lg), 0 4px 20px rgba(0, 0, 0, 0.28) !important;
+  overflow: hidden !important;
+  z-index: 90 !important;
+  transition: transform 0.25s ease, opacity 0.25s ease !important;
 }
 .tabs-indicator {
   position: absolute;
@@ -241,7 +261,7 @@ h1 {
   left: 4px;
   width: calc((100% - 8px) / 4);
   background: var(--g);
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow: 0 4px 16px var(--glow), inset 0 1px 1px rgba(255, 255, 255, 0.35);
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
@@ -960,12 +980,14 @@ select option {
   box-shadow: var(--sh);
 }
 
-/* Mini Player */
+/* Mini Player Floating Directly Above Bottom Utility Bar */
 #mini {
-  position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  position: fixed !important;
+  left: 12px !important;
+  right: 12px !important;
+  max-width: 820px !important;
+  margin: 0 auto !important;
+  bottom: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
   background: var(--glass);
   border-radius: 22px;
   display: none;
@@ -976,7 +998,7 @@ select option {
   border: 1px solid var(--bd);
   backdrop-filter: blur(28px);
   -webkit-backdrop-filter: blur(28px);
-  z-index: 15;
+  z-index: 92 !important;
   overflow: hidden;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s;
   animation: miniSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -1082,8 +1104,8 @@ body.full-active {
 }
 #btn-locate-float {
   position: fixed !important;
-  right: 18px !important;
-  bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  right: max(18px, calc(50vw - 410px + 6px)) !important;
+  bottom: calc(138px + env(safe-area-inset-bottom, 0px)) !important;
   width: 38px !important;
   height: 38px !important;
   border-radius: 12px !important;
@@ -1098,7 +1120,7 @@ body.full-active {
   display: none;
   align-items: center !important;
   justify-content: center !important;
-  z-index: 100 !important;
+  z-index: 94 !important;
   pointer-events: auto !important;
   outline: none !important;
   transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease !important;
@@ -1384,9 +1406,9 @@ body.full-active #btn-locate-float {
   font-size: 14px;
 }
 .seek-wrap {
-  width: 100%;
-  max-width: 440px;
-  margin: 12px 0 8px;
+  width: 100% !important;
+  max-width: min(88vw, 680px) !important;
+  margin: 10px auto 8px !important;
 }
 #seek {
   width: 100%;
@@ -1936,9 +1958,9 @@ header.nav-hidden {
   font-size: 12px;
 }
 .seek-wrap.ios-scrubber {
-  width: 100%;
-  max-width: 420px;
-  margin: 6px 0 8px;
+  width: 100% !important;
+  max-width: min(88vw, 680px) !important;
+  margin: 6px auto 8px !important;
   padding: 10px 4px 6px;
   position: relative;
   touch-action: none !important;
@@ -1947,6 +1969,11 @@ header.nav-hidden {
   -webkit-tap-highlight-color: transparent;
   cursor: pointer;
   overflow: visible !important;
+  box-sizing: border-box !important;
+}
+.seek-wrap .tm b {
+  font-size: clamp(12px, 1.2vw + 6px, 14px) !important;
+  font-weight: 600 !important;
 }
 .ios-scrubber input[type=range] {
   width: calc(100% - 16px);
@@ -2009,7 +2036,7 @@ header.nav-hidden {
   align-items: center !important;
   justify-items: center !important;
   width: 100% !important;
-  max-width: 380px !important;
+  max-width: min(88vw, 540px) !important;
   margin: 12px auto 16px !important;
   padding: 0 4px !important;
 }
@@ -2854,8 +2881,12 @@ body {
   color: var(--fg) !important;
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-  padding-bottom: 150px;
+  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
   -webkit-tap-highlight-color: transparent;
+  transition: padding-bottom 0.25s ease;
+}
+body.has-mini {
+  padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 header {
@@ -3404,17 +3435,17 @@ button:active, .bar button:active, .bar select:active, .pri:active {
    FLOATING GLOWING LYRICS (WITH SMOOTH TOP/BOTTOM FADE)
    ======================================================== */
 .lyrics-container {
-  width: min(94vw, 560px);
-  height: min(76vw, 44vh, 360px);
-  max-height: min(76vw, 44vh, 360px);
-  margin: 4px auto;
+  width: min(84vw, 680px) !important;
+  height: min(52vh, 460px) !important;
+  max-height: min(52vh, 460px) !important;
+  margin: 6px auto !important;
   position: relative;
   overflow-y: auto;
   overflow-x: hidden;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  padding: 100px 24px;
+  padding: 80px 20px !important;
   text-align: center;
   scroll-behavior: smooth;
   z-index: 10;
@@ -3433,8 +3464,8 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 .lyrics-line {
   padding: 10px 18px;
   margin: 6px 0;
-  font-size: clamp(15px, 2.2vw + 6px, 19px);
-  line-height: 1.55;
+  font-size: clamp(16px, 1.8vw + 8px, 22px);
+  line-height: 1.6;
   color: rgba(255, 255, 255, 0.42);
   cursor: pointer;
   transition: color 0.5s ease, opacity 0.5s ease, transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1), text-shadow 0.5s ease;
@@ -3454,7 +3485,8 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 .lyrics-line.active {
   color: #ffffff !important;
   font-weight: 800 !important;
-  font-size: clamp(18px, 3.2vw + 8px, 25px) !important;
+  font-size: clamp(20px, 2.6vw + 10px, 30px) !important;
+  line-height: 1.55 !important;
   text-shadow: 
     0 0 6px #ffffff,
     0 0 16px var(--cover-glow, rgba(0, 240, 255, 0.95)),
@@ -3596,9 +3628,9 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 
 #full.zen-active .lyrics-container {
   margin: auto auto !important;
-  height: min(80vw, 54vh, 460px) !important;
-  max-height: min(80vw, 54vh, 460px) !important;
-  width: min(94vw, 580px) !important;
+  height: min(60vh, 520px) !important;
+  max-height: min(60vh, 520px) !important;
+  width: min(86vw, 700px) !important;
 }
 
 #full.zen-active .full-title {
@@ -3865,18 +3897,18 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
     <h1 id="logo" style="cursor:pointer" title="Torna in cima"><span class="logo-badge"><img src="icon.svg" style="width:100%;height:100%;object-fit:cover;border-radius:7px;display:block;" alt="G"></span> G MUSIC<span class="v-tag" style="font-size:10px;font-weight:700;color:#00f0ff;margin-left:6px;opacity:0.95;vertical-align:middle;padding:2px 7px;border-radius:6px;border:1px solid rgba(0,240,255,0.5);background:rgba(0,240,255,0.15);box-shadow:0 0 10px rgba(0,240,255,0.35);backdrop-filter:blur(8px)">v90</span></h1>
     <button class="theme-btn" id="th" title="Tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
-  <div class="tabs" data-active="lib">
-    <div class="tabs-indicator"></div>
-    <button data-t="lib" class="on">Brani</button>
-    <button data-t="pl">Playlist</button>
-    <button data-t="q">Coda</button>
-    <button data-t="r">Ascolti</button>
-  </div>
 </header>
 <main id="main"></main>
 <input type="file" id="file" accept=".mp3,.m4a,.wav,.flac,.aac,.lrc,audio/*,video/*" multiple style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;z-index:-1;pointer-events:auto;">
 <button id="btn-locate-float" title="Trova brano in riproduzione" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg></button>
 <div id="mini"></div>
+<div class="tabs" data-active="lib">
+  <div class="tabs-indicator"></div>
+  <button data-t="lib" class="on">Brani</button>
+  <button data-t="pl">Playlist</button>
+  <button data-t="q">Coda</button>
+  <button data-t="r">Ascolti</button>
+</div>
 <div id="full"></div>
 <div id="sheet"></div>
 <div id="toast"></div>
@@ -4392,7 +4424,68 @@ const cleanAl=x=>String(x||'').replace(/\s+-\s+(Single|EP)\s*$/i,'').trim();
 const yrOf=x=>{const m=String(x||'').match(/(19|20)\d{2}/);return m?m[0]:''};
 const parseName=n=>{const p=cleanT(n.replace(/\.[^.]+$/,'')).split(' - ').map(x=>x.trim()).filter(Boolean);if(p.length<2)return {title:p[0]||n};const r={artist:cleanA(p[0]),title:p[1],album:'',genre:'',year:''},w=[];p.slice(2).forEach(x=>{if(/^(19|20)\d{2}$/.test(x))r.year=x;else w.push(x)});r.album=cleanAl(w[0]||'');r.genre=w[1]||'';return r};
 const info=(f,t)=>{const N=parseName(f.name);const rawAlb=cleanAl(t.album)||N.album||'';const alb=(rawAlb&&rawAlb!=='Album sconosciuto')?rawAlb:'';return {title:cleanT(t.title)||N.title||cleanT(f.name.replace(/\.[^.]+$/,'')),artist:cleanA(t.artist)||N.artist||'Artista sconosciuto',album:alb,year:yrOf(t.year)||N.year||'',genre:cleanG(t.genre)||cleanG(N.genre)||''}};
-let toastT;function toast(m,ms=3000){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toastT);if(ms)toastT=setTimeout(()=>e.style.display='none',ms)}
+let toastT;
+function hideToast(){
+  const e=$('#toast');
+  if(!e||e.style.display==='none')return;
+  clearTimeout(toastT);
+  e.classList.add('dismissing');
+  setTimeout(()=>{
+    e.style.display='none';
+    e.classList.remove('dismissing');
+    e.style.transform='';
+    e.style.opacity='';
+  },180);
+}
+
+function toast(m,ms=2400){
+  const e=$('#toast');
+  if(!e)return;
+  e.textContent=m;
+  e.classList.remove('dismissing');
+  e.style.transform='';
+  e.style.opacity='';
+  e.style.display='flex';
+  clearTimeout(toastT);
+  if(ms)toastT=setTimeout(hideToast,ms);
+}
+
+function setupToastGestures(){
+  const e=$('#toast');
+  if(!e||e._boundDismiss)return;
+  e._boundDismiss=true;
+  let startY=0,isTracking=false;
+
+  e.addEventListener('touchstart',ev=>{
+    if(!ev.touches||!ev.touches[0])return;
+    startY=ev.touches[0].clientY;
+    isTracking=true;
+  },{passive:true});
+
+  e.addEventListener('touchmove',ev=>{
+    if(!isTracking||!ev.touches||!ev.touches[0])return;
+    const dy=ev.touches[0].clientY-startY;
+    if(dy<0){
+      if(ev.cancelable)ev.preventDefault();
+      e.style.transform=`translate(-50%, ${dy}px) scale(${Math.max(0.85, 1+dy*0.005)})`;
+      e.style.opacity=String(Math.max(0.2, 1+dy*0.03));
+    }
+  },{passive:false});
+
+  e.addEventListener('touchend',ev=>{
+    if(!isTracking)return;
+    isTracking=false;
+    const dy=(ev.changedTouches&&ev.changedTouches[0])?(ev.changedTouches[0].clientY-startY):0;
+    if(dy<-6){
+      hideToast();
+    }else{
+      e.style.transform='translate(-50%, 0) scale(1)';
+      e.style.opacity='1';
+    }
+  },{passive:true});
+
+  e.addEventListener('click',hideToast);
+}
 
 async function handleFiles(e){
  const target=e.target||e.currentTarget;
@@ -5118,7 +5211,8 @@ function render(dir=''){
    if(track){ track.style.transform = 'translate3d(0, 0, 0)'; }
    if(act === 'queue'){
     if(!uq.includes(id)) uq.push(id);
-    toast('Aggiunto alla coda', 1500);
+    const sItem = byId(id);
+    toast(`"${sItem ? sItem.title : 'Brano'}" aggiunto in coda`, 1600);
    }else if(act === 'playlist'){
     menu(id, 'l');
    }else if(act === 'delete'){
@@ -5172,6 +5266,7 @@ function render(dir=''){
   h.onpointermove=ev=>{el.style.transform=`translateY(${ev.clientY-y0}px)`};
   h.onpointerup=h.onpointercancel=ev=>{h.onpointermove=h.onpointerup=h.onpointercancel=null;let to=rc.findIndex(r=>ev.clientY<r.bottom);if(to<0)to=rc.length-1;const a=tab==='q'?uq:pls[openPl];if(a&&to!==from&&to<a.length){a.splice(to,0,a.splice(from,1)[0]);savePl()}render()}});
  drawMini();
+ handleStandUpScroll();
 }
 function switchTab(newTab, forcedDir){
  if(newTab===tab&&openPl===null){
@@ -5461,7 +5556,8 @@ if(mainEl){
     if(_aR)_aR.classList.remove('threshold-active');
     if(songId){
      if(!uq.includes(songId)) uq.push(songId);
-     toast('Brano aggiunto alla coda', 1500);
+     const sItem = byId(songId);
+     toast(`"${sItem ? sItem.title : 'Brano'}" aggiunto in coda`, 1600);
      try{if(navigator.vibrate)navigator.vibrate(25)}catch(x){}
     }
     return;
@@ -6945,7 +7041,8 @@ function locateCurrentSong(e){
 }
 
 function drawMini(){
- const s=cur(),m=$('#mini'),fl=$('#btn-locate-float');if(!s){m.style.display='none';if(fl)fl.style.display='none';return}
+ const s=cur(),m=$('#mini'),fl=$('#btn-locate-float');if(!s){m.style.display='none';if(fl)fl.style.display='none';document.body.classList.remove('has-mini');return}
+ document.body.classList.add('has-mini');
   if(fl){fl.style.display='flex';if(!fl._bound){fl._bound=true;fl.onclick=locateCurrentSong;fl.addEventListener('pointerup',locateCurrentSong)}}
  m.style.display='flex';
  const isP=!au.paused;
@@ -6989,7 +7086,6 @@ function setupMiniSwipeUp(){
 
  miniEl.addEventListener('touchstart',e=>{
   if(e.target.closest('#mp')||e.target.closest('#mn'))return;
-  if(e.touches && e.touches[0] && e.touches[0].clientY >= window.innerHeight - 60) return;
   const rect=miniEl.getBoundingClientRect();
   miniOriginY=rect.top;
   miniStartY=e.touches[0].clientY;
@@ -7295,8 +7391,18 @@ function closeFullPlayer(){
  f.style.transition='transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, border-radius 0.28s ease';
  f.style.transformOrigin='center top';
  f.style.transform=`translate3d(0, ${endY}px, 0) scale(${targetScale})`;
- f.style.borderRadius='28px 28px 0 0';
+ f.style.borderRadius='28px 28px 22px 22px';
  f.style.opacity='0';
+
+ if(miniEl){
+   miniEl.style.transition = '';
+   miniEl.style.transform = '';
+   miniEl.style.borderRadius = '';
+   miniEl.classList.remove('mini-fuse-bounce');
+   void miniEl.offsetWidth;
+   miniEl.classList.add('mini-fuse-bounce');
+   setTimeout(()=>miniEl.classList.remove('mini-fuse-bounce'), 550);
+ }
 
  setTimeout(()=>{
   f.style.display='none';
@@ -7538,7 +7644,7 @@ function drawFull(force=false){
    au.defaultPlaybackRate=spd;au.playbackRate=spd;drawFull();
   };
   $('#ff').onclick=e=>{if(e)e.stopPropagation();const curSong=cur();if(curSong)toggleFav(curSong.id)};
-  $('#fq').onclick=e=>{if(e)e.stopPropagation();const curSong=cur();if(curSong){if(!uq.includes(curSong.id))uq.push(curSong.id);toast('Brano aggiunto alla coda',1800);const b=$('#fq');if(b){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),800)}}};
+  $('#fq').onclick=e=>{if(e)e.stopPropagation();const curSong=cur();if(curSong){if(!uq.includes(curSong.id))uq.push(curSong.id);toast(`"${curSong.title}" aggiunto in coda`,1800);const b=$('#fq');if(b){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),800)}}};
   $('#fl').onclick=e=>{if(e)e.stopPropagation();const curSong=cur();if(curSong)menu(curSong.id,'l')};
   $('#fi').onclick=e=>{if(e)e.stopPropagation();const curSong=cur();if(curSong)menu(curSong.id,'i')};
   const flyr=$('#flyr');
@@ -7944,10 +8050,9 @@ if(fullEl){
   fullIsDragging=true;
   fullGesture='none';
 
-  // Horizontal track skip is ONLY allowed if initiated on artwork, title/artist info, or lyrics area,
-  // and well above the bottom controls area (> 110px from screen bottom).
-  const isArtworkOrLyrics = !!e.target.closest('#full-cov-wrap, .cov-wrap, .cov, .cov-ambient, #full-lyrics-container, .lyrics-container, .meta-wrap, .full-meta');
-  fullCanHorizontalSkip = isArtworkOrLyrics && (t.clientY < winH - 110);
+  // Horizontal track skip is active across the entire screen (iPad & mobile compatible),
+  // while safely excluding the bottom OS multitasking switcher zone (bottom 85px) and playback control buttons.
+  fullCanHorizontalSkip = (t.clientY < winH - 85);
  },{passive:true});
 
  fullEl.addEventListener('touchmove',e=>{
@@ -7990,12 +8095,23 @@ if(fullEl){
    if(e.cancelable)e.preventDefault();
    const progress = Math.min(1, dy / (window.innerHeight * 0.65));
    const currentRadius = Math.min(32, 16 + dy * 0.08);
+   const bottomRadius = Math.min(48, dy * 0.14);
    const currentScale = Math.max(0.92, 1 - progress * 0.06);
 
    fullEl.style.transition='none';
    fullEl.style.transformOrigin='center top';
    fullEl.style.transform=`translate3d(0, ${Math.max(0, dy)}px, 0) scale(${currentScale})`;
-   fullEl.style.borderRadius=`${currentRadius}px ${currentRadius}px 0 0`;
+   // Curved fusion morphing: bottom corners curve as it reaches towards #mini (Drawings Panel 2, 3)
+   fullEl.style.borderRadius=`${currentRadius}px ${currentRadius}px ${bottomRadius}px ${bottomRadius}px`;
+
+   const miniEl = $('#mini');
+   if(miniEl && dy > window.innerHeight * 0.25){
+     const fuseProgress = Math.min(1, (dy - window.innerHeight * 0.25) / (window.innerHeight * 0.35));
+     const stretchY = fuseProgress * 8;
+     miniEl.style.transition = 'none';
+     miniEl.style.transform = `translateY(-${stretchY}px) scale(${1 + fuseProgress * 0.04}, ${1 - fuseProgress * 0.05})`;
+     miniEl.style.borderRadius = `${22 + fuseProgress * 6}px ${22 + fuseProgress * 6}px 18px 18px`;
+   }
 
    const ctl = fullEl.querySelector('.main-ctl');
    const sub = fullEl.querySelector('.player-sub-bar');
@@ -8036,6 +8152,12 @@ if(fullEl){
     fullEl.style.transition='transform 0.20s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.20s ease, scale 0.20s ease';
     fullEl.style.transform='translate3d(0, 0, 0) scale(1)';
     fullEl.style.borderRadius='0px';
+    const miniEl = $('#mini');
+    if(miniEl){
+      miniEl.style.transition = 'transform 0.2s ease, border-radius 0.2s ease';
+      miniEl.style.transform = '';
+      miniEl.style.borderRadius = '';
+    }
     const ctl = fullEl.querySelector('.main-ctl');
     const sub = fullEl.querySelector('.player-sub-bar');
     const skWrap = fullEl.querySelector('.seek-wrap');
@@ -8475,7 +8597,7 @@ function setSleep(m){clearTimeout(sleepT);sleepT=null;if(m)sleepT=setTimeout(()=
 function sleepMenu(){const e=sheet(`<h3>Timer spegnimento</h3>`+[15,30,45,60].map(m=>`<button data-s="${m}">${m} minuti</button>`).join('')+(sleepT?`<button data-s="0">Annulla timer</button>`:''));e.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{setSleep(+b.dataset.s);e.style.display='none';drawFull()})}
 function menu(id,dir){
  const s=byId(id);if(!s)return;
- if(dir==='q'){uq.push(id);toast('Aggiunto in coda',1500);$('#sheet').style.display='none';render();return}
+ if(dir==='q'){uq.push(id);toast(`"${s.title}" aggiunto in coda`,1600);$('#sheet').style.display='none';render();return}
  if(dir==='i'){const au2=s.id===ctx.list[ctx.i]?fmt(au.duration):'—';
   sheet(`<h3>Informazioni</h3>`+[['Titolo',s.title],['Artista',s.artist],['Album',s.album],['Anno',s.year||'—'],['Genere',cleanG(s.genre)||'—'],['Durata',au2],['File',s.file],['Dimensione',(s.size/1048576).toFixed(1)+' MB']].map(([a,b])=>`<div class="kv"><small>${a}</small>${esc(b)}</div>`).join('')+`<button id="x">Chiudi</button>`);$('#x').onclick=()=>$('#sheet').style.display='none';return}
  if(dir==='l'){const ns=Object.keys(pls);
@@ -8488,6 +8610,47 @@ function menu(id,dir){
   if(a==='p')playOne(id);else if(a==='f'){toggleFav(id)}else if(a==='q'||a==='i'||a==='l')menu(id,a);
   else if(a==='r'){pls[openPl]=pls[openPl].filter(x=>x!==id);savePl();render()}
   else if(a==='d'){dlg('Eliminare il brano?','Elimina',async()=>{const k=ctx.list.indexOf(id);if(k>=0){const was=k===ctx.i;ctx.list.splice(k,1);if(k<ctx.i)ctx.i--;else if(was){au.pause();au.removeAttribute('src');au.load();ctx.i=-1;$('#full').style.display='none'}}songs=songs.filter(x=>x.id!==id);uq=uq.filter(x=>x!==id);for(const n in pls)pls[n]=pls[n].filter(x=>x!==id);savePl();await tx('readwrite',st=>st.delete(id));await txAudio('readwrite',st=>st.delete(id));render()})}})}
+
+/* 3D STAND UP SCROLL ENGINE (Cards appear narrower from center and expand upright) */
+let standUpRaf = null;
+function handleStandUpScroll(){
+  if(standUpRaf) return;
+  standUpRaf = window.requestAnimationFrame(()=>{
+    standUpRaf = null;
+    const rows = document.querySelectorAll('.row');
+    if(!rows.length) return;
+    const winH = window.innerHeight;
+    const triggerBottom = winH - 55; // just above mini player
+
+    for(let i = 0; i < rows.length; i++){
+      const r = rows[i];
+      if(r.classList.contains('row-swiping')) continue;
+      const rect = r.getBoundingClientRect();
+
+      // Row entering from bottom of viewport: starts smaller in width from center and stands up in 3D
+      if(rect.top >= triggerBottom - 180 && rect.top <= winH + 45){
+        const span = 220;
+        const progress = Math.max(0, Math.min(1, (winH + 45 - rect.top) / span));
+        const scaleX = 0.82 + 0.18 * Math.sin(progress * Math.PI / 2);
+        const scaleY = 0.92 + 0.08 * progress;
+        const rotX = (1 - progress) * 14;
+        const transZ = (1 - progress) * -22;
+        const op = 0.65 + 0.35 * progress;
+
+        r.style.transform = `perspective(900px) scale3d(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
+        r.style.opacity = op.toFixed(2);
+        r.style.transformOrigin = 'center center';
+        r._is3DStandUp = true;
+      } else if(r._is3DStandUp && rect.top < triggerBottom - 180 && rect.bottom > 80){
+        r.style.transform = '';
+        r.style.opacity = '';
+        r.style.transformOrigin = '';
+        r._is3DStandUp = false;
+      }
+    }
+  });
+}
+window.addEventListener('scroll', handleStandUpScroll, { passive: true });
 
 /* SMART SCROLL HEADER (slide up on scroll down, slide down on scroll up) */
 let lastScrollY = window.scrollY;
@@ -8570,6 +8733,7 @@ document.addEventListener('touchstart',e=>{
 document.addEventListener('wheel',e=>{
  if(e.ctrlKey)e.preventDefault();
 },{passive:false});
+setupToastGestures();
 init();
 </script><script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
