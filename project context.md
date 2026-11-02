@@ -288,3 +288,18 @@ Player/
    - Aggiunto `onclick="dismissSplash()"` all'elemento `#splash-screen` per permettere la chiusura istantanea della splash screen con un qualsiasi tocco.
 3. **Aggiornamento Cache PWA (`gmusic-v101`)**:
    - Cache del Service Worker incrementata a `gmusic-v101` in `sw.js` per distribuire immediatamente le modifiche su tutti i client e dispositivi PWA installati.
+
+
+### 3.14 Motore Morphing Organico Liquid Slime (Zero Spigoli, Bezier C-Curve & RAF) (v102)
+1. **Eliminazione Radicale di Tutti gli Spigoli Poligonali**:
+   - Sostituita interamente la vecchia geometria rigida poligonale (`polygon(...)`), causa degli spigoli vivi e delle distorsioni anomale ("tutta storta"), con un motore di calcolo vettoriale a curvatura continua $C^1$ (`makeSlimeMorphPath` via `clip-path: path(...)` e SVG `<clipPath id="slime-clip">`).
+   - I quattro angoli sono raccordati con archi quadratici continui ($Q$) con raggio dinamico fino a 24-26px, raccordandosi perfettamente con la pillola del mini player senza alcuna spigolosità.
+2. **Adattamento Dispositivo Fedele ai Disegni (iPad/Desktop vs Smartphone)**:
+   - **Display ampi (iPad & Desktop)**: Come raffigurato fedelmente nello schizzo utente, la cupola superiore conserva la sua larghezza e curvatura a cupola aperta durante la discesa, mentre le due pareti laterali convergono morbidamente verso il mini player sottostante attraverso curve a "S" cubiche continue di Bezier ($C$), sollevandosi anche dal fondo per combaciare esattamente con la barra sopraelevata.
+   - **Smartphone standard**: Come richiesto ("si blenda in modo dritto"), le pareti laterali scendono verticalmente in modo lineare e pulito, fondendosi dolcemente nella pillola arrotondata del mini player.
+3. **Motore Animazione Fluido a 60/120 FPS via RAF**:
+   - Eliminata ogni dipendenza da interpolazioni CSS arbitrarie tra path incompatibili: apertura (`openFullPlayer`), chiusura (`closeFullPlayer`) e rilascio da trascinamento sono ora guidati da un loop `requestAnimationFrame` ad alta precisione con curva Apple fluid spring (`1 - (1 - t)^3`).
+   - Apertura e chiusura condividono la medesima funzione matematica reversibile, garantendo perfetta simmetria e fluidità sia da tocco/click che da swipe manuale.
+4. **Tracciamento Tattile Bidirezionale in Tempo Reale**:
+   - **Swipe-down su `#full`**: `touchmove` interpola la forma organica istante per istante sotto il dito; al rilascio (>55px o flick rapido) completa la fusione nel mini player con rimbalzo elastico assorbente (`mini-fuse-bounce`), oppure risale morbidamente a tutto schermo.
+   - **Swipe-up su `#mini`**: sboccia verso l'alto emergendo direttamente dalla pillola fluttuante con movimento attivo coordinato di copertina, testi e comandi.

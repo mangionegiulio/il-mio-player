@@ -4261,6 +4261,13 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
   <button data-t="q">Coda</button>
   <button data-t="r">Ascolti</button>
 </div>
+<svg id="slime-svg-def" style="position:fixed;width:0;height:0;pointer-events:none;z-index:-1;opacity:0;" aria-hidden="true">
+  <defs>
+    <clipPath id="slime-clip" clipPathUnits="userSpaceOnUse">
+      <path id="slime-clip-path" d=""></path>
+    </clipPath>
+  </defs>
+</svg>
 <div id="full"></div>
 <div id="sheet"></div>
 <div id="toast"></div>
@@ -7403,18 +7410,17 @@ function drawMini(){
  $('#mn').onclick=()=>next();
  setupMiniSwipeUp();
 }
-let isMiniTracking=false, miniStartY=0;
+let isMiniTracking=false, miniStartY=0, currentMiniProgress=1;
 function setupMiniSwipeUp(){
  const miniEl=$('#mini');
  if(!miniEl||miniEl._swipeSetup)return;
  miniEl._swipeSetup=true;
- let miniStartY=0;
- let isMiniTracking=false;
 
  miniEl.addEventListener('touchstart',e=>{
   if(e.target.closest('#mp')||e.target.closest('#mn'))return;
   miniStartY=e.touches[0].clientY;
   isMiniTracking=false;
+  currentMiniProgress=1;
  },{passive:true});
 
  miniEl.addEventListener('touchmove',e=>{
@@ -7426,30 +7432,33 @@ function setupMiniSwipeUp(){
    if(!f)return;
    if(!isMiniTracking){
     isMiniTracking=true;
+    cancelMorphAnimation();
     f.style.display='flex';
     f.style.opacity='1';
+    f.style.pointerEvents='none';
     document.body.classList.add('full-active');
     drawFull(true);
     syncCoverOrientation();
    }
    const winH = window.innerHeight;
-   // Morphing palloncino in espansione/gonfiaggio verso l'alto
-   const progress = Math.max(0, Math.min(1, 1 - (dy / (winH * 0.55))));
-   applyBalloonMorph(progress);
+   // Morphing fluido verso l'alto senza spigoli
+   const progress = Math.max(0.02, Math.min(1, 1 - (dy / (winH * 0.55))));
+   currentMiniProgress = progress;
+   applySlimeMorph(progress);
   }
  },{passive:false});
 
  miniEl.addEventListener('touchend',e=>{
   if(!isMiniTracking)return;
   isMiniTracking=false;
-  const endY=e.changedTouches[0].clientY;
+  const endY=e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : miniStartY;
   const dy=miniStartY-endY;
   const f=$('#full');
   if(!f)return;
   if(dy>55){
-   openFullPlayer();
+   openFullPlayer(currentMiniProgress);
   }else{
-   closeFullPlayer();
+   closeFullPlayer(currentMiniProgress);
   }
  });
 }
@@ -7678,8 +7687,63 @@ function syncCoverOrientation(){
 window.addEventListener('resize', syncCoverOrientation, { passive: true });
 window.addEventListener('orientationchange', syncCoverOrientation, { passive: true });
 
-/* HOT-AIR BALLOON DEFLATION & INFLATION MORPHING (Non-quadratic, active inner element motion) */
-function applyBalloonMorph(progress){
+/* LIQUID SLIME DOME MORPHING ENGINE (Continuous bezier curvature, zero sharp vertices) */
+function makeSlimeMorphPath(p, winW, winH, miniRect){
+  p = Math.max(0, Math.min(1, p));
+  if(p <= 0.001) return '';
+
+  const miniL = miniRect.left;
+  const miniR = miniRect.right;
+  const miniT = miniRect.top;
+  const miniB = miniRect.bottom;
+
+  const topY = miniT * p;
+  const botY = winH - (winH - miniB) * p;
+
+  const isWide = winW > 600;
+  // On wide screens (iPad / Desktop), top stays wider during descent creating the organic curved funnel/dome
+  // On standard phones, sides descend straight down into the mini player bar
+  const topFactor = isWide ? Math.pow(p, 1.6) : p;
+  const topL = miniL * topFactor;
+  const topR = winW - (winW - miniR) * topFactor;
+  const botL = miniL * p;
+  const botR = winW - (winW - miniR) * p;
+
+  const curH = Math.max(1, botY - topY);
+  const curW = Math.max(1, botR - botL);
+
+  // Continuous tangent rounded corners: zero sharp spigoli everywhere
+  const rTop = Math.max(0, Math.min(curW * 0.45, curH * 0.45, 14 + 18 * p));
+  const rBot = Math.max(0, Math.min(curW * 0.45, curH * 0.45, 24 * p));
+
+  const midY = topY + curH * 0.50;
+
+  if(isWide && p > 0.02 && p < 0.98){
+    // Continuous S-curve with vertical start and end tangents matching the corner arcs
+    return `M ${(topL + rTop).toFixed(1)} ${topY.toFixed(1)} ` +
+           `L ${(topR - rTop).toFixed(1)} ${topY.toFixed(1)} ` +
+           `Q ${topR.toFixed(1)} ${topY.toFixed(1)} ${topR.toFixed(1)} ${(topY + rTop).toFixed(1)} ` +
+           `C ${topR.toFixed(1)} ${midY.toFixed(1)} ${botR.toFixed(1)} ${midY.toFixed(1)} ${botR.toFixed(1)} ${(botY - rBot).toFixed(1)} ` +
+           `Q ${botR.toFixed(1)} ${botY.toFixed(1)} ${(botR - rBot).toFixed(1)} ${botY.toFixed(1)} ` +
+           `L ${(botL + rBot).toFixed(1)} ${botY.toFixed(1)} ` +
+           `Q ${botL.toFixed(1)} ${botY.toFixed(1)} ${botL.toFixed(1)} ${(botY - rBot).toFixed(1)} ` +
+           `C ${botL.toFixed(1)} ${midY.toFixed(1)} ${topL.toFixed(1)} ${midY.toFixed(1)} ${topL.toFixed(1)} ${(topY + rTop).toFixed(1)} ` +
+           `Q ${topL.toFixed(1)} ${topY.toFixed(1)} ${(topL + rTop).toFixed(1)} ${topY.toFixed(1)} Z`;
+  } else {
+    // Linear straight blend for standard phones (as requested) with fully rounded pill corners
+    return `M ${(topL + rTop).toFixed(1)} ${topY.toFixed(1)} ` +
+           `L ${(topR - rTop).toFixed(1)} ${topY.toFixed(1)} ` +
+           `Q ${topR.toFixed(1)} ${topY.toFixed(1)} ${topR.toFixed(1)} ${(topY + rTop).toFixed(1)} ` +
+           `L ${botR.toFixed(1)} ${(botY - rBot).toFixed(1)} ` +
+           `Q ${botR.toFixed(1)} ${botY.toFixed(1)} ${(botR - rBot).toFixed(1)} ${botY.toFixed(1)} ` +
+           `L ${(botL + rBot).toFixed(1)} ${botY.toFixed(1)} ` +
+           `Q ${botL.toFixed(1)} ${botY.toFixed(1)} ${botL.toFixed(1)} ${(botY - rBot).toFixed(1)} ` +
+           `L ${topL.toFixed(1)} ${(topY + rTop).toFixed(1)} ` +
+           `Q ${topL.toFixed(1)} ${topY.toFixed(1)} ${(topL + rTop).toFixed(1)} ${topY.toFixed(1)} Z`;
+  }
+}
+
+function applySlimeMorph(progress){
   const f = $('#full');
   const miniEl = $('#mini');
   if(!f) return;
@@ -7687,93 +7751,117 @@ function applyBalloonMorph(progress){
   const winH = window.innerHeight;
   const miniRect = miniEl ? miniEl.getBoundingClientRect() : null;
 
-  f.style.transition = 'none';
   f.style.transform = 'translate3d(0, 0, 0)';
+  f.style.transition = 'none';
 
-  if(miniRect && progress > 0.005){
-    const miniL = miniRect.left;
-    const miniR = miniRect.right;
-    const miniT = miniRect.top;
-    const miniB = miniRect.bottom;
-
-    // Hot-air balloon geometry: wide rounded dome on top, bulbous belly, curving inward neck into mini basket
-    const topY = miniT * progress * 0.35;
-    const botY = winH - (winH - miniB) * progress;
-    const neckY = miniT * (0.65 + 0.35 * progress);
-
-    const bellySpan = winH * 0.45;
-    const bellyY = topY + bellySpan * (1 - progress * 0.3);
-
-    const topInset = miniL * progress * 0.25;
-    const topL = topInset;
-    const topR = winW - (winW - miniR) * progress * 0.25;
-
-    const bellyL = miniL * progress * 0.10;
-    const bellyR = winW - (winW - miniR) * progress * 0.10;
-
-    const neckL = miniL * (0.45 + 0.55 * progress);
-    const neckR = winW - (winW - miniR) * (0.45 + 0.55 * progress);
-
-    const botL = miniL * progress;
-    const botR = winW - (winW - miniR) * progress;
-
-    const topRadius = Math.max(16, 36 * (1 - progress * 0.4));
-    const botRadius = Math.max(16, 26 * progress);
-
-    f.style.clipPath = `polygon(
-      ${topL.toFixed(1)}px ${topY.toFixed(1)}px,
-      ${topR.toFixed(1)}px ${topY.toFixed(1)}px,
-      ${bellyR.toFixed(1)}px ${bellyY.toFixed(1)}px,
-      ${neckR.toFixed(1)}px ${neckY.toFixed(1)}px,
-      ${botR.toFixed(1)}px ${botY.toFixed(1)}px,
-      ${botL.toFixed(1)}px ${botY.toFixed(1)}px,
-      ${neckL.toFixed(1)}px ${neckY.toFixed(1)}px,
-      ${bellyL.toFixed(1)}px ${bellyY.toFixed(1)}px
-    )`;
-    f.style.borderRadius = `${topRadius.toFixed(1)}px ${topRadius.toFixed(1)}px ${botRadius.toFixed(1)}px ${botRadius.toFixed(1)}px`;
-  } else {
+  if(!miniRect || progress <= 0.001){
     f.style.clipPath = '';
     f.style.borderRadius = '0px';
+    resetInternalElements();
+    return;
+  }
+
+  const d = makeSlimeMorphPath(progress, winW, winH, miniRect);
+  const pathEl = document.getElementById('slime-clip-path');
+  if(pathEl) pathEl.setAttribute('d', d);
+
+  // Set CSS clip-path path() with url() fallback
+  f.style.clipPath = `path('${d}')`;
+  if(!f.style.clipPath || f.style.clipPath === 'none'){
+    f.style.clipPath = 'url(#slime-clip)';
   }
 
   // Active motion of internal elements (cover art, metadata, controls)
-  const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
+  const card = getActiveFullCard();
   const metaWrap = f.querySelector('.meta-wrap');
   const ctlWrap = f.querySelector('.main-ctl');
   const seekWrap = f.querySelector('.seek-wrap');
+  const subWrap = f.querySelector('.player-sub-bar');
+  const header = f.querySelector('.sheet-header');
 
-  if(covWrap){
-    const covScale = Math.max(0.42, 1 - progress * 0.52);
-    const covTransY = progress * (winH * 0.32);
-    covWrap.style.transition = 'none';
-    covWrap.style.transform = `translate3d(0, ${covTransY.toFixed(1)}px, 0) scale(${covScale.toFixed(3)})`;
-    covWrap.style.opacity = String(Math.max(0.2, 1 - progress * 1.1));
+  if(card){
+    const cardScale = Math.max(0.35, 1 - progress * 0.65);
+    const cardTransY = progress * (winH * 0.38);
+    card.style.transition = 'none';
+    card.style.transform = `translate3d(0, ${cardTransY.toFixed(1)}px, 0) scale(${cardScale.toFixed(3)})`;
+    card.style.opacity = String(Math.max(0.15, 1 - progress * 1.1));
   }
   if(metaWrap){
-    const metaTransY = progress * (winH * 0.38);
+    const metaTransY = progress * (winH * 0.42);
     metaWrap.style.transition = 'none';
-    metaWrap.style.transform = `translate3d(0, ${metaTransY.toFixed(1)}px, 0) scale(${Math.max(0.72, 1 - progress * 0.28)})`;
-    metaWrap.style.opacity = String(Math.max(0.15, 1 - progress * 1.4));
+    metaWrap.style.transform = `translate3d(0, ${metaTransY.toFixed(1)}px, 0) scale(${Math.max(0.70, 1 - progress * 0.30)})`;
+    metaWrap.style.opacity = String(Math.max(0.10, 1 - progress * 1.3));
   }
-  if(ctlWrap){
-    ctlWrap.style.transition = 'none';
-    ctlWrap.style.transform = `translate3d(0, ${(progress * 26).toFixed(1)}px, 0)`;
-    ctlWrap.style.opacity = String(Math.max(0, 1 - progress * 1.8));
+  const ctlOpacity = String(Math.max(0, 1 - progress * 2.2));
+  if(ctlWrap){ ctlWrap.style.transition = 'none'; ctlWrap.style.opacity = ctlOpacity; }
+  if(seekWrap){ seekWrap.style.transition = 'none'; seekWrap.style.opacity = ctlOpacity; }
+  if(subWrap){ subWrap.style.transition = 'none'; subWrap.style.opacity = ctlOpacity; }
+  if(header){ header.style.transition = 'none'; header.style.opacity = ctlOpacity; }
+
+  // Reactive elastic mini player response
+  if(miniEl && progress > 0.55){
+    const fuseP = (progress - 0.55) / 0.45;
+    const stretchY = fuseP * 5;
+    miniEl.style.transition = 'none';
+    miniEl.style.transform = `translateY(-${stretchY.toFixed(1)}px) scale(${1 + fuseP * 0.02}, ${1 - fuseP * 0.03})`;
+  } else if(miniEl && !miniEl.classList.contains('mini-fuse-bounce')) {
+    miniEl.style.transform = '';
   }
-  if(seekWrap){
-    seekWrap.style.transition = 'none';
-    seekWrap.style.opacity = String(Math.max(0, 1 - progress * 2.0));
+}
+
+let morphRafId = null;
+function cancelMorphAnimation(){
+  if(morphRafId){
+    cancelAnimationFrame(morphRafId);
+    morphRafId = null;
   }
+}
+
+function runMorphAnimation(fromP, toP, duration, onComplete){
+  cancelMorphAnimation();
+  const f = $('#full');
+  if(!f) return;
+
+  const startTime = performance.now();
+  const isOpening = toP < fromP;
+
+  // Fluid Apple curves:
+  // Opening: snappy cubic ease-out for instant responsive bloom
+  // Closing: smooth ease-in-out deceleration directly into the mini bar
+  const easeFn = isOpening 
+    ? (t => 1 - Math.pow(1 - t, 3)) 
+    : (t => t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t);
+
+  function step(now){
+    const elapsed = now - startTime;
+    const rawT = Math.min(1, elapsed / duration);
+    const easedT = easeFn(rawT);
+    const currentP = fromP + (toP - fromP) * easedT;
+
+    applySlimeMorph(currentP);
+
+    if(rawT < 1){
+      morphRafId = requestAnimationFrame(step);
+    } else {
+      morphRafId = null;
+      applySlimeMorph(toP);
+      if(onComplete) onComplete();
+    }
+  }
+
+  morphRafId = requestAnimationFrame(step);
 }
 
 function resetInternalElements(){
   const f = $('#full');
   if(!f) return;
-  const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
+  const card = getActiveFullCard();
   const metaWrap = f.querySelector('.meta-wrap');
   const ctlWrap = f.querySelector('.main-ctl');
   const seekWrap = f.querySelector('.seek-wrap');
-  [covWrap, metaWrap, ctlWrap, seekWrap].forEach(el => {
+  const subWrap = f.querySelector('.player-sub-bar');
+  const header = f.querySelector('.sheet-header');
+  [card, metaWrap, ctlWrap, seekWrap, subWrap, header].forEach(el => {
     if(el){
       el.style.transform = '';
       el.style.opacity = '';
@@ -7782,86 +7870,70 @@ function resetInternalElements(){
   });
 }
 
-function openFullPlayer(){
- const f=$('#full');if(!f)return;
- f.style.display='flex';
- f.style.opacity='1';
- document.body.classList.add('full-active');
- drawFull(true);
- syncCoverOrientation();
+function openFullPlayer(fromProgress = 1){
+  if(typeof fromProgress !== 'number') fromProgress = 1;
+  const f = $('#full');
+  if(!f) return;
+  cancelMorphAnimation();
 
- const miniEl=$('#mini');
- const rect=miniEl?miniEl.getBoundingClientRect():null;
+  f.style.display = 'flex';
+  f.style.opacity = '1';
+  f.style.pointerEvents = 'none';
+  document.body.classList.add('full-active');
+  drawFull(true);
+  syncCoverOrientation();
 
- if(rect){
-   // Start deflated at mini player position
-   applyBalloonMorph(1);
-   void f.offsetHeight;
+  const miniEl = $('#mini');
+  const rect = miniEl ? miniEl.getBoundingClientRect() : null;
 
-   // Inflate balloon upwards to full screen with fluid spring
-   f.style.transition='clip-path 0.34s cubic-bezier(0.18, 1, 0.32, 1), border-radius 0.34s ease';
-   const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
-   const metaWrap = f.querySelector('.meta-wrap');
-   const ctlWrap = f.querySelector('.main-ctl');
-   const seekWrap = f.querySelector('.seek-wrap');
-   [covWrap, metaWrap, ctlWrap, seekWrap].forEach(el => {
-     if(el) el.style.transition = 'transform 0.34s cubic-bezier(0.18, 1, 0.32, 1), opacity 0.3s ease';
-   });
-
-   applyBalloonMorph(0);
-   setTimeout(()=>{
-     f.style.clipPath='';
-     f.style.borderRadius='0px';
-     f.style.transition='';
-     resetInternalElements();
-   }, 350);
- } else {
-   f.style.transition='transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1), border-radius 0.32s ease';
-   f.style.transform='translate3d(0, 0, 0)';
-   f.style.clipPath='';
-   f.style.borderRadius='0px';
- }
- updateLavaRhythm();
+  if(rect){
+    if(fromProgress >= 0.99){
+      applySlimeMorph(1);
+    }
+    runMorphAnimation(fromProgress, 0, 300, () => {
+      f.style.clipPath = '';
+      f.style.borderRadius = '0px';
+      f.style.pointerEvents = '';
+      resetInternalElements();
+      updateLavaRhythm();
+    });
+  } else {
+    f.style.clipPath = '';
+    f.style.borderRadius = '0px';
+    f.style.pointerEvents = '';
+    resetInternalElements();
+    updateLavaRhythm();
+  }
 }
 
-function closeFullPlayer(){
- const f=$('#full');if(!f||f.style.display!=='flex')return;
- toggleZenMode(false);
- const miniEl=$('#mini');
+function closeFullPlayer(fromProgress = 0){
+  if(typeof fromProgress !== 'number') fromProgress = 0;
+  const f = $('#full');
+  if(!f || f.style.display !== 'flex') return;
+  cancelMorphAnimation();
+  toggleZenMode(false);
+  f.style.pointerEvents = 'none';
 
- f.style.transition='clip-path 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.24s ease, border-radius 0.28s ease';
- const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
- const metaWrap = f.querySelector('.meta-wrap');
- const ctlWrap = f.querySelector('.main-ctl');
- const seekWrap = f.querySelector('.seek-wrap');
- [covWrap, metaWrap, ctlWrap, seekWrap].forEach(el => {
-   if(el) el.style.transition = 'transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.22s ease';
- });
+  const miniEl = $('#mini');
 
- applyBalloonMorph(1);
- f.style.opacity='0';
+  runMorphAnimation(fromProgress, 1, 260, () => {
+    f.style.display = 'none';
+    f.style.clipPath = '';
+    f.style.borderRadius = '';
+    f.style.pointerEvents = '';
+    resetInternalElements();
+    document.body.classList.remove('full-active');
+    updateLavaRhythm();
 
- if(miniEl){
-   miniEl.style.transition = '';
-   miniEl.style.transform = '';
-   miniEl.style.borderRadius = '';
-   miniEl.classList.remove('mini-fuse-bounce');
-   void miniEl.offsetWidth;
-   miniEl.classList.add('mini-fuse-bounce');
-   setTimeout(()=>miniEl.classList.remove('mini-fuse-bounce'), 550);
- }
-
- setTimeout(()=>{
-  f.style.display='none';
-  f.style.transform='';
-  f.style.transition='';
-  f.style.clipPath='';
-  f.style.borderRadius='';
-  f.style.opacity='';
-  resetInternalElements();
-  document.body.classList.remove('full-active');
-  updateLavaRhythm();
- }, 280);
+    if(miniEl){
+      miniEl.style.transition = '';
+      miniEl.style.transform = '';
+      miniEl.classList.remove('mini-fuse-bounce');
+      void miniEl.offsetWidth;
+      miniEl.classList.add('mini-fuse-bounce');
+      setTimeout(() => miniEl.classList.remove('mini-fuse-bounce'), 500);
+    }
+  });
 }
 
 function onRepeatClick(){
@@ -8318,7 +8390,7 @@ function setupSeekEvents(seekWrap, sk){
 }
 
 /* NATIVE BUTTERY-SMOOTH APPLE SHEET SWIPE-DOWN GESTURE & DIRECT LIQUID TRACK SLIDE */
-let fullTouchStartY=0,fullTouchStartX=0,fullIsDragging=false,fullGesture='none';
+let fullTouchStartY=0,fullTouchStartX=0,fullIsDragging=false,fullGesture='none',currentFullDragProgress=0;
 let fullCanHorizontalSkip=false;
 let fullTouchLastX=0,fullTouchLastTime=0,fullTouchVelocity=0;
 let isTrackSwipeAnimating=false;
@@ -8525,6 +8597,7 @@ if(fullEl){
    // Sheet pull-down gesture
    if(dy>4 && dy>absX*0.75){
     fullGesture='vertical';
+    cancelMorphAnimation();
    // Horizontal track skip: only if gesture originated in eligible artwork/lyrics area
    }else if(fullCanHorizontalSkip && absX>absY+4 && absX>8){
     fullGesture='horizontal';
@@ -8537,45 +8610,9 @@ if(fullEl){
   if(fullGesture==='vertical'){
    if(e.cancelable)e.preventDefault();
    const winH = window.innerHeight;
-   const winW = window.innerWidth;
-   const miniEl = $('#mini');
-   const miniRect = miniEl ? miniEl.getBoundingClientRect() : null;
-   const progress = Math.min(1, Math.max(0, dy / (winH * 0.65)));
-
-   // Rimane piatta (NO pieghe 3D o prospettiche), dimensioni invariate:
-   // diventa una finestra fluttuante slime-like che si fonde senza spigoli da tutti i 4 lati (incluso dal basso)
-   fullEl.style.transition='none';
-   fullEl.style.transform='translate3d(0, 0, 0)';
-
-   if(miniRect){
-    const curTop = (miniRect.top * progress).toFixed(1);
-    const curRight = ((winW - miniRect.right) * progress).toFixed(1);
-    const curBottom = ((winH - miniRect.bottom) * progress).toFixed(1);
-    const curLeft = (miniRect.left * progress).toFixed(1);
-    const curRadius = (progress * 26).toFixed(1);
-
-    fullEl.style.clipPath = `inset(${curTop}px ${curRight}px ${curBottom}px ${curLeft}px round ${curRadius}px)`;
-    fullEl.style.borderRadius = `${curRadius}px`;
-   } else {
-    const curRadius = Math.min(26, dy * 0.08);
-    fullEl.style.clipPath = `inset(0px 0px ${dy.toFixed(1)}px 0px round ${curRadius}px)`;
-    fullEl.style.borderRadius = `${curRadius}px`;
-   }
-
-   if(miniEl && dy > winH * 0.20){
-     const fuseProgress = Math.min(1, (dy - winH * 0.20) / (winH * 0.35));
-     const stretchY = fuseProgress * 6;
-     miniEl.style.transition = 'none';
-     miniEl.style.transform = `translateY(-${stretchY}px) scale(${1 + fuseProgress * 0.03}, ${1 - fuseProgress * 0.04})`;
-   }
-
-   const ctl = fullEl.querySelector('.main-ctl');
-   const sub = fullEl.querySelector('.player-sub-bar');
-   const skWrap = fullEl.querySelector('.seek-wrap');
-   const ctlOpacity = String(Math.max(0.2, 1 - progress * 1.6));
-   if(ctl) ctl.style.opacity = ctlOpacity;
-   if(sub) sub.style.opacity = ctlOpacity;
-   if(skWrap) skWrap.style.opacity = ctlOpacity;
+   const progress = Math.min(0.92, Math.max(0, dy / (winH * 0.65)));
+   currentFullDragProgress = progress;
+   applySlimeMorph(progress);
   }else if(fullGesture==='horizontal' && fullCanHorizontalSkip){
    if(e.cancelable)e.preventDefault();
    const activeCard = getActiveFullCard();
@@ -8602,27 +8639,18 @@ if(fullEl){
   if(fullGesture==='vertical'){
    const endY=e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : fullTouchStartY;
    const dy=endY-fullTouchStartY;
-   if(dy>50){
-    closeFullPlayer();
+   const isFlick = Math.abs(fullTouchVelocity) > 0.35;
+   if(dy>55 || (isFlick && dy>25)){
+    closeFullPlayer(currentFullDragProgress);
    }else{
-    fullEl.style.transition='clip-path 0.22s cubic-bezier(0.2, 0.9, 0.3, 1), border-radius 0.22s ease';
-    fullEl.style.transform='translate3d(0, 0, 0)';
-    fullEl.style.clipPath='inset(0px 0px 0px 0px round 0px)';
-    fullEl.style.borderRadius='0px';
-    const miniEl = $('#mini');
-    if(miniEl){
-      miniEl.style.transition = 'transform 0.2s ease';
-      miniEl.style.transform = '';
-    }
-    const ctl = fullEl.querySelector('.main-ctl');
-    const sub = fullEl.querySelector('.player-sub-bar');
-    const skWrap = fullEl.querySelector('.seek-wrap');
-    if(ctl) ctl.style.opacity='';
-    if(sub) sub.style.opacity='';
-    if(skWrap) skWrap.style.opacity='';
-    setTimeout(()=>{
-     if(fullEl && fullEl.style.transform.includes('0'))fullEl.style.transition='';
-    },200);
+    runMorphAnimation(currentFullDragProgress, 0, 220, () => {
+      fullEl.style.clipPath = '';
+      fullEl.style.borderRadius = '0px';
+      fullEl.style.pointerEvents = '';
+      resetInternalElements();
+      const miniEl = $('#mini');
+      if(miniEl) miniEl.style.transform = '';
+    });
    }
   }else if(fullGesture==='horizontal' && fullCanHorizontalSkip){
    const endX=e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : fullTouchStartX;
