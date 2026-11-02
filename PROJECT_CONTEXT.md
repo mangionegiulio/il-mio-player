@@ -18,7 +18,7 @@ L'applicazione funziona completamente nel browser e offline grazie a Service Wor
 | :--- | :--- | :--- |
 | **Frontend Core** | Vanilla JavaScript (ES6+), HTML5, CSS3 Custom Properties | UI reattiva monolitica ad altissima velocità senza framework esterni pesanti |
 | **Audio Engine** | HTML5 `<audio>` API & Web Audio API | Riproduzione audio, equalizzatore multibanda, spatializer 3D, bass boost, visualizzatore FFT su Canvas |
-| **PWA & Offline** | Service Worker (`sw.js`, cache `gmusic-v97`) & Web App Manifest (`manifest.json`) | Installabilità nativa su iOS/Android/Desktop, caching delle risorse e funzionamento offline |
+| **PWA & Offline** | Service Worker (`sw.js`, cache `gmusic-v98`) & Web App Manifest (`manifest.json`) | Installabilità nativa su iOS/Android/Desktop, caching delle risorse e funzionamento offline |
 | **Metadati Audio** | `jsmediatags.min.js` | Estrazione locale di tag ID3 (titolo, artista, album, genere, anno) e copertine incorporate (estratte come Blob URL) |
 | **Persistenza** | IndexedDB & LocalStorage | Salvataggio persistente dei file audio nella libreria, cronologia ascolti, playlist personalizzate, preferiti e impostazioni |
 | **Backend API** | Vercel Serverless Function (`api/spotify.js`) | Estrazione metadati da URL Spotify (album/playlist) tramite scraping dell'embed per importazione tracce |
@@ -218,3 +218,31 @@ Player/
    - **Fusione Elastica Mini Player (`miniFuseBounce`)**: All'arrivo della schermata completa, il mini player assorbe la card con un rimbalzo liquido/elastico ritornando poi alla conformazione standard.
 4. **Stand-Up Scroll 3D Bidirezionale nella Libreria**:
    - L'effetto pop-up 3D (con comparsa dal centro, dilatazione orizzontale progressiva e rotazione prospettica d'inclinazione) è attivo bidirezionalmente: sia in discesa (scrolling down per brani entranti dal basso) sia in salita (scrolling up per brani entranti dall'alto).
+
+
+### 3.10 Aggiornamenti Interazione, Header Unificato, Dimensioni & Slime Morphing (v98)
+1. **Header Unificato Centrato con Fantasia Strumenti Musicali & Auto-Toggle**:
+   - Logo, nome "G MUSIC" e modalità chiaro/scuro unificati in una singola capsula glassmorfica centrata (`#header-unified`).
+   - Sfondo arricchito con filigrana artistica di strumenti musicali in SVG (chitarra, cuffie DJ, note musicali, onde synth/equalizzatore, sassofono, tastiera pianoforte, vinile e chiave di violino).
+   - Tocco/click sull'header attiva il cambio ciclico automatico del tema (`Automatico -> Scuro -> Chiaro`) con feedback tattile e indicatore visivo.
+2. **Animazione Slime Fluttuante Piatta (Senza Pieghe 3D)**:
+   - Eliminata ogni rotazione o piegatura prospettica: la schermata `#full` rimane piatta in 2D (`translate3d(0, 0, 0)`), preservando le proporzioni del contenuto.
+   - Morphing tramite `clip-path: inset(...) round 26px`: contrae la finestra da tutti e 4 i lati simultaneamente (incluso il lato inferiore che si solleva per combaciare esattamente con la posizione sopraelevata del mini player floating).
+3. **Barra Mini Player Ingrandita con Fade Cromatico Medio Multi-Tono & Neon**:
+   - Mini player `#mini` ingrandito (altezza ~70px, cover 48x48px con raggio 14px, pulsanti 42px).
+   - Il rettangolo contenitore del brano (`.mini-content`) mostra una sfumatura continua di colori medi estratti dalla copertina (`--mini-c1`, `--mini-c3`, `--mini-c2`, `--mini-c4`) con luce e bordo neon non monocromatici.
+   - Posizionato a `bottom: calc(68px + env(safe-area-inset-bottom, 0px))` sopra la barra delle tab.
+4. **Trasparenza Avanzata Barra Utilità Inferiore (`.tabs`)**:
+   - Trasparenza aumentata con glass backdrop `rgba(15, 23, 42, 0.60)` e sfocatura `blur(32px) saturate(200%)`.
+5. **Rimozione Swipe Orizzontale tra Sezioni su `#main`**:
+   - Eliminato il passaggio accidentale tra tab via swipe su schermo per non interferire con lo scorrimento dei chip genere/mood e lo swipe delle tracce audio.
+6. **Ottimizzazione Copertina Orizzontale vs Quadrata**:
+   - In portrait (smartphone / iPad verticale): copertina quadrata 1:1.
+   - In landscape (PC / iPad orizzontale): copertina orizzontale originale con aspect-ratio 16:9 (`object-fit: contain`), commutazione automatica su rotazione schermo.
+7. **Stand-Up 3D con Native `IntersectionObserver`**:
+   - Sostituito il calcolo manuale su scroll con `IntersectionObserver` e animazioni GPU CSS per evitare salti o frame persi durante scorrimenti rapidi ad alta velocità.
+8. **Riposizionamento Notifiche (#toast) & Sostituzione Pulsante Trova Brano**:
+   - `#toast` ridisegnato a pillola compatta centrata a `top: calc(64px + env(safe-area-inset-top, 0px))`, fluttuando sotto l'header per non coprire mai i comandi superiori su iPad e tablet.
+   - Rimosso `#btn-locate-float` sopra la barra e integrata l'icona navigatore a bussola direttamente nel pulsante `#fc-locate` della schermata estesa.
+9. **Barra Mood**:
+   - Titolo semplificato in "Mix per Mood" e filtraggio rigorosamente basato solo su generi audio e lingua testi (nessun matching su titoli canzone).
