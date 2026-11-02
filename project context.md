@@ -367,3 +367,18 @@ Player/
 6. **Risoluzione splash screen a scatto / doppio avvio**:
    - Rimosso `window.location.reload()` dal Service Worker `onstatechange` che forzava un ricaricamento brutale all'avvio.
    - Aggiunta persistenza `sessionStorage` in `dismissSplash()` per prevenire qualsiasi ricomparsa o sfarfallio della splash screen.
+
+
+### Aggiornamento v107 (Novembre 2026):
+1. **Header Dinamico Rettangolone in cima & Mini Rettangolino su scroll**:
+   - In cima (`scrollY <= 20px`, non scrollato): l'header si presenta come un **bel rettangolone pieno** (`width: 100%`) a tutta larghezza con sfondo glass satinato continuo `var(--glass)`, bordo inferiore, pattern musicale completo e titolo centrato senza alcun buco o spazio vuoto.
+   - Durante lo scorrimento verso il basso nei brani (`scrollY > 20px`): l'header si contrae morbidamente diventando il **mini rettangolino arrotondato fluttuante al centro** (`max-width: 360px`, `border-radius: 999px`).
+2. **Pop-Up Entrance nativo su tutte le canzoni**:
+   - Ogni riga `.row` creata nel DOM esegue l'animazione nativa `rowPopUpEntrance`: parte da scala 0.80 inclinata in 3D ed entra espandendosi. Anche durante scorrimento ad altissima velocità nessuna canzone appare già a piena dimensione, compiendo sempre prima l'effetto pop-up e poi stabilizzandosi.
+3. **Dissolvenza fade continua e Rimbalzo elastico in chiusura canzone**:
+   - In `applySlimeMorph(progress)`: durante la chiusura del full player ($progress \ge 0.65$), la finestra sfuma dolcemente in trasparenza direttamente sopra la barra `#mini` che mostra già i colori del brano in riproduzione.
+   - All'atterraggio a $p=1$, scatta il rimbalzo elastico `.mini-fuse-bounce` su `#mini`: compressione volumetrica a 7px con rimbalzo a molla a -2.5px e assestamento a zero in 420ms, senza alcuno scatto o brutta interruzione.
+4. **Toast notifiche categoricamente sotto l'header**:
+   - In `toast()` il posizionamento viene calcolato in pixel leggendo `h.getBoundingClientRect().bottom + 12px`, garantendo che sia col rettangolone in cima sia col mini rettangolino scrollato il messaggio non possa mai sovrapporsi a G MUSIC.
+5. **Rimosso il ricaricamento forzato all'avvio**:
+   - Rimosso `window.location.reload()` dal Service Worker e integrato guardrail `sessionStorage` in `dismissSplash`, eliminando definitivamente il doppio caricamento a scatto all'avvio.

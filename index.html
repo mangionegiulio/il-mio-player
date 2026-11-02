@@ -266,50 +266,74 @@ body.full-active .tabs {
   100% { opacity: 1; transform: scale(1); }
 }
 
+/* Header Dinamico: Bel Rettangolone a tutta larghezza in cima, Mini Rettangolino al centro durante lo scroll */
 header {
   position: sticky;
   top: 0;
+  width: 100%;
   display: flex !important;
   justify-content: center !important;
   align-items: center !important;
-  padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 4px !important;
-  background: transparent !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border: none !important;
-  border-bottom: none !important;
-  box-shadow: none !important;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 14px !important;
+  background: var(--glass) !important;
+  backdrop-filter: blur(32px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+  border-bottom: 1.5px solid var(--bd) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28) !important;
   z-index: 80;
-  pointer-events: none;
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
-  will-change: transform;
+  transition: padding 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease !important;
+  will-change: transform, padding;
+}
+header.nav-hidden {
+  transform: translateY(-110%);
 }
 .unified-header {
   pointer-events: auto;
   position: relative;
-  width: auto;
-  min-width: 190px;
-  max-width: min(92vw, 400px);
+  width: 100%;
+  max-width: 860px;
   margin: 0 auto;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 24px;
+  padding: 8px 20px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.unified-header:active {
+  transform: scale(0.985);
+}
+
+/* Quando si scorre verso il basso nei brani: si trasforma nel mini rettangolino arrotondato al centro */
+header.header-scrolled {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 4px !important;
+  pointer-events: none;
+}
+header.header-scrolled .unified-header {
+  pointer-events: auto;
+  width: auto;
+  min-width: 180px;
+  max-width: min(92vw, 360px);
+  padding: 7px 22px;
   border-radius: 999px;
   background: var(--glass) !important;
   backdrop-filter: blur(32px) saturate(200%) !important;
   -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
   border: 1px solid var(--bd) !important;
   border-top: 1.5px solid var(--border-highlight) !important;
-  box-shadow: var(--specular), var(--sh-lg), 0 8px 28px rgba(0, 0, 0, 0.32) !important;
-  overflow: hidden;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
-}
-.unified-header:active {
-  transform: scale(0.975);
+  box-shadow: var(--specular), var(--sh-lg), 0 8px 28px rgba(0, 0, 0, 0.38) !important;
 }
 .header-pattern {
   position: absolute;
@@ -446,15 +470,18 @@ body.light .tabs {
   0% {
     transform: translateY(0) scale(1, 1);
   }
-  42% {
-    transform: translateY(3.5px) scale(1.025, 0.96);
+  32% {
+    transform: translateY(7px) scale(1.04, 0.92);
+  }
+  68% {
+    transform: translateY(-2.5px) scale(0.99, 1.015);
   }
   100% {
     transform: translateY(0) scale(1, 1);
   }
 }
 .mini-fuse-bounce {
-  animation: miniFuseBounce 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) forwards !important;
+  animation: miniFuseBounce 0.42s cubic-bezier(0.18, 0.9, 0.32, 1) forwards !important;
   will-change: transform;
 }
 .tabs button {
@@ -4110,10 +4137,22 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
   filter: brightness(1.08) !important;
 }
 
-/* Fluid Track Row Click (Silky Glass Depth) */
+@keyframes rowPopUpEntrance {
+  0% {
+    transform: perspective(900px) scale3d(0.80, 0.90, 1) rotateX(12deg) translateZ(-18px);
+    opacity: 0.35;
+  }
+  100% {
+    transform: perspective(900px) scale3d(1, 1, 1) rotateX(0deg) translateZ(0);
+    opacity: 1;
+  }
+}
+/* Fluid Track Row Click (Silky Glass Depth) with Native Pop-Up Entrance */
 .row {
+  animation: rowPopUpEntrance 0.32s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  transform-origin: center center;
   transition: transform 0.26s var(--fluid-release), background 0.2s ease !important;
-  will-change: transform;
+  will-change: transform, opacity;
 }
 .row:active {
   transform: scale(0.985) translateZ(0) !important;
@@ -7821,6 +7860,14 @@ function applySlimeMorph(progress){
   f.style.transform = 'translate3d(0, 0, 0)';
   f.style.transition = 'none';
 
+  // Dissolvenza fade continua verso la barra mini-player colorata negli ultimi centimetri di chiusura
+  if(progress >= 0.65){
+    const fadeRatio = (progress - 0.65) / 0.35;
+    f.style.opacity = Math.max(0, 1 - fadeRatio).toFixed(3);
+  } else {
+    f.style.opacity = '1';
+  }
+
   if(!miniRect || progress <= 0.001){
     f.style.clipPath = '';
     f.style.borderRadius = '0px';
@@ -7987,18 +8034,14 @@ function closeFullPlayer(fromProgress = 0){
     document.body.classList.remove('full-active');
     updateLavaRhythm();
 
+    f.style.opacity = '1';
     if(miniEl){
-      // Rimbalzo elastico armonico senza scatto o interruzione: ammortizza e rilascia fluidamente
-      miniEl.style.transition = 'transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1)';
-      miniEl.style.transform = 'translateY(4px) scale(1.025, 0.96)';
-      setTimeout(() => {
-        miniEl.style.transition = 'transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)';
-        miniEl.style.transform = 'translateY(0) scale(1, 1)';
-        setTimeout(() => {
-          miniEl.style.transition = '';
-          miniEl.style.transform = '';
-        }, 290);
-      }, 160);
+      miniEl.style.transition = '';
+      miniEl.style.transform = '';
+      miniEl.classList.remove('mini-fuse-bounce');
+      void miniEl.offsetWidth; // Force reflow per innescare immediatamente l'animazione di rimbalzo elastico
+      miniEl.classList.add('mini-fuse-bounce');
+      setTimeout(() => { miniEl.classList.remove('mini-fuse-bounce'); }, 460);
     }
   });
 }
@@ -9243,7 +9286,7 @@ window.addEventListener('scroll', () => {
   handleStandUpScroll();
 }, { passive: true });
 
-/* SMART SCROLL HEADER (slide up on scroll down, slide down on scroll up) */
+/* SMART SCROLL HEADER (Rettangolone in cima -> Mini pillola durante lo scroll) */
 let lastScrollY = window.scrollY;
 let scrollTicking = false;
 window.addEventListener('scroll', () => {
@@ -9252,6 +9295,13 @@ window.addEventListener('scroll', () => {
    const curY = window.scrollY;
    const h = $('header');
    if (h) {
+    // In cima (<= 20px): bel rettangolone pieno; durante lo scroll (> 20px): mini rettangolino al centro
+    if (curY > 20) {
+     h.classList.add('header-scrolled');
+    } else {
+     h.classList.remove('header-scrolled');
+    }
+    // Smart hide on fast fling down, instant reveal on scroll up
     if (curY > 70 && curY > lastScrollY + 8) {
      h.classList.add('nav-hidden');
     } else if (curY < lastScrollY - 6 || curY <= 20) {
