@@ -277,3 +277,14 @@ Player/
      - Riga standard: elevata a `font-size: clamp(18.5px, 2.2vw + 10px, 26px)` (line-height 1.65).
      - Riga attiva sincronizzata: elevata a `font-size: clamp(24px, 3.2vw + 12px, 36px) !important` con glow neon e contrasto potenziato.
    - Contenitore testi in modalità Zen espanso a `width: min(88vw, 760px)` e `height: min(66vh, 560px)` per la massima leggibilità a qualsiasi distanza su iPad, tablet e schermi desktop.
+
+
+### 3.13 Risoluzione Blocco Avvio (Caricamento Infinito Splash Screen) & Failsafe (v101)
+1. **Risoluzione Errore di Inizializzazione (`dismissSplash`)**:
+   - Identificata e corretta la causa del caricamento infinito all'avvio dell'app: la definizione della funzione `dismissSplash()` era posizionata all'esterno del tag di chiusura `</html>`, impedendo l'esecuzione di `init()` per via di un `ReferenceError`.
+   - Rimosso qualsiasi codice orfano dopo `</html>` e integrata la corretta definizione di `dismissSplash()` all'interno dello script principale prima dell'avvio di `init()`.
+2. **Protezione Failsafe CSS per la Splash Screen**:
+   - Aggiunta animazione nativa CSS `@keyframes splashFailsafeFade` (1.6s) che garantisce la scomparsa e la disattivazione (`pointer-events: none; visibility: hidden;`) della splash screen anche nel caso estremo di ritardi o eccezioni script.
+   - Aggiunto `onclick="dismissSplash()"` all'elemento `#splash-screen` per permettere la chiusura istantanea della splash screen con un qualsiasi tocco.
+3. **Aggiornamento Cache PWA (`gmusic-v101`)**:
+   - Cache del Service Worker incrementata a `gmusic-v101` in `sw.js` per distribuire immediatamente le modifiche su tutti i client e dispositivi PWA installati.

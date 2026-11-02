@@ -200,6 +200,10 @@ body.full-active .tabs {
 
 /* UNIFIED HEADER (Logo, Centered Title & Auto Theme Toggle in One Beautiful Pill) */
 /* SPLASH SCREEN AT APP LAUNCH */
+@keyframes splashFailsafeFade {
+  0%, 75% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; pointer-events: none; }
+}
 .splash-screen {
   position: fixed;
   inset: 0;
@@ -208,8 +212,9 @@ body.full-active .tabs {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s;
   pointer-events: auto;
+  animation: splashFailsafeFade 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 .splash-screen.fade-out {
   opacity: 0;
@@ -4190,7 +4195,7 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
   transition: transform 0.1s var(--fluid-press) !important;
 }
 </style></head><body>
-<div id="splash-screen" class="splash-screen">
+<div id="splash-screen" class="splash-screen" onclick="dismissSplash()">
   <div class="splash-content">
     <div class="splash-logo-wrap">
       <img src="icon.svg" class="splash-logo" alt="G MUSIC">
@@ -9209,6 +9214,17 @@ document.addEventListener('touchstart',e=>{
 document.addEventListener('wheel',e=>{
  if(e.ctrlKey)e.preventDefault();
 },{passive:false});
+// Dismiss splash screen
+function dismissSplash(){
+  const sp = document.getElementById('splash-screen');
+  if(sp && !sp.classList.contains('fade-out')){
+    sp.classList.add('fade-out');
+    setTimeout(() => { try{ sp.remove(); }catch(x){} }, 450);
+  }
+}
+setTimeout(dismissSplash, 550);
+window.addEventListener('load', () => setTimeout(dismissSplash, 250));
+
 setupToastGestures();
 init();
 </script><script>
@@ -9231,13 +9247,3 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
 }
 </script>
 </body></html>
-// Dismiss splash screen
-function dismissSplash(){
-  const sp = document.getElementById('splash-screen');
-  if(sp && !sp.classList.contains('fade-out')){
-    sp.classList.add('fade-out');
-    setTimeout(() => { try{ sp.remove(); }catch(x){} }, 500);
-  }
-}
-setTimeout(dismissSplash, 650);
-window.addEventListener('load', () => setTimeout(dismissSplash, 350));
