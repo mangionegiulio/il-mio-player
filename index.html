@@ -277,6 +277,40 @@ h1 {
   filter: brightness(1.2);
   transform-origin: center;
 }
+.tabs.dragging button {
+  color: var(--mut) !important;
+  text-shadow: none !important;
+  transition: none !important;
+}
+.tabs.dragging button.on {
+  color: #ffffff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+}
+
+@keyframes miniFuseBounce {
+  0% {
+    transform: scale(0.96, 1.08) translateY(-4px);
+    border-radius: 28px 28px 18px 18px;
+    box-shadow: 0 0 32px var(--glow), 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+  35% {
+    transform: scale(1.03, 0.94) translateY(2px);
+    border-radius: 18px 18px 22px 22px;
+  }
+  65% {
+    transform: scale(0.99, 1.01) translateY(-1px);
+    border-radius: 22px;
+  }
+  100% {
+    transform: scale(1, 1) translateY(0);
+    border-radius: 20px;
+    box-shadow: var(--specular), var(--sh-lg), 0 4px 20px rgba(0, 0, 0, 0.35);
+  }
+}
+.mini-fuse-bounce {
+  animation: miniFuseBounce 0.48s cubic-bezier(0.25, 1.25, 0.4, 1) forwards !important;
+  will-change: transform, border-radius, box-shadow;
+}
 .tabs button {
   flex: 1;
   padding: 9px 8px;
@@ -7385,14 +7419,23 @@ function closeFullPlayer(){
  toggleZenMode(false);
  const miniEl=$('#mini');
  const rect=miniEl?miniEl.getBoundingClientRect():null;
- const endY=(rect&&rect.top>0)?rect.top:window.innerHeight;
- const targetScale = (rect&&rect.width>0) ? Math.max(0.88, rect.width / window.innerWidth) : 0.92;
+ const winW=window.innerWidth;
+ const winH=window.innerHeight;
+ const endY=(rect&&rect.top>0)?rect.top:winH;
+ const isWide = rect && (winW - rect.width) > 60;
+ const targetScale = (!isWide && rect && rect.width>0) ? Math.max(0.88, rect.width / winW) : 1;
 
- f.style.transition='transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, border-radius 0.28s ease';
+ f.style.transition='transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, border-radius 0.28s ease, clip-path 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
  f.style.transformOrigin='center top';
  f.style.transform=`translate3d(0, ${endY}px, 0) scale(${targetScale})`;
  f.style.borderRadius='28px 28px 22px 22px';
  f.style.opacity='0';
+
+ if(isWide && rect){
+   const insetLeft = rect.left;
+   const insetRight = winW - rect.right;
+   f.style.clipPath = `polygon(${(insetLeft * 0.18).toFixed(1)}px 0%, calc(100% - ${(insetRight * 0.18).toFixed(1)}px) 0%, calc(100% - ${insetRight.toFixed(1)}px) 100%, ${insetLeft.toFixed(1)}px 100%)`;
+ }
 
  if(miniEl){
    miniEl.style.transition = '';
@@ -7410,6 +7453,7 @@ function closeFullPlayer(){
   f.style.transformOrigin='';
   f.style.transition='';
   f.style.borderRadius='';
+  f.style.clipPath='';
   f.style.opacity='';
   const ctl = f.querySelector('.main-ctl');
   const sub = f.querySelector('.player-sub-bar');
@@ -7651,6 +7695,7 @@ function drawFull(force=false){
  if(flyr){
   flyr.onclick=async (e)=>{
    e.stopPropagation();
+   const curSong=cur();
    showLyrics=!showLyrics;
    const covWrap = $('#full-cov-wrap');
    const lyrWrap = $('#full-lyrics-container');
@@ -7660,7 +7705,6 @@ function drawFull(force=false){
    if(lyrWrap) lyrWrap.style.display = showLyrics ? 'block' : 'none';
    if(lyrBar) lyrBar.style.display = (showLyrics && curSong && curSong.lyrics && curSong.lyrics.trim()) ? 'flex' : 'none';
    if(showLyrics){
-    const curSong=cur();
     if(curSong){
      lyrWrap.dataset.trackId = curSong.id;
      if(curSong.lyrics && curSong.lyrics.trim()){
@@ -7899,9 +7943,10 @@ function resetFullSwipe(){
  fullTouchVelocity=0;
 
  if(fullEl){
-  fullEl.style.transition='transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1), border-radius 0.22s ease, scale 0.22s ease';
+  fullEl.style.transition='transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1), border-radius 0.22s ease, scale 0.22s ease, clip-path 0.22s ease';
   fullEl.style.transform='translate3d(0, 0, 0) scale(1)';
   fullEl.style.borderRadius='0px';
+  fullEl.style.clipPath='';
   const ctl = fullEl.querySelector('.main-ctl');
   const sub = fullEl.querySelector('.player-sub-bar');
   const skWrap = fullEl.querySelector('.seek-wrap');
@@ -8093,20 +8138,37 @@ if(fullEl){
 
   if(fullGesture==='vertical'){
    if(e.cancelable)e.preventDefault();
-   const progress = Math.min(1, dy / (window.innerHeight * 0.65));
+   const winH = window.innerHeight;
+   const winW = window.innerWidth;
+   const progress = Math.min(1, dy / (winH * 0.65));
    const currentRadius = Math.min(32, 16 + dy * 0.08);
    const bottomRadius = Math.min(48, dy * 0.14);
-   const currentScale = Math.max(0.92, 1 - progress * 0.06);
+   const miniEl = $('#mini');
+   const miniRect = miniEl ? miniEl.getBoundingClientRect() : null;
+   const isWide = miniRect && (winW - miniRect.width) > 60;
+   const currentScale = isWide ? 1 : Math.max(0.92, 1 - progress * 0.06);
 
    fullEl.style.transition='none';
    fullEl.style.transformOrigin='center top';
    fullEl.style.transform=`translate3d(0, ${Math.max(0, dy)}px, 0) scale(${currentScale})`;
-   // Curved fusion morphing: bottom corners curve as it reaches towards #mini (Drawings Panel 2, 3)
    fullEl.style.borderRadius=`${currentRadius}px ${currentRadius}px ${bottomRadius}px ${bottomRadius}px`;
 
-   const miniEl = $('#mini');
-   if(miniEl && dy > window.innerHeight * 0.25){
-     const fuseProgress = Math.min(1, (dy - window.innerHeight * 0.25) / (window.innerHeight * 0.35));
+   // Wide devices (iPad / Desktop): funnel / trapezoid morph narrowing to #mini width (Drawing Panels 2 & 3)
+   // Standard phones: straight downward blend into matching mini player width
+   if(isWide && miniRect){
+    const insetLeft = miniRect.left;
+    const insetRight = winW - miniRect.right;
+    const bottomInsetL = insetLeft * progress;
+    const bottomInsetR = insetRight * progress;
+    const topInsetL = (insetLeft * 0.15) * progress;
+    const topInsetR = (insetRight * 0.15) * progress;
+    fullEl.style.clipPath = `polygon(${topInsetL.toFixed(1)}px 0%, calc(100% - ${topInsetR.toFixed(1)}px) 0%, calc(100% - ${bottomInsetR.toFixed(1)}px) 100%, ${bottomInsetL.toFixed(1)}px 100%)`;
+   } else {
+    fullEl.style.clipPath = '';
+   }
+
+   if(miniEl && dy > winH * 0.25){
+     const fuseProgress = Math.min(1, (dy - winH * 0.25) / (winH * 0.35));
      const stretchY = fuseProgress * 8;
      miniEl.style.transition = 'none';
      miniEl.style.transform = `translateY(-${stretchY}px) scale(${1 + fuseProgress * 0.04}, ${1 - fuseProgress * 0.05})`;
@@ -8149,9 +8211,10 @@ if(fullEl){
    if(dy>50){
     closeFullPlayer();
    }else{
-    fullEl.style.transition='transform 0.20s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.20s ease, scale 0.20s ease';
+    fullEl.style.transition='transform 0.20s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.20s ease, scale 0.20s ease, clip-path 0.20s ease';
     fullEl.style.transform='translate3d(0, 0, 0) scale(1)';
     fullEl.style.borderRadius='0px';
+    fullEl.style.clipPath='';
     const miniEl = $('#mini');
     if(miniEl){
       miniEl.style.transition = 'transform 0.2s ease, border-radius 0.2s ease';
@@ -8620,14 +8683,15 @@ function handleStandUpScroll(){
     const rows = document.querySelectorAll('.row');
     if(!rows.length) return;
     const winH = window.innerHeight;
-    const triggerBottom = winH - 55; // just above mini player
+    const triggerBottom = winH - 65; // just above mini player
+    const triggerTop = 75; // below sticky header
 
     for(let i = 0; i < rows.length; i++){
       const r = rows[i];
       if(r.classList.contains('row-swiping')) continue;
       const rect = r.getBoundingClientRect();
 
-      // Row entering from bottom of viewport: starts smaller in width from center and stands up in 3D
+      // 1. Bottom entering (scrolling down): cards pop up from center bottom and stand upright in 3D
       if(rect.top >= triggerBottom - 180 && rect.top <= winH + 45){
         const span = 220;
         const progress = Math.max(0, Math.min(1, (winH + 45 - rect.top) / span));
@@ -8641,7 +8705,24 @@ function handleStandUpScroll(){
         r.style.opacity = op.toFixed(2);
         r.style.transformOrigin = 'center center';
         r._is3DStandUp = true;
-      } else if(r._is3DStandUp && rect.top < triggerBottom - 180 && rect.bottom > 80){
+      }
+      // 2. Top entering (scrolling up): cards pop up from center top and stand upright in 3D
+      else if(rect.bottom <= triggerTop + 180 && rect.bottom >= -45){
+        const spanTop = 220;
+        const progressTop = Math.max(0, Math.min(1, (rect.bottom - (-45)) / spanTop));
+        const scaleX = 0.82 + 0.18 * Math.sin(progressTop * Math.PI / 2);
+        const scaleY = 0.92 + 0.08 * progressTop;
+        const rotX = -(1 - progressTop) * 14;
+        const transZ = (1 - progressTop) * -22;
+        const op = 0.65 + 0.35 * progressTop;
+
+        r.style.transform = `perspective(900px) scale3d(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
+        r.style.opacity = op.toFixed(2);
+        r.style.transformOrigin = 'center center';
+        r._is3DStandUp = true;
+      }
+      // 3. Middle area: restore normal layout for crisp rendering
+      else if(r._is3DStandUp && rect.top < triggerBottom - 180 && rect.bottom > triggerTop + 180){
         r.style.transform = '';
         r.style.opacity = '';
         r.style.transformOrigin = '';

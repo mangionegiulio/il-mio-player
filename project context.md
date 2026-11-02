@@ -18,7 +18,7 @@ L'applicazione funziona completamente nel browser e offline grazie a Service Wor
 | :--- | :--- | :--- |
 | **Frontend Core** | Vanilla JavaScript (ES6+), HTML5, CSS3 Custom Properties | UI reattiva monolitica ad altissima velocità senza framework esterni pesanti |
 | **Audio Engine** | HTML5 `<audio>` API & Web Audio API | Riproduzione audio, equalizzatore multibanda, spatializer 3D, bass boost, visualizzatore FFT su Canvas |
-| **PWA & Offline** | Service Worker (`sw.js`, cache `gmusic-v90`) & Web App Manifest (`manifest.json`) | Installabilità nativa su iOS/Android/Desktop, caching delle risorse e funzionamento offline |
+| **PWA & Offline** | Service Worker (`sw.js`, cache `gmusic-v97`) & Web App Manifest (`manifest.json`) | Installabilità nativa su iOS/Android/Desktop, caching delle risorse e funzionamento offline |
 | **Metadati Audio** | `jsmediatags.min.js` | Estrazione locale di tag ID3 (titolo, artista, album, genere, anno) e copertine incorporate (estratte come Blob URL) |
 | **Persistenza** | IndexedDB & LocalStorage | Salvataggio persistente dei file audio nella libreria, cronologia ascolti, playlist personalizzate, preferiti e impostazioni |
 | **Backend API** | Vercel Serverless Function (`api/spotify.js`) | Estrazione metadati da URL Spotify (album/playlist) tramite scraping dell'embed per importazione tracce |
@@ -205,3 +205,16 @@ Player/
 8. **Precisione Testi & Corrispondenza Temporale**:
    - Non associare mai testi sincronizzati a brani con scostamento di durata superiore a 7.5s rispetto al file audio reale.
    - Mantenere la bonifica dei metadati per non compromettere artisti con caratteri speciali e ripulire il rumore da video YouTube.
+
+
+### 3.9 Aggiornamenti Interazione, Animazioni & Riproduzione (v97)
+1. **Risoluzione Bug Testi (`flyr.onclick`)**:
+   - Spostata l'inizializzazione `const curSong = cur();` all'inizio del gestore di click per eliminare l'errore di Temporal Dead Zone (`ReferenceError`), garantendo che il testo venga recuperato o cercato immediatamente al primo tocco senza richiedere skip avanti/indietro.
+2. **Evidenziazione Reattiva Utility Bar in Trascinamento (`.tabs.dragging`)**:
+   - Durante il trascinamento tattile continuo della barra inferiore, tutte le tab non coperte dall'indicatore vengono spente istantaneamente (`color: var(--mut) !important; text-shadow: none !important`), mentre solo la tab attiva sotto la pillola si illumina in bianco brillante (`#ffffff`).
+3. **Morphing Dispositivo-Adattivo dello Swipe-Down (`#full` -> `#mini`)**:
+   - **Dispositivi ampi (iPad / Desktop)**: Quando la larghezza dello schermo supera quella del mini player, la chiusura via swipe applica un morphing trapezoidale ad imbuto (`clip-path: polygon(...)`) convergendo sui bordi esatti del mini player.
+   - **Smartphone standard**: Transizione verticale lineare naturale che si allinea perfettamente con la larghezza dello schermo.
+   - **Fusione Elastica Mini Player (`miniFuseBounce`)**: All'arrivo della schermata completa, il mini player assorbe la card con un rimbalzo liquido/elastico ritornando poi alla conformazione standard.
+4. **Stand-Up Scroll 3D Bidirezionale nella Libreria**:
+   - L'effetto pop-up 3D (con comparsa dal centro, dilatazione orizzontale progressiva e rotazione prospettica d'inclinazione) è attivo bidirezionalmente: sia in discesa (scrolling down per brani entranti dal basso) sia in salita (scrolling up per brani entranti dall'alto).
