@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-title" content="G MUSIC">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#030712">
-<link rel="manifest" href="manifest.json?v=111">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=111">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=111">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=111">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=111">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=111">
+<link rel="manifest" href="manifest.json?v=112">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=112">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=112">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=112">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=112">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=112">
 <title>G MUSIC</title>
 <style>
 *, *::before, *::after {
@@ -287,7 +287,10 @@ header {
   will-change: transform;
 }
 header.nav-hidden {
-  transform: translateY(-110%);
+  transform: translateY(-130%) scale(0.92);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease !important;
 }
 .unified-header {
   pointer-events: auto;
@@ -351,14 +354,90 @@ header.header-scrolled .unified-header {
   border: 1.5px solid var(--bd) !important;
   border-top: 1.5px solid var(--border-highlight) !important;
   box-shadow: var(--specular), var(--sh-lg), 0 10px 32px rgba(0, 0, 0, 0.40), 0 0 20px var(--glow, rgba(0, 210, 255, 0.25)) !important;
-  animation: islandDetachPop 0.42s cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 
-@keyframes islandDetachPop {
+/* Animazione Bubble a comparsa quando l'isola riappare scorrendo verso l'alto */
+header.header-scrolled.bubble-enter .unified-header {
+  animation: islandBubbleAppear 0.44s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+}
+
+@keyframes islandBubbleAppear {
   0% {
-    transform: translateY(-8px) scale(0.94);
-    box-shadow: var(--specular), 0 2px 10px rgba(0, 0, 0, 0.2);
+    transform: translateY(-26px) scale(0.82);
+    opacity: 0;
+    filter: blur(4px);
+    box-shadow: var(--specular), 0 2px 10px rgba(0, 0, 0, 0.15);
   }
+  55% {
+    transform: translateY(3.5px) scale(1.045);
+    opacity: 1;
+    filter: blur(0);
+    box-shadow: var(--specular), var(--sh-lg), 0 14px 40px rgba(0, 0, 0, 0.45), 0 0 26px var(--glow, rgba(0, 210, 255, 0.45));
+  }
+  80% {
+    transform: translateY(-1px) scale(0.985);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    box-shadow: var(--specular), var(--sh-lg), 0 10px 32px rgba(0, 0, 0, 0.40), 0 0 20px var(--glow, rgba(0, 210, 255, 0.25));
+  }
+}
+
+:root[data-theme=light] header.header-scrolled.bubble-enter .unified-header {
+  animation: islandBubbleAppearLight 0.44s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+}
+
+@keyframes islandBubbleAppearLight {
+  0% {
+    transform: translateY(-26px) scale(0.82);
+    opacity: 0;
+    filter: blur(4px);
+  }
+  55% {
+    transform: translateY(3.5px) scale(1.045);
+    opacity: 1;
+    filter: blur(0);
+    box-shadow: 0 14px 40px rgba(10, 25, 60, 0.16), 0 0 24px rgba(14, 165, 233, 0.35), inset 0 1px 1.5px rgba(255, 255, 255, 0.95);
+  }
+  80% {
+    transform: translateY(-1px) scale(0.985);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    box-shadow: 0 10px 32px rgba(10, 25, 60, 0.12), 0 0 18px rgba(14, 165, 233, 0.22), inset 0 1px 1.5px rgba(255, 255, 255, 0.95);
+  }
+}
+
+/* Animazione di Riattacco in cima: l'isoletta si espande armoniosamente a tutta larghezza */
+header.header-reattached .unified-header {
+  animation: islandReattach 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes islandReattach {
+  0% {
+    max-width: min(92vw, 360px);
+    border-radius: 999px;
+    margin: calc(8px + env(safe-area-inset-top, 0px)) auto 4px auto;
+    padding: 8px 24px;
+    transform: translateY(3px) scale(0.98);
+  }
+  60% {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 0;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
+    transform: translateY(0) scale(1.006);
+  }
+  100% {
+    max-width: 100%;
+    border-radius: 0;
+    margin: 0;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
+    transform: translateY(0) scale(1);
+  }
+}
   60% {
     transform: translateY(3px) scale(1.025);
     box-shadow: var(--specular), var(--sh-lg), 0 12px 36px rgba(0, 0, 0, 0.48), 0 0 24px var(--glow, rgba(0, 210, 255, 0.4));
@@ -9481,17 +9560,35 @@ window.addEventListener('scroll', () => {
    const curY = window.scrollY;
    const h = $('header');
    if (h) {
-    // In cima (<= 20px): rettangolone fisso; durante lo scroll (> 20px): mini isoletta fluttuante al centro
     if (curY > 20) {
-     h.classList.add('header-scrolled');
+     if (!h.classList.contains('header-scrolled')) {
+      h.classList.add('header-scrolled');
+      h.classList.remove('header-reattached');
+     }
     } else {
-     h.classList.remove('header-scrolled');
-    }
-    // Scompare allo scorrimento in basso, ricompare allo scorrimento in alto o in cima
-    if (curY > 60 && curY > lastScrollY + 6) {
-     h.classList.add('nav-hidden');
-    } else if (curY < lastScrollY - 4 || curY <= 20) {
+     if (h.classList.contains('header-scrolled')) {
+      h.classList.remove('header-scrolled');
+      h.classList.remove('header-reattached');
+      void h.offsetWidth;
+      h.classList.add('header-reattached');
+     }
      h.classList.remove('nav-hidden');
+     h.classList.remove('bubble-enter');
+    }
+
+    // Scompare allo scorrimento in basso, ricompare con animazione BUBBLE allo scorrimento in alto
+    if (curY > 60 && curY > lastScrollY + 6) {
+     if (!h.classList.contains('nav-hidden')) {
+      h.classList.remove('bubble-enter');
+      h.classList.add('nav-hidden');
+     }
+    } else if (curY < lastScrollY - 4 && curY > 20) {
+     if (h.classList.contains('nav-hidden')) {
+      h.classList.remove('nav-hidden');
+      h.classList.remove('bubble-enter');
+      void h.offsetWidth;
+      h.classList.add('bubble-enter');
+     }
     }
    }
    lastScrollY = Math.max(0, curY);

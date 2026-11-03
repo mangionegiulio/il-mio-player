@@ -398,13 +398,14 @@ Player/
    - In `handleStandUpScroll()`, integrata la reattività dinamica a `dynamicScrollVelocity`: durante scorrimenti ad altissima velocità le canzoni in arrivo partono come piccoli rettangolini compatti (scala compressa fino a 0.72) poiché non hanno il tempo di espandersi immediatamente.
    - Quando lo scorrimento rallenta o le canzoni entrano nel campo visivo, completano la salita in 3D con un pop-up morbido ed elastico fino a dimensione normale (1.0), senza che alcuna traccia salti l'animazione o appaia già al 100% prima del pop-up.
 
-### Aggiornamento v111 (Novembre 2026):
-1. **Riprogettazione & Piena Visibilità dell'Animazione 3D Pop-Up Canzoni su Smartphone**:
-   - *Causa invisibilità precedente risolta*: Su mobile, con altezza schermo ~700-850px e barra `#mini` + tab a coprire gli ultimi 150px, la vecchia zona di transizione terminava prima che i brani emergessero dal fondo, completandosi di fatto "nascosta" dietro al mini player e con una contrazione minima (80%) poco percettibile. Inoltre, `contain: content` disabilitava la prospettiva 3D in WebKit su iOS.
-   - *Nuova geometria visiva ad alto impatto*:
-     - La zona attiva di pop-up copre un'ampia fascia di **260px direttamente visibile al centro dello schermo**, al di sopra del mini player (`rect.top` da `winH - 120` fino a `winH - 380`).
-     - Le canzoni emergono da sotto come **piccoli rettangolini compatti e inclinati in 3D al centro dello schermo** (`scaleX: 0.50`, `scaleY: 0.76`, `rotateX: 16deg`, `translateZ: -35px`, `opacity: 0.40`).
-     - Man mano che scorrono verso l'alto, sbocciano elasticamente con curva sinusoidale a piena larghezza (`scaleX: 1.0`, `rotateX: 0deg`), rendendo l'animazione nitidamente visibile e soddisfacente a qualsiasi velocità.
-   - *Ingresso a cascata nei render*: Aggiunto stagger progressivo su `animation-delay` all'apertura delle playlist e bilanciato il caricamento chunk a 240px per non pre-risolvere le card prima dell'entrata nella viewport.
-2. **Cache PWA & Service Worker v111**:
-   - Incrementato `CACHE_NAME` in `sw.js` a `gmusic-v111` e allineati tutti i parametri versione nei metadati di `index.html`.
+### Aggiornamento v112 (Novembre 2026):
+1. **Animazione Bubble a Comparsa allo Scorrimento in Alto**:
+   - Quando l'utente scorre verso l'alto (`curY < lastScrollY - 4` con `curY > 20`), l'isoletta fluttuante emerge dallo schermo con un'animazione liquida a bolla d'aria elastica (`islandBubbleAppear` con curva `cubic-bezier(0.34, 1.56, 0.64, 1)`):
+     - Sboccia partendo da `scale(0.82)` con leggera sfocatura ottica di rifrazione.
+     - Si espande elasticamente fino a `scale(1.045)` con un morbido sbuffo volumetrico e bagliore neon.
+     - Rientra stabilizzandosi alla quiete a `scale(1.0)` con feedback visivo ultra-organico.
+2. **Animazione Esclusiva di Riattacco in Cima (`islandReattach`)**:
+   - Rimosso qualsiasi pop o animazione superflua al distacco in discesa (poiché allo scorrimento verso il basso l'isola si dissolve verso l'alto).
+   - Quando si torna all'inizio della pagina (`scrollY <= 20px`), si attiva l'animazione di riattacco (`@keyframes islandReattach`): l'isoletta si espande fluidamente da pillola centrale a rettangolo pieno a tutta larghezza ricollegandosi dolcemente al bordo superiore dello schermo.
+3. **Cache PWA & Service Worker v112**:
+   - Incrementato `CACHE_NAME` in `sw.js` a `gmusic-v112` e allineati tutti i parametri versione nei metadati di `index.html`.
