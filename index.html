@@ -285,7 +285,7 @@ header {
   will-change: transform, padding;
 }
 header.nav-hidden {
-  transform: none !important;
+  transform: translateY(-110%);
 }
 .unified-header {
   pointer-events: auto;
@@ -9423,8 +9423,12 @@ window.addEventListener('scroll', () => {
     } else {
      h.classList.remove('header-scrolled');
     }
-    // L'isoletta fluttuante NON deve mai scomparire!
-    h.classList.remove('nav-hidden');
+    // Scompare allo scorrimento in basso, ricompare allo scorrimento in alto o in cima
+    if (curY > 60 && curY > lastScrollY + 6) {
+     h.classList.add('nav-hidden');
+    } else if (curY < lastScrollY - 4 || curY <= 20) {
+     h.classList.remove('nav-hidden');
+    }
    }
    lastScrollY = Math.max(0, curY);
    scrollTicking = false;
