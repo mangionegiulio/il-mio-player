@@ -397,3 +397,16 @@ Player/
 4. **Scorrimento brani e Pop-up proporzionale alla velocità**:
    - In `handleStandUpScroll()`, integrata la reattività dinamica a `dynamicScrollVelocity`: durante scorrimenti ad altissima velocità le canzoni in arrivo partono come piccoli rettangolini compatti (scala compressa fino a 0.72) poiché non hanno il tempo di espandersi immediatamente.
    - Quando lo scorrimento rallenta o le canzoni entrano nel campo visivo, completano la salita in 3D con un pop-up morbido ed elastico fino a dimensione normale (1.0), senza che alcuna traccia salti l'animazione o appaia già al 100% prima del pop-up.
+
+
+### Aggiornamento v109 (Novembre 2026):
+1. **Header Multifunzione: Ritorno all'Inizio (Scroll to Top) & Cambio Tema (Chiaro/Scuro)**:
+   - Se cliccato/toccato mentre si trova in **modalità fluttuante** (`scrollY > 20px`), riporta con animazione fluida la libreria e la schermata all'inizio (`window.scrollTo({ top: 0, behavior: 'smooth' })`).
+   - Se premuto/toccato quando è **già fisso sopra** a inizio pagina (`scrollY <= 20px`), commuta istantaneamente il tema tra Scuro e Chiaro (`toggleLightDarkTheme`) con notifica toast dinamica posizionata al di sotto dell'header.
+2. **Isoletta Fluttuante Permanente (Sempre Visibile)**:
+   - Rimosso l'automatismo di scomparsa veloce verso l'alto (`header.nav-hidden` disabilitato sia nel listener di scroll JS che in CSS con `transform: none !important;`). L'isoletta fluttuante rimane sempre visibile al centro durante qualsiasi velocità di scorrimento.
+3. **Barra Inferiore (.tabs) e Mini Player (#mini) nel Tema Chiaro**:
+   - Corretto il selettore CSS da `body.light` a `:root[data-theme=light] .tabs` e `:root[data-theme=light] #mini` per agganciarsi al meccanismo reale di commutazione tema dell'app.
+   - Eliminato il grigio scuro opaco: nel tema chiaro la barra di navigazione e il mini player assumono una finitura vetro bianco traslucido ad alta luminosità (`rgba(255, 255, 255, 0.80 - 0.82)`) con `backdrop-filter: blur(32px) saturate(200%)`, riflessi speculari bianchi superiori e testi ad alto contrasto.
+4. **Cache & PWA Service Worker v109**:
+   - Aggiornato `CACHE_NAME` in `sw.js` a `gmusic-v109` e allineati tutti i parametri versione (`?v=109`) in `index.html`.
