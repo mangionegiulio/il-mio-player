@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-title" content="G MUSIC">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#030712">
-<link rel="manifest" href="manifest.json?v=110">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=110">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=110">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=110">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=110">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=110">
+<link rel="manifest" href="manifest.json?v=111">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=111">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=111">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=111">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=111">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=111">
 <title>G MUSIC</title>
 <style>
 *, *::before, *::after {
@@ -1060,7 +1060,7 @@ select option {
   box-shadow: var(--sh);
   transition: transform 0.15s ease, border-color 0.15s ease;
   position: relative;
-  contain: content;
+  /* contain removed for 3D hardware-accelerated pop-up */
 }
 @media (hover: hover) and (pointer: fine) {
   .row:hover {
@@ -4258,9 +4258,18 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
 
 @keyframes rowPopUpEntrance {
   0% {
-    transform: perspective(900px) scale3d(0.80, 0.90, 1) rotateX(12deg) translateZ(-18px);
+    transform: perspective(850px) scale3d(0.52, 0.76, 1) rotateX(16deg) translateZ(-35px);
     opacity: 0.35;
   }
+  65% {
+    transform: perspective(850px) scale3d(1.025, 1.015, 1) rotateX(-2deg) translateZ(4px);
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(850px) scale3d(1, 1, 1) rotateX(0deg) translateZ(0);
+    opacity: 1;
+  }
+}
   100% {
     transform: perspective(900px) scale3d(1, 1, 1) rotateX(0deg) translateZ(0);
     opacity: 1;
@@ -4268,7 +4277,7 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
 }
 /* Fluid Track Row Click (Silky Glass Depth) with Native Pop-Up Entrance */
 .row {
-  animation: rowPopUpEntrance 0.32s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  animation: rowPopUpEntrance 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
   transform-origin: center center;
   transition: transform 0.26s var(--fluid-release), background 0.2s ease !important;
   will-change: transform, opacity;
@@ -5205,7 +5214,7 @@ function rows(list, offset=0){
   let sub=esc(s.artist||'Artista sconosciuto');
   if(hasAlb)sub+=' · '+esc(s.album);
   if(tab==='r'&&recMode==='top')sub+=' · <span class="badge">Ascolti: '+(cnt[s.id]||0)+'</span>';
-  return `${gh(view,trueIdx)}<div class="row ${isCur?'cur':''}" data-id="${s.id}">
+  return `${gh(view,trueIdx)}<div class="row ${isCur?'cur':''}" data-id="${s.id}" style="animation-delay: ${Math.min(i, 12) * 0.035}s;">
     <div class="row-actions row-actions-left">
       <div class="row-action-fill"></div>
       <button class="row-act-btn act-queue" data-act="queue" data-id="${s.id}" title="Metti in coda">${SVG_QUEUE_ADD}<span>Coda</span></button>
@@ -5733,7 +5742,7 @@ function render(dir=''){
      handleStandUpScroll();
     }
    }
-  },{rootMargin:'600px'});
+  },{rootMargin:'240px'});
   libObserver.observe(sentinel);
  }
 
@@ -9409,41 +9418,47 @@ function handleStandUpScroll(){
     const rows = document.querySelectorAll('.row');
     if(!rows.length) return;
     const winH = window.innerHeight;
-    const triggerBottom = winH - 55; // just above mini player
+    
+    // Bottom cutoff: la card emerge direttamente sopra la barra mini player fluttuante (~120-140px dal fondo)
+    const bottomCutoff = winH - 120;
+    // Top cutoff: zona medio-alta dello schermo dove la card sboccia completamente
+    const topCutoff = winH - 380;
+    const span = bottomCutoff - topCutoff; // ~260px di escursione visibile pienamente al centro dello schermo!
 
-    const velocityFactor = Math.min(0.18, dynamicScrollVelocity * 0.08);
+    const velocityFactor = Math.min(0.20, dynamicScrollVelocity * 0.09);
 
     for(let i = 0; i < rows.length; i++){
       const r = rows[i];
       if(r.classList.contains('row-swiping')) continue;
       const rect = r.getBoundingClientRect();
 
-      // Row in transizione dal basso: parte da piccolo rettangolino compatto e compie il pop-up
-      if(rect.top >= triggerBottom - 180 && rect.top <= winH + 120){
-        const span = 220;
-        const progress = Math.max(0, Math.min(1, (winH + 80 - rect.top) / span));
-        // Se si scorre velocemente, la card rimane più compressa a rettangolino
-        const effectiveProgress = Math.max(0, progress - velocityFactor);
-        const scaleX = (0.80 - velocityFactor * 0.5) + (0.20 + velocityFactor * 0.5) * Math.sin(effectiveProgress * Math.PI / 2);
-        const scaleY = 0.90 + 0.10 * effectiveProgress;
-        const rotX = (1 - effectiveProgress) * 14;
-        const transZ = (1 - effectiveProgress) * -22;
-        const op = 0.55 + 0.45 * effectiveProgress;
+      // Card nella zona di pop-up visibile sopra il mini player:
+      if(rect.top >= topCutoff && rect.top <= winH + 80){
+        const rawProgress = Math.max(0, Math.min(1, (bottomCutoff - rect.top) / span));
+        const progress = Math.max(0, rawProgress - velocityFactor);
+        
+        // Piccolo rettangolino compatto al centro (parte dal 50% di larghezza e 16° di inclinazione 3D!)
+        const minScaleX = 0.50 - velocityFactor * 0.06;
+        const scaleX = minScaleX + (1.0 - minScaleX) * Math.sin(progress * Math.PI / 2);
+        const scaleY = 0.76 + 0.24 * progress;
+        const rotX = (1 - progress) * 16;
+        const transZ = (1 - progress) * -35;
+        const op = 0.40 + 0.60 * progress;
 
-        r.style.transform = `perspective(900px) scale3d(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
+        r.style.transform = `perspective(850px) scale3d(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
         r.style.opacity = op.toFixed(2);
         r.style.transformOrigin = 'center center';
         r._is3DStandUp = true;
-      } else if(rect.top > winH + 120){
-        // Righe completamente al di sotto del viewport: partono SEMPRE come piccolo rettangolino compatto
-        if(!r._is3DStandUp || dynamicScrollVelocity > 0.1){
-          const minScaleX = Math.max(0.72, 0.80 - velocityFactor);
-          r.style.transform = `perspective(900px) scale3d(${minScaleX.toFixed(3)}, 0.90, 1) rotateX(14deg) translateZ(-22px)`;
-          r.style.opacity = '0.5';
+      } else if(rect.top > winH + 80){
+        // Al di sotto dello schermo: conservata SEMPRE come piccolo rettangolino compatto 3D
+        if(!r._is3DStandUp || dynamicScrollVelocity > 0.08){
+          r.style.transform = `perspective(850px) scale3d(0.48, 0.74, 1) rotateX(16deg) translateZ(-35px)`;
+          r.style.opacity = '0.35';
           r.style.transformOrigin = 'center center';
           r._is3DStandUp = true;
         }
-      } else if(r._is3DStandUp && rect.top < triggerBottom - 180 && rect.bottom > 80){
+      } else if(r._is3DStandUp && rect.top < topCutoff && rect.bottom > 70){
+        // Rientrata nella parte superiore della viewport: si stabilizza a piena larghezza (100%)
         r.style.transform = '';
         r.style.opacity = '';
         r.style.transformOrigin = '';

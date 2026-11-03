@@ -398,15 +398,13 @@ Player/
    - In `handleStandUpScroll()`, integrata la reattività dinamica a `dynamicScrollVelocity`: durante scorrimenti ad altissima velocità le canzoni in arrivo partono come piccoli rettangolini compatti (scala compressa fino a 0.72) poiché non hanno il tempo di espandersi immediatamente.
    - Quando lo scorrimento rallenta o le canzoni entrano nel campo visivo, completano la salita in 3D con un pop-up morbido ed elastico fino a dimensione normale (1.0), senza che alcuna traccia salti l'animazione o appaia già al 100% prima del pop-up.
 
-### Aggiornamento v110 (Novembre 2026):
-1. **Eliminazione Definitiva del Bordo/Rettangolo attorno all'Isoletta Fluttuante**:
-   - Rimosso qualsiasi background, bordo, ombra o filtro da `<header>` (che funge ora unicamente da contenitore sticky trasparente a zero padding e `pointer-events: none`).
-   - Tutta la superficie visiva Liquid Glass, il bordo inferiore satinato e il pattern modulare risiedono direttamente in `.unified-header`.
-   - Aggiunti `outline: none`, `-webkit-tap-highlight-color: transparent` e `-webkit-mask-image` su `.header-pattern` per eliminare qualsiasi alone o rettangolo di selezione al tocco e su Safari/WebKit.
-2. **Animazione Organica di Distacco dell'Isoletta (`islandDetachPop`)**:
-   - Durante lo scorrimento verso il basso (`scrollY > 20px`), quando l'header si stacca dal bordo superiore, l'elemento esegue una raffinata animazione primaverile elastica in stile Apple (`@keyframes islandDetachPop`): si contrae morbidamente verso il centro trasformandosi in pillola (`border-radius: 999px`) con un micro-rimbalzo verso il basso (`scale: 0.94 -> 1.025 -> 1.0`) e bagliore neon dinamico, donando una sensazione fisica ultra-fluida.
-3. **Ripristino Colori della Copertina nel Tema Chiaro per la Canzone in Riproduzione**:
-   - Riattivata la sfumatura policromatica estratta dai colori medi della copertina (`--mini-c1`, `--mini-c2`, `--mini-c3`, `--mini-c4`) e il bagliore neon (`--mini-cover-glow`, `--mini-cover-border`) nella barra `#mini` anche in modalità chiara, fondendosi con la trasparenza bianca in stile vetro satinato ad alta rifrazione.
-   - Allineata la riga della canzone attiva in libreria (`.row.cur .row-track`) con i gradienti dinamici della copertina (`--active-track-c1`, `--active-track-c2`, `--active-track-glow`, `--active-track-border`).
-4. **Cache PWA & Service Worker v110**:
-   - Incrementato `CACHE_NAME` in `sw.js` a `gmusic-v110` e sincronizzati i parametri versione nei metadati di `index.html`.
+### Aggiornamento v111 (Novembre 2026):
+1. **Riprogettazione & Piena Visibilità dell'Animazione 3D Pop-Up Canzoni su Smartphone**:
+   - *Causa invisibilità precedente risolta*: Su mobile, con altezza schermo ~700-850px e barra `#mini` + tab a coprire gli ultimi 150px, la vecchia zona di transizione terminava prima che i brani emergessero dal fondo, completandosi di fatto "nascosta" dietro al mini player e con una contrazione minima (80%) poco percettibile. Inoltre, `contain: content` disabilitava la prospettiva 3D in WebKit su iOS.
+   - *Nuova geometria visiva ad alto impatto*:
+     - La zona attiva di pop-up copre un'ampia fascia di **260px direttamente visibile al centro dello schermo**, al di sopra del mini player (`rect.top` da `winH - 120` fino a `winH - 380`).
+     - Le canzoni emergono da sotto come **piccoli rettangolini compatti e inclinati in 3D al centro dello schermo** (`scaleX: 0.50`, `scaleY: 0.76`, `rotateX: 16deg`, `translateZ: -35px`, `opacity: 0.40`).
+     - Man mano che scorrono verso l'alto, sbocciano elasticamente con curva sinusoidale a piena larghezza (`scaleX: 1.0`, `rotateX: 0deg`), rendendo l'animazione nitidamente visibile e soddisfacente a qualsiasi velocità.
+   - *Ingresso a cascata nei render*: Aggiunto stagger progressivo su `animation-delay` all'apertura delle playlist e bilanciato il caricamento chunk a 240px per non pre-risolvere le card prima dell'entrata nella viewport.
+2. **Cache PWA & Service Worker v111**:
+   - Incrementato `CACHE_NAME` in `sw.js` a `gmusic-v111` e allineati tutti i parametri versione nei metadati di `index.html`.
