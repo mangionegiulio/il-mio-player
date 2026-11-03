@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-title" content="G MUSIC">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#030712">
-<link rel="manifest" href="manifest.json?v=109">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=109">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=109">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=109">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=109">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=109">
+<link rel="manifest" href="manifest.json?v=110">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=110">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=110">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=110">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=110">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=110">
 <title>G MUSIC</title>
 <style>
 *, *::before, *::after {
@@ -266,7 +266,7 @@ body.full-active .tabs {
   100% { opacity: 1; transform: scale(1); }
 }
 
-/* Header Dinamico: Bel Rettangolone a tutta larghezza in cima (un tutt'uno senza scatole interne), Mini Rettangolino al centro durante lo scroll */
+/* Header Dinamico: Rettangolo pieno a tutta larghezza in cima, Isoletta liquida fluttuante con animazione di distacco */
 header {
   position: sticky;
   top: 0;
@@ -274,15 +274,17 @@ header {
   display: flex !important;
   justify-content: center !important;
   align-items: center !important;
-  padding: calc(14px + env(safe-area-inset-top, 0px)) 0 14px !important;
-  background: var(--glass) !important;
-  backdrop-filter: blur(32px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
-  border-bottom: 1.5px solid var(--bd) !important;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.28) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
   z-index: 80;
-  transition: padding 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease !important;
-  will-change: transform, padding;
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  will-change: transform;
 }
 header.nav-hidden {
   transform: translateY(-110%);
@@ -296,52 +298,90 @@ header.nav-hidden {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 16px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
   border-radius: 0;
-  background: transparent !important;
+  background: var(--glass) !important;
+  backdrop-filter: blur(32px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
   border: none !important;
-  box-shadow: none !important;
+  border-bottom: 1.5px solid var(--bd) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.28) !important;
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent !important;
   overflow: hidden;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
-  transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+  transition: width 0.36s cubic-bezier(0.34, 1.35, 0.64, 1),
+              max-width 0.36s cubic-bezier(0.34, 1.35, 0.64, 1),
+              border-radius 0.36s cubic-bezier(0.34, 1.35, 0.64, 1),
+              padding 0.32s cubic-bezier(0.34, 1.35, 0.64, 1),
+              margin 0.36s cubic-bezier(0.34, 1.35, 0.64, 1),
+              transform 0.36s cubic-bezier(0.34, 1.35, 0.64, 1),
+              box-shadow 0.35s ease,
+              border 0.3s ease,
+              background 0.3s ease !important;
 }
 .unified-header:active {
-  transform: scale(0.985);
+  transform: scale(0.975);
 }
 
-/* Quando si scorre verso il basso nei brani: si trasforma nel mini rettangolino arrotondato al centro */
+/* Quando si scorre verso il basso nei brani: si stacca e si trasforma nell'isoletta fluttuante */
 header.header-scrolled {
   background: transparent !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border-bottom: none !important;
+  border: none !important;
   box-shadow: none !important;
-  padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 4px !important;
+  padding: 0 !important;
   pointer-events: none;
 }
 header.header-scrolled .unified-header {
   pointer-events: auto;
   width: auto;
-  min-width: 180px;
+  min-width: 190px;
   max-width: min(92vw, 360px);
-  margin: 0 auto;
-  padding: 7px 22px;
+  margin: calc(8px + env(safe-area-inset-top, 0px)) auto 4px auto;
+  padding: 8px 24px;
   border-radius: 999px !important;
   background: var(--glass) !important;
   backdrop-filter: blur(32px) saturate(200%) !important;
   -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
-  border: 1px solid var(--bd) !important;
+  border: 1.5px solid var(--bd) !important;
   border-top: 1.5px solid var(--border-highlight) !important;
-  box-shadow: var(--specular), var(--sh-lg), 0 8px 28px rgba(0, 0, 0, 0.38) !important;
-  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: var(--specular), var(--sh-lg), 0 10px 32px rgba(0, 0, 0, 0.40), 0 0 20px var(--glow, rgba(0, 210, 255, 0.25)) !important;
+  animation: islandDetachPop 0.42s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+@keyframes islandDetachPop {
+  0% {
+    transform: translateY(-8px) scale(0.94);
+    box-shadow: var(--specular), 0 2px 10px rgba(0, 0, 0, 0.2);
+  }
+  60% {
+    transform: translateY(3px) scale(1.025);
+    box-shadow: var(--specular), var(--sh-lg), 0 12px 36px rgba(0, 0, 0, 0.48), 0 0 24px var(--glow, rgba(0, 210, 255, 0.4));
+  }
+  85% {
+    transform: translateY(-0.5px) scale(0.995);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    box-shadow: var(--specular), var(--sh-lg), 0 10px 32px rgba(0, 0, 0, 0.40), 0 0 20px var(--glow, rgba(0, 210, 255, 0.25));
+  }
+}
+
+:root[data-theme=light] .unified-header {
+  background: rgba(255, 255, 255, 0.90) !important;
+  border-bottom: 1.5px solid rgba(14, 165, 233, 0.22) !important;
+  box-shadow: 0 4px 24px rgba(10, 25, 60, 0.08) !important;
 }
 :root[data-theme=light] header.header-scrolled .unified-header {
   background: rgba(255, 255, 255, 0.88) !important;
-  border: 1px solid rgba(14, 165, 233, 0.35) !important;
+  border: 1.5px solid rgba(14, 165, 233, 0.38) !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.98) !important;
-  box-shadow: 0 10px 32px rgba(10, 25, 60, 0.12), 0 0 16px rgba(14, 165, 233, 0.20), inset 0 1px 1.5px rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 12px 36px rgba(10, 25, 60, 0.12), 0 0 20px rgba(14, 165, 233, 0.22), inset 0 1px 1.5px rgba(255, 255, 255, 0.95) !important;
 }
 :root[data-theme=light] .unified-title {
   color: #0a1329 !important;
@@ -353,8 +393,10 @@ header.header-scrolled .unified-header {
   color: var(--acc, #00f0ff);
   opacity: 0.18;
   overflow: hidden;
+  border-radius: inherit;
   z-index: 0;
   transition: opacity 0.3s ease;
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
 }
 .instruments-bg {
   width: 100%;
@@ -459,19 +501,19 @@ body.light .tabs button.on {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
 }
 
-/* LIGHT THEME FLOATING MINI PLAYER (#mini) */
+/* LIGHT THEME FLOATING MINI PLAYER (#mini) CON GAMMA COLORI COPERTINA */
 :root[data-theme=light] #mini {
   background: linear-gradient(115deg, 
-    rgba(14, 165, 233, 0.16) 0%, 
-    rgba(99, 102, 241, 0.12) 35%, 
-    rgba(6, 182, 212, 0.15) 70%, 
-    rgba(56, 189, 248, 0.14) 100%
-  ), rgba(255, 255, 255, 0.82) !important;
+    var(--mini-c1, rgba(14, 165, 233, 0.38)) 0%, 
+    var(--mini-c3, rgba(99, 102, 241, 0.30)) 35%, 
+    var(--mini-c2, rgba(6, 182, 212, 0.34)) 70%, 
+    var(--mini-c4, rgba(56, 189, 248, 0.28)) 100%
+  ), rgba(255, 255, 255, 0.86) !important;
   backdrop-filter: blur(32px) saturate(200%) !important;
   -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.90) !important;
+  border: 1.5px solid var(--mini-cover-border, rgba(14, 165, 233, 0.40)) !important;
   border-top: 1.5px solid #ffffff !important;
-  box-shadow: 0 12px 36px rgba(10, 25, 60, 0.09), 0 2px 6px rgba(10, 25, 60, 0.04), inset 0 1px 2px rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 12px 36px rgba(10, 25, 60, 0.08), 0 0 28px var(--mini-cover-glow, rgba(14, 165, 233, 0.28)), inset 0 1px 2px rgba(255, 255, 255, 0.95) !important;
 }
 :root[data-theme=light] #mini .t b {
   color: #0a1329 !important;
@@ -493,8 +535,8 @@ body.light .tabs button.on {
   background: rgba(14, 165, 233, 0.14) !important;
 }
 :root[data-theme=light] #mini .mini-prog {
-  background: linear-gradient(90deg, #00d2ff, #0284c7) !important;
-  box-shadow: 0 0 10px rgba(2, 132, 199, 0.5) !important;
+  background: linear-gradient(90deg, var(--mini-cover-c1, #00d2ff), var(--mini-cover-c2, #0284c7)) !important;
+  box-shadow: 0 0 12px var(--mini-cover-glow, rgba(2, 132, 199, 0.5)) !important;
 }
 :root[data-theme=light] .player-sub-bar {
   background: rgba(255, 255, 255, 0.82) !important;
@@ -3600,18 +3642,22 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   box-shadow: var(--specular), var(--sh-lg), 0 0 18px var(--glow) !important;
 }
 :root[data-theme=light] .row.cur .row-track {
-  border-left: 4.5px solid #0284c7 !important;
-  border-color: rgba(14, 165, 233, 0.45) !important;
-  background: linear-gradient(135deg, #f0f7ff 0%, #e0f2fe 100%) !important;
-  box-shadow: 0 4px 20px rgba(14, 165, 233, 0.26), 0 0 14px rgba(56, 189, 248, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.95) !important;
+  border-left: 4.5px solid var(--active-track-color, var(--mini-cover-c1, #0284c7)) !important;
+  border-color: var(--active-track-border, rgba(14, 165, 233, 0.40)) !important;
+  background: linear-gradient(135deg, 
+    var(--active-track-c1, var(--mini-c1, rgba(14, 165, 233, 0.24))) 0%, 
+    var(--active-track-c2, var(--mini-c2, rgba(6, 182, 212, 0.15))) 45%, 
+    rgba(255, 255, 255, 0.95) 100%
+  ) !important;
+  box-shadow: 0 4px 20px rgba(10, 25, 60, 0.08), 0 0 18px var(--active-track-glow, rgba(14, 165, 233, 0.28)), inset 0 1px 2px rgba(255, 255, 255, 0.95) !important;
 }
 :root[data-theme=light] .row.cur .t b {
-  color: #0369a1 !important;
-  text-shadow: 0 0 12px rgba(14, 165, 233, 0.35) !important;
+  color: var(--active-track-color, #0369a1) !important;
+  text-shadow: 0 0 12px var(--active-track-glow, rgba(14, 165, 233, 0.35)) !important;
 }
 :root[data-theme=light] .row.cur .eq-bars span {
-  background: #0284c7 !important;
-  box-shadow: 0 0 8px rgba(14, 165, 233, 0.6) !important;
+  background: var(--active-track-color, #0284c7) !important;
+  box-shadow: 0 0 8px var(--active-track-glow, rgba(14, 165, 233, 0.6)) !important;
 }
 .row .t b {
   color: var(--fg) !important;
@@ -7708,6 +7754,9 @@ function setLavaVars(c){
   }
   document.documentElement.style.setProperty('--active-track-glow', c.glowAmbient || 'rgba(0, 240, 255, 0.25)');
   document.documentElement.style.setProperty('--active-track-border', c.glowOuter || 'rgba(0, 240, 255, 0.42)');
+  document.documentElement.style.setProperty('--active-track-c1', c.c1 || 'rgba(14, 165, 233, 0.48)');
+  document.documentElement.style.setProperty('--active-track-c2', c.c2 || 'rgba(6, 182, 212, 0.44)');
+  document.documentElement.style.setProperty('--active-track-color', c.glow || 'var(--acc)');
 }
 
 function applyLavaCoverColors(coverUrl){
