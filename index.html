@@ -4582,7 +4582,11 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
     pointer-events: auto !important;
   }
   #main {
-    transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), margin 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    contain: layout;
+    transition: margin 0.30s cubic-bezier(0.22, 1, 0.36, 1), padding 0.30s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #song-rows {
+    contain: layout style;
   }
   body.desktop-player-open #main {
     width: calc(100vw - var(--desktop-player-w)) !important;
@@ -5581,11 +5585,18 @@ label.pri {
   transform: scale(0.96) !important;
   transition: transform 0.15s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
 }
-#full.sidebar-drag-pickup {
+#full.sidebar-drag-pickup,
+#full.sidebar-animating {
   transform-origin: center center !important;
-  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75), 0 0 50px var(--glow) !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 24px var(--glow) !important;
   z-index: 99999 !important;
-  will-change: transform !important;
+  will-change: transform, opacity !important;
+}
+#full.sidebar-drag-pickup .lava-blob,
+#full.sidebar-animating .lava-blob {
+  animation-play-state: paused !important;
+  filter: none !important;
+  transition: none !important;
 }
 .ctl-icon {
   display: inline-flex;
@@ -10231,7 +10242,9 @@ function setupSidebarDockDrag(){
   if(!handle || !fullEl || handle._dockSetup) return;
   handle._dockSetup = true;
 
-  let startX = 0, startY = 0, moved = false, initialIsLeft = false, currentDx = 0;
+  let startX = 0, startY = 0, moved = false, initialIsLeft = false;
+  let cachedBarW = 380, cachedMaxTravel = 500;
+  let dragRaf = null, targetDx = 0, targetDy = 0, currentClientX = 0;
 
   handle.addEventListener('pointerdown', e => {
     if(e.button !== 0 && e.pointerType === 'mouse') return;
@@ -10240,19 +10253,23 @@ function setupSidebarDockDrag(){
 
     isDraggingSidebarDock = true;
     moved = false;
-    currentDx = 0;
+    targetDx = 0;
+    targetDy = 0;
     startX = e.clientX;
     startY = e.clientY;
+    currentClientX = e.clientX;
     initialIsLeft = document.body.classList.contains('desktop-player-left');
 
+    cachedBarW = fullEl.offsetWidth || 380;
+    cachedMaxTravel = window.innerWidth - cachedBarW;
+
     handle.classList.add('dock-dragging');
-    fullEl.classList.add('sidebar-drag-pickup');
+    fullEl.classList.add('sidebar-drag-pickup', 'sidebar-animating');
 
-    // La finestra si rimpicciolisce elegantemente per essere trascinata
-    fullEl.style.transition = 'transform 0.20s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.20s ease';
-    fullEl.style.transform = 'translate3d(0, 0, 0) scale(0.90)';
+    // La finestra si solleva fluidamente sul layer GPU
+    fullEl.style.transition = 'transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1)';
+    fullEl.style.transform = 'translate3d(0, 0, 0) scale(0.92)';
 
-    // Appare il rettangolo di dropzone sull'altro lato
     if(dropzone){
       dropzone.classList.add('dock-dropzone-active');
       dropzone.classList.remove('dock-dropzone-hover');
@@ -10265,37 +10282,40 @@ function setupSidebarDockDrag(){
     if(!isDraggingSidebarDock) return;
     const dx = e.clientX - startX;
     const dy = e.clientY - startY;
-    if(Math.hypot(dx, dy) > 5) moved = true;
-    currentDx = dx;
+    if(Math.hypot(dx, dy) > 4) moved = true;
+    targetDx = dx;
+    targetDy = dy;
+    currentClientX = e.clientX;
 
-    const barW = fullEl.offsetWidth || 380;
-    const maxTravel = window.innerWidth - barW;
+    if(!dragRaf){
+      dragRaf = requestAnimationFrame(() => {
+        dragRaf = null;
+        if(!isDraggingSidebarDock) return;
 
-    let clampedX = 0;
-    if(!initialIsLeft){
-      // Attualmente a DESTRA: trascinando verso sinistra (dx < 0)
-      clampedX = Math.min(25, Math.max(-maxTravel - 25, dx));
-      const isOverOpposite = (e.clientX < window.innerWidth * 0.5);
-      if(dropzone) dropzone.classList.toggle('dock-dropzone-hover', isOverOpposite);
-    } else {
-      // Attualmente a SINISTRA: trascinando verso destra (dx > 0)
-      clampedX = Math.max(-25, Math.min(maxTravel + 25, dx));
-      const isOverOpposite = (e.clientX > window.innerWidth * 0.5);
-      if(dropzone) dropzone.classList.toggle('dock-dropzone-hover', isOverOpposite);
+        let clampedX = 0;
+        if(!initialIsLeft){
+          clampedX = Math.min(20, Math.max(-cachedMaxTravel - 20, targetDx));
+          const isOverOpposite = (currentClientX < window.innerWidth * 0.5);
+          if(dropzone) dropzone.classList.toggle('dock-dropzone-hover', isOverOpposite);
+        } else {
+          clampedX = Math.max(-20, Math.min(cachedMaxTravel + 20, targetDx));
+          const isOverOpposite = (currentClientX > window.innerWidth * 0.5);
+          if(dropzone) dropzone.classList.toggle('dock-dropzone-hover', isOverOpposite);
+        }
+
+        fullEl.style.transition = 'none';
+        fullEl.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${(targetDy * 0.08).toFixed(1)}px, 0) scale(0.92)`;
+      });
     }
-
-    fullEl.style.transition = 'none';
-    fullEl.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${(dy * 0.12).toFixed(1)}px, 0) scale(0.90)`;
-  });
+  }, { passive: true });
 
   const finishDock = e => {
     if(!isDraggingSidebarDock) return;
     isDraggingSidebarDock = false;
+    if(dragRaf){ cancelAnimationFrame(dragRaf); dragRaf = null; }
     handle.classList.remove('dock-dragging');
     try{ handle.releasePointerCapture(e.pointerId); }catch(x){}
 
-    const barW = fullEl.offsetWidth || 380;
-    const maxTravel = window.innerWidth - barW;
     const midX = window.innerWidth * 0.5;
     const isHovered = dropzone && dropzone.classList.contains('dock-dropzone-hover');
 
@@ -10305,24 +10325,24 @@ function setupSidebarDockDrag(){
 
     if(!moved){
       // Tocco/click rapido sul rettangolino in alto: scivola fluidamente e cambia posizione
-      fullEl.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
-      const targetX = initialIsLeft ? maxTravel : -maxTravel;
+      fullEl.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+      const targetX = initialIsLeft ? cachedMaxTravel : -cachedMaxTravel;
       fullEl.style.transform = `translate3d(${targetX.toFixed(1)}px, 0, 0) scale(1)`;
       setTimeout(() => {
         fullEl.style.transition = '';
         fullEl.style.transform = '';
-        fullEl.classList.remove('sidebar-drag-pickup');
+        fullEl.classList.remove('sidebar-drag-pickup', 'sidebar-animating');
         toggleSidebarDockSide();
-      }, 320);
+      }, 280);
       return;
     }
 
     // Se rilasciato sull'anteprima/oltre metà schermo: cambia posizione della barra
-    const shouldDockOpposite = isHovered || (initialIsLeft ? (e.clientX > midX) : (e.clientX < midX));
+    const shouldDockOpposite = isHovered || (initialIsLeft ? (currentClientX > midX) : (currentClientX < midX));
 
     if(shouldDockOpposite){
-      fullEl.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
-      const targetX = initialIsLeft ? maxTravel : -maxTravel;
+      fullEl.style.transition = 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)';
+      const targetX = initialIsLeft ? cachedMaxTravel : -cachedMaxTravel;
       fullEl.style.transform = `translate3d(${targetX.toFixed(1)}px, 0, 0) scale(1)`;
       setTimeout(() => {
         if(initialIsLeft){
@@ -10336,24 +10356,23 @@ function setupSidebarDockDrag(){
         }
         fullEl.style.transition = '';
         fullEl.style.transform = '';
-        fullEl.classList.remove('sidebar-drag-pickup');
-      }, 280);
+        fullEl.classList.remove('sidebar-drag-pickup', 'sidebar-animating');
+      }, 260);
     } else {
-      // Altrimenti rimane dove era e si riespande!
-      fullEl.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+      // Altrimenti ritorna elasticamente alla sua posizione ed espande
+      fullEl.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
       fullEl.style.transform = 'translate3d(0, 0, 0) scale(1)';
       setTimeout(() => {
         fullEl.style.transition = '';
         fullEl.style.transform = '';
-        fullEl.classList.remove('sidebar-drag-pickup');
-      }, 240);
+        fullEl.classList.remove('sidebar-drag-pickup', 'sidebar-animating');
+      }, 220);
     }
   };
 
   handle.addEventListener('pointerup', finishDock);
   handle.addEventListener('pointercancel', finishDock);
 }
-
 // Inizializza preferenza docking barra laterale salvata
 try{
   if(localStorage.getItem('sidebar_dock_side') === 'left'){
@@ -10410,7 +10429,8 @@ function handleLargeScreenPlayerOnTrackLoad(s){
     animateMiniBarToSidebar(f);
   } else {
     f.style.display = 'flex';
-    document.body.classList.add('desktop-player-open', 'full-active');
+    document.body.classList.remove('full-active');
+    document.body.classList.add('desktop-player-open');
     updateSidebarSpaceMode();
     drawFull(true);
     syncCoverOrientation();
@@ -10431,6 +10451,8 @@ function handleLargeScreenPlayerOnTrackLoad(s){
 /* ANIMAZIONE DI APERTURA: DA SOTTO (BARRA DI RIPRODUZIONE) A LATO (BARRA LATERALE)
    Usa pura GPU transform: translate3d(...) scale3d(...) con zero modifiche a width/height
    durante il loop RAF, eliminando qualsiasi lag su iPad, telefono e PC! */
+/* ANIMAZIONE DI APERTURA: DA SOTTO (BARRA DI RIPRODUZIONE) A LATO (BARRA LATERALE)
+   Pura GPU transform a 60/120fps fluido e senza scatti su iPad e PC */
 function animateMiniBarToSidebar(fullEl){
   if(lavaDetachRaf){
     cancelAnimationFrame(lavaDetachRaf);
@@ -10450,62 +10472,39 @@ function animateMiniBarToSidebar(fullEl){
   const startSx = miniRect.width / Math.max(1, targetRect.width);
   const startSy = miniRect.height / Math.max(1, targetRect.height);
 
-  const stage = document.getElementById('lava-detach-stage');
-  let lavaLobe = null;
-  if(stage){
-    stage.innerHTML = '';
-    stage.classList.add('active');
-    lavaLobe = document.createElement('div');
-    lavaLobe.className = 'lava-detach-lobe';
-    // Imposta dimensioni fisse una sola volta (zero reflows nel loop RAF!)
-    lavaLobe.style.width = `${targetRect.width}px`;
-    lavaLobe.style.height = `${targetRect.height}px`;
-    lavaLobe.style.borderRadius = '28px';
-    stage.appendChild(lavaLobe);
-  }
-
+  fullEl.classList.add('sidebar-animating');
   fullEl.style.transition = 'none';
   fullEl.style.transformOrigin = 'center center';
-  fullEl.style.opacity = '0.35';
+  fullEl.style.borderRadius = '20px';
+  fullEl.style.opacity = '0.45';
 
-  const duration = 440;
+  const duration = 280;
   const startTime = performance.now();
 
   function step(now){
     const rawT = Math.min(1, (now - startTime) / duration);
-    const easeT = 1 - Math.pow(1 - rawT, 2.9);
-    const midWave = Math.sin(rawT * Math.PI);
+    const easeT = 1 - Math.pow(1 - rawT, 3);
 
-    // Curva fluida che sale da sotto e si porta a lato nel dock
     const curCx = sCx + (eCx - sCx) * easeT;
-    const curCy = sCy + (eCy - sCy) * Math.pow(easeT, 1.08);
+    const curCy = sCy + (eCy - sCy) * easeT;
     const dx = curCx - eCx;
     const dy = curCy - eCy;
 
-    const sx = startSx + (1 - startSx) * easeT + midWave * 0.04;
-    const sy = startSy + (1 - startSy) * easeT - midWave * 0.03;
+    const sx = startSx + (1 - startSx) * easeT;
+    const sy = startSy + (1 - startSy) * easeT;
 
     fullEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
-    fullEl.style.borderRadius = `${Math.round(36 + (28 - 36) * easeT)}px`;
     fullEl.style.opacity = Math.min(1, 0.45 + easeT * 0.55).toFixed(3);
-
-    if(lavaLobe){
-      lavaLobe.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${(sx * 1.03).toFixed(3)}, ${(sy * 1.03).toFixed(3)}, 1)`;
-      lavaLobe.style.opacity = (midWave * 0.50).toFixed(3);
-    }
 
     if(rawT < 1){
       lavaDetachRaf = requestAnimationFrame(step);
     } else {
       lavaDetachRaf = null;
-      if(stage){
-        stage.classList.remove('active');
-        stage.innerHTML = '';
-      }
       fullEl.style.transform = '';
       fullEl.style.borderRadius = '';
       fullEl.style.opacity = '1';
       fullEl.style.transition = '';
+      fullEl.classList.remove('sidebar-animating');
       updateSidebarSpaceMode();
     }
   }
@@ -10513,7 +10512,8 @@ function animateMiniBarToSidebar(fullEl){
   lavaDetachRaf = requestAnimationFrame(step);
 }
 
-/* ANIMAZIONE DI CHIUSURA DALLA BARRA LATERALE ALLA BARRA DI SOTTO (#mini) — STEP 2 -> STEP 3 */
+/* ANIMAZIONE DI CHIUSURA: DALLA BARRA LATERALE ALLA BARRA DI SOTTO (#mini) — STEP 2 -> STEP 3
+   Pura GPU transform a 60/120fps fluido e senza scatti */
 function animateSidebarToMiniBar(fullEl, onDone){
   if(lavaDetachRaf){
     cancelAnimationFrame(lavaDetachRaf);
@@ -10527,27 +10527,17 @@ function animateSidebarToMiniBar(fullEl, onDone){
   drawMini();
 
   const miniEl = $('#mini');
-  const miniRect = miniEl ? miniEl.getBoundingClientRect() : null;
+  const miniRect = (miniEl && miniEl.offsetWidth > 0)
+    ? miniEl.getBoundingClientRect()
+    : { left: Math.max(16, (window.innerWidth - 680) * 0.5), top: window.innerHeight - 138, width: Math.min(680, window.innerWidth - 32), height: 64 };
+
   if(!miniRect || miniRect.width === 0 || startRect.width === 0){
     fullEl.style.display = 'none';
     if(onDone) onDone();
     return;
   }
 
-  const stage = document.getElementById('lava-detach-stage');
-  let lavaLobe = null;
-  if(stage){
-    stage.innerHTML = '';
-    stage.classList.add('active');
-    lavaLobe = document.createElement('div');
-    lavaLobe.className = 'lava-detach-lobe';
-    // Imposta dimensioni fisse una sola volta (zero reflows nel loop RAF!)
-    lavaLobe.style.width = `${startRect.width}px`;
-    lavaLobe.style.height = `${startRect.height}px`;
-    lavaLobe.style.borderRadius = '28px';
-    stage.appendChild(lavaLobe);
-  }
-
+  fullEl.classList.add('sidebar-animating');
   fullEl.style.display = 'flex';
   fullEl.style.position = 'fixed';
   fullEl.style.top = `${startRect.top}px`;
@@ -10559,6 +10549,7 @@ function animateSidebarToMiniBar(fullEl, onDone){
   fullEl.style.pointerEvents = 'none';
   fullEl.style.transition = 'none';
   fullEl.style.transformOrigin = 'center center';
+  fullEl.style.borderRadius = '20px';
 
   const sCx = startRect.left + startRect.width * 0.5;
   const sCy = startRect.top + startRect.height * 0.5;
@@ -10568,35 +10559,28 @@ function animateSidebarToMiniBar(fullEl, onDone){
   const targetSy = miniRect.height / Math.max(1, startRect.height);
 
   if(miniEl){
-    miniEl.style.opacity = '0.15';
-    miniEl.style.transition = 'opacity 0.26s ease';
+    miniEl.style.opacity = '0.2';
+    miniEl.style.transition = 'opacity 0.2s ease';
   }
 
-  const duration = 420;
+  const duration = 280;
   const startTime = performance.now();
   let bounceTriggered = false;
 
   function step(now){
     const rawT = Math.min(1, (now - startTime) / duration);
-    const easeT = 1 - Math.pow(1 - rawT, 2.85);
-    const midWave = Math.sin(rawT * Math.PI);
+    const easeT = 1 - Math.pow(1 - rawT, 2.8);
 
     const dx = (eCx - sCx) * easeT;
-    const dy = (eCy - sCy) * Math.pow(easeT, 0.92);
-    const sx = 1 + (targetSx - 1) * easeT + midWave * 0.05;
-    const sy = 1 + (targetSy - 1) * easeT - midWave * 0.04;
+    const dy = (eCy - sCy) * easeT;
+    const sx = 1 + (targetSx - 1) * easeT;
+    const sy = 1 + (targetSy - 1) * easeT;
 
     fullEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
-    fullEl.style.borderRadius = `${Math.round(28 + 24 * easeT)}px`;
-    const fadeOp = rawT < 0.52 ? 1 : Math.max(0, 1 - (rawT - 0.52) / 0.48);
+    const fadeOp = rawT < 0.6 ? 1 : Math.max(0, 1 - (rawT - 0.6) / 0.4);
     fullEl.style.opacity = fadeOp.toFixed(3);
 
-    if(lavaLobe){
-      lavaLobe.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${(sx * 1.02).toFixed(3)}, ${(sy * 1.02).toFixed(3)}, 1)`;
-      lavaLobe.style.opacity = (Math.sin(rawT * Math.PI) * 0.65).toFixed(3);
-    }
-
-    if(!bounceTriggered && rawT >= 0.78 && miniEl){
+    if(!bounceTriggered && rawT >= 0.72 && miniEl){
       bounceTriggered = true;
       miniEl.style.opacity = '1';
       miniEl.classList.remove('mini-fuse-bounce');
@@ -10608,10 +10592,6 @@ function animateSidebarToMiniBar(fullEl, onDone){
       lavaDetachRaf = requestAnimationFrame(step);
     } else {
       lavaDetachRaf = null;
-      if(stage){
-        stage.classList.remove('active');
-        stage.innerHTML = '';
-      }
       if(miniEl){
         miniEl.style.opacity = '';
         miniEl.style.transition = '';
@@ -10628,131 +10608,7 @@ function animateSidebarToMiniBar(fullEl, onDone){
       fullEl.style.borderRadius = '';
       fullEl.style.opacity = '1';
       fullEl.style.pointerEvents = '';
-      if(onDone) onDone();
-    }
-  }
-
-  lavaDetachRaf = requestAnimationFrame(step);
-}
-
-/* ANIMAZIONE DI CHIUSURA DALLA BARRA LATERALE ALLA BARRA DI SOTTO (#mini) — STEP 2 -> STEP 3 */
-function animateSidebarToMiniBar(fullEl, onDone){
-  if(lavaDetachRaf){
-    cancelAnimationFrame(lavaDetachRaf);
-    lavaDetachRaf = null;
-  }
-  const startRect = fullEl.getBoundingClientRect();
-
-  desktopPlayerOpen = false;
-  desktopFullscreenOpen = false;
-  document.body.classList.remove('desktop-player-open', 'desktop-fullscreen-open', 'sidebar-compact', 'sidebar-essential', 'full-active');
-  drawMini();
-
-  const miniEl = $('#mini');
-  const miniRect = miniEl ? miniEl.getBoundingClientRect() : null;
-  if(!miniRect || miniRect.width === 0 || startRect.width === 0){
-    fullEl.style.display = 'none';
-    if(onDone) onDone();
-    return;
-  }
-
-  const stage = document.getElementById('lava-detach-stage');
-  let lavaLobe = null;
-  if(stage){
-    stage.innerHTML = '';
-    stage.classList.add('active');
-    lavaLobe = document.createElement('div');
-    lavaLobe.className = 'lava-detach-lobe';
-    stage.appendChild(lavaLobe);
-  }
-
-  fullEl.style.display = 'flex';
-  fullEl.style.position = 'fixed';
-  fullEl.style.top = `${startRect.top}px`;
-  fullEl.style.left = `${startRect.left}px`;
-  fullEl.style.width = `${startRect.width}px`;
-  fullEl.style.height = `${startRect.height}px`;
-  fullEl.style.right = 'auto';
-  fullEl.style.bottom = 'auto';
-  fullEl.style.pointerEvents = 'none';
-  fullEl.style.transition = 'none';
-  fullEl.style.transformOrigin = 'center center';
-
-  const sCx = startRect.left + startRect.width * 0.5;
-  const sCy = startRect.top + startRect.height * 0.5;
-  const eCx = miniRect.left + miniRect.width * 0.5;
-  const eCy = miniRect.top + miniRect.height * 0.5;
-  const targetSx = miniRect.width / Math.max(1, startRect.width);
-  const targetSy = miniRect.height / Math.max(1, startRect.height);
-
-  if(miniEl){
-    miniEl.style.opacity = '0.15';
-    miniEl.style.transition = 'opacity 0.26s ease';
-  }
-
-  const duration = 420;
-  const startTime = performance.now();
-  let bounceTriggered = false;
-
-  function step(now){
-    const rawT = Math.min(1, (now - startTime) / duration);
-    const easeT = 1 - Math.pow(1 - rawT, 2.85);
-    const midWave = Math.sin(rawT * Math.PI);
-
-    const dx = (eCx - sCx) * easeT;
-    const dy = (eCy - sCy) * Math.pow(easeT, 0.92);
-    const sx = 1 + (targetSx - 1) * easeT + midWave * 0.05;
-    const sy = 1 + (targetSy - 1) * easeT - midWave * 0.04;
-
-    fullEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
-    fullEl.style.borderRadius = `${Math.round(28 + 24 * easeT)}px`;
-    const fadeOp = rawT < 0.52 ? 1 : Math.max(0, 1 - (rawT - 0.52) / 0.48);
-    fullEl.style.opacity = fadeOp.toFixed(3);
-
-    if(lavaLobe){
-      const curW = startRect.width * sx;
-      const curH = startRect.height * sy;
-      const curX = sCx + dx - curW * 0.5;
-      const curY = sCy + dy - curH * 0.5;
-      lavaLobe.style.width = `${curW.toFixed(1)}px`;
-      lavaLobe.style.height = `${curH.toFixed(1)}px`;
-      lavaLobe.style.borderRadius = `${Math.round(Math.min(curW, curH) * 0.45)}px`;
-      lavaLobe.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
-      lavaLobe.style.opacity = (Math.sin(rawT * Math.PI) * 0.72).toFixed(3);
-    }
-
-    if(!bounceTriggered && rawT >= 0.78 && miniEl){
-      bounceTriggered = true;
-      miniEl.style.opacity = '1';
-      miniEl.classList.remove('mini-fuse-bounce');
-      void miniEl.offsetWidth;
-      miniEl.classList.add('mini-fuse-bounce');
-    }
-
-    if(rawT < 1){
-      lavaDetachRaf = requestAnimationFrame(step);
-    } else {
-      lavaDetachRaf = null;
-      if(stage){
-        stage.classList.remove('active');
-        stage.innerHTML = '';
-      }
-      if(miniEl){
-        miniEl.style.opacity = '';
-        miniEl.style.transition = '';
-      }
-      fullEl.style.display = 'none';
-      fullEl.style.position = '';
-      fullEl.style.top = '';
-      fullEl.style.left = '';
-      fullEl.style.width = '';
-      fullEl.style.height = '';
-      fullEl.style.right = '';
-      fullEl.style.bottom = '';
-      fullEl.style.transform = '';
-      fullEl.style.borderRadius = '';
-      fullEl.style.opacity = '1';
-      fullEl.style.pointerEvents = '';
+      fullEl.classList.remove('sidebar-animating');
       if(onDone) onDone();
     }
   }
@@ -10765,7 +10621,8 @@ window.addEventListener('resize', () => {
   const s = cur();
   if(isLargeScreen()){
     if(desktopPlayerOpen && s && f){
-      document.body.classList.add('desktop-player-open', 'full-active');
+      document.body.classList.remove('full-active');
+      document.body.classList.add('desktop-player-open');
       updateSidebarSpaceMode();
       f.style.display = 'flex';
       drawFull(true);

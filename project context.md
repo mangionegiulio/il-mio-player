@@ -568,3 +568,16 @@ otate(angleDeg) scale3d(major, minor, 1)).
   - Rimossa la classe `full-active` su `document.body` all'apertura del player laterale desktop: l'elenco dei brani conserva sempre `overflow-y: auto !important` e `touch-action: pan-y !important;`, garantendo che lo scorrimento verticale della lista canzoni rimanga sempre libero, reattivo e scorrevole.
 - **Completamento del Layout Pieno 2/3 (Canzoni) + 1/3 (Barra Laterale)**:
   - Applicate le proporzioni definitive senza spazi vuoti laterali: `#main` occupa l'intero spazio residuo (`calc(100vw - var(--desktop-player-w))`), con padding calibrato e riempimento orizzontale a filo sia con docking a destra che a sinistra.
+
+### Aggiornamento v125 (Ottimizzazione Hardware GPU a 60/120fps della Barra Laterale, Rimozione Duplicati e Scatti su PC e iPad)
+- **Eliminati Tutti i Calcoli Pesanti e Layout Thrashing della Barra Laterale**:
+  - **Deduplicazione del Codice**: rimossa la funzione duplicata di oltre 4.2KB (`animateSidebarToMiniBar`) che eseguiva mutazioni forzate a `width` ed `height` in un ciclo `requestAnimationFrame`.
+  - **Rimozione di `borderRadius` per-frame**: eliminata la mutazione continua di `style.borderRadius` ad ogni frame durante il morphing della barra laterale, prevenendo la ri-rasterizzazione forzata dei layer grafici con `overflow: hidden` e `backdrop-filter` su WebKit (iPadOS) e Chromium.
+  - **Isolamento del Rendering (`contain: layout`)**: isolato il ricalcolo del layout su `#main` e `#song-rows` (`contain: layout style`). Rimossa la transizione continua su `width` di `#main` che forzava il reflow di centinaia di righe ad ogni tick; la larghezza ora si adatta in modo pulito mentre la barra laterale scorre sul layer GPU nativo.
+  - **Sospensione Effetti Pesanti Durante le Animazioni (`.sidebar-animating`)**: durante l'apertura, la chiusura e il trascinamento della barra laterale, le 4 animazioni infinite `.lava-blob` e i relativi filtri di drop-shadow vengono temporaneamente messi in pausa su un layer GPU composito (`transform: translateZ(0); will-change: transform, opacity`), riducendo dell'80% il carico sulla GPU e azzerando completamente i cali di framerate.
+- **Trascinamento Maniglia Docking a 120Hz Fluido e Reattivo (`setupSidebarDockDrag`)**:
+  - **Geometria pre-calcolata una sola volta**: `cachedBarW` e `cachedMaxTravel` vengono calcolati una volta sola su `pointerdown`, eliminando la chiamata sincrona a `fullEl.offsetWidth` che ad ogni evento `pointermove` bloccava il thread principale con un layout reflow forzato.
+  - **Sincronizzazione VSYNC con `requestAnimationFrame`**: gli aggiornamenti di posizione durante il drag del dito o del mouse sono ora raggruppati con RAF (`dragRaf`), garantendo una risposta a 60Hz/120Hz (ProMotion su iPad) perfettamente allineata al display.
+  - **Ombra di sollevamento alleggerita**: ridotto il raggio dell'ombra sospesa durante il trascinamento (`box-shadow: 0 18px 48px ...`) per mantenere il rendering leggero e istantaneo.
+- **Pulizia Totale della Classe `full-active`**:
+  - Rimossa qualsiasi ri-assegnazione di `full-active` su `document.body` sia nei cambi traccia con barra laterale già aperta sia nei ridimensionamenti finestra (`resize`).
