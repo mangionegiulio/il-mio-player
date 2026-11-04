@@ -4284,16 +4284,16 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
     opacity: 1;
   }
 }
-/* Fluid Track Row Click (Silky Glass Depth) with Native Pop-Up Entrance */
+/* Fluid Track Row Entrance (Silky Glass Depth) with Native Pop-Up Entrance */
 .row {
   animation: rowPopUpEntrance 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
   transform-origin: center center;
-  transition: transform 0.26s var(--fluid-release), background 0.2s ease !important;
   will-change: transform, opacity;
+  user-select: none;
+  touch-action: pan-y;
 }
-.row:active {
-  transform: scale(0.985) translateZ(0) !important;
-  transition: transform 0.1s var(--fluid-press) !important;
+.row:active .row-main {
+  opacity: 0.90;
 }
 
 /* Hero Play Button - Translucent Liquid Glass Disc Physics */
@@ -4564,7 +4564,7 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
 
 @media (min-width: 768px) and (min-height: 480px) {
   :root {
-    --desktop-player-w: clamp(335px, 38vw, 435px);
+    --desktop-player-w: clamp(320px, 32vw, 440px);
   }
   /* Su iPad e Computer la barra inferiore #mini è sostituita dalla finestra canzone a destra */
   #mini {
@@ -4574,32 +4574,27 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
   body:not(.desktop-player-open) #full {
     display: none !important;
   }
-  body.full-active {
-    overflow: auto !important;
-    touch-action: auto !important;
+  body.desktop-player-open {
+    overflow-y: auto !important;
+    touch-action: pan-y !important;
   }
   body.full-active .tabs {
     pointer-events: auto !important;
   }
   #main {
-    transition: max-width 0.52s cubic-bezier(0.22, 1, 0.36, 1), margin 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), margin 0.38s cubic-bezier(0.22, 1, 0.36, 1);
   }
   body.desktop-player-open #main {
-    max-width: min(820px, calc(100vw - var(--desktop-player-w) - 44px)) !important;
-    margin-left: max(12px, calc((100vw - var(--desktop-player-w) - 26px - min(820px, calc(100vw - var(--desktop-player-w) - 44px))) / 2)) !important;
-    margin-right: calc(var(--desktop-player-w) + 28px) !important;
+    width: calc(100vw - var(--desktop-player-w)) !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
   }
   body.desktop-player-open .tabs {
-    left: 16px !important;
-    right: calc(var(--desktop-player-w) + 30px) !important;
-    max-width: min(640px, calc(100vw - var(--desktop-player-w) - 52px)) !important;
-    margin: 0 auto !important;
     pointer-events: auto !important;
-    transition: right 0.52s cubic-bezier(0.22, 1, 0.36, 1), max-width 0.52s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition: right 0.38s cubic-bezier(0.22, 1, 0.36, 1), left 0.38s cubic-bezier(0.22, 1, 0.36, 1), max-width 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
   body.desktop-player-open #btn-locate-float {
     display: flex !important;
-    right: calc(var(--desktop-player-w) + 38px) !important;
     bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
   }
   body.desktop-player-open #full {
@@ -5450,21 +5445,26 @@ label.pri {
   transition: none !important;
 }
 
-/* 5. Deformazione elastica Liquid Glass per brani in lista (.row / .row-track) */
-.row {
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease !important;
-}
+/* 5. Effetto Liquid Glass per brani in lista (.row / .row-track) con scorrimento e swipe 100% fluidi */
 .row-track {
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  background: var(--card-solid);
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  box-shadow: var(--specular), var(--sh);
+  z-index: 2;
   will-change: transform;
+  transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+  background-image: radial-gradient(circle at var(--lg-x, 50%) var(--lg-y, 50%), rgba(255, 255, 255, 0.08) 0%, transparent 65%);
 }
-.row.lg-pressing .row-track,
-.row-track.lg-pressing {
-  transform: translate3d(var(--lg-tx, 0px), var(--lg-ty, 0px), 0) scale3d(var(--lg-sx, 0.99), var(--lg-sy, 0.99), 1) skewX(var(--lg-skew, 0deg)) !important;
-  transition: transform 0.10s cubic-bezier(0.25, 1, 0.5, 1) !important;
-}
-.row-track.lg-warping {
-  transform: translate3d(var(--lg-tx, 0px), var(--lg-ty, 0px), 0) scale3d(var(--lg-sx, 1), var(--lg-sy, 1), 1) skewX(var(--lg-skew, 0deg)) !important;
+.row.row-swiping .row-track {
+  transition: none !important;
+  will-change: transform;
 }
 
 /* 6. Pulsanti nella schermata canzone (#full): cerchio Liquid Glass con fade/bloom morbido al tocco */
@@ -5633,70 +5633,83 @@ label.pri {
     display: inline-flex !important;
   }
 
-  /* DEFAULT: Barra laterale a DESTRA (riempie tutto il lato destro in altezza!) */
+  /* DEFAULT: Barra laterale a DESTRA (riempie tutto lo schermo: 2/3 canzoni a sinistra, 1/3 canzone a destra!) */
   body.desktop-player-open:not(.desktop-player-left):not(.desktop-fullscreen-open) #full {
     top: 0 !important;
     bottom: 0 !important;
     right: 0 !important;
     left: auto !important;
+    width: var(--desktop-player-w) !important;
     height: 100dvh !important;
     height: 100vh !important;
     border-left: 1.5px solid var(--bd) !important;
     border-right: none !important;
     border-top: none !important;
     border-bottom: none !important;
-    border-radius: 20px 0 0 20px !important;
-    box-shadow: -12px 0 42px rgba(0, 0, 0, 0.48), inset 1px 0 1.5px rgba(255, 255, 255, 0.16) !important;
+    border-radius: 0 !important;
+    box-shadow: -10px 0 38px rgba(0, 0, 0, 0.45) !important;
   }
   body.desktop-player-open:not(.desktop-player-left) header {
     width: calc(100vw - var(--desktop-player-w)) !important;
     margin-right: var(--desktop-player-w) !important;
     margin-left: 0 !important;
+    left: 0 !important;
   }
   body.desktop-player-open:not(.desktop-player-left) #main {
-    max-width: min(840px, calc(100vw - var(--desktop-player-w) - 36px)) !important;
-    margin-right: calc(var(--desktop-player-w) + 24px) !important;
-    margin-left: max(16px, calc((100vw - var(--desktop-player-w) - 16px - min(840px, calc(100vw - var(--desktop-player-w) - 36px))) / 2)) !important;
+    width: calc(100vw - var(--desktop-player-w)) !important;
+    max-width: 100% !important;
+    margin-right: var(--desktop-player-w) !important;
+    margin-left: 0 !important;
+    padding-left: clamp(14px, 2.5vw, 32px) !important;
+    padding-right: clamp(14px, 2.5vw, 32px) !important;
+    box-sizing: border-box !important;
   }
   body.desktop-player-open:not(.desktop-player-left) .tabs {
-    right: calc(var(--desktop-player-w) + 24px) !important;
-    left: 16px !important;
-    max-width: min(640px, calc(100vw - var(--desktop-player-w) - 48px)) !important;
+    right: calc(var(--desktop-player-w) + 20px) !important;
+    left: 20px !important;
+    max-width: calc(100vw - var(--desktop-player-w) - 40px) !important;
   }
   body.desktop-player-open:not(.desktop-player-left) #btn-locate-float {
     right: calc(var(--desktop-player-w) + 32px) !important;
     left: auto !important;
   }
 
-  /* DOCKING A SINISTRA (riempie tutto il lato sinistro in altezza!) */
+  /* DOCKING A SINISTRA (riempie tutto lo schermo: 1/3 canzone a sinistra, 2/3 canzoni a destra!) */
   body.desktop-player-open.desktop-player-left:not(.desktop-fullscreen-open) #full {
     top: 0 !important;
     bottom: 0 !important;
     left: 0 !important;
     right: auto !important;
+    width: var(--desktop-player-w) !important;
     height: 100dvh !important;
     height: 100vh !important;
     border-right: 1.5px solid var(--bd) !important;
     border-left: none !important;
     border-top: none !important;
     border-bottom: none !important;
-    border-radius: 0 20px 20px 0 !important;
-    box-shadow: 12px 0 42px rgba(0, 0, 0, 0.48), inset -1px 0 1.5px rgba(255, 255, 255, 0.16) !important;
+    border-radius: 0 !important;
+    box-shadow: 10px 0 38px rgba(0, 0, 0, 0.45) !important;
   }
   body.desktop-player-open.desktop-player-left header {
     width: calc(100vw - var(--desktop-player-w)) !important;
     margin-left: var(--desktop-player-w) !important;
     margin-right: 0 !important;
+    right: 0 !important;
+    left: auto !important;
   }
   body.desktop-player-open.desktop-player-left #main {
-    max-width: min(840px, calc(100vw - var(--desktop-player-w) - 36px)) !important;
-    margin-left: calc(var(--desktop-player-w) + 24px) !important;
-    margin-right: max(16px, calc((100vw - var(--desktop-player-w) - 16px - min(840px, calc(100vw - var(--desktop-player-w) - 36px))) / 2)) !important;
+    width: calc(100vw - var(--desktop-player-w)) !important;
+    max-width: 100% !important;
+    margin-left: var(--desktop-player-w) !important;
+    margin-right: 0 !important;
+    padding-left: clamp(14px, 2.5vw, 32px) !important;
+    padding-right: clamp(14px, 2.5vw, 32px) !important;
+    box-sizing: border-box !important;
   }
   body.desktop-player-open.desktop-player-left .tabs {
-    left: calc(var(--desktop-player-w) + 24px) !important;
-    right: 16px !important;
-    max-width: min(640px, calc(100vw - var(--desktop-player-w) - 48px)) !important;
+    left: calc(var(--desktop-player-w) + 20px) !important;
+    right: 20px !important;
+    max-width: calc(100vw - var(--desktop-player-w) - 40px) !important;
   }
   body.desktop-player-open.desktop-player-left #btn-locate-float {
     left: calc(var(--desktop-player-w) + 32px) !important;
@@ -7833,7 +7846,22 @@ function setupInteractiveLiquidGlass(){
  if(window._lgEngineSetup) return;
  window._lgEngineSetup = true;
 
- const LG_SELECTOR = '.more, .bar button, .bar .pri, .bar select, label.pri, .mood-pill, .genre-chip, .mix-comp-chip, #btn-locate, #btn-locate-float, .unified-header, .row-act-btn, .row-track';
+ const LG_SELECTOR = '.more, .bar button, .bar .pri, .bar select, label.pri, .mood-pill, .genre-chip, .mix-comp-chip, #btn-locate, #btn-locate-float, .unified-header, .row-act-btn';
+
+ // Specular reflection Liquid Glass sui brani in lista senza toccare il transform dello swipe
+ document.addEventListener('pointermove', e => {
+  if(isRowSwiping) return;
+  const tr = e.target.closest ? e.target.closest('.row-track') : null;
+  if(tr){
+   const r = tr.getBoundingClientRect();
+   if(r.width > 0 && r.height > 0){
+    const rx = Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100));
+    const ry = Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100));
+    tr.style.setProperty('--lg-x', `${rx.toFixed(1)}%`);
+    tr.style.setProperty('--lg-y', `${ry.toFixed(1)}%`);
+   }
+  }
+ }, { passive: true });
 
  let activeLgEl = null;
 
@@ -7950,9 +7978,8 @@ const mainEl=$('#main');
 if(mainEl){
  mainEl.addEventListener('touchstart',e=>{
   if(!e.touches || !e.touches[0]) return;
-  if(e.target.closest('.genre-chips-wrap') || e.target.closest('.mood-bar-wrap')) return;
+  if(e.target.closest('.genre-chips-wrap') || e.target.closest('.mood-bar-wrap') || e.target.closest('.more')) return;
   const t=e.touches[0];
-  if(t.clientY >= window.innerHeight - 80 || t.clientX <= 20 || t.clientX >= window.innerWidth - 20) return;
   mainTouchStartX=t.clientX;
   mainTouchStartY=t.clientY;
   isMainTabSwiping=false;
@@ -8166,6 +8193,154 @@ if(mainEl){
   }
   isMainTabSwiping=false;
  },{passive:true});
+
+ // Supporto swipe/drag anche con mouse su Desktop/iPad trackpad
+ let isMouseRowDragging = false;
+ let mouseRowStartX = 0, mouseRowStartY = 0;
+ mainEl.addEventListener('mousedown', e => {
+  if(e.button !== 0) return;
+  if(e.target.closest('.genre-chips-wrap') || e.target.closest('.mood-bar-wrap') || e.target.closest('.more') || e.target.closest('.row-act-btn')) return;
+  const row = e.target.closest('.row');
+  if(!row) return;
+
+  if(curActiveRow && curActiveRow !== row){
+   curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left', 'row-swiping', 'row-swiping-right', 'row-swiping-left');
+   const aL=curActiveRow.querySelector('.row-actions-left'), aR=curActiveRow.querySelector('.row-actions-right');
+   if(aL){aL.classList.remove('threshold-active'); aL.style.background=''; aL.style.boxShadow='';}
+   if(aR){aR.classList.remove('threshold-active'); aR.style.background=''; aR.style.boxShadow='';}
+   const oldTrack=curActiveRow.querySelector('.row-track');
+   if(oldTrack){ oldTrack.style.transition='transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1)'; oldTrack.style.transform='translate3d(0, 0, 0)'; }
+   curActiveRow=null;curActiveTrack=null;rowInitialOffset=0;
+  }
+  curActiveRow = row;
+  curActiveTrack = row.querySelector('.row-track');
+  if(curActiveTrack) curActiveTrack.style.transition='none';
+  mouseRowStartX = e.clientX;
+  mouseRowStartY = e.clientY;
+  isMouseRowDragging = false;
+  if(row.classList.contains('row-swiped') && curActiveTrack){
+   const st=window.getComputedStyle(curActiveTrack);
+   const m=new DOMMatrixReadOnly(st.transform);
+   rowInitialOffset=m.m41||0;
+  } else {
+   rowInitialOffset=0;
+  }
+ });
+
+ window.addEventListener('mousemove', e => {
+  if(!curActiveTrack || !curActiveRow || e.buttons !== 1) return;
+  const curX = e.clientX;
+  const curY = e.clientY;
+  const dx = curX - mouseRowStartX;
+  const dy = curY - mouseRowStartY;
+
+  if(!isMouseRowDragging){
+   if(Math.abs(dx) > Math.abs(dy) + 4 && Math.abs(dx) > 6){
+    isMouseRowDragging = true;
+    isRowSwiping = true;
+    curActiveTrack.style.transition = 'none';
+    curActiveRow.classList.add('row-swiping');
+   } else if(Math.abs(dy) > Math.abs(dx) + 4){
+    curActiveTrack = null;
+    return;
+   }
+  }
+
+  if(isMouseRowDragging && curActiveTrack && curActiveRow){
+   curActiveTrack.style.transition = 'none';
+   const currentDelta = curX - mouseRowStartX;
+   const rawTranslate = rowInitialOffset + currentDelta;
+   const LIMIT_RIGHT = 132;
+   const LIMIT_LEFT = -72;
+   let targetTranslate = rawTranslate;
+   if(rawTranslate > 0){
+    curActiveRow.classList.add('row-swiping-right');
+    curActiveRow.classList.remove('row-swiping-left');
+    const actLeft = curActiveRow.querySelector('.row-actions-left');
+    if(actLeft){
+     actLeft.style.setProperty('opacity', '1', 'important');
+     if(rawTranslate >= LIMIT_RIGHT){
+      actLeft.classList.add('threshold-active');
+     } else {
+      actLeft.classList.remove('threshold-active');
+     }
+    }
+    targetTranslate = rawTranslate <= LIMIT_RIGHT ? rawTranslate : LIMIT_RIGHT + (rawTranslate - LIMIT_RIGHT) * 0.22;
+   } else if(rawTranslate < 0){
+    curActiveRow.classList.add('row-swiping-left');
+    curActiveRow.classList.remove('row-swiping-right');
+    const actRight = curActiveRow.querySelector('.row-actions-right');
+    if(actRight){
+     actRight.style.setProperty('opacity', '1', 'important');
+     if(rawTranslate <= LIMIT_LEFT){
+      actRight.classList.add('threshold-active');
+     } else {
+      actRight.classList.remove('threshold-active');
+     }
+    }
+    targetTranslate = rawTranslate >= LIMIT_LEFT ? rawTranslate : LIMIT_LEFT - (LIMIT_LEFT - rawTranslate) * 0.22;
+   } else {
+    curActiveRow.classList.remove('row-swiping-left', 'row-swiping-right');
+   }
+   curActiveTrack.style.transform = `translate3d(${targetTranslate}px, 0, 0)`;
+  }
+ });
+
+ window.addEventListener('mouseup', e => {
+  if(isMouseRowDragging && curActiveTrack && curActiveRow){
+   isMouseRowDragging = false;
+   isRowSwiping = false;
+   curActiveRow.classList.remove('row-swiping', 'row-swiping-right', 'row-swiping-left');
+   const endX = e.clientX;
+   const currentDelta = endX - mouseRowStartX;
+   const finalTranslate = rowInitialOffset + currentDelta;
+   const songId = curActiveRow.dataset.id || (curActiveRow.querySelector('.row-act-btn') ? curActiveRow.querySelector('.row-act-btn').dataset.id : null);
+   const isThresholdActiveLeft = curActiveRow.querySelector('.row-actions-left')?.classList.contains('threshold-active') || finalTranslate >= 120;
+   const isThresholdActiveRight = curActiveRow.querySelector('.row-actions-right')?.classList.contains('threshold-active') || finalTranslate <= -65;
+
+   if(isThresholdActiveLeft){
+    const closingRow = curActiveRow;
+    curActiveTrack.style.transition='transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
+    curActiveTrack.style.transform='translate3d(0, 0, 0)';
+    closingRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
+    const _aL=closingRow.querySelector('.row-actions-left');
+    setTimeout(() => { if(_aL) _aL.classList.remove('threshold-active'); }, 300);
+    if(songId){ if(!uq.includes(songId)) uq.push(songId); const sItem=byId(songId); toast(`"${sItem?sItem.title:'Brano'}" aggiunto in coda`, 1600); }
+    return;
+   }
+   if(isThresholdActiveRight){
+    const closingRow = curActiveRow;
+    curActiveTrack.style.transition='transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
+    curActiveTrack.style.transform='translate3d(0, 0, 0)';
+    closingRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
+    const _aR=closingRow.querySelector('.row-actions-right');
+    setTimeout(() => { if(_aR) _aR.classList.remove('threshold-active'); }, 300);
+    if(songId){
+     if(tab==='q'){ dlg('Rimuovere questo brano dalla coda?','Rimuovi',()=>{ const k=uq.indexOf(songId); if(k>=0){uq.splice(k,1);render();toast('Rimosso dalla coda',1500)} }); }
+     else if(tab==='pl'&&openPl&&pls[openPl]){ dlg('Rimuovere questo brano dalla playlist?','Rimuovi',()=>{ const k=pls[openPl].indexOf(songId); if(k>=0){pls[openPl].splice(k,1);savePl();render();toast('Rimosso dalla playlist',1500)} }); }
+     else { dlg('Eliminare questo brano dalla libreria?','Elimina',()=>deleteSongFromLibrary(songId)); }
+    }
+    return;
+   }
+   if(finalTranslate >= 45){
+    curActiveTrack.style.transition='transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+    curActiveTrack.style.transform='translate3d(132px, 0, 0)';
+    curActiveRow.classList.add('row-swiped', 'row-swiped-right');
+    curActiveRow.classList.remove('row-swiped-left');
+    return;
+   }
+   if(finalTranslate <= -32){
+    curActiveTrack.style.transition='transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+    curActiveTrack.style.transform='translate3d(-72px, 0, 0)';
+    curActiveRow.classList.add('row-swiped', 'row-swiped-left');
+    curActiveRow.classList.remove('row-swiped-right');
+    return;
+   }
+   curActiveTrack.style.transition='transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1)';
+   curActiveTrack.style.transform='translate3d(0, 0, 0)';
+   curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
+  }
+ });
 }
 function updateActiveRow(){
  const activeId=ctx.list[ctx.i];
@@ -10213,8 +10388,8 @@ function handleLargeScreenPlayerOnTrackLoad(s){
     desktopPlayerOpen = true;
     desktopFullscreenOpen = false;
     lastDesktopTrackId = s.id;
-    document.body.classList.remove('desktop-fullscreen-open', 'has-mini');
-    document.body.classList.add('desktop-player-open', 'full-active');
+    document.body.classList.remove('desktop-fullscreen-open', 'has-mini', 'full-active');
+    document.body.classList.add('desktop-player-open');
     updateSidebarSpaceMode();
 
     const m = $('#mini');
@@ -10824,7 +10999,7 @@ function closeFullPlayer(fromProgress = 0){
     // Chiusura iniziata con swipe verticale: completa il morph verso #mini!
     desktopPlayerOpen = false;
     desktopFullscreenOpen = false;
-    document.body.classList.remove('desktop-player-open', 'desktop-fullscreen-open', 'sidebar-compact', 'sidebar-essential');
+    document.body.classList.remove('desktop-player-open', 'desktop-fullscreen-open', 'sidebar-compact', 'sidebar-essential', 'full-active');
     drawMini();
   }
 

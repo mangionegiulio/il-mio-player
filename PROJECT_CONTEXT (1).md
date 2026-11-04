@@ -570,3 +570,15 @@ otate(angleDeg) scale3d(major, minor, 1)).
     - Se la barra laterale è a **destra**: i primi 2/3 dello schermo a sinistra sono interamente occupati dall'elenco canzoni (`#main` a `calc(100vw - var(--desktop-player-w))`), l'ultimo 1/3 a destra è la barra della canzone (`#full` a `clamp(320px, 32vw, 440px)`).
     - Se la barra laterale è a **sinistra**: il primo 1/3 a sinistra è la canzone, i successivi 2/3 a destra sono l'elenco canzoni.
     - Barra inferiore `.tabs` e intestazione `header` centrate e allineate perfettamente alla zona dei 2/3 delle canzoni.
+
+### Aggiornamento v124 (Ripristino Totale Scorrimento e Swipe Canzoni, Rimozione Conflitti Transform !important, Fluidità 60/120fps & Layout 2/3 + 1/3)
+- **Ripristino Completo dello Scorrimento Orizzontale delle Canzoni (Swipe-to-action per Coda, Playlist ed Elimina)**:
+  - **Eliminati i conflitti CSS su `transform`**: rimossi i selettori `.row-track.lg-warping`, `.row.lg-pressing .row-track` e `.row-track.lg-pressing` che applicavano `transform: ... !important;` e `transition: transform ... !important;`, impedendo al motore JavaScript (`mainEl.addEventListener('touchmove')`) di muovere fisicamente la traccia `.row-track` durante lo swipe.
+  - **Esclusione di `.row-track` da `setupInteractiveLiquidGlass`**: rimossa la cattura automatica di `.row-track` da `LG_SELECTOR` per evitare che gli eventi `pointerdown`/`pointermove` sovrascrivessero le coordinate orizzontali del gesto. Aggiunto un tracciamento speculare leggero dedicato (`--lg-x`, `--lg-y`) che genera il riflesso dinamico Liquid Glass senza mai alterare la proprietà `transform` o bloccare il gesto.
+  - **Migliorata la reattività del tocco in `touchstart`**: rimosso il vincolo dei margini laterali e inferiori sul contenitore `#main` che poteva abortire l'inizio dello swipe se il tocco avveniva vicino ai bordi della card.
+  - **Supporto drag/swipe con mouse su Desktop**: estesa la funzionalità di scorrimento orizzontale anche al trascinamento con mouse/trackpad su iPad e PC, garantendo lo scorrimento verso destra (Coda/Playlist) e verso sinistra (Elimina) su qualsiasi dispositivo.
+- **Scorrimento Verticale Fluido e Stand-Up Pop-Up a 60/120fps**:
+  - Rimossi `transition: transform ... !important` e `.row:active { transform: scale(...) !important; }` da `.row`, consentendo a `handleStandUpScroll()` di aggiornare l'effetto prospettico 3D ad ogni frame di `requestAnimationFrame` senza alcun micro-scatto o ritardo d'interpolazione CSS.
+  - Rimossa la classe `full-active` su `document.body` all'apertura del player laterale desktop: l'elenco dei brani conserva sempre `overflow-y: auto !important` e `touch-action: pan-y !important;`, garantendo che lo scorrimento verticale della lista canzoni rimanga sempre libero, reattivo e scorrevole.
+- **Completamento del Layout Pieno 2/3 (Canzoni) + 1/3 (Barra Laterale)**:
+  - Applicate le proporzioni definitive senza spazi vuoti laterali: `#main` occupa l'intero spazio residuo (`calc(100vw - var(--desktop-player-w))`), con padding calibrato e riempimento orizzontale a filo sia con docking a destra che a sinistra.
