@@ -474,3 +474,22 @@ unMorphAnimation, rimossa l'esitazione iniziale della curva ease-in-out con una 
 otate(angleDeg) scale3d(major, minor, 1)).
 - **Scorrimento Verticale Condizionale (checkFullScrollNeeded & #full.full-needs-scroll)**:
   - Quando non c'è abbastanza spazio verticale per l'intera barra (es. telefono ruotato in orizzontale), e **solo in quella circostanza**, #full attiva .full-needs-scroll (overflow-y: auto; flex-shrink: 0 sui blocchi interni), permettendo di scorrere verso il basso per accedere a tutte le opzioni.
+
+
+### Aggiornamento v120 (Circle-Only Tap & Bounded Halo, Non-Scrollable Ordered #full, Smart Sidebar Space & Compact Mode, True Fixed Fullscreen, Rounded Transport Icons & Zero-Stutter Tabs with Loading Placeholders)
+- **Cerchio Puro al Tocco & Deformazione Limitata Solo se Tenuto Premuto (`setupFullPlayerFluidGlassButtons` & `.liquid-finger-halo`)**:
+  - Se l'utente preme semplicemente un pulsante senza tenere premuto e trascinare, appare **solo un cerchio perfetto** (`scale3d(1, 1, 1)`).
+  - La deformazione in ovale/ellisse si attiva **solo** tenendo premuto (`>= 130ms`) e trascinando (`>= 6px`), con un limite massimo rigoroso (`major <= 1.28`, `minor >= 0.80`, spostamento max `10px`).
+- **Rimozione Totale dello Scorrimento Verticale in `#full`, Ripristino Layout Ordinato a Schermo Intero & Swipe verso il Basso per Chiudere**:
+  - Rimosso completamente `#full.full-needs-scroll` e `checkFullScrollNeeded()`. `#full` è sempre fisso a schermo intero senza scorrimento (`overflow: hidden !important; justify-content: space-between !important;`) con tutti i pulsanti e la pillola `.player-sub-bar` disposti in ordine a riempire lo schermo.
+  - Ripristinata immediatamente la gesture di **scorrimento verso il basso (swipe-down) su `#full`** per chiudere la finestra della canzone in riproduzione.
+- **Controllo Intelligente dello Spazio per la Barra Laterale (`isLargeScreen()`) + Versione Compressa (`body.sidebar-compact` / `body.sidebar-essential`)**:
+  - `isLargeScreen()` controlla che ci sia spazio sufficiente sia in larghezza (`>= 768px`) sia in altezza (`>= 480px`). Se non c'è abbastanza spazio, la barra laterale non si attiva e si usa direttamente la schermata canzone a schermo intero.
+  - Se c'è spazio per la barra laterale ma l'altezza è ridotta (`window.innerHeight < 730` -> `body.sidebar-compact`; `< 570` -> `body.sidebar-essential`), viene mostrata una versione compressa non scrollabile con i pulsanti fondamentali (Play/Pausa, Skip Avanti/Indietro, Shuffle, Ripetizione, Barra di avanzamento) sempre visibili.
+- **Modalità Vero Schermo Intero Fisso (`#f-fullscreen` -> `body.desktop-fullscreen-open`)**:
+  - Premendo `#f-fullscreen` su schermi grandi con barra laterale, `#full` diventa a tutti gli effetti una schermata fissa a tutto schermo (`position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 99999`), identica alla schermata canzone su schermi più piccoli.
+- **Pulsanti di Riproduzione Meno Spigolosi (`SVG_PLAY`, `SVG_PAUSE`, `SVG_PREV`, `SVG_NEXT`, `SVG_SHUF`, `SVG_REP`)**:
+  - Sostituiti i poligoni appuntiti con tracciati bezier morbidi e angoli arrotondati per Play, Pausa, Skip Avanti/Indietro, Shuffle e Ripetizione.
+- **Barra Inferiore (`.tabs`) Senza Scatti & Canzoni "In caricamento..." (`switchTab`, `renderLoadingPlaceholders`, `setupTabsDrag`)**:
+  - Eliminato ogni ricalcolo sincrono (`getBoundingClientRect()`) durante `touchmove`/`pointermove` in `setupTabsDrag()`.
+  - Durante il cambio scheda (`switchTab`), la barra `.tabs` scorre subito a 60/120fps mostrando istantaneamente le righe segnaposto **"In caricamento..."** (`renderLoadingPlaceholders`), per poi caricare i brani reali in modo asincrono senza bloccare lo swipe.
