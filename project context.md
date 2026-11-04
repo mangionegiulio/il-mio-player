@@ -534,3 +534,25 @@ otate(angleDeg) scale3d(major, minor, 1)).
   - La barra laterale (`#full`) ora riempie interamente in altezza il lato in cui si trova, da cima a fondo schermo (`top: 0 !important; bottom: 0 !important; height: 100dvh !important;`).
   - Rimosso lo spazio vuoto superiore (76px) e inferiore (14px). I bordi esterni combaciano a filo con i bordi dello schermo, mentre il lato interno presenta una morbida curvatura rifinita (`border-radius: 20px 0 0 20px` a destra, `0 20px 20px 0` a sinistra) e una linea divisoria netta con ombra diffusa.
   - L'intestazione `.unified-header` su schermi grandi adatta automaticamente la propria larghezza (`calc(100vw - var(--desktop-player-w))`) e margine per integrarsi perfettamente a filo senza sovrapporsi alla barra laterale.
+
+
+### Aggiornamento v123 (True 2/3 + 1/3 Full-Screen Layout, Card-Shrink Drag with Dropzone Target, Play Button Reliability & Removal of Stray Bar Button)
+- **Rimozione Tasto Animato Fantasma sulla Barra di Riproduzione (`#mo` rimosso da `BTN_SEL`)**:
+  - Risolto il bug per cui toccando la barra della canzone in riproduzione appariva sempre un cerchio animato al centro: rimosso `#mini #mo` dai target degli halo. L'animazione a cerchio Liquid Glass ora si attiva esclusivamente sui pulsanti circolari effettivi (`Play`, `Skip`, ecc.) e mai sulla barra o card di avanzamento brano.
+- **Tasto Play / Pausa Sbloccato & Affidabile al 100% (`togglePlay` & rimozione `setPointerCapture`)**:
+  - Rimossi i listener doppi e conflittuali su `pointerup` che interferivano con il normale `click` del browser.
+  - Rimossa la cattura puntatore (`setPointerCapture`) sui pulsanti che su dispositivi mobili e WebKit poteva annullare il dispatch del tocco. Il tasto Play ora risponde istantaneamente a ogni pressione.
+- **Animazioni Skip Più Fluide e Organiche (`haloTapBloom` & `desktopTrackSwitchAnim`)**:
+  - Sostituito il vecchio keyframe a scatti con un'espansione a due punti continua e vellutata (`scale(0.85)` -> `scale(1.28)` con dissolvenza morbida `0.36s cubic-bezier(0.16, 1, 0.3, 1)`).
+  - Addolcito il cambio brano (`desktopTrackSwitchAnim`) con una transizione a dissolvenza incrociata senza scatti verticali.
+- **Nuovo Gesto Interattivo Barra Laterale: Rimpicciolimento a Finestra Sospesa, Trascinamento & Rettangolo Dropzone (`setupSidebarDockDrag`)**:
+  - **Pressione e Rimpicciolimento**: Tenendo premuto il rettangolino maniglia (`#sidebar-dock-handle`), la finestra della canzone si rimpicciolisce elegantemente (`scale(0.90)` con ombra profonda sospesa `.sidebar-drag-pickup`).
+  - **Rettangolo Bersaglio sull'Altro Lato**: Contemporaneamente, sull'altro lato dello schermo appare il rettangolo di anteprima / dropzone (`#sidebar-dock-dropzone`).
+  - **Trascinamento**: Trascinando il dito o cursore, la finestra rimpicciolita segue in tempo reale il movimento. Se ci si avvicina al rettangolo bersaglio, questo si illumina in azzurro neon.
+  - **Rilascio**: Rilasciando la finestra verso o sopra il rettangolo bersaglio (oltre metà schermo), la barra scatta nella nuova posizione e si riespande fluidamente a piena altezza memorizzando il lato. Se invece viene rilasciata prima o sul proprio lato, la barra ritorna elasticamente alla posizione originale e si riespande. Un tap rapido inverte istantaneamente la posizione con animazione.
+- **Schermo Completamente Pieno a Rapporto 2/3 (Canzoni) + 1/3 (Barra Laterale)**:
+  - Rimosso qualsiasi `max-width` limitante su `#main` (che prima lasciava fasce vuote laterali).
+  - La schermata è ora interamente riempita senza un singolo pixel di spazio sprecato:
+    - Se la barra laterale è a **destra**: i primi 2/3 dello schermo a sinistra sono interamente occupati dall'elenco canzoni (`#main` a `calc(100vw - var(--desktop-player-w))`), l'ultimo 1/3 a destra è la barra della canzone (`#full` a `clamp(320px, 32vw, 440px)`).
+    - Se la barra laterale è a **sinistra**: il primo 1/3 a sinistra è la canzone, i successivi 2/3 a destra sono l'elenco canzoni.
+    - Barra inferiore `.tabs` e intestazione `header` centrate e allineate perfettamente alla zona dei 2/3 delle canzoni.

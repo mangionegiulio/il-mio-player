@@ -4554,8 +4554,8 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
   animation: rowLavaEmitPulse 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
 }
 @keyframes desktopTrackSwitchAnim {
-  0% { opacity: 0.45; transform: scale(0.955) translateY(6px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
+  0% { opacity: 0.78; transform: scale(0.988); }
+  100% { opacity: 1; transform: scale(1); }
 }
 #full.desktop-track-switching .cov-wrap,
 #full.desktop-track-switching .meta-wrap {
@@ -5383,19 +5383,21 @@ label.pri {
 /* Rettangolo di anteprima / dropzone sull'altro lato */
 .sidebar-dock-dropzone {
   position: fixed;
-  top: calc(76px + env(safe-area-inset-top, 0px));
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  top: 0;
+  bottom: 0;
+  height: 100dvh;
+  height: 100vh;
   width: var(--desktop-player-w, 380px);
-  border-radius: 28px;
-  background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.12) 0%, rgba(14, 165, 233, 0.05) 100%);
-  border: 2px dashed rgba(56, 189, 248, 0.50);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28), inset 0 0 24px rgba(56, 189, 248, 0.16);
-  z-index: 87;
+  border-radius: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.10) 0%, rgba(14, 165, 233, 0.04) 100%);
+  border: 2px dashed rgba(56, 189, 248, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 0 32px rgba(56, 189, 248, 0.14);
+  z-index: 9998;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.26s ease, transform 0.26s ease, border-color 0.26s ease;
+  transition: opacity 0.22s cubic-bezier(0.2, 0.9, 0.3, 1), border-color 0.2s ease, background 0.2s ease;
   display: none;
   align-items: center;
   justify-content: center;
@@ -5422,15 +5424,14 @@ label.pri {
   justify-content: center;
 }
 .sidebar-dock-dropzone.dock-dropzone-active {
-  opacity: 0.92;
+  opacity: 0.95;
 }
 .sidebar-dock-dropzone.dock-dropzone-hover {
   opacity: 1;
   border-color: #38e1ff !important;
   border-style: solid !important;
-  background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.22) 0%, rgba(14, 165, 233, 0.10) 100%) !important;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38), 0 0 30px rgba(56, 189, 248, 0.35), inset 0 0 32px rgba(56, 189, 248, 0.25) !important;
-  transform: scale(1.015);
+  background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.25) 0%, rgba(14, 165, 233, 0.12) 100%) !important;
+  box-shadow: 0 0 35px rgba(56, 189, 248, 0.38), inset 0 0 32px rgba(56, 189, 248, 0.25);
 }
 
 /* 4. Barra inferiore .tabs calma e senza rimbalzi eccessivi */
@@ -5563,30 +5564,28 @@ label.pri {
 }
 @keyframes haloTapBloom {
   0% {
-    opacity: 0.96;
-    transform: translate3d(-50%, -50%, 0) scale3d(0.74, 0.74, 1);
-  }
-  30% {
-    opacity: 1;
-    transform: translate3d(-50%, -50%, 0) scale3d(1.14, 1.14, 1);
-  }
-  65% {
-    opacity: 0.72;
-    transform: translate3d(-50%, -50%, 0) scale3d(1.24, 1.24, 1);
+    opacity: 0.88;
+    transform: translate3d(-50%, -50%, 0) scale3d(0.85, 0.85, 1);
   }
   100% {
     opacity: 0;
-    transform: translate3d(-50%, -50%, 0) scale3d(1.38, 1.38, 1);
+    transform: translate3d(-50%, -50%, 0) scale3d(1.28, 1.28, 1);
   }
 }
 .liquid-finger-halo.halo-tap-bloom {
   opacity: 1 !important;
-  animation: haloTapBloom 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  animation: haloTapBloom 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
   pointer-events: none !important;
 }
 .btn-tapped-bounce {
-  transform: scale(0.92) !important;
-  transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+  transform: scale(0.96) !important;
+  transition: transform 0.15s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+}
+#full.sidebar-drag-pickup {
+  transform-origin: center center !important;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75), 0 0 50px var(--glow) !important;
+  z-index: 99999 !important;
+  will-change: transform !important;
 }
 .ctl-icon {
   display: inline-flex;
@@ -9658,7 +9657,7 @@ function drawMini(){
  <button class="ic" id="mp" title="Play/Pausa">${isP?SVG_PAUSE:SVG_PLAY}</button>
  <button class="ic" id="mn" title="Successivo">${SVG_NEXT}</button>`;
  $('#mo').onclick=openFullPlayer;
- $('#mp').onclick=togglePlay;$('#mp').addEventListener('pointerup',togglePlay);
+ $('#mp').onclick=togglePlay;
  $('#mn').onclick=()=>next();
  setupMiniSwipeUp();
 }
@@ -10053,6 +10052,7 @@ function toggleSidebarDockSide(forceSide){
 function setupSidebarDockDrag(){
   const handle = document.getElementById('sidebar-dock-handle');
   const fullEl = document.getElementById('full');
+  const dropzone = document.getElementById('sidebar-dock-dropzone');
   if(!handle || !fullEl || handle._dockSetup) return;
   handle._dockSetup = true;
 
@@ -10071,30 +10071,46 @@ function setupSidebarDockDrag(){
     initialIsLeft = document.body.classList.contains('desktop-player-left');
 
     handle.classList.add('dock-dragging');
-    fullEl.classList.add('sidebar-physically-dragging');
-    fullEl.style.transition = 'none';
+    fullEl.classList.add('sidebar-drag-pickup');
+
+    // La finestra si rimpicciolisce elegantemente per essere trascinata
+    fullEl.style.transition = 'transform 0.20s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.20s ease';
+    fullEl.style.transform = 'translate3d(0, 0, 0) scale(0.90)';
+
+    // Appare il rettangolo di dropzone sull'altro lato
+    if(dropzone){
+      dropzone.classList.add('dock-dropzone-active');
+      dropzone.classList.remove('dock-dropzone-hover');
+    }
+
     try{ handle.setPointerCapture(e.pointerId); }catch(x){}
   });
 
   handle.addEventListener('pointermove', e => {
     if(!isDraggingSidebarDock) return;
     const dx = e.clientX - startX;
-    if(Math.abs(dx) > 6) moved = true;
+    const dy = e.clientY - startY;
+    if(Math.hypot(dx, dy) > 5) moved = true;
     currentDx = dx;
 
-    const barW = fullEl.offsetWidth || 390;
+    const barW = fullEl.offsetWidth || 380;
     const maxTravel = window.innerWidth - barW;
 
     let clampedX = 0;
     if(!initialIsLeft){
-      // Attualmente a DESTRA: trascinando verso sinistra (dx < 0), max travel è -maxTravel
+      // Attualmente a DESTRA: trascinando verso sinistra (dx < 0)
       clampedX = Math.min(25, Math.max(-maxTravel - 25, dx));
+      const isOverOpposite = (e.clientX < window.innerWidth * 0.5);
+      if(dropzone) dropzone.classList.toggle('dock-dropzone-hover', isOverOpposite);
     } else {
-      // Attualmente a SINISTRA: trascinando verso destra (dx > 0), max travel è +maxTravel
+      // Attualmente a SINISTRA: trascinando verso destra (dx > 0)
       clampedX = Math.max(-25, Math.min(maxTravel + 25, dx));
+      const isOverOpposite = (e.clientX > window.innerWidth * 0.5);
+      if(dropzone) dropzone.classList.toggle('dock-dropzone-hover', isOverOpposite);
     }
 
-    fullEl.style.transform = `translate3d(${clampedX.toFixed(1)}px, 0, 0)`;
+    fullEl.style.transition = 'none';
+    fullEl.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${(dy * 0.12).toFixed(1)}px, 0) scale(0.90)`;
   });
 
   const finishDock = e => {
@@ -10103,70 +10119,59 @@ function setupSidebarDockDrag(){
     handle.classList.remove('dock-dragging');
     try{ handle.releasePointerCapture(e.pointerId); }catch(x){}
 
-    const barW = fullEl.offsetWidth || 390;
+    const barW = fullEl.offsetWidth || 380;
     const maxTravel = window.innerWidth - barW;
     const midX = window.innerWidth * 0.5;
+    const isHovered = dropzone && dropzone.classList.contains('dock-dropzone-hover');
 
-    fullEl.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
+    if(dropzone){
+      dropzone.classList.remove('dock-dropzone-active', 'dock-dropzone-hover');
+    }
 
     if(!moved){
-      // Tocco semplice / click sul rettangolino: sposta fisicamente la barra sull'altro lato con transizione fluida
+      // Tocco/click rapido sul rettangolino in alto: scivola fluidamente e cambia posizione
+      fullEl.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
       const targetX = initialIsLeft ? maxTravel : -maxTravel;
-      fullEl.style.transform = `translate3d(${targetX.toFixed(1)}px, 0, 0)`;
+      fullEl.style.transform = `translate3d(${targetX.toFixed(1)}px, 0, 0) scale(1)`;
       setTimeout(() => {
         fullEl.style.transition = '';
         fullEl.style.transform = '';
-        fullEl.classList.remove('sidebar-physically-dragging');
+        fullEl.classList.remove('sidebar-drag-pickup');
         toggleSidebarDockSide();
       }, 320);
       return;
     }
 
-    // Trascinamento fisico: verifica se rilasciato oltre la metà dello schermo
-    if(!initialIsLeft){
-      // Era a DESTRA: se il puntatore è passato a sinistra del centro (o dx < -maxTravel * 0.38)
-      const shouldDockLeft = (e.clientX < midX) || (currentDx < -maxTravel * 0.38);
-      if(shouldDockLeft){
-        fullEl.style.transform = `translate3d(${-maxTravel.toFixed(1)}px, 0, 0)`;
-        setTimeout(() => {
-          document.body.classList.add('desktop-player-left');
-          try{ localStorage.setItem('sidebar_dock_side', 'left'); }catch(x){}
-          fullEl.style.transition = '';
-          fullEl.style.transform = '';
-          fullEl.classList.remove('sidebar-physically-dragging');
-          toast('Barra laterale spostata a sinistra', 1400);
-        }, 320);
-      } else {
-        // Ritorna a destra
-        fullEl.style.transform = 'translate3d(0, 0, 0)';
-        setTimeout(() => {
-          fullEl.style.transition = '';
-          fullEl.style.transform = '';
-          fullEl.classList.remove('sidebar-physically-dragging');
-        }, 320);
-      }
-    } else {
-      // Era a SINISTRA: se il puntatore è passato a destra del centro (o dx > maxTravel * 0.38)
-      const shouldDockRight = (e.clientX > midX) || (currentDx > maxTravel * 0.38);
-      if(shouldDockRight){
-        fullEl.style.transform = `translate3d(${maxTravel.toFixed(1)}px, 0, 0)`;
-        setTimeout(() => {
+    // Se rilasciato sull'anteprima/oltre metà schermo: cambia posizione della barra
+    const shouldDockOpposite = isHovered || (initialIsLeft ? (e.clientX > midX) : (e.clientX < midX));
+
+    if(shouldDockOpposite){
+      fullEl.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+      const targetX = initialIsLeft ? maxTravel : -maxTravel;
+      fullEl.style.transform = `translate3d(${targetX.toFixed(1)}px, 0, 0) scale(1)`;
+      setTimeout(() => {
+        if(initialIsLeft){
           document.body.classList.remove('desktop-player-left');
           try{ localStorage.setItem('sidebar_dock_side', 'right'); }catch(x){}
-          fullEl.style.transition = '';
-          fullEl.style.transform = '';
-          fullEl.classList.remove('sidebar-physically-dragging');
           toast('Barra laterale spostata a destra', 1400);
-        }, 320);
-      } else {
-        // Ritorna a sinistra
-        fullEl.style.transform = 'translate3d(0, 0, 0)';
-        setTimeout(() => {
-          fullEl.style.transition = '';
-          fullEl.style.transform = '';
-          fullEl.classList.remove('sidebar-physically-dragging');
-        }, 320);
-      }
+        } else {
+          document.body.classList.add('desktop-player-left');
+          try{ localStorage.setItem('sidebar_dock_side', 'left'); }catch(x){}
+          toast('Barra laterale spostata a sinistra', 1400);
+        }
+        fullEl.style.transition = '';
+        fullEl.style.transform = '';
+        fullEl.classList.remove('sidebar-drag-pickup');
+      }, 280);
+    } else {
+      // Altrimenti rimane dove era e si riespande!
+      fullEl.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+      fullEl.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      setTimeout(() => {
+        fullEl.style.transition = '';
+        fullEl.style.transform = '';
+        fullEl.classList.remove('sidebar-drag-pickup');
+      }, 240);
     }
   };
 
@@ -11039,7 +11044,7 @@ function drawFull(force=false){
   const topBarEl = f.querySelector('.full-top');
   if(topBarEl) topBarEl.onclick = e => e.stopPropagation();
 
-  $('#fy').onclick=togglePlay;$('#fy').addEventListener('pointerup',togglePlay);
+  $('#fy').onclick=togglePlay;
   $('#fn').onclick=e=>{
    if(e)e.stopPropagation();
    next();
@@ -11243,7 +11248,7 @@ function setupFullPlayerFluidGlassButtons(){
   if(window._fullFluidBtnsSetup) return;
   window._fullFluidBtnsSetup = true;
 
-  const BTN_SEL = '#full .ctl-btn, #full .play-btn, #full .sheet-close-btn, #full .sub-btn, #mini #mp, #mini #mn, #mini #mo';
+  const BTN_SEL = '#full .ctl-btn, #full .play-btn, #full .sheet-close-btn, #full .sub-btn, #mini #mp, #mini #mn';
   let activeBtn = null;
   let activeHalo = null;
   let startX = 0;
@@ -11258,7 +11263,7 @@ function setupFullPlayerFluidGlassButtons(){
     halo.classList.add('halo-tap-bloom');
     if(btn){
       btn.classList.add('btn-tapped-bounce');
-      setTimeout(() => btn.classList.remove('btn-tapped-bounce'), 220);
+      setTimeout(() => btn.classList.remove('btn-tapped-bounce'), 160);
     }
     setTimeout(() => {
       if(halo && halo.classList.contains('halo-tap-bloom')){
@@ -11266,14 +11271,14 @@ function setupFullPlayerFluidGlassButtons(){
         halo.style.opacity = '0';
         halo.style.transform = 'translate3d(-50%, -50%, 0) rotate(0deg) scale3d(0.72, 0.72, 1)';
       }
-    }, 450);
+    }, 380);
   }
 
   function showPureCircleHalo(){
     if(!activeHalo) return;
     activeHalo.classList.remove('halo-tap-fade', 'halo-tap-bloom');
     activeHalo.style.transition = 'transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.12s ease';
-    activeHalo.style.opacity = '0.98';
+    activeHalo.style.opacity = '0.90';
     activeHalo.style.transform = 'translate3d(-50%, -50%, 0) rotate(0deg) scale3d(1.02, 1.02, 1)';
   }
 
@@ -11294,17 +11299,17 @@ function setupFullPlayerFluidGlassButtons(){
     const effectiveDist = Math.max(0, dragDist - 4);
     const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
 
-    // Deformazione controllata e morbida
-    const major = 1 + Math.min(0.22, effectiveDist / 70);
-    const minor = Math.max(0.82, 1 / Math.sqrt(major));
-    const maxShift = 8;
-    const shiftFactor = dragDist > 0 ? Math.min(maxShift, effectiveDist * 0.20) / dragDist : 0;
+    // Deformazione morbida e organica
+    const major = 1 + Math.min(0.20, effectiveDist / 75);
+    const minor = Math.max(0.84, 1 / Math.sqrt(major));
+    const maxShift = 7;
+    const shiftFactor = dragDist > 0 ? Math.min(maxShift, effectiveDist * 0.18) / dragDist : 0;
     const tx = dx * shiftFactor;
     const ty = dy * shiftFactor;
 
     activeHalo.classList.remove('halo-tap-fade', 'halo-tap-bloom');
     activeHalo.style.transition = 'opacity 0.10s ease';
-    activeHalo.style.opacity = '1';
+    activeHalo.style.opacity = '0.95';
     activeHalo.style.transform = `translate3d(calc(-50% + ${tx.toFixed(1)}px), calc(-50% + ${ty.toFixed(1)}px), 0) rotate(${angleDeg.toFixed(1)}deg) scale3d(${major.toFixed(3)}, ${minor.toFixed(3)}, 1)`;
   }
 
@@ -11345,7 +11350,6 @@ function setupFullPlayerFluidGlassButtons(){
     activeBtn = btn;
     activeHalo = halo;
     btn.classList.add('fluid-btn-holding');
-    try{ if(btn.setPointerCapture && e.pointerId !== undefined) btn.setPointerCapture(e.pointerId); }catch(x){}
     showPureCircleHalo();
   }, { passive: true });
 
