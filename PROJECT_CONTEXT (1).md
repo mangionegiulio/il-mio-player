@@ -609,3 +609,32 @@ otate(angleDeg) scale3d(major, minor, 1)).
   - Aggiunto `e.stopPropagation()` su `#mini` per isolare il drag verso l'alto di apertura del player.
 - **Protezione Seek Bar di Avanamento Brano (`#seek`)**:
   - Aggiunto `e.stopPropagation()` e flag `seeking = true` diretto su `sk` (`#seek`) all'evento `touchstart`, bloccando in modo assoluto qualsiasi inizio di swipe della schermata mentre si regola la posizione del brano.
+
+### Aggiornamento v127 (Halos Senza Bordi a Deformazione Asimmetrica Direzionale, Maniglia Docking Ingrandita, Fusione Fluida Song-to-Mini Senza Rimbalzi, Swipe a Bolla con Colori Accesi, Layout Orizzontale Playlist & Bordi Canzoni con Riflesso Vetro)
+- **Animazione Bottoni Liquid Glass (Play, Pausa, Skip, ecc.) Senza Bordi & Deformazione Asimmetrica Direzionale**:
+  - **Eliminazione Bordi e Tratti**: rimossi completamente i bordi rigidi da `.liquid-finger-halo` (`border: none !important`), mantenendo una transizione luminosa pura a sfumatura radiale e diffusa.
+  - **Deformazione Direzionale Reale**: quando il pulsante viene tenuto premuto e trascinato, la bolla Liquid Glass si allunga e deforma asimmetricamente quasi esclusivamente nel verso dello scorrimento (`major` espanso, `tx`/`ty` avanzati in direzione di traino fino a 14px), mentre il lato opposto/posteriore (`minor`) rimane ancorato al bordo del tasto con variazione minima ("l'altro lato poco e niente").
+- **Maniglia Spostamento Barra Laterale Ingrandita (`#sidebar-dock-handle`)**:
+  - Ingrandita la maniglia superiore a pillola a 76px x 24px (da 44x18px) con barra centrale ispessita a 42px x 5px e riflesso speculare in rilievo, rendendo la presa e il drag su iPad e PC immediati, ergonomici e confortevoli.
+- **Fusione Fluida Schermata Canzone -> Mini Player Senza Rimbalzi (`@keyframes miniFuseBounce` & `animateSidebarToMiniBar`)**:
+  - Sostituito il precedente rimbalzo elastico verticale (`translateY(7px)`) con un'assorbimento a tensione superficiale organico (`scale3d(0.985 -> 1.012 -> 1)` con bloom di luminosità `filter: brightness(1.15)` a 120fps senza alcuna oscillazione verticale).
+  - La barra laterale o a schermo intero scivola e si unisce al mini player sottostante come una goccia di liquido o una bolla che si fonde dolcemente con un suo simile.
+- **Swipe-to-Action Canzoni a Bolla Distaccata & Colori Ultra-Vividi**:
+  - **Effetto Bolla che si Stacca**: durante il trascinamento orizzontale a destra o a sinistra di una riga brano (`.row-track`), la card si solleva con una deformazione elastica dinamica (`scale3d(1.025, 0.965, 1)`) ed elevazione tridimensionale (`box-shadow: 0 12px 32px rgba(0,0,0,0.45), 0 0 18px var(--glow)`), simulando il distacco morbido di una bolla di vetro dal rettangolo dei comandi sottostante.
+  - **Colori Accesi ed Elettrici**: potenziati i gradienti cromatici e le ombre neon di riempimento:
+    - *Coda*: verde smeraldo neon ultra-acceso (`#00f59b -> #10b981`, glow `rgba(0, 245, 155, 0.85)`).
+    - *Playlist*: ciano elettrico brillante (`#00e5ff -> #0ea5e9`, glow `rgba(0, 229, 255, 0.85)`).
+    - *Elimina*: rosso rubino vivo ad alta saturazione (`#ff3366 -> #ef4444`, glow `rgba(255, 51, 102, 0.85)`).
+- **Nuovo Layout Orizzontale Pagina Playlist (`.playlist-row`)**:
+  - Risolto il posizionamento per cui il nome della playlist appariva sotto l'immagine a causa di regole `display: block` preesistenti.
+  - Nuova struttura a card orizzontale dedicata: immagine/mosaico della playlist a sinistra, nome della playlist a destra in grassetto (`font-size: 16px; font-weight: 700`) e numero di brani posizionato direttamente sotto il nome (`span.playlist-count`), con spaziatura armoniosa e allineamento perfetto.
+- **Pop-Up 3D dei Brani Confinato SOLO alla Parte Bassa dello Schermo (`handleStandUpScroll`)**:
+  - Rimossa l'animazione globale CSS `rowPopUpEntrance` su tutte le righe all'apertura/cambio scheda.
+  - Confinata la comparsa pop-up in 3D (`perspective(850px) rotateX(6deg) translateZ(-12px) scale(0.92) -> scale(1)`) esclusivamente agli ultimi 22% inferiori del display (`winH * 0.78`).
+  - Tutta la parte centrale e superiore dello schermo mantiene le canzoni perfettamente piane, stabili e prive di qualsiasi oscillazione o inclinazione prospettica.
+- **Effetto Vetro ai Bordi delle Canzoni (Blur & Riflesso di Luce Speculare)**:
+  - Applicato a tutte le card brano (`.row-track`) un bordo multistrato in stile Liquid Glass con rifrazione ottica:
+    - Bordo superiore illuminato con riflesso speculare bianco brillante (`border-top: 1.5px solid rgba(255, 255, 255, 0.65)` in dark, `#ffffff` in light).
+    - Riflesso di luce lineare sul profilo superiore tramite pseudoelemento dedicato (`.row-track::before`) con gradiente speculare orizzontale a 3 punti.
+    - Sfumatura interna a luce radente (`box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.38), inset 0 -1px 2px rgba(0, 0, 0, 0.24)`).
+    - Sfocatura di sfondo e saturazione potenziata ai bordi (`backdrop-filter: blur(16px) saturate(160%)`).

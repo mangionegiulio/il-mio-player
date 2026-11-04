@@ -597,21 +597,21 @@ body.light .tabs button.on {
 
 @keyframes miniFuseBounce {
   0% {
-    transform: translateY(0) scale(1, 1);
+    transform: scale3d(0.985, 0.985, 1);
+    filter: brightness(1.15);
   }
-  32% {
-    transform: translateY(7px) scale(1.04, 0.92);
-  }
-  68% {
-    transform: translateY(-2.5px) scale(0.99, 1.015);
+  50% {
+    transform: scale3d(1.012, 1.012, 1);
+    filter: brightness(1.06);
   }
   100% {
-    transform: translateY(0) scale(1, 1);
+    transform: scale3d(1, 1, 1);
+    filter: brightness(1);
   }
 }
 .mini-fuse-bounce {
-  animation: miniFuseBounce 0.42s cubic-bezier(0.18, 0.9, 0.32, 1) forwards !important;
-  will-change: transform;
+  animation: miniFuseBounce 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  will-change: transform, filter;
 }
 .tabs button {
   flex: 1;
@@ -804,8 +804,8 @@ body.light .tabs button.on {
 /* AZIONE CODA (SWIPE A DESTRA):
    Stesso identico colore del bottone Coda (.act-queue), parte dal centro del bottone Coda (45px da sinistra) */
 .row-actions-left .row-action-fill {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
-  box-shadow: 0 0 24px rgba(16, 185, 129, 0.55) !important;
+  background: linear-gradient(135deg, #00f59b 0%, #10b981 50%, #059669 100%) !important;
+  box-shadow: 0 0 32px rgba(0, 245, 155, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.6) !important;
   transform: scaleX(0) !important;
   transform-origin: 45px center !important;
 }
@@ -813,8 +813,8 @@ body.light .tabs button.on {
 /* AZIONE ELIMINAZIONE (SWIPE A SINISTRA):
    Stesso identico colore del bottone Elimina (.act-delete), parte dal centro del bottone Elimina (47px da destra) */
 .row-actions-right .row-action-fill {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
-  box-shadow: 0 0 24px rgba(239, 68, 68, 0.55) !important;
+  background: linear-gradient(135deg, #ff3366 0%, #ef4444 50%, #dc2626 100%) !important;
+  box-shadow: 0 0 32px rgba(255, 51, 102, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.6) !important;
   transform: scaleX(0) !important;
   transform-origin: calc(100% - 47px) center !important;
 }
@@ -2892,19 +2892,19 @@ body.full-active #btn-locate-float {
   transform: scale(0.92);
 }
 .row-act-btn.act-queue {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  background: linear-gradient(135deg, #00f59b 0%, #10b981 50%, #059669 100%) !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.45);
+  box-shadow: 0 4px 16px rgba(0, 245, 155, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.5) !important;
 }
 .row-act-btn.act-playlist {
-  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
+  background: linear-gradient(135deg, #00e5ff 0%, #0ea5e9 50%, #0284c7 100%) !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.45);
+  box-shadow: 0 4px 16px rgba(0, 229, 255, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.5) !important;
 }
 .row-act-btn.act-delete {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+  background: linear-gradient(135deg, #ff3366 0%, #ef4444 50%, #dc2626 100%) !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.45);
+  box-shadow: 0 4px 16px rgba(255, 51, 102, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.5) !important;
 }
 .row-act-btn span {
   color: #ffffff !important;
@@ -2977,6 +2977,52 @@ body.full-active #btn-locate-float {
 .pl-neon-disc {
   opacity: 0.75;
   filter: drop-shadow(0 0 6px var(--glow));
+}
+/* PLAYLIST ELEGANT HORIZONTAL CARD LAYOUT:
+   Immagine a sinistra, titolo a destra e conteggio brani sotto il titolo */
+.playlist-row {
+  display: block !important;
+  margin: 8px 14px !important;
+  padding: 0 !important;
+  border-radius: 18px !important;
+}
+.playlist-track {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  padding: 10px 14px !important;
+  border-radius: 18px !important;
+  cursor: pointer;
+}
+.playlist-main {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 16px !important;
+  width: 100% !important;
+}
+.playlist-meta {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+  gap: 3px !important;
+}
+.playlist-title {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: var(--fg) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  display: block !important;
+}
+.playlist-count {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: var(--mut) !important;
+  display: block !important;
 }
 
 /* ========================================================
@@ -3620,14 +3666,20 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   display: block !important;
 }
 .row-track {
-  background: var(--card-solid) !important;
   opacity: 1 !important;
-  border: 1px solid var(--bd) !important;
-  border-top: 1px solid var(--border-highlight) !important;
+  border: 1.2px solid rgba(255, 255, 255, 0.16) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.65) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-left: 3.5px solid transparent !important;
-  box-shadow: var(--sh) !important;
-  border-radius: 16px !important;
-  padding: 10px 12px !important;
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.38),
+              inset 0 -1px 2px rgba(0, 0, 0, 0.24),
+              inset 1.5px 0 2px rgba(255, 255, 255, 0.14),
+              inset -1.5px 0 2px rgba(255, 255, 255, 0.14),
+              0 4px 18px rgba(0, 0, 0, 0.26) !important;
+  backdrop-filter: blur(16px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+  border-radius: 18px !important;
+  padding: 10px 14px !important;
   display: flex !important;
   align-items: center !important;
   gap: 12px !important;
@@ -3637,16 +3689,41 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   user-select: none !important;
   -webkit-user-select: none !important;
   -webkit-touch-callout: none !important;
-  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1), border-color 0.15s ease;
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1), border-color 0.15s ease, box-shadow 0.2s ease;
+}
+.row-track::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 30%, rgba(255, 255, 255, 0.95) 50%, rgba(255, 255, 255, 0.85) 70%, transparent 100%);
+  pointer-events: none;
+  opacity: 0.85;
+  z-index: 3;
 }
 :root[data-theme=dark] .row-track, :root:not([data-theme=light]) .row-track {
-  background: #091733 !important;
+  background: linear-gradient(135deg, rgba(16, 32, 64, 0.88) 0%, rgba(8, 20, 46, 0.93) 100%) !important;
 }
 :root[data-theme=light] .row-track {
-  background: #ffffff !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 249, 0.88) 100%) !important;
+  border: 1.2px solid rgba(148, 163, 184, 0.28) !important;
+  border-top: 1.5px solid #ffffff !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+  box-shadow: inset 0 1.5px 2.5px #ffffff,
+              inset 0 -1px 2px rgba(148, 163, 184, 0.14),
+              0 4px 14px rgba(15, 23, 42, 0.08) !important;
+}
+:root[data-theme=light] .row-track::before {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 1) 25%, #ffffff 50%, rgba(255, 255, 255, 1) 75%, transparent 100%);
+  opacity: 0.95;
 }
 .row.row-swiping .row-track {
   transition: none !important;
+  box-shadow: inset 0 1.5px 2.5px rgba(255, 255, 255, 0.65),
+              0 12px 32px rgba(0, 0, 0, 0.45),
+              0 0 18px var(--glow) !important;
 }
 .row.cur .row-track {
   border-left: 4px solid var(--acc) !important;
@@ -4286,7 +4363,6 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
 }
 /* Fluid Track Row Entrance (Silky Glass Depth) with Native Pop-Up Entrance */
 .row {
-  animation: rowPopUpEntrance 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
   transform-origin: center center;
   will-change: transform, opacity;
   user-select: none;
@@ -5337,34 +5413,36 @@ label.pri {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 18px;
+  width: 76px;
+  height: 24px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1.2px solid rgba(255, 255, 255, 0.32);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.65);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.40), 0 3px 10px rgba(0, 0, 0, 0.25);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   cursor: grab;
-  margin-top: 3px;
+  margin-top: 2px;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .sidebar-dock-handle:active,
 .sidebar-dock-handle.dock-dragging {
   cursor: grabbing;
-  transform: scale(1.10);
-  background: rgba(56, 189, 248, 0.22);
+  transform: scale(1.08);
+  background: rgba(56, 189, 248, 0.26);
   border-color: #38e1ff !important;
-  box-shadow: 0 0 14px var(--glow);
+  box-shadow: 0 0 18px var(--glow), inset 0 1px 2px rgba(255, 255, 255, 0.7);
 }
 .dock-handle-bar {
   display: block;
-  width: 20px;
-  height: 3.5px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.65);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  width: 42px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.65);
   transition: background 0.2s ease;
 }
 :root[data-theme=light] .sidebar-dock-handle {
@@ -5551,13 +5629,11 @@ label.pri {
   opacity: 0;
   transform: translate3d(-50%, -50%, 0) rotate(0deg) scale3d(0.72, 0.72, 1);
   transform-origin: center center;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.46) 0%, rgba(226, 232, 240, 0.22) 50%, rgba(148, 163, 184, 0.15) 100%);
-  border: 1.2px solid rgba(255, 255, 255, 0.44);
-  border-top: 1.5px solid rgba(255, 255, 255, 0.76);
-  box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.60),
-              inset 0 -1px 2px rgba(148, 163, 184, 0.25),
-              0 6px 16px rgba(0, 0, 0, 0.24),
-              0 0 12px rgba(226, 232, 240, 0.22);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.52) 0%, rgba(226, 232, 240, 0.26) 50%, rgba(148, 163, 184, 0.16) 100%);
+  border: none !important;
+  box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.65),
+              0 6px 18px rgba(0, 0, 0, 0.22),
+              0 0 14px rgba(226, 232, 240, 0.28) !important;
   will-change: transform, opacity;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
 }
@@ -5617,11 +5693,10 @@ label.pri {
   height: 40px;
 }
 :root[data-theme=light] .liquid-finger-halo {
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.92) 0%, rgba(203, 213, 225, 0.52) 55%, rgba(148, 163, 184, 0.32) 100%);
-  border: 1.2px solid rgba(148, 163, 184, 0.45);
-  border-top: 1.5px solid #ffffff;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.95) 0%, rgba(203, 213, 225, 0.55) 55%, rgba(148, 163, 184, 0.30) 100%);
+  border: none !important;
   box-shadow: inset 0 1.5px 3px #ffffff,
-              0 6px 16px rgba(15, 23, 42, 0.14);
+              0 6px 16px rgba(15, 23, 42, 0.14) !important;
 }
 
 /* 7. Modalità Barra Laterale (Schermi Grandi >= 768x480) & Docking Sinistra / Destra */
@@ -7227,7 +7302,19 @@ function render(dir=''){
    h=`<div class="bar"><button id="bk">Indietro</button><button class="pri" id="pa">Riproduci</button><button id="pl-cov-btn">Foto copertina</button><button id="pd">Elimina playlist</button><input type="file" id="pl-cov-inp" accept="image/*" style="display:none"></div><div style="display:flex;align-items:center;gap:12px;padding:4px 16px;margin:6px 0">${renderPlaylistCover(openPl)}<h3 style="margin:0">${esc(openPl)}</h3></div>`+(view.length?`<div id="song-rows">${rows(view.slice(0, Math.min(CHUNK_SIZE, view.length)), 0)}</div>`+(view.length>CHUNK_SIZE?`<div id="lib-sentinel" style="height:38px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;opacity:0.65">Caricamento brani...</div>`:''):'<div class="empty">Playlist vuota.<br>Aggiungi brani dal menu dei brani.</div>');
   }else{
    h=`<div class="bar"><button class="pri" id="np">Nuova playlist</button><button id="spp" class="spotify-btn">Importa da Spotify</button><button id="bkp">Backup</button></div>`+
-     (Object.keys(pls).length?Object.keys(pls).map(n=>`<div class="row" data-o="${esc(n)}" style="padding:8px 10px">${renderPlaylistCover(n)}<div class="t" style="margin-left:12px"><b>${esc(n)}</b><span>${pls[n].length} brani</span></div></div>`).join(''):'<div class="empty">Nessuna playlist.<br>Tocca "Importa da Spotify" per crearne una!</div>');
+     (Object.keys(pls).length?Object.keys(pls).map(n=>`
+       <div class="row playlist-row" data-o="${esc(n)}">
+         <div class="row-track playlist-track">
+           <div class="row-main playlist-main">
+             ${renderPlaylistCover(n)}
+             <div class="t playlist-meta">
+               <b class="playlist-title">${esc(n)}</b>
+               <span class="playlist-count">${(pls[n]||[]).length} ${(pls[n]||[]).length === 1 ? 'brano' : 'brani'}</span>
+             </div>
+           </div>
+         </div>
+       </div>
+     `).join(''):'<div class="empty">Nessuna playlist.<br>Tocca "Importa da Spotify" per crearne una!</div>');
   }
  }else if(tab==='r'){
   const top=recMode==='top';
@@ -7610,13 +7697,13 @@ function renderLoadingPlaceholders(targetTab, dir){
   </div>
   <div class="playlist-placeholders-wrap">
     ${[1,2,3,4,5].map(i => `
-      <div class="row row-loading-placeholder" style="padding:8px 10px; animation-delay:${(i * 0.06).toFixed(2)}s">
-        <div class="row-track">
-          <div class="row-main">
+      <div class="row playlist-row row-loading-placeholder" style="animation-delay:${(i * 0.06).toFixed(2)}s">
+        <div class="row-track playlist-track">
+          <div class="row-main playlist-main">
             <div class="pl-mosaic pl-ph-neon" style="opacity:0.65"><div class="pl-neon-disc">${SVG_DISC}</div></div>
-            <div class="t" style="margin-left:12px">
-              <div class="loading-bar-pill" style="width:min(150px, 45%);height:13px;margin-bottom:6px"></div>
-              <div class="loading-bar-pill" style="width:min(80px, 25%);height:10px;opacity:0.65"></div>
+            <div class="t playlist-meta">
+              <div class="loading-bar-pill" style="width:min(160px, 48%);height:14px;margin-bottom:6px"></div>
+              <div class="loading-bar-pill" style="width:min(85px, 26%);height:11px;opacity:0.65"></div>
             </div>
           </div>
         </div>
@@ -8107,7 +8194,10 @@ if(mainEl){
     curActiveRow.classList.remove('row-swiping-left', 'row-swiping-right');
    }
 
-   curActiveTrack.style.transform = `translate3d(${targetTranslate}px, 0, 0)`;
+   const pullFactor = Math.min(1, Math.abs(targetTranslate) / 110);
+   const bubbleScaleY = Math.max(0.965, 1 - pullFactor * 0.035);
+   const bubbleScaleX = Math.min(1.025, 1 + pullFactor * 0.025);
+   curActiveTrack.style.transform = `translate3d(${targetTranslate.toFixed(1)}px, 0, 0) scale3d(${bubbleScaleX.toFixed(3)}, ${bubbleScaleY.toFixed(3)}, 1)`;
    return;
   }
 
@@ -8299,7 +8389,10 @@ if(mainEl){
    } else {
     curActiveRow.classList.remove('row-swiping-left', 'row-swiping-right');
    }
-   curActiveTrack.style.transform = `translate3d(${targetTranslate}px, 0, 0)`;
+   const pullFactor = Math.min(1, Math.abs(targetTranslate) / 110);
+   const bubbleScaleY = Math.max(0.965, 1 - pullFactor * 0.035);
+   const bubbleScaleX = Math.min(1.025, 1 + pullFactor * 0.025);
+   curActiveTrack.style.transform = `translate3d(${targetTranslate.toFixed(1)}px, 0, 0) scale3d(${bubbleScaleX.toFixed(3)}, ${bubbleScaleY.toFixed(3)}, 1)`;
   }
  });
 
@@ -10605,7 +10698,7 @@ function animateSidebarToMiniBar(fullEl, onDone){
 
   function step(now){
     const rawT = Math.min(1, (now - startTime) / duration);
-    const easeT = 1 - Math.pow(1 - rawT, 2.8);
+    const easeT = 1 - Math.pow(1 - rawT, 3.2);
 
     const dx = (eCx - sCx) * easeT;
     const dy = (eCy - sCy) * easeT;
@@ -11364,14 +11457,14 @@ function setupFullPlayerFluidGlassButtons(){
       isHoldingAndDragging = true;
     }
 
-    const effectiveDist = Math.max(0, dragDist - 4);
+    const effectiveDist = Math.max(0, dragDist - 3);
     const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
 
-    // Deformazione morbida e organica
-    const major = 1 + Math.min(0.20, effectiveDist / 75);
-    const minor = Math.max(0.84, 1 / Math.sqrt(major));
-    const maxShift = 7;
-    const shiftFactor = dragDist > 0 ? Math.min(maxShift, effectiveDist * 0.18) / dragDist : 0;
+    // Deformazione asimmetrica direzionale: si allunga solo nel verso di scorrimento, l'altro lato rimane ancorato
+    const major = 1 + Math.min(0.35, effectiveDist / 50);
+    const minor = Math.max(0.94, 1 - (effectiveDist / 260)); // L'altro lato cambia poco e niente
+    const maxShift = 14;
+    const shiftFactor = dragDist > 0 ? Math.min(maxShift, effectiveDist * 0.48) / dragDist : 0;
     const tx = dx * shiftFactor;
     const ty = dy * shiftFactor;
 
@@ -12355,44 +12448,37 @@ function handleStandUpScroll(){
     if(!rows.length) return;
     const winH = window.innerHeight;
     
-    // L'animazione di pop-up è morbida, discreta e si completa interamente nella PARTE BASSA del telefono
-    const bottomCutoff = winH - 50;
-    const topCutoff = winH - 160;
-    const span = bottomCutoff - topCutoff; // ~110px nella fascia bassa
-
-    const velocityFactor = Math.min(0.08, dynamicScrollVelocity * 0.04);
+    // POP-UP ATTIVO SOLO ED ESCLUSIVAMENTE NELLA PARTE BASSA DELLO SCHERMO:
+    // La transizione si attiva solo nella fascia inferiore (ultimi ~22% dello schermo).
+    // Tutto il resto dello schermo superiore e intermedio rimane piatto e stabilizzato!
+    const lowerCutoff = winH * 0.78;
+    const bottomSpan = Math.max(60, winH - lowerCutoff);
 
     for(let i = 0; i < rows.length; i++){
       const r = rows[i];
       if(r.classList.contains('row-swiping')) continue;
       const rect = r.getBoundingClientRect();
 
-      // Card nella fascia bassa dello schermo: pop-up leggero e delicato
-      if(rect.top >= topCutoff && rect.top <= winH + 80){
-        const rawProgress = Math.max(0, Math.min(1, (bottomCutoff - rect.top) / span));
-        const progress = Math.max(0, rawProgress - velocityFactor);
-        
-        const minScaleX = 0.88 - velocityFactor * 0.04;
-        const scaleX = minScaleX + (1.0 - minScaleX) * Math.sin(progress * Math.PI / 2);
-        const scaleY = 0.94 + 0.06 * progress;
-        const rotX = (1 - progress) * 5;
-        const transZ = (1 - progress) * -10;
+      if(rect.top >= lowerCutoff && rect.top <= winH + 50){
+        // Solo ed esclusivamente nella parte bassa dello schermo: comparsa pop-up fluida
+        const progress = Math.max(0, Math.min(1, (winH - rect.top) / bottomSpan));
+        const scale = 0.92 + 0.08 * progress;
+        const rotX = (1 - progress) * 6;
+        const transZ = (1 - progress) * -12;
         const op = 0.76 + 0.24 * progress;
 
-        r.style.transform = `perspective(850px) scale3d(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
+        r.style.transform = `perspective(850px) scale3d(${scale.toFixed(3)}, ${scale.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
         r.style.opacity = op.toFixed(2);
         r.style.transformOrigin = 'center center';
         r._is3DStandUp = true;
-      } else if(rect.top > winH + 80){
-        // Al di sotto dello schermo: stato iniziale discreto e misurato
-        if(!r._is3DStandUp || dynamicScrollVelocity > 0.08){
-          r.style.transform = `perspective(850px) scale3d(0.88, 0.94, 1) rotateX(5deg) translateZ(-10px)`;
-          r.style.opacity = '0.76';
-          r.style.transformOrigin = 'center center';
-          r._is3DStandUp = true;
-        }
-      } else if(r._is3DStandUp && rect.top < topCutoff && rect.bottom > 70){
-        // Appena superata la parte bassa dello schermo: già stabilizzata al 100% di larghezza
+      } else if(rect.top > winH + 50){
+        // Sotto lo schermo: stato pronto per la comparsa
+        r.style.transform = 'perspective(850px) scale3d(0.92, 0.92, 1) rotateX(6deg) translateZ(-12px)';
+        r.style.opacity = '0.76';
+        r.style.transformOrigin = 'center center';
+        r._is3DStandUp = true;
+      } else if(r._is3DStandUp || (rect.top < lowerCutoff && r.style.transform)){
+        // Nella parte centrale e superiore dello schermo: NESSUN effetto pop-up, completamente piatto e fermo
         r.style.transform = '';
         r.style.opacity = '';
         r.style.transformOrigin = '';
