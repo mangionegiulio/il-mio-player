@@ -595,3 +595,17 @@ otate(angleDeg) scale3d(major, minor, 1)).
   - **Ombra di sollevamento alleggerita**: ridotto il raggio dell'ombra sospesa durante il trascinamento (`box-shadow: 0 18px 48px ...`) per mantenere il rendering leggero e istantaneo.
 - **Pulizia Totale della Classe `full-active`**:
   - Rimossa qualsiasi ri-assegnazione di `full-active` su `document.body` sia nei cambi traccia con barra laterale già aperta sia nei ridimensionamenti finestra (`resize`).
+
+### Aggiornamento v126 (Isolamento Totale Eventi Touch & Pointer della Barra Laterale, Blocco Scorrimento Involontario Canzone & Scrubbing Sicuro)
+- **Risoluzione Bug Scorrimento/Cambio Traccia Tenendo Premuta la Barra Laterale**:
+  - **Filtro di Esclusione Completo in `#full` (`fullEl.addEventListener('touchstart')`)**: Aggiunto il controllo esplicito su `isDraggingSidebarDock`, `seeking`, `#sidebar-dock-handle`, `.sidebar-dock-handle`, `.dock-handle-bar`, `.full-header-center`, `.full-top` e `.sheet-drag-handle`. Quando l'utente preme o trascina la maniglia di spostamento della barra laterale o tocca la parte superiore del player, l'evento viene immediatamente intercettato azzerando `fullIsDragging = false` e `fullCanHorizontalSkip = false`. In questo modo la copertina e i metadati della canzone non si spostano mai orizzontalmente né scattano al rilascio (`executeTrackSwipe` non viene mai innescato).
+  - **Interruzione Propagazione Eventi Puntatore/Touch (`e.stopPropagation`)**: Aggiunto `e.stopPropagation()` in tutti gli eventi `pointerdown`, `pointermove`, `touchstart`, `touchmove`, `touchend` di `#sidebar-dock-handle`. Il gesto di trascinamento della finestra sospesa a destra/sinistra è ora completamente isolato e indipendente dal sistema di swipe della canzone.
+  - **Ripristino di Emergenza Window Listener**: Registrati listener su `window` per `pointerup`, `pointercancel` e `touchend` che resettano incondizionatamente il flag globale `isDraggingSidebarDock = false`, prevenendo qualsiasi blocco o stato incoerente.
+- **Protezione dell'Elenco Canzoni Sottostante (`#main`)**:
+  - In `mainEl.addEventListener('touchstart')` e `mousedown`, se `isDraggingSidebarDock` è attivo o il tocco avviene sopra `#sidebar-dock-handle` o `#full`, le gesture dell'elenco canzoni (`.row-track`) vengono immediatamente ignorate, impedendo lo scorrimento o swipe accidentale delle righe durante lo spostamento della barra laterale.
+  - In `window.addEventListener('mousemove')` per lo swipe con mouse, aggiunto il controllo di blocco `if(isDraggingSidebarDock) return;`.
+- **Isolamento della Barra di Navigazione Inferiore (`.tabs`) & Mini-Player (`#mini`)**:
+  - Aggiunto `e.stopPropagation()` ai listener `touchstart`, `touchmove`, `touchend` e `pointerdown` di `.tabs`, garantendo che lo scorrimento della pillola Liquid Glass tra le schede (Brani, Playlist, Coda, Ascolti) non interferisca mai con la pagina o con gesture esterne.
+  - Aggiunto `e.stopPropagation()` su `#mini` per isolare il drag verso l'alto di apertura del player.
+- **Protezione Seek Bar di Avanamento Brano (`#seek`)**:
+  - Aggiunto `e.stopPropagation()` e flag `seeking = true` diretto su `sk` (`#seek`) all'evento `touchstart`, bloccando in modo assoluto qualsiasi inizio di swipe della schermata mentre si regola la posizione del brano.

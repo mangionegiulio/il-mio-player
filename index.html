@@ -7790,16 +7790,19 @@ function setupTabsDrag(){
  }
 
  tabsEl.addEventListener('touchstart', e => {
+  e.stopPropagation();
   if(!e.touches || e.touches.length !== 1) return;
   onDragStart(e.touches[0].clientX, e.touches[0].clientY);
  }, { passive: true });
 
  tabsEl.addEventListener('touchmove', e => {
+  e.stopPropagation();
   if(!e.touches || e.touches.length !== 1) return;
   onDragMove(e.touches[0].clientX, e.touches[0].clientY, e);
  }, { passive: false });
 
  tabsEl.addEventListener('touchend', e => {
+  e.stopPropagation();
   const clientX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : dragStartX;
   onDragEnd(clientX);
  }, { passive: true });
@@ -7815,6 +7818,7 @@ function setupTabsDrag(){
  // Mouse pointer events
  tabsEl.addEventListener('pointerdown', e => {
   if(e.pointerType === 'touch' || e.button !== 0) return;
+  e.stopPropagation();
   onDragStart(e.clientX, e.clientY);
  });
  tabsEl.addEventListener('pointermove', e => {
@@ -7988,7 +7992,8 @@ let mainTouchStartX=0,mainTouchStartY=0,isMainTabSwiping=false;
 const mainEl=$('#main');
 if(mainEl){
  mainEl.addEventListener('touchstart',e=>{
-  if(!e.touches || !e.touches[0]) return;
+  if(!e.touches || !e.touches[0] || isDraggingSidebarDock) return;
+  if(e.target.closest('#sidebar-dock-handle') || e.target.closest('.sidebar-dock-handle') || e.target.closest('#full')) return;
   if(e.target.closest('.genre-chips-wrap') || e.target.closest('.mood-bar-wrap') || e.target.closest('.more')) return;
   const t=e.touches[0];
   mainTouchStartX=t.clientX;
@@ -8209,7 +8214,8 @@ if(mainEl){
  let isMouseRowDragging = false;
  let mouseRowStartX = 0, mouseRowStartY = 0;
  mainEl.addEventListener('mousedown', e => {
-  if(e.button !== 0) return;
+  if(e.button !== 0 || isDraggingSidebarDock) return;
+  if(e.target.closest('#sidebar-dock-handle') || e.target.closest('.sidebar-dock-handle') || e.target.closest('#full')) return;
   if(e.target.closest('.genre-chips-wrap') || e.target.closest('.mood-bar-wrap') || e.target.closest('.more') || e.target.closest('.row-act-btn')) return;
   const row = e.target.closest('.row');
   if(!row) return;
@@ -8239,7 +8245,7 @@ if(mainEl){
  });
 
  window.addEventListener('mousemove', e => {
-  if(!curActiveTrack || !curActiveRow || e.buttons !== 1) return;
+  if(!curActiveTrack || !curActiveRow || e.buttons !== 1 || isDraggingSidebarDock) return;
   const curX = e.clientX;
   const curY = e.clientY;
   const dx = curX - mouseRowStartX;
@@ -9854,6 +9860,7 @@ function setupMiniSwipeUp(){
  miniEl._swipeSetup=true;
 
  miniEl.addEventListener('touchstart',e=>{
+  e.stopPropagation();
   if(e.target.closest('#mp')||e.target.closest('#mn'))return;
   miniStartY=e.touches[0].clientY;
   isMiniTracking=false;
@@ -9861,6 +9868,7 @@ function setupMiniSwipeUp(){
  },{passive:true});
 
  miniEl.addEventListener('touchmove',e=>{
+  e.stopPropagation();
   const curY=e.touches[0].clientY;
   const dy=miniStartY-curY; // Pixel verso l'alto
   if(dy>4){
@@ -10251,7 +10259,12 @@ function setupSidebarDockDrag(){
     if(!document.body.classList.contains('desktop-player-open')) return;
     if(document.body.classList.contains('desktop-fullscreen-open')) return;
 
+    e.stopPropagation();
     isDraggingSidebarDock = true;
+    fullIsDragging = false;
+    fullCanHorizontalSkip = false;
+    fullGesture = 'none';
+    resetFullSwipe();
     moved = false;
     targetDx = 0;
     targetDy = 0;
@@ -10278,8 +10291,27 @@ function setupSidebarDockDrag(){
     try{ handle.setPointerCapture(e.pointerId); }catch(x){}
   });
 
+  handle.addEventListener('touchstart', e => {
+    e.stopPropagation();
+    fullIsDragging = false;
+    fullCanHorizontalSkip = false;
+    fullGesture = 'none';
+    resetFullSwipe();
+  }, { passive: true });
+
+  handle.addEventListener('touchmove', e => {
+    e.stopPropagation();
+  }, { passive: false });
+
+  handle.addEventListener('touchend', e => {
+    e.stopPropagation();
+    fullIsDragging = false;
+    fullCanHorizontalSkip = false;
+  }, { passive: true });
+
   handle.addEventListener('pointermove', e => {
     if(!isDraggingSidebarDock) return;
+    e.stopPropagation();
     const dx = e.clientX - startX;
     const dy = e.clientY - startY;
     if(Math.hypot(dx, dy) > 4) moved = true;
@@ -10311,10 +10343,11 @@ function setupSidebarDockDrag(){
 
   const finishDock = e => {
     if(!isDraggingSidebarDock) return;
+    if(e && e.stopPropagation) e.stopPropagation();
     isDraggingSidebarDock = false;
     if(dragRaf){ cancelAnimationFrame(dragRaf); dragRaf = null; }
     handle.classList.remove('dock-dragging');
-    try{ handle.releasePointerCapture(e.pointerId); }catch(x){}
+    try{ if(e && e.pointerId) handle.releasePointerCapture(e.pointerId); }catch(x){}
 
     const midX = window.innerWidth * 0.5;
     const isHovered = dropzone && dropzone.classList.contains('dock-dropzone-hover');
@@ -10372,6 +10405,9 @@ function setupSidebarDockDrag(){
 
   handle.addEventListener('pointerup', finishDock);
   handle.addEventListener('pointercancel', finishDock);
+  window.addEventListener('pointerup', () => { if(isDraggingSidebarDock) finishDock({}); }, { passive: true });
+  window.addEventListener('pointercancel', () => { if(isDraggingSidebarDock) finishDock({}); }, { passive: true });
+  window.addEventListener('touchend', () => { if(isDraggingSidebarDock) finishDock({}); }, { passive: true });
 }
 // Inizializza preferenza docking barra laterale salvata
 try{
@@ -11510,6 +11546,19 @@ function setupSeekEvents(seekWrap, sk){
   window.addEventListener('mouseup',onMouseUp);
  };
 
+ sk.addEventListener('touchstart', e => {
+  e.stopPropagation();
+  seeking = true;
+  fullIsDragging = false;
+  fullCanHorizontalSkip = false;
+ }, { passive: true });
+ sk.addEventListener('touchmove', e => {
+  e.stopPropagation();
+ }, { passive: true });
+ sk.addEventListener('touchend', e => {
+  e.stopPropagation();
+ }, { passive: true });
+
  sk.oninput=e=>{
   seeking=true;
   applySeekRatio(+e.target.value/1000);
@@ -11678,9 +11727,25 @@ if(fullEl){
    return;
   }
 
-  // Interactive controls check (se l'utente tocca i pulsanti o la barra di avanzamento, non avvia lo swipe)
-  if(e.target.closest('.seek-wrap')||e.target.closest('#seek')||e.target.closest('.sub-btn')||e.target.closest('.ctl-btn')||e.target.closest('.sheet-close-btn')||e.target.closest('.lyr-tool-btn')||e.target.closest('.vol-wrap')||e.target.closest('.lyrics-container')){
+  // Interactive controls & dock handle check: se l'utente tocca controlli interattivi, pulsanti, seek bar o la maniglia della barra laterale, NON avviare lo swipe orizzontale o verticale della canzone!
+  if(isDraggingSidebarDock || seeking ||
+     e.target.closest('#sidebar-dock-handle') ||
+     e.target.closest('.sidebar-dock-handle') ||
+     e.target.closest('.dock-handle-bar') ||
+     e.target.closest('.full-top') ||
+     e.target.closest('.full-header-center') ||
+     e.target.closest('.sheet-drag-handle') ||
+     e.target.closest('.seek-wrap') ||
+     e.target.closest('#seek') ||
+     e.target.closest('.sub-btn') ||
+     e.target.closest('.ctl-btn') ||
+     e.target.closest('.sheet-close-btn') ||
+     e.target.closest('.lyr-tool-btn') ||
+     e.target.closest('.vol-wrap') ||
+     e.target.closest('.lyrics-container') ||
+     e.target.closest('.lyrics-toolbar')){
    fullIsDragging=false;
+   fullCanHorizontalSkip=false;
    return;
   }
 
@@ -11698,7 +11763,7 @@ if(fullEl){
  },{passive:true});
 
  fullEl.addEventListener('touchmove',e=>{
-  if(!fullIsDragging || !e.touches || !e.touches[0])return;
+  if(!fullIsDragging || !e.touches || !e.touches[0] || isDraggingSidebarDock || seeking) return;
   const curY=e.touches[0].clientY;
   const curX=e.touches[0].clientX;
   const dy=curY-fullTouchStartY;
@@ -11769,7 +11834,11 @@ if(fullEl){
  },{passive:false});
 
  fullEl.addEventListener('touchend',e=>{
-  if(!fullIsDragging)return;
+  if(!fullIsDragging || isDraggingSidebarDock || seeking){
+   fullIsDragging=false;
+   fullCanHorizontalSkip=false;
+   return;
+  }
   fullIsDragging=false;
 
   if(fullGesture==='vertical'){
