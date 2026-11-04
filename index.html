@@ -703,10 +703,14 @@ body.light .tabs button.on {
   display: none !important;
 }
 .mood-pill {
-  padding: 7px 16px !important;
+  flex-shrink: 0 !important;
+  width: auto !important;
+  min-width: 88px !important;
+  padding: 6px 18px !important;
   border-radius: 999px !important;
   font-size: 13px !important;
   font-weight: 700 !important;
+  line-height: 1.2 !important;
   white-space: nowrap !important;
   background: var(--card) !important;
   backdrop-filter: blur(20px) saturate(180%) !important;
@@ -717,7 +721,8 @@ body.light .tabs button.on {
   cursor: pointer !important;
   display: inline-flex !important;
   align-items: center !important;
-  gap: 6px !important;
+  justify-content: center !important;
+  gap: 7px !important;
   transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
   user-select: none !important;
   -webkit-user-select: none !important;
@@ -779,7 +784,7 @@ body.light .tabs button.on {
   margin: 0 auto 4px !important;
 }
 
-/* Row Action Slide Fill Layer */
+/* Row Action Slide Fill Layer - Si attiva SOLO al superamento della soglia partendo dal bottone stesso */
 .row-action-fill {
   position: absolute !important;
   top: 0 !important;
@@ -793,28 +798,28 @@ body.light .tabs button.on {
   z-index: 1 !important;
   pointer-events: none !important;
   will-change: transform, opacity !important;
-  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.22s ease !important;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease !important;
 }
 
 /* AZIONE CODA (SWIPE A DESTRA):
-   Colore VERDE smeraldo dell'azione Coda (#10b981 / #059669) - coordinato con il bottone Coda */
+   Stesso identico colore del bottone Coda (.act-queue), parte dal centro del bottone Coda (45px da sinistra) */
 .row-actions-left .row-action-fill {
-  background: linear-gradient(90deg, #10b981 0%, #059669 100%) !important;
-  box-shadow: 0 0 25px rgba(16, 185, 129, 0.55) !important;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.55) !important;
   transform: scaleX(0) !important;
-  transform-origin: left center !important;
+  transform-origin: 45px center !important;
 }
 
 /* AZIONE ELIMINAZIONE (SWIPE A SINISTRA):
-   Colore ROSSO vivo dell'azione Eliminazione (#ef4444 / #dc2626) */
+   Stesso identico colore del bottone Elimina (.act-delete), parte dal centro del bottone Elimina (47px da destra) */
 .row-actions-right .row-action-fill {
-  background: linear-gradient(270deg, #ef4444 0%, #dc2626 100%) !important;
-  box-shadow: 0 0 25px rgba(239, 68, 68, 0.55) !important;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.55) !important;
   transform: scaleX(0) !important;
-  transform-origin: right center !important;
+  transform-origin: calc(100% - 47px) center !important;
 }
 
-/* Superamento della soglia: entra con effetto slide riempimento */
+/* Superamento della soglia: SOLO all'attivazione del bottone si riempie il box a partire dal bottone stesso */
 .row-actions-left.threshold-active .row-action-fill {
   transform: scaleX(1) !important;
   opacity: 1 !important;
@@ -5704,14 +5709,14 @@ function isEnglishSong(s){
 /* I Mix sono combinazioni di GENERI GIA' PRESENTI in libreria (nomi canonici della tassonomia).
    Un mix compare solo se la libreria contiene almeno un brano di quei generi. */
 const MOOD_FILTERS = {
-  energy:  { label: '⚡ Energia',        genres: ['Hip-Hop / Rap','Dance / Elettronica','Metal','Rock','Latino / Reggaeton'] },
-  chill:   { label: '☕ Chill',          genres: ['Lo-Fi / Chill','Folk / Acustica','Indie / Alternative','R&B / Soul','Jazz / Blues'] },
-  workout: { label: '🔥 Allenamento',    genres: ['Dance / Elettronica','Hip-Hop / Rap','Metal','Rock'] },
-  focus:   { label: '🎯 Focus & Studio', genres: ['Classica','Colonna Sonora','Lo-Fi / Chill','Jazz / Blues'] },
-  night:   { label: '🌙 Notte & Relax',  genres: ['R&B / Soul','Lo-Fi / Chill','Indie / Alternative','Jazz / Blues','Classica'] },
-  party:   { label: '🎉 Party & Festa',  genres: ['Pop','Dance / Elettronica','Latino / Reggaeton','Reggae','Hip-Hop / Rap'] },
-  sad:     { label: '🌧️ Malinconia',    genres: ['Folk / Acustica','Jazz / Blues','R&B / Soul','Indie / Alternative','Classica'] },
-  english: { label: '🇬🇧 Solo Inglesi', isEnglish: true }
+  energy:  { label: 'Energia',        genres: ['Hip-Hop / Rap','Dance / Elettronica','Metal','Rock','Latino / Reggaeton'] },
+  chill:   { label: 'Chill',          genres: ['Lo-Fi / Chill','Folk / Acustica','Indie / Alternative','R&B / Soul','Jazz / Blues'] },
+  workout: { label: 'Allenamento',    genres: ['Dance / Elettronica','Hip-Hop / Rap','Metal','Rock'] },
+  focus:   { label: 'Focus & Studio', genres: ['Classica','Colonna Sonora','Lo-Fi / Chill','Jazz / Blues'] },
+  night:   { label: 'Notte & Relax',  genres: ['R&B / Soul','Lo-Fi / Chill','Indie / Alternative','Jazz / Blues','Classica'] },
+  party:   { label: 'Party & Festa',  genres: ['Pop','Dance / Elettronica','Latino / Reggaeton','Reggae','Hip-Hop / Rap'] },
+  sad:     { label: 'Malinconia',     genres: ['Folk / Acustica','Jazz / Blues','R&B / Soul','Indie / Alternative','Classica'] },
+  english: { label: 'Solo Inglesi',   isEnglish: true }
 };
 let mixOff = new Set(); /* componenti del mix attivo disattivati dall'utente */
 const _enCache = new WeakMap();
@@ -6356,13 +6361,7 @@ if(mainEl){
     const actLeft = curActiveRow.querySelector('.row-actions-left');
     if(actLeft){
      actLeft.style.setProperty('opacity', '1', 'important');
-     const fill = actLeft.querySelector('.row-action-fill');
-     const fillProgress = Math.min(1.0, Math.max(0, rawTranslate / LIMIT_RIGHT));
-     if(fill){
-       fill.style.transition = 'none';
-       fill.style.transform = `scaleX(${fillProgress.toFixed(3)})`;
-       fill.style.opacity = Math.max(0.20, fillProgress).toFixed(2);
-     }
+     // Finché non si scorre abbastanza da attivare il bottone non succede niente; raggiunta la soglia si riempie il box dal bottone
      if(rawTranslate >= LIMIT_RIGHT){
       if(!actLeft.classList.contains('threshold-active')){
        actLeft.classList.add('threshold-active');
@@ -6384,13 +6383,7 @@ if(mainEl){
     const actRight = curActiveRow.querySelector('.row-actions-right');
     if(actRight){
      actRight.style.setProperty('opacity', '1', 'important');
-     const fill = actRight.querySelector('.row-action-fill');
-     const fillProgress = Math.min(1.0, Math.max(0, Math.abs(rawTranslate) / Math.abs(LIMIT_LEFT)));
-     if(fill){
-       fill.style.transition = 'none';
-       fill.style.transform = `scaleX(${fillProgress.toFixed(3)})`;
-       fill.style.opacity = Math.max(0.20, fillProgress).toFixed(2);
-     }
+     // Finché non si scorre abbastanza da attivare il bottone non succede niente; raggiunta la soglia si riempie il box dal bottone
      if(rawTranslate <= LIMIT_LEFT){
       if(!actRight.classList.contains('threshold-active')){
        actRight.classList.add('threshold-active');
@@ -6439,8 +6432,8 @@ if(mainEl){
     curActiveTrack.style.transform='translate3d(0, 0, 0)';
     curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
     const _aL=curActiveRow.querySelector('.row-actions-left'), _aR=curActiveRow.querySelector('.row-actions-right');
-    if(_aL){ _aL.classList.remove('threshold-active'); const f=_aL.querySelector('.row-action-fill'); if(f){ f.style.transition='transform 0.24s ease, opacity 0.24s ease'; f.style.transform='scaleX(0)'; f.style.opacity='0'; } }
-    if(_aR){ _aR.classList.remove('threshold-active'); const f=_aR.querySelector('.row-action-fill'); if(f){ f.style.transition='transform 0.24s ease, opacity 0.24s ease'; f.style.transform='scaleX(0)'; f.style.opacity='0'; } }
+    if(_aL){ _aL.classList.remove('threshold-active'); const f=_aL.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
+    if(_aR){ _aR.classList.remove('threshold-active'); const f=_aR.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
     if(songId){
      if(!uq.includes(songId)) uq.push(songId);
      const sItem = byId(songId);
@@ -6456,8 +6449,8 @@ if(mainEl){
     curActiveTrack.style.transform='translate3d(0, 0, 0)';
     curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
     const _aL=curActiveRow.querySelector('.row-actions-left'), _aR=curActiveRow.querySelector('.row-actions-right');
-    if(_aL){ _aL.classList.remove('threshold-active'); const f=_aL.querySelector('.row-action-fill'); if(f){ f.style.transition='transform 0.24s ease, opacity 0.24s ease'; f.style.transform='scaleX(0)'; f.style.opacity='0'; } }
-    if(_aR){ _aR.classList.remove('threshold-active'); const f=_aR.querySelector('.row-action-fill'); if(f){ f.style.transition='transform 0.24s ease, opacity 0.24s ease'; f.style.transform='scaleX(0)'; f.style.opacity='0'; } }
+    if(_aL){ _aL.classList.remove('threshold-active'); const f=_aL.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
+    if(_aR){ _aR.classList.remove('threshold-active'); const f=_aR.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
     if(songId){
      try{if(navigator.vibrate)navigator.vibrate(30)}catch(x){}
      if(tab==='q'){
@@ -8359,32 +8352,48 @@ function applySlimeMorph(progress){
   f.style.transform = 'translate3d(0, 0, 0)';
   f.style.transition = 'none';
 
-  // Dissolvenza fade continua verso la barra mini-player colorata negli ultimi centimetri di chiusura
-  if(progress >= 0.65){
-    const fadeRatio = (progress - 0.65) / 0.35;
-    f.style.opacity = Math.max(0, 1 - fadeRatio).toFixed(3);
+  // Dissolvenza smoothstep progressiva e ultra-fluida verso la barra mini-player colorata
+  if(progress >= 0.48){
+    const tFade = Math.min(1, (progress - 0.48) / 0.52);
+    const smoothFade = tFade * tFade * (3 - 2 * tFade);
+    f.style.opacity = Math.max(0, 1 - smoothFade).toFixed(3);
   } else {
     f.style.opacity = '1';
   }
 
   if(!miniRect || progress <= 0.001){
     f.style.clipPath = '';
+    f.style.webkitClipPath = '';
     f.style.borderRadius = '0px';
     resetInternalElements();
     return;
   }
 
-  const d = makeSlimeMorphPath(progress, winW, winH, miniRect);
-  const pathEl = document.getElementById('slime-clip-path');
-  if(pathEl) pathEl.setAttribute('d', d);
+  const p = Math.max(0, Math.min(1, progress));
+  const isWide = winW > 600;
 
-  // Set CSS clip-path path() with url() fallback
-  f.style.clipPath = `path('${d}')`;
-  if(!f.style.clipPath || f.style.clipPath === 'none'){
-    f.style.clipPath = 'url(#slime-clip)';
+  if(!isWide){
+    // Su smartphone: clip-path inset() nativo GPU a 120fps con angoli arrotondati continui verso la barra
+    const topY = miniRect.top * p;
+    const botI = (winH - miniRect.bottom) * p;
+    const leftI = miniRect.left * p;
+    const rightI = (winW - miniRect.right) * p;
+    const curH = Math.max(1, winH - topY - botI);
+    const r = Math.min(curH * 0.48, 28 - 6 * p);
+    const clipStr = `inset(${topY.toFixed(1)}px ${rightI.toFixed(1)}px ${botI.toFixed(1)}px ${leftI.toFixed(1)}px round ${r.toFixed(1)}px)`;
+    f.style.clipPath = clipStr;
+    f.style.webkitClipPath = clipStr;
+  } else {
+    const d = makeSlimeMorphPath(p, winW, winH, miniRect);
+    const pathEl = document.getElementById('slime-clip-path');
+    if(pathEl) pathEl.setAttribute('d', d);
+    f.style.clipPath = `path('${d}')`;
+    if(!f.style.clipPath || f.style.clipPath === 'none'){
+      f.style.clipPath = 'url(#slime-clip)';
+    }
   }
 
-  // Active motion of internal elements (cover art, metadata, controls)
+  // Accompagnamento fluido e sincronizzato degli elementi interni verso la barra
   const card = getActiveFullCard();
   const metaWrap = f.querySelector('.meta-wrap');
   const ctlWrap = f.querySelector('.main-ctl');
@@ -8393,25 +8402,24 @@ function applySlimeMorph(progress){
   const header = f.querySelector('.sheet-header');
 
   if(card){
-    const cardScale = Math.max(0.35, 1 - progress * 0.65);
-    const cardTransY = progress * (winH * 0.38);
+    const cardScale = Math.max(0.26, 1 - p * 0.74);
+    const cardTransY = p * (miniRect.top * 0.64);
     card.style.transition = 'none';
     card.style.transform = `translate3d(0, ${cardTransY.toFixed(1)}px, 0) scale(${cardScale.toFixed(3)})`;
-    card.style.opacity = String(Math.max(0.15, 1 - progress * 1.1));
+    card.style.opacity = String(Math.max(0, 1 - p * 1.25));
   }
   if(metaWrap){
-    const metaTransY = progress * (winH * 0.42);
+    const metaTransY = p * (miniRect.top * 0.56);
     metaWrap.style.transition = 'none';
-    metaWrap.style.transform = `translate3d(0, ${metaTransY.toFixed(1)}px, 0) scale(${Math.max(0.70, 1 - progress * 0.30)})`;
-    metaWrap.style.opacity = String(Math.max(0.10, 1 - progress * 1.3));
+    metaWrap.style.transform = `translate3d(0, ${metaTransY.toFixed(1)}px, 0) scale(${Math.max(0.68, 1 - p * 0.32).toFixed(3)})`;
+    metaWrap.style.opacity = String(Math.max(0, 1 - p * 1.45));
   }
-  const ctlOpacity = String(Math.max(0, 1 - progress * 2.2));
+  const ctlOpacity = String(Math.max(0, 1 - p * 2.4));
   if(ctlWrap){ ctlWrap.style.transition = 'none'; ctlWrap.style.opacity = ctlOpacity; }
   if(seekWrap){ seekWrap.style.transition = 'none'; seekWrap.style.opacity = ctlOpacity; }
   if(subWrap){ subWrap.style.transition = 'none'; subWrap.style.opacity = ctlOpacity; }
   if(header){ header.style.transition = 'none'; header.style.opacity = ctlOpacity; }
 
-  // Clean resting transform so the landing mini-fuse-bounce executes exactly once
   if(miniEl && !miniEl.classList.contains('mini-fuse-bounce')) {
     miniEl.style.transform = '';
   }
@@ -8428,17 +8436,17 @@ function cancelMorphAnimation(){
 function runMorphAnimation(fromP, toP, duration, onComplete){
   cancelMorphAnimation();
   const f = $('#full');
+  const miniEl = $('#mini');
   if(!f) return;
 
   const startTime = performance.now();
   const isOpening = toP < fromP;
+  let bounceTriggered = false;
 
-  // Fluid Apple curves:
-  // Opening: snappy cubic ease-out for instant responsive bloom
-  // Closing: smooth ease-in-out deceleration directly into the mini bar
+  // Curve continue ad alta fluidità senza esitazione iniziale:
   const easeFn = isOpening 
-    ? (t => 1 - Math.pow(1 - t, 3)) 
-    : (t => t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t);
+    ? (t => 1 - Math.pow(1 - t, 3.1)) 
+    : (t => 1 - Math.pow(1 - t, 2.65));
 
   function step(now){
     const elapsed = now - startTime;
@@ -8447,6 +8455,17 @@ function runMorphAnimation(fromP, toP, duration, onComplete){
     const currentP = fromP + (toP - fromP) * easedT;
 
     applySlimeMorph(currentP);
+
+    // In chiusura: trasferisce l'inerzia alla barra #mini poco prima del completamento (88%) per una fusione continua senza stacchi
+    if(!isOpening && !bounceTriggered && currentP >= 0.88 && miniEl){
+      bounceTriggered = true;
+      miniEl.style.transition = '';
+      miniEl.style.transform = '';
+      miniEl.classList.remove('mini-fuse-bounce');
+      void miniEl.offsetWidth;
+      miniEl.classList.add('mini-fuse-bounce');
+      setTimeout(() => { miniEl.classList.remove('mini-fuse-bounce'); }, 440);
+    }
 
     if(rawT < 1){
       morphRafId = requestAnimationFrame(step);
@@ -8524,24 +8543,16 @@ function closeFullPlayer(fromProgress = 0){
 
   const miniEl = $('#mini');
 
-  runMorphAnimation(fromProgress, 1, 260, () => {
+  runMorphAnimation(fromProgress, 1, 290, () => {
     f.style.display = 'none';
     f.style.clipPath = '';
+    f.style.webkitClipPath = '';
     f.style.borderRadius = '';
     f.style.pointerEvents = '';
     resetInternalElements();
     document.body.classList.remove('full-active');
     updateLavaRhythm();
-
     f.style.opacity = '1';
-    if(miniEl){
-      miniEl.style.transition = '';
-      miniEl.style.transform = '';
-      miniEl.classList.remove('mini-fuse-bounce');
-      void miniEl.offsetWidth; // Force reflow per innescare immediatamente l'animazione di rimbalzo elastico
-      miniEl.classList.add('mini-fuse-bounce');
-      setTimeout(() => { miniEl.classList.remove('mini-fuse-bounce'); }, 460);
-    }
   });
 }
 
@@ -9751,11 +9762,10 @@ function handleStandUpScroll(){
     if(!rows.length) return;
     const winH = window.innerHeight;
     
-    // Bottom cutoff: la card emerge direttamente sopra la barra mini player fluttuante (~120-140px dal fondo)
-    const bottomCutoff = winH - 120;
-    // Top cutoff: zona medio-alta dello schermo dove la card sboccia completamente
-    const topCutoff = winH - 380;
-    const span = bottomCutoff - topCutoff; // ~260px di escursione visibile pienamente al centro dello schermo!
+    // L'animazione di pop-up inizia sul fondo e si completa interamente nella PARTE BASSA del telefono (mai fino al centro)
+    const bottomCutoff = winH - 55;
+    const topCutoff = winH - 190;
+    const span = bottomCutoff - topCutoff; // ~135px confinati nella parte bassa dello schermo
 
     const velocityFactor = Math.min(0.20, dynamicScrollVelocity * 0.09);
 
@@ -9764,18 +9774,17 @@ function handleStandUpScroll(){
       if(r.classList.contains('row-swiping')) continue;
       const rect = r.getBoundingClientRect();
 
-      // Card nella zona di pop-up visibile sopra il mini player:
+      // Card nella fascia bassa dello schermo: compie il pop-up e raggiunge il 100% già nella parte bassa
       if(rect.top >= topCutoff && rect.top <= winH + 80){
         const rawProgress = Math.max(0, Math.min(1, (bottomCutoff - rect.top) / span));
         const progress = Math.max(0, rawProgress - velocityFactor);
         
-        // Piccolo rettangolino compatto al centro (parte dal 50% di larghezza e 16° di inclinazione 3D!)
-        const minScaleX = 0.50 - velocityFactor * 0.06;
+        const minScaleX = 0.52 - velocityFactor * 0.06;
         const scaleX = minScaleX + (1.0 - minScaleX) * Math.sin(progress * Math.PI / 2);
-        const scaleY = 0.76 + 0.24 * progress;
-        const rotX = (1 - progress) * 16;
-        const transZ = (1 - progress) * -35;
-        const op = 0.40 + 0.60 * progress;
+        const scaleY = 0.78 + 0.22 * progress;
+        const rotX = (1 - progress) * 15;
+        const transZ = (1 - progress) * -32;
+        const op = 0.42 + 0.58 * progress;
 
         r.style.transform = `perspective(850px) scale3d(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
         r.style.opacity = op.toFixed(2);
@@ -9784,13 +9793,13 @@ function handleStandUpScroll(){
       } else if(rect.top > winH + 80){
         // Al di sotto dello schermo: conservata SEMPRE come piccolo rettangolino compatto 3D
         if(!r._is3DStandUp || dynamicScrollVelocity > 0.08){
-          r.style.transform = `perspective(850px) scale3d(0.48, 0.74, 1) rotateX(16deg) translateZ(-35px)`;
-          r.style.opacity = '0.35';
+          r.style.transform = `perspective(850px) scale3d(0.50, 0.76, 1) rotateX(15deg) translateZ(-32px)`;
+          r.style.opacity = '0.38';
           r.style.transformOrigin = 'center center';
           r._is3DStandUp = true;
         }
       } else if(r._is3DStandUp && rect.top < topCutoff && rect.bottom > 70){
-        // Rientrata nella parte superiore della viewport: si stabilizza a piena larghezza (100%)
+        // Appena superata la parte bassa dello schermo: già stabilizzata al 100% di larghezza
         r.style.transform = '';
         r.style.opacity = '';
         r.style.transformOrigin = '';

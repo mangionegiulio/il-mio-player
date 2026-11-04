@@ -409,3 +409,18 @@ Player/
    - Quando si torna all'inizio della pagina (`scrollY <= 20px`), si attiva l'animazione di riattacco (`@keyframes islandReattach`): l'isoletta si espande fluidamente da pillola centrale a rettangolo pieno a tutta larghezza ricollegandosi dolcemente al bordo superiore dello schermo.
 3. **Cache PWA & Service Worker v112**:
    - Incrementato `CACHE_NAME` in `sw.js` a `gmusic-v112` e allineati tutti i parametri versione nei metadati di `index.html`.
+
+### Aggiornamento v115 (Novembre 2026):
+1. **Animazione Pop-Up brani confinata nella parte bassa del telefono (handleStandUpScroll)**:
+   - Ridotta la fascia di transizione 3D (ottomCutoff = winH - 55, 	opCutoff = winH - 190, span = 135px) affinché l'effetto pop-up delle card si completi interamente nella parte bassa dello schermo, stabilizzandosi al 100% subito sopra la barra inferiore senza arrivare fino al centro del telefono.
+2. **Transizione ancora più fluida tra Full Player (#full) e Mini-Player Bar (#mini)**:
+   - Su smartphone utilizzato clip-path: inset(... round ...) accelerato via GPU a 120fps, sincronizzando la discesa di copertina e metadati con i bordi della finestra in chiusura e applicando una dissolvenza smoothstep progressiva (progress >= 0.48).
+   - In 
+unMorphAnimation, rimossa l'esitazione iniziale della curva ease-in-out con una curva continua e innescato il rimbalzo elastico .mini-fuse-bounce al passaggio dell'88% di chiusura per trasferire l'inerzia senza alcuno stacco finale.
+3. **Riempimento colore Swipe Coda / Elimina solo all'attivazione del bottone e a partire dal bottone stesso**:
+   - Allineato il gradiente di .row-action-fill allo stesso identico colore di .act-queue (linear-gradient(135deg, #10b981 0%, #059669 100%)) e .act-delete (linear-gradient(135deg, #ef4444 0%, #dc2626 100%)), con 	ransform-origin posizionato al centro del rispettivo bottone (45px center a sinistra, calc(100% - 47px) center a destra).
+   - Rimossa la scalatura progressiva durante lo scorrimento parziale: finché non si scorre abbastanza da attivare il bottone non accade nulla allo sfondo; non appena si raggiunge la soglia (.threshold-active), il colore esplode fluidamente dal bottone riempiendo l'intero box.
+4. **Opzioni Mood senza emoji e meno quadrate su telefono**:
+   - Rimosse tutte le emoji dalle etichette di MOOD_FILTERS.
+   - Aggiunto lex-shrink: 0 !important, min-width: 88px !important e padding: 6px 18px !important su .mood-pill, impedendo a Flexbox di comprimere i bottoni in quadratini su schermi smartphone e rendendoli capsule orizzontali slanciate.
+
