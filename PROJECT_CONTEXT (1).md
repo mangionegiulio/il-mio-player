@@ -531,3 +531,20 @@ otate(angleDeg) scale3d(major, minor, 1)).
 - **Animazioni GPU Pure (Zero Lag) & Apertura Barra Laterale Speculare dal Basso (`animateMiniBarToSidebar` & `animateSidebarToMiniBar`)**:
   - Eliminato ogni ricalcolo di reflow (`width`/`height` inline mutati nei cicli RAF) in favore di trasformazioni GPU pure (`translate3d`, `scale3d`, `opacity`), garantendo 60/120fps costanti anche su iPad e telefoni.
   - L'apertura della barra laterale specchia esattamente la chiusura: parte fluidamente dalla posizione della mini-barra inferiore (`#mini`) e curva verso l'alto espandendosi nel dock laterale con effetto fluido continuo.
+
+
+### Aggiornamento v122 (Full-Height Sidebar Dock, Physical Sidebar Dragging, Play/Skip Tap Bloom Animation & Persistent Halos)
+- **Animazione Cerchio al Tocco Pieno su Play, Skip e Controlli (`halo-tap-bloom`, `.btn-tapped-bounce`, `setButtonIcon`)**:
+  - Risolto il problema per cui l'animazione di Play non appariva e quella di Skip sembrava attivarsi solo tenendo premuto:
+    - Precedentemente `fy.innerHTML = ...` cancellava istantaneamente il nodo DOM dell'halo ad ogni cambio stato Play/Pausa prima che l'animazione potesse partire. Con `setButtonIcon` l'icona interna `.ctl-icon` viene aggiornata preservando intatto il cerchio Liquid Glass `.liquid-finger-halo`.
+    - Introdotta la nuova animazione keyframe `@keyframes haloTapBloom` (440ms): quando si tocca o clicca rapidamente qualsiasi pulsante (`Play`, `Pausa`, `Skip Successivo`, `Precedente`, `Shuffle`, `Ripeti`, chiusura o tasti mini-bar), il cerchio si illumina ed espande istantaneamente con un bloom luminoso e limpido, per poi sfumare dolcemente con micro-rimbalzo tattile del pulsante (`btn-tapped-bounce`).
+    - Tenendo premuto e trascinando, rimane attiva la deformazione dinamica in tempo reale in ovali/ellissi direzionati.
+- **Spostamento Fisico Reale della Barra Laterale (`#sidebar-dock-handle` & `setupSidebarDockDrag`)**:
+  - Eliminata la "cosa immaginaria" (il rettangolo tratteggiato fantasma). Ora afferrando e trascinando la maniglia in alto (`#sidebar-dock-handle`), **l'intera barra laterale (`#full`) si sposta fisicamente in tempo reale** seguendo il dito o mouse lungo lo schermo con accelerazione GPU fluida (`translate3d(clampedX, 0, 0)`).
+  - Se rilasciata oltre la metà dello schermo, la barra si aggancia automaticamente e fluidamente al lato opposto (sinistra o destra) salvando la preferenza in `localStorage`.
+  - Se rilasciata prima della metà, ritorna elasticamente alla posizione di partenza.
+  - Toccando semplicemente la maniglia, la barra scivola fisicamente all'altro lato completando il docking.
+- **Barra Laterale a Tutta Altezza (`100dvh`)**:
+  - La barra laterale (`#full`) ora riempie interamente in altezza il lato in cui si trova, da cima a fondo schermo (`top: 0 !important; bottom: 0 !important; height: 100dvh !important;`).
+  - Rimosso lo spazio vuoto superiore (76px) e inferiore (14px). I bordi esterni combaciano a filo con i bordi dello schermo, mentre il lato interno presenta una morbida curvatura rifinita (`border-radius: 20px 0 0 20px` a destra, `0 20px 20px 0` a sinistra) e una linea divisoria netta con ombra diffusa.
+  - L'intestazione `.unified-header` su schermi grandi adatta automaticamente la propria larghezza (`calc(100vw - var(--desktop-player-w))`) e margine per integrarsi perfettamente a filo senza sovrapporsi alla barra laterale.
