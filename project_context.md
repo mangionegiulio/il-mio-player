@@ -465,3 +465,26 @@ unMorphAnimation, rimossa l'esitazione iniziale della curva ease-in-out con una 
 - **Transizione Canzone <-> Schermata Brani in stile Liquid Glass (`#full.morphing-liquid-glass` & `applySlimeMorph`)**: Durante l'apertura/chiusura della schermata canzone verso la schermata brani, `#full` diventa una lente rifrattiva Liquid Glass traslucida (`backdrop-filter: blur(36px) saturate(215%)`) con tensione superficiale elastica a goccia.
 - **Barra Inferiore Sezioni (`.tabs` & `.tabs-indicator`) Liquid Glass Deformabile al Movimento / Cursore (`setupTabsDrag`)**: L'indicatore e la barra si deformano elasticamente (`scale3d` + `skewX`) seguendo la velocità del dito o lo spostamento del cursore, con riflesso speculare dinamico (`--lg-x`, `--lg-y`) e allungamento a goccia al cambio scheda (`.liquid-morph-glide`).
 - **Tre Puntini (`.more`) e Pulsanti della Schermata Principale con Deformazione Liquid Glass (`setupInteractiveLiquidGlass`)**: Premendo o muovendo il cursore/dito sui tre puntini della canzone e su tutti i pulsanti della schermata principale (`.bar button`, `.bar .pri`, `.mood-pill`, `.genre-chip`, `#btn-locate`), i pulsanti si deformano elasticamente come vetro liquido con punto luce dinamico.
+
+
+### Aggiornamento v119 (60/120fps GPU Performance Overhaul, 3-Step Sidebar/Mini Lifecycle, Fullscreen Toggle, Gray Lava Lamp Lobe, Finger-Following Elliptical Halo & Conditional Scroll)
+- **Zero Lag su iPad e Telefoni (60/120fps GPU Engine)**:
+  - Riscritta pplySlimeMorph(progress) usando esclusivamente trasformazioni GPU pure (	ransform: translate3d() scale3d(), order-radius compensato e opacity), eliminando clip-path: path(...) e clip-path: inset(...) combinati con ackdrop-filter che causavano lag pesante su iPad e iPhone.
+  - Rimosso il filtro SVG a tutto schermo ilter: url(#lava-goo-filter) e l'overdraw di ackdrop-filter sugli elementi ripetuti (.mood-pill, .genre-chip, .row-act-btn, .ctl-btn, .sub-btn), e messi in pausa i .lava-blob durante il morphing.
+- **Ciclo a 3 Step della Canzone (1: niente, 2: barra laterale se disponibile, 3: se chiusa va nella barra di sotto) + Animazione Chiusura Barra Laterale (nimateSidebarToMiniBar)**:
+  - **Step 1 (!cur())**: Nessuna barra visibile.
+  - **Step 2 (desktopPlayerOpen su schermi >= 768px)**: La canzone è aperta nella barra laterale a destra (#mini nascosta).
+  - **Step 3 (Chiusura con tasto freccia in basso #fc)**: Premendo #fc nella barra laterale (o fullscreen), la musica **non** si interrompe e la finestra #full esegue una fluida animazione di chiusura scivolando e fondendosi nella barra inferiore #mini (con rimbalzo elastico mini-fuse-bounce), mentre #main si riespande a tutta larghezza. Toccando #mini si torna allo Step 2 (barra laterale).
+- **Tasto Full Screen nella Barra Laterale (#f-fullscreen & 	oggleDesktopFullscreen)**:
+  - Aggiunto pulsante Full Screen in .full-top (visibile su schermi >= 768px) che espande #full con animazione FLIP GPU per riempire lo spazio combinato di elenco canzoni (#main) + barra laterale (#full).
+- **Testi e Controlli Proporzionali nella Barra Laterale (ody.desktop-player-open:not(.desktop-fullscreen-open) #full)**:
+  - Ridimensionati in modo proporzionale alla larghezza della barra laterale .full-title, .full-subtitle, .lyrics-container, .lyrics-line, .lyrics-line.active, .main-ctl e .player-sub-bar.
+- **Pre-caricamento Schermata Canzone & Staccamento a Componente Unica di Lampada a Lava Grigia (nimateLavaLampFluidDetach)**:
+  - #full viene interamente renderizzata e pre-caricata (drawFull(true)) prima del frame iniziale dello stacco, così quando riempie lo spazio della barra laterale è già pronta senza animazioni di caricamento tardive.
+  - Sostituite le 4 bolle blu stile fumetto/cartone con un'unica componente continua di Lampada a Lava in Liquid Glass grigio neutro (.lava-detach-lobe) che si stacca dal bordo destro del pezzo principale (#main).
+- **Pulsanti Senza Cerchi Fissi in #full + Cerchio Liquid Glass Deformabile in Ovali/Ellissi che Segue il Dito (setupFullPlayerFluidGlassButtons)**:
+  - Rimossi tutti i cerchi/bordi fissi attorno ai pulsanti di #full (.ctl-btn, .play-btn, .sheet-close-btn, .sub-btn).
+  - Alla pressione (pointerdown) appare un cerchio Liquid Glass (.liquid-finger-halo); tenendo premuto e muovendo il dito, il cerchio segue il dito e si deforma in tempo reale in ovali o ellissi orientati nella direzione del dito (
+otate(angleDeg) scale3d(major, minor, 1)).
+- **Scorrimento Verticale Condizionale (checkFullScrollNeeded & #full.full-needs-scroll)**:
+  - Quando non c'è abbastanza spazio verticale per l'intera barra (es. telefono ruotato in orizzontale), e **solo in quella circostanza**, #full attiva .full-needs-scroll (overflow-y: auto; flex-shrink: 0 sui blocchi interni), permettendo di scorrere verso il basso per accedere a tutte le opzioni.

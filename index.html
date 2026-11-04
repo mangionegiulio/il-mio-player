@@ -5241,6 +5241,307 @@ label.pri {
   animation: lgReboundSettle 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
 }
 
+
+
+/* ========================================================
+   v119 PERFORMANCE OVERHAUL (60/120FPS ON IPAD & PHONES),
+   3-STEP SIDEBAR/MINI LIFECYCLE, FULLSCREEN TOGGLE,
+   PROPORTIONAL SIDEBAR TEXT, GRAY LAVA LAMP LOBE DETACH,
+   CIRCLE-FREE FLUID GLASS HALO BUTTONS & CONDITIONAL SCROLL
+   ======================================================== */
+
+/* 1. Zero-lag performance optimizations for iPad & phones:
+      Rimuove il filtro SVG a tutto schermo (#lava-goo-filter) e riduce l'overdraw di backdrop-filter sugli elementi ripetuti */
+#lava-detach-stage {
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+.mood-pill,
+.genre-chip,
+.mix-comp-chip,
+.row-act-btn {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#full.morphing-liquid-glass {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#full.morphing-liquid-glass .lava-lamp {
+  opacity: 0.14 !important;
+}
+#full.morphing-liquid-glass .lava-blob {
+  animation-play-state: paused !important;
+  filter: none !important;
+}
+
+/* 2. Componente di Lampada a Lava in stile Liquid Glass GRIGIO NEUTRO (meno blu, zero effetto nuvoletta cartoni) */
+.lava-detach-lobe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 35% 30%, rgba(255, 255, 255, 0.38) 0%, rgba(226, 232, 240, 0.24) 42%, rgba(148, 163, 184, 0.18) 75%, rgba(71, 85, 105, 0.14) 100%) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.34) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.62) !important;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.45),
+              inset 0 -2px 4px rgba(148, 163, 184, 0.22),
+              0 16px 38px rgba(15, 23, 42, 0.32) !important;
+  will-change: transform, width, height, border-radius, opacity;
+  transform-origin: center center;
+}
+:root[data-theme=light] .lava-detach-lobe {
+  background: radial-gradient(ellipse at 35% 30%, rgba(255, 255, 255, 0.82) 0%, rgba(226, 232, 240, 0.56) 55%, rgba(148, 163, 184, 0.34) 100%) !important;
+  border: 1.5px solid rgba(148, 163, 184, 0.40) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow: inset 0 2px 4px #ffffff,
+              0 14px 32px rgba(15, 23, 42, 0.14) !important;
+}
+@keyframes rowLavaEmitPulseGray {
+  0% { transform: scale3d(1, 1, 1); }
+  30% { transform: translateX(10px) scale3d(1.025, 0.96, 1); box-shadow: 0 0 22px rgba(226, 232, 240, 0.35); }
+  65% { transform: translateX(-3px) scale3d(0.99, 1.01, 1); }
+  100% { transform: translateX(0) scale3d(1, 1, 1); }
+}
+.row.row-lava-emitting .row-track {
+  animation: rowLavaEmitPulseGray 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+/* 3. I 3 Step su schermi grandi (iPad / PC / Landscape >= 768px) + Tasto Full Screen + Testi Proporzionali */
+.full-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#f-fullscreen {
+  display: none !important;
+}
+
+@media (min-width: 768px) {
+  #f-fullscreen {
+    display: inline-flex !important;
+  }
+
+  /* Step 2: quando la barra laterale è aperta, #mini sotto è nascosta.
+     Step 3: quando la barra laterale viene chiusa con la freccia in basso (#fc), #mini appare nella barra di sotto! */
+  body.desktop-player-open #mini {
+    display: none !important;
+  }
+  body:not(.desktop-player-open).has-mini #mini {
+    display: flex !important;
+    max-width: min(680px, calc(100vw - 32px)) !important;
+    margin: 0 auto !important;
+    left: 16px !important;
+    right: 16px !important;
+  }
+
+  /* Tasto Full Screen attivo: riempie lo schermo sommando barra canzoni (#main) e barra laterale (#full) */
+  body.desktop-player-open.desktop-fullscreen-open #full {
+    top: calc(76px + env(safe-area-inset-top, 0px)) !important;
+    left: max(14px, calc((100vw - min(1280px, calc(100vw - 28px))) / 2)) !important;
+    right: max(14px, calc((100vw - min(1280px, calc(100vw - 28px))) / 2)) !important;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    padding: 20px 32px 22px !important;
+    z-index: 93 !important;
+  }
+  body.desktop-player-open.desktop-fullscreen-open #full .cov-wrap {
+    width: min(44vh, 360px) !important;
+    max-height: min(44vh, 360px) !important;
+  }
+  body.desktop-player-open.desktop-fullscreen-open #full .lyrics-container {
+    max-height: min(48vh, 420px) !important;
+    max-width: 760px !important;
+    margin: 0 auto !important;
+  }
+
+  /* Dimensione dei testi proporzionale alla barra laterale (quando non è in Full Screen) */
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .full-header-title {
+    font-size: clamp(11px, 1.1vw, 13px) !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .meta-wrap {
+    margin: 6px 0 4px !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .full-title {
+    font-size: clamp(16px, 1.75vw, 21px) !important;
+    line-height: 1.22 !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .full-subtitle {
+    font-size: clamp(12px, 1.25vw, 14.5px) !important;
+    margin-top: 3px !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .lyrics-container {
+    width: 100% !important;
+    max-height: min(34vh, 260px) !important;
+    padding: 10px 12px !important;
+    margin: 4px 0 !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .lyrics-line {
+    font-size: clamp(13.5px, 1.45vw, 17.5px) !important;
+    line-height: 1.38 !important;
+    margin: 7px 0 !important;
+    padding: 4px 8px !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .lyrics-line.active {
+    font-size: clamp(15px, 1.65vw, 19.5px) !important;
+    transform: scale(1.02) !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .lyrics-plain-line {
+    font-size: clamp(13px, 1.35vw, 16px) !important;
+    line-height: 1.42 !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .main-ctl {
+    gap: clamp(8px, 1.2vw, 16px) !important;
+    margin: 4px 0 !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .player-sub-bar {
+    padding: 4px 6px !important;
+    gap: 2px !important;
+  }
+}
+
+/* 4. Rimozione dei cerchi fissi attorno ai pulsanti nella schermata canzone (#full) +
+      Cerchio Liquid Glass che appare alla pressione e si deforma in ovali/ellissi seguendo il dito */
+#full .ctl-btn,
+#full .ctl-btn:not(.play-btn),
+#full .ctl-btn:not(.play-btn).on,
+#full .play-btn,
+#full .sheet-close-btn,
+#full .sub-btn,
+#full .sub-btn.on,
+#full .sub-btn#ff.on,
+:root[data-theme=light] #full .ctl-btn,
+:root[data-theme=light] #full .ctl-btn:not(.play-btn),
+:root[data-theme=light] #full .ctl-btn:not(.play-btn).on,
+:root[data-theme=light] #full .play-btn,
+:root[data-theme=light] #full .sheet-close-btn,
+:root[data-theme=light] #full .sub-btn {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  position: relative !important;
+  overflow: visible !important;
+  z-index: 2 !important;
+  animation: none !important;
+}
+#full .player-sub-bar,
+:root[data-theme=light] #full .player-sub-bar {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Icone pulite e luminose quando attive (.on), senza cerchio fisso attorno */
+#full .ctl-btn svg,
+#full .play-btn svg,
+#full .sheet-close-btn svg,
+#full .sub-btn svg,
+#full .sub-btn .speed-label {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, color 0.2s ease;
+}
+#full .play-btn svg {
+  width: 34px !important;
+  height: 34px !important;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+}
+#full .ctl-btn.on,
+#full .sub-btn.on,
+#full .sheet-close-btn.on {
+  color: #38e1ff !important;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.65));
+}
+#full .sub-btn#ff.on {
+  color: #f87171 !important;
+  filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.65));
+}
+:root[data-theme=light] #full .ctl-btn.on,
+:root[data-theme=light] #full .sub-btn.on,
+:root[data-theme=light] #full .sheet-close-btn.on {
+  color: #0284c7 !important;
+  filter: drop-shadow(0 0 8px rgba(14, 165, 233, 0.45));
+}
+
+/* Il cerchio Liquid Glass (.liquid-finger-halo) che appare solo quando premi il pulsante
+   e si deforma in ovali o ellissi seguendo la direzione del dito */
+.liquid-finger-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transform: translate3d(-50%, -50%, 0) rotate(0deg) scale3d(0.65, 0.65, 1);
+  transform-origin: center center;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.48) 0%, rgba(226, 232, 240, 0.24) 48%, rgba(148, 163, 184, 0.16) 100%);
+  border: 1.2px solid rgba(255, 255, 255, 0.45);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.78);
+  box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.62),
+              inset 0 -1px 2px rgba(148, 163, 184, 0.28),
+              0 6px 18px rgba(0, 0, 0, 0.26),
+              0 0 14px rgba(226, 232, 240, 0.24);
+  will-change: transform, opacity;
+}
+#full .play-btn .liquid-finger-halo {
+  width: 64px;
+  height: 64px;
+}
+#full .sub-btn .liquid-finger-halo {
+  width: 42px;
+  height: 42px;
+}
+:root[data-theme=light] .liquid-finger-halo {
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.92) 0%, rgba(203, 213, 225, 0.52) 55%, rgba(148, 163, 184, 0.32) 100%);
+  border: 1.2px solid rgba(148, 163, 184, 0.45);
+  border-top: 1.5px solid #ffffff;
+  box-shadow: inset 0 1.5px 3px #ffffff,
+              0 6px 16px rgba(15, 23, 42, 0.14);
+}
+
+/* 5. Scorrimento verticale nella barra laterale / schermata canzone SOLO quando non c'è abbastanza spazio verticale
+      (es. telefono ruotato in orizzontale) */
+#full.full-needs-scroll {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+  padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+}
+#full.full-needs-scroll > .full-top,
+#full.full-needs-scroll > .cov-wrap,
+#full.full-needs-scroll > .lyrics-container,
+#full.full-needs-scroll > .lyrics-toolbar,
+#full.full-needs-scroll > .meta-wrap,
+#full.full-needs-scroll > .seek-wrap,
+#full.full-needs-scroll > .main-ctl,
+#full.full-needs-scroll > .player-sub-bar {
+  flex-shrink: 0 !important;
+}
+#full.full-needs-scroll > .cov-wrap {
+  width: min(56%, 170px) !important;
+  max-height: 155px !important;
+  min-height: 115px !important;
+  margin: 4px auto !important;
+}
+#full.full-needs-scroll.is-landscape-cover > .cov-wrap {
+  width: min(68%, 210px) !important;
+  max-height: 130px !important;
+  min-height: 100px !important;
+}
+
 </style></head><body>
 <div id="splash-screen" class="splash-screen" onclick="dismissSplash()">
   <div class="splash-content">
@@ -5346,6 +5647,8 @@ const SVG_NOTE_LG = `<svg viewBox="0 0 24 24" width="68" height="68" fill="curre
 const SVG_DISC = `<svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`;
 const SVG_MOON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
 const SVG_LOCATE = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>`;
+const SVG_FULLSCREEN_EXPAND = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+const SVG_FULLSCREEN_COLLAPSE = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
 
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let db,songs=[],pls={},plsCovers={},tab='lib',openPl=null,sortBy='title',q='',favOnly=false,spd=1,genreF='',ctx={list:[],i:-1},uq=[],shuffle=false,rep=0,curUrl=null,curCoverUrl=null;
@@ -8951,17 +9254,21 @@ function locateCurrentSong(e){
 
 function drawMini(){
  const s=cur(),m=$('#mini');
- if(!s || (isLargeScreen() && !desktopPlayerOpen)){
+ // 3-Step Lifecycle:
+ // Step 1 (!s): niente (né barra laterale né barra sotto)
+ // Step 2 (isLargeScreen() && desktopPlayerOpen): barra laterale aperta -> #mini nascosta
+ // Step 3 (!desktopPlayerOpen && s): barra laterale chiusa -> la canzone va nella barra di sotto (#mini visibile!)
+ if(!s){
   if(m)m.style.display='none';
   document.body.classList.remove('has-mini');
   return;
  }
- if(isLargeScreen()){
+ if(isLargeScreen() && desktopPlayerOpen){
   if(m)m.style.display='none';
   document.body.classList.remove('has-mini');
  } else {
   document.body.classList.add('has-mini');
-  m.style.display='flex';
+  if(m)m.style.display='flex';
  }
  const isP=!au.paused;
  const coverSrc=getCover(s);
@@ -9297,9 +9604,10 @@ function updateLavaRhythm(){
 
 
 /* ============================================================================
-   LARGE SCREEN RIGHT-SIDE PLAYER & LAVA LAMP FLUID DETACHMENT ENGINE
+   LARGE SCREEN RIGHT-SIDE PLAYER, 3-STEP LIFECYCLE, FULLSCREEN & LAVA LAMP ENGINE
    ============================================================================ */
 let desktopPlayerOpen = false;
+let desktopFullscreenOpen = false;
 let lastClickedRowEl = null;
 let lastClickedRowRect = null;
 let lavaDetachRaf = null;
@@ -9307,6 +9615,64 @@ let lastDesktopTrackId = null;
 
 function isLargeScreen(){
   return window.innerWidth >= 768;
+}
+
+function checkFullScrollNeeded(){
+  const f = $('#full');
+  if(!f || f.style.display !== 'flex') return;
+  // Attiva lo scroll verticale SOLO quando non c'è abbastanza spazio verticale per l'intera barra/schermata
+  // (es. telefono ruotato in orizzontale o finestra bassa)
+  f.classList.remove('full-needs-scroll');
+  const winH = window.innerHeight;
+  const isShortLandscape = (winH < 610) || (window.innerWidth > winH && winH < 680);
+  const contentOverflows = f.scrollHeight > f.clientHeight + 6;
+  if(isShortLandscape || contentOverflows){
+    f.classList.add('full-needs-scroll');
+  }
+}
+
+function updateFullscreenBtnUI(){
+  const btn = $('#f-fullscreen');
+  if(!btn) return;
+  btn.innerHTML = desktopFullscreenOpen ? SVG_FULLSCREEN_COLLAPSE : SVG_FULLSCREEN_EXPAND;
+  btn.title = desktopFullscreenOpen ? 'Riduci in barra laterale' : 'Schermo intero (somma elenco brani + barra laterale)';
+  btn.classList.toggle('on', desktopFullscreenOpen);
+  if(typeof ensureHaloOnButton === 'function') ensureHaloOnButton(btn);
+}
+
+function toggleDesktopFullscreen(e){
+  if(e){ try{ e.preventDefault(); e.stopPropagation(); }catch(x){} }
+  if(!isLargeScreen() || !desktopPlayerOpen) return;
+  const f = $('#full');
+  if(!f) return;
+
+  const firstRect = f.getBoundingClientRect();
+  desktopFullscreenOpen = !desktopFullscreenOpen;
+  document.body.classList.toggle('desktop-fullscreen-open', desktopFullscreenOpen);
+  updateFullscreenBtnUI();
+  syncCoverOrientation();
+  checkFullScrollNeeded();
+
+  const lastRect = f.getBoundingClientRect();
+  if(firstRect.width > 0 && lastRect.width > 0){
+    const dx = (firstRect.left + firstRect.width * 0.5) - (lastRect.left + lastRect.width * 0.5);
+    const dy = (firstRect.top + firstRect.height * 0.5) - (lastRect.top + lastRect.height * 0.5);
+    const sx = firstRect.width / Math.max(1, lastRect.width);
+    const sy = firstRect.height / Math.max(1, lastRect.height);
+
+    f.style.transition = 'none';
+    f.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
+    void f.offsetWidth;
+    f.style.transition = 'transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.48s cubic-bezier(0.22, 1, 0.36, 1)';
+    f.style.transform = 'translate3d(0, 0, 0) scale3d(1, 1, 1)';
+    setTimeout(() => {
+      if(f){
+        f.style.transition = '';
+        f.style.transform = '';
+        checkFullScrollNeeded();
+      }
+    }, 500);
+  }
 }
 
 function handleLargeScreenPlayerOnTrackLoad(s){
@@ -9326,59 +9692,77 @@ function handleLargeScreenPlayerOnTrackLoad(s){
   }
 
   if(!desktopPlayerOpen){
-    // PRIMA VOLTA CHE SI PREME UNA CANZONE:
-    // Appare la finestra a destra staccandosi dalla canzone nella lista con effetto Lava Lamp (fluido in acqua)
+    // STEP 1 -> STEP 2 (oppure da STEP 3 barra sotto -> STEP 2 barra laterale quando si preme un brano):
+    // PRE-CARICA INTERAMENTE LA SCHERMATA CANZONE PRIMA DELLO STACCO
+    // così quando riempie lo spazio dedicato da barra laterale è già carica e pronta!
+    const mainEl = $('#main');
+    const mainBeforeRect = mainEl ? mainEl.getBoundingClientRect() : null;
     const rowInDom = (lastClickedRowEl && lastClickedRowEl.isConnected)
       ? lastClickedRowEl
       : document.querySelector(`.row[data-id="${s.id}"]`);
-    const initialRect = lastClickedRowRect || (rowInDom ? rowInDom.getBoundingClientRect() : null);
+    const initialRowRect = lastClickedRowRect || (rowInDom ? rowInDom.getBoundingClientRect() : null);
 
     desktopPlayerOpen = true;
+    desktopFullscreenOpen = false;
     lastDesktopTrackId = s.id;
+    document.body.classList.remove('desktop-fullscreen-open', 'has-mini');
     document.body.classList.add('desktop-player-open', 'full-active');
+
+    const m = $('#mini');
+    if(m) m.style.display = 'none';
+
+    // Pre-carica subito #full prima del primo frame dell'animazione di staccamento
     f.style.display = 'flex';
     f.style.clipPath = '';
     f.style.webkitClipPath = '';
+    f.style.opacity = '1';
     drawFull(true);
     syncCoverOrientation();
+    checkFullScrollNeeded();
     updateLavaRhythm();
+    void f.offsetWidth; // Forza il browser a completare il rendering di #full prima dello stacco
 
     if(rowInDom){
       rowInDom.classList.remove('row-lava-emitting');
       void rowInDom.offsetWidth;
       rowInDom.classList.add('row-lava-emitting');
-      setTimeout(() => rowInDom.classList.remove('row-lava-emitting'), 680);
+      setTimeout(() => rowInDom.classList.remove('row-lava-emitting'), 620);
     }
 
-    // Misura la posizione della canzone e della finestra a destra dopo il layout shift
-    const startRect = (rowInDom && rowInDom.isConnected) ? rowInDom.getBoundingClientRect() : initialRect;
+    const mainAfterRect = mainEl ? mainEl.getBoundingClientRect() : mainBeforeRect;
     const targetRect = f.getBoundingClientRect();
+    const detachOriginRect = mainAfterRect || initialRowRect;
+    const detachRowY = initialRowRect ? (initialRowRect.top + initialRowRect.height * 0.5) : (targetRect.top + targetRect.height * 0.5);
     lastClickedRowEl = null;
     lastClickedRowRect = null;
 
-    if(startRect && targetRect && targetRect.width > 0){
-      animateLavaLampFluidDetach(startRect, targetRect, f);
+    if(detachOriginRect && targetRect && targetRect.width > 0){
+      animateLavaLampFluidDetach(detachOriginRect, targetRect, f, detachRowY);
     }
   } else {
-    // SE LA FINESTRA A DESTRA C'ERA GIÀ: cambia semplicemente canzone con transizione fluida
+    // SE LA BARRA LATERALE C'ERA GIÀ: cambia semplicemente canzone senza ricaricare la struttura
     f.style.display = 'flex';
     document.body.classList.add('desktop-player-open', 'full-active');
     drawFull(true);
     syncCoverOrientation();
+    checkFullScrollNeeded();
     updateLavaRhythm();
     if(lastDesktopTrackId !== s.id){
       lastDesktopTrackId = s.id;
       f.classList.remove('desktop-track-switching');
       void f.offsetWidth;
       f.classList.add('desktop-track-switching');
-      setTimeout(() => f.classList.remove('desktop-track-switching'), 340);
+      setTimeout(() => f.classList.remove('desktop-track-switching'), 320);
     }
     lastClickedRowEl = null;
     lastClickedRowRect = null;
   }
 }
 
-function animateLavaLampFluidDetach(startRect, targetRect, fullEl){
+/* COMPONENTE UNICA DI LAMPADA A LAVA IN LIQUID GLASS GRIGIO NEUTRO:
+   Si stacca fluidamente dal bordo destro del pezzo principale (#main) verso la barra laterale,
+   con la schermata canzone (#full) già pre-caricata all'interno! Zero effetto "nuvoletta dei cartoni" e zero lag! */
+function animateLavaLampFluidDetach(mainRect, targetRect, fullEl, originY){
   if(lavaDetachRaf){
     cancelAnimationFrame(lavaDetachRaf);
     lavaDetachRaf = null;
@@ -9389,104 +9773,61 @@ function animateLavaLampFluidDetach(startRect, targetRect, fullEl){
   stage.innerHTML = '';
   stage.classList.add('active');
 
-  // Crea 4 metaball organiche che si fondono tramite #lava-goo-filter creando il ponte liquido che si stacca in acqua
-  const blobAnchor = document.createElement('div');
-  const blobNeck = document.createElement('div');
-  const blobDrop = document.createElement('div');
-  const blobCore = document.createElement('div');
-  [blobAnchor, blobNeck, blobDrop, blobCore].forEach(b => {
-    b.className = 'lava-detach-blob';
-    stage.appendChild(b);
-  });
+  // Unica componente continua di lampada a lava in Liquid Glass grigio che fa da ponte viscoso con #main
+  const lavaBridge = document.createElement('div');
+  lavaBridge.className = 'lava-detach-lobe';
+  stage.appendChild(lavaBridge);
 
-  const sCx = Math.min(startRect.right - 60, startRect.left + startRect.width * 0.72);
-  const sCy = startRect.top + startRect.height * 0.5;
-  const sW = Math.max(120, Math.min(260, startRect.width * 0.52));
-  const sH = Math.max(48, startRect.height * 0.92);
-
+  const startEdgeX = Math.max(240, Math.min(window.innerWidth - targetRect.width - 10, mainRect.right));
   const eCx = targetRect.left + targetRect.width * 0.5;
   const eCy = targetRect.top + targetRect.height * 0.5;
-  const eW = targetRect.width;
-  const eH = targetRect.height;
+  const sCx = startEdgeX - targetRect.width * 0.18;
+  const sCy = typeof originY === 'number'
+    ? Math.max(targetRect.top + 80, Math.min(targetRect.bottom - 80, originY))
+    : eCy;
 
-  const duration = 760;
+  const duration = 560;
   const startTime = performance.now();
 
   fullEl.style.transition = 'none';
 
   function step(now){
     const rawT = Math.min(1, (now - startTime) / duration);
-    // Curva viscosa a tensione superficiale: lenta durante lo stiramento del ponte liquido (0..0.35),
-    // poi scatta fluida in acqua quando la goccia si stacca (0.35..1.0)
-    const viscousT = rawT < 0.34
-      ? 0.22 * Math.pow(rawT / 0.34, 1.65)
-      : 0.22 + 0.78 * (1 - Math.pow(1 - (rawT - 0.34) / 0.66, 2.7));
+    // Curva viscosa da lampada a lava: si gonfia dal pezzo principale (0..0.32) e poi si separa morbida (0.32..1.0)
+    const easeOut = 1 - Math.pow(1 - rawT, 3.1);
+    const stretchPhase = Math.sin(rawT * Math.PI);
 
-    // Oscillazione idrodinamica ("fluido in acqua")
-    const waterWaveY = Math.sin(rawT * Math.PI * 2.0) * 24 * (1 - rawT);
-    const wobbleX = Math.sin(rawT * Math.PI * 3.0) * 0.065 * (1 - rawT);
-    const wobbleY = -wobbleX * 0.85;
-
-    // 1. Blob Ancora sulla riga della canzone: si protende verso destra e poi rimbalza indietro allo stacco (t ~ 0.44)
-    const anchorPull = rawT < 0.44
-      ? Math.sin((rawT / 0.44) * Math.PI * 0.5) * 44
-      : Math.cos(((rawT - 0.44) / 0.56) * Math.PI * 0.5) * 44 * (1 - rawT);
-    const anchorScale = rawT < 0.55 ? (1 - rawT * 0.5) : Math.max(0, 1 - (rawT - 0.25) * 1.33);
-    blobAnchor.style.width = `${sW * 0.68}px`;
-    blobAnchor.style.height = `${sH}px`;
-    blobAnchor.style.transform = `translate3d(${(sCx - (sW * 0.34) + anchorPull).toFixed(1)}px, ${(sCy - sH * 0.5).toFixed(1)}px, 0) scale(${anchorScale.toFixed(3)})`;
-    blobAnchor.style.opacity = String(Math.max(0, 1 - rawT * 1.45));
-
-    // 2. Blob Collo / Filamento liquido che si assottiglia e si spezza a metà percorso
-    const neckT = Math.max(0, Math.min(1, viscousT * 0.82));
-    const neckX = sCx + (eCx - sCx) * neckT;
-    const neckY = sCy + (eCy - sCy) * neckT + waterWaveY * 0.7;
-    const neckPinch = rawT < 0.46
-      ? (1 - rawT * 1.1)
-      : Math.max(0, (1 - (rawT - 0.46) * 2.4));
-    const neckW = 95 * neckPinch;
-    const neckH = 54 * neckPinch;
-    blobNeck.style.width = `${neckW.toFixed(1)}px`;
-    blobNeck.style.height = `${neckH.toFixed(1)}px`;
-    blobNeck.style.transform = `translate3d(${(neckX - neckW * 0.5).toFixed(1)}px, ${(neckY - neckH * 0.5).toFixed(1)}px, 0)`;
-    blobNeck.style.opacity = String(Math.max(0, neckPinch));
-
-    // 3. Goccia satellite di lava che segue la goccia principale fluttuando in acqua prima di fondersi
-    const dropT = Math.max(0, Math.min(1, Math.pow(rawT, 1.35)));
-    const dropX = sCx + (eCx - sCx) * dropT;
-    const dropY = sCy + (eCy - sCy) * dropT - waterWaveY * 1.15;
-    const dropSize = 78 * Math.sin(rawT * Math.PI);
-    blobDrop.style.width = `${dropSize.toFixed(1)}px`;
-    blobDrop.style.height = `${dropSize.toFixed(1)}px`;
-    blobDrop.style.transform = `translate3d(${(dropX - dropSize * 0.5).toFixed(1)}px, ${(dropY - dropSize * 0.5).toFixed(1)}px, 0)`;
-    blobDrop.style.opacity = String(Math.max(0, Math.sin(rawT * Math.PI) * 0.95));
-
-    // 4. Nucleo Lava Principale + Finestra #full che nasce dalla goccia
-    const curCx = sCx + (eCx - sCx) * viscousT;
-    const curCy = sCy + (eCy - sCy) * viscousT + waterWaveY;
-    const sizeGrow = Math.pow(viscousT, 1.25);
-    const curW = sW + (eW - sW) * sizeGrow;
-    const curH = sH + (eH - sH) * sizeGrow;
-    const coreRadius = Math.round(120 * (1 - sizeGrow) + 28 * sizeGrow);
-
-    blobCore.style.width = `${curW.toFixed(1)}px`;
-    blobCore.style.height = `${curH.toFixed(1)}px`;
-    blobCore.style.borderRadius = `${coreRadius}px`;
-    blobCore.style.transform = `translate3d(${(curCx - curW * 0.5).toFixed(1)}px, ${(curCy - curH * 0.5).toFixed(1)}px, 0) scale(${(1 + wobbleX).toFixed(3)}, ${(1 + wobbleY).toFixed(3)})`;
-    // Il nucleo lava sfuma dolcemente mentre la finestra reale #full prende pieno corpo
-    const coreOpacity = rawT < 0.55 ? 0.92 : Math.max(0, 0.92 * (1 - (rawT - 0.55) / 0.45));
-    blobCore.style.opacity = coreOpacity.toFixed(3);
-
-    // Trasformazione sincronizzata della finestra #full che viaggia dentro la goccia di lava
+    const curCx = sCx + (eCx - sCx) * easeOut;
+    const curCy = sCy + (eCy - sCy) * easeOut;
     const dx = curCx - eCx;
     const dy = curCy - eCy;
-    const scaleX = (curW / Math.max(1, eW)) * (1 + wobbleX);
-    const scaleY = (curH / Math.max(1, eH)) * (1 + wobbleY);
-    const winRadius = Math.round(140 * (1 - sizeGrow) + 28);
 
-    fullEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}, 1)`;
-    fullEl.style.borderRadius = `${winRadius}px`;
-    fullEl.style.opacity = Math.min(1, 0.15 + viscousT * 0.95).toFixed(3);
+    // Deformazione organica a lobo di lampada a lava (allungamento orizzontale durante il distacco dal corpo principale)
+    const sx = 0.46 + 0.54 * easeOut + stretchPhase * 0.08;
+    const sy = 0.72 + 0.28 * easeOut - stretchPhase * 0.04;
+
+    // Bordo sinistro più affusolato mentre si stacca dal pezzo principale, poi si arrotonda a 28px
+    const leftRadius = Math.round(68 * stretchPhase + 28);
+    const rightRadius = 28;
+
+    fullEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
+    fullEl.style.borderRadius = `${leftRadius}px ${rightRadius}px ${rightRadius}px ${leftRadius}px`;
+    fullEl.style.opacity = '1'; // Già pre-caricata al 100%, nessuna comparsa tardiva!
+
+    // Ponte di connessione Liquid Glass grigio tra il pezzo principale (#main) e la barra laterale
+    const bridgeLeft = Math.min(startEdgeX - 28, curCx - (targetRect.width * sx * 0.5));
+    const bridgeRight = curCx + (targetRect.width * sx * 0.35);
+    const bridgeW = Math.max(0, bridgeRight - bridgeLeft);
+    const bridgeH = targetRect.height * (0.48 + 0.38 * (1 - rawT * 0.65));
+    const bridgeOp = rawT < 0.38
+      ? (0.88 * (rawT / 0.38))
+      : Math.max(0, 0.88 * (1 - (rawT - 0.38) / 0.62));
+
+    lavaBridge.style.width = `${bridgeW.toFixed(1)}px`;
+    lavaBridge.style.height = `${bridgeH.toFixed(1)}px`;
+    lavaBridge.style.borderRadius = `${Math.round(bridgeH * 0.46)}px`;
+    lavaBridge.style.transform = `translate3d(${bridgeLeft.toFixed(1)}px, ${(curCy - bridgeH * 0.5).toFixed(1)}px, 0)`;
+    lavaBridge.style.opacity = bridgeOp.toFixed(3);
 
     if(rawT < 1){
       lavaDetachRaf = requestAnimationFrame(step);
@@ -9498,6 +9839,135 @@ function animateLavaLampFluidDetach(startRect, targetRect, fullEl){
       fullEl.style.borderRadius = '';
       fullEl.style.opacity = '1';
       fullEl.style.transition = '';
+      checkFullScrollNeeded();
+    }
+  }
+
+  lavaDetachRaf = requestAnimationFrame(step);
+}
+
+/* ANIMAZIONE DI CHIUSURA DALLA BARRA LATERALE ALLA BARRA DI SOTTO (#mini) — STEP 2 -> STEP 3 */
+function animateSidebarToMiniBar(fullEl, onDone){
+  if(lavaDetachRaf){
+    cancelAnimationFrame(lavaDetachRaf);
+    lavaDetachRaf = null;
+  }
+  const startRect = fullEl.getBoundingClientRect();
+
+  // Aggiorna lo stato: chiude la barra laterale (Step 2) e attiva la barra di sotto #mini (Step 3) SENZA fermare la musica
+  desktopPlayerOpen = false;
+  desktopFullscreenOpen = false;
+  document.body.classList.remove('desktop-player-open', 'desktop-fullscreen-open', 'full-active');
+  drawMini();
+
+  const miniEl = $('#mini');
+  const miniRect = miniEl ? miniEl.getBoundingClientRect() : null;
+  if(!miniRect || miniRect.width === 0 || startRect.width === 0){
+    fullEl.style.display = 'none';
+    if(onDone) onDone();
+    return;
+  }
+
+  // Blocca temporaneamente #full nelle coordinate della barra laterale di partenza per animarlo via GPU verso #mini
+  const stage = document.getElementById('lava-detach-stage');
+  let lavaLobe = null;
+  if(stage){
+    stage.innerHTML = '';
+    stage.classList.add('active');
+    lavaLobe = document.createElement('div');
+    lavaLobe.className = 'lava-detach-lobe';
+    stage.appendChild(lavaLobe);
+  }
+
+  fullEl.style.display = 'flex';
+  fullEl.style.position = 'fixed';
+  fullEl.style.top = `${startRect.top}px`;
+  fullEl.style.left = `${startRect.left}px`;
+  fullEl.style.width = `${startRect.width}px`;
+  fullEl.style.height = `${startRect.height}px`;
+  fullEl.style.right = 'auto';
+  fullEl.style.bottom = 'auto';
+  fullEl.style.pointerEvents = 'none';
+  fullEl.style.transition = 'none';
+  fullEl.style.transformOrigin = 'center center';
+
+  const sCx = startRect.left + startRect.width * 0.5;
+  const sCy = startRect.top + startRect.height * 0.5;
+  const eCx = miniRect.left + miniRect.width * 0.5;
+  const eCy = miniRect.top + miniRect.height * 0.5;
+  const targetSx = miniRect.width / Math.max(1, startRect.width);
+  const targetSy = miniRect.height / Math.max(1, startRect.height);
+
+  if(miniEl){
+    miniEl.style.opacity = '0.15';
+    miniEl.style.transition = 'opacity 0.26s ease';
+  }
+
+  const duration = 420;
+  const startTime = performance.now();
+  let bounceTriggered = false;
+
+  function step(now){
+    const rawT = Math.min(1, (now - startTime) / duration);
+    const easeT = 1 - Math.pow(1 - rawT, 2.85);
+    const midWave = Math.sin(rawT * Math.PI);
+
+    // Traiettoria fluida a goccia di lava dalla barra laterale destra giù verso la barra di sotto (#mini)
+    const dx = (eCx - sCx) * easeT;
+    const dy = (eCy - sCy) * Math.pow(easeT, 0.92);
+    const sx = 1 + (targetSx - 1) * easeT + midWave * 0.05;
+    const sy = 1 + (targetSy - 1) * easeT - midWave * 0.04;
+
+    fullEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
+    fullEl.style.borderRadius = `${Math.round(28 + 24 * easeT)}px`;
+    const fadeOp = rawT < 0.52 ? 1 : Math.max(0, 1 - (rawT - 0.52) / 0.48);
+    fullEl.style.opacity = fadeOp.toFixed(3);
+
+    if(lavaLobe){
+      const curW = startRect.width * sx;
+      const curH = startRect.height * sy;
+      const curX = sCx + dx - curW * 0.5;
+      const curY = sCy + dy - curH * 0.5;
+      lavaLobe.style.width = `${curW.toFixed(1)}px`;
+      lavaLobe.style.height = `${curH.toFixed(1)}px`;
+      lavaLobe.style.borderRadius = `${Math.round(Math.min(curW, curH) * 0.45)}px`;
+      lavaLobe.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
+      lavaLobe.style.opacity = (Math.sin(rawT * Math.PI) * 0.72).toFixed(3);
+    }
+
+    if(!bounceTriggered && rawT >= 0.78 && miniEl){
+      bounceTriggered = true;
+      miniEl.style.opacity = '1';
+      miniEl.classList.remove('mini-fuse-bounce');
+      void miniEl.offsetWidth;
+      miniEl.classList.add('mini-fuse-bounce');
+    }
+
+    if(rawT < 1){
+      lavaDetachRaf = requestAnimationFrame(step);
+    } else {
+      lavaDetachRaf = null;
+      if(stage){
+        stage.classList.remove('active');
+        stage.innerHTML = '';
+      }
+      if(miniEl){
+        miniEl.style.opacity = '';
+        miniEl.style.transition = '';
+      }
+      fullEl.style.display = 'none';
+      fullEl.style.position = '';
+      fullEl.style.top = '';
+      fullEl.style.left = '';
+      fullEl.style.width = '';
+      fullEl.style.height = '';
+      fullEl.style.right = '';
+      fullEl.style.bottom = '';
+      fullEl.style.transform = '';
+      fullEl.style.borderRadius = '';
+      fullEl.style.opacity = '1';
+      fullEl.style.pointerEvents = '';
+      if(onDone) onDone();
     }
   }
 
@@ -9512,14 +9982,17 @@ window.addEventListener('resize', () => {
       document.body.classList.add('desktop-player-open', 'full-active');
       f.style.display = 'flex';
       drawFull(true);
+      checkFullScrollNeeded();
     }
     drawMini();
   } else {
     if(document.body.classList.contains('desktop-player-open')){
-      document.body.classList.remove('desktop-player-open', 'full-active');
+      desktopFullscreenOpen = false;
+      document.body.classList.remove('desktop-player-open', 'desktop-fullscreen-open', 'full-active');
       if(f) f.style.display = 'none';
     }
     drawMini();
+    checkFullScrollNeeded();
   }
 }, { passive: true });
 
@@ -9527,150 +10000,91 @@ function syncCoverOrientation(){
  const f=$('#full');if(!f)return;
  const isLandscape=(window.innerWidth/window.innerHeight)>=1.15;
  f.classList.toggle('is-landscape-cover', isLandscape);
+ checkFullScrollNeeded();
 }
 window.addEventListener('resize', syncCoverOrientation, { passive: true });
-window.addEventListener('orientationchange', syncCoverOrientation, { passive: true });
+window.addEventListener('orientationchange', () => {
+  syncCoverOrientation();
+  setTimeout(checkFullScrollNeeded, 120);
+}, { passive: true });
 
-/* LIQUID SLIME DOME MORPHING ENGINE (Continuous bezier curvature, zero sharp vertices) */
-function makeSlimeMorphPath(p, winW, winH, miniRect){
-  p = Math.max(0, Math.min(1, p));
-  if(p <= 0.001) return '';
-
-  const miniL = miniRect.left;
-  const miniR = miniRect.right;
-  const miniT = miniRect.top;
-  const miniB = miniRect.bottom;
-
-  const topY = miniT * p;
-  const botY = winH - (winH - miniB) * p;
-
-  const isWide = winW > 600;
-  // On wide screens (iPad / Desktop), top stays wider during descent creating the organic curved funnel/dome
-  // On standard phones, sides descend straight down into the mini player bar
-  const topFactor = isWide ? Math.pow(p, 1.6) : p;
-  const topL = miniL * topFactor;
-  const topR = winW - (winW - miniR) * topFactor;
-  const botL = miniL * p;
-  const botR = winW - (winW - miniR) * p;
-
-  const curH = Math.max(1, botY - topY);
-  const curW = Math.max(1, botR - botL);
-
-  // Continuous tangent rounded corners: zero sharp spigoli everywhere
-  const rTop = Math.max(0, Math.min(curW * 0.45, curH * 0.45, 14 + 18 * p));
-  const rBot = Math.max(0, Math.min(curW * 0.45, curH * 0.45, 24 * p));
-
-  const midY = topY + curH * 0.50;
-
-  if(isWide && p > 0.02 && p < 0.98){
-    // Continuous S-curve with vertical start and end tangents matching the corner arcs
-    return `M ${(topL + rTop).toFixed(1)} ${topY.toFixed(1)} ` +
-           `L ${(topR - rTop).toFixed(1)} ${topY.toFixed(1)} ` +
-           `Q ${topR.toFixed(1)} ${topY.toFixed(1)} ${topR.toFixed(1)} ${(topY + rTop).toFixed(1)} ` +
-           `C ${topR.toFixed(1)} ${midY.toFixed(1)} ${botR.toFixed(1)} ${midY.toFixed(1)} ${botR.toFixed(1)} ${(botY - rBot).toFixed(1)} ` +
-           `Q ${botR.toFixed(1)} ${botY.toFixed(1)} ${(botR - rBot).toFixed(1)} ${botY.toFixed(1)} ` +
-           `L ${(botL + rBot).toFixed(1)} ${botY.toFixed(1)} ` +
-           `Q ${botL.toFixed(1)} ${botY.toFixed(1)} ${botL.toFixed(1)} ${(botY - rBot).toFixed(1)} ` +
-           `C ${botL.toFixed(1)} ${midY.toFixed(1)} ${topL.toFixed(1)} ${midY.toFixed(1)} ${topL.toFixed(1)} ${(topY + rTop).toFixed(1)} ` +
-           `Q ${topL.toFixed(1)} ${topY.toFixed(1)} ${(topL + rTop).toFixed(1)} ${topY.toFixed(1)} Z`;
-  } else {
-    // Linear straight blend for standard phones (as requested) with fully rounded pill corners
-    return `M ${(topL + rTop).toFixed(1)} ${topY.toFixed(1)} ` +
-           `L ${(topR - rTop).toFixed(1)} ${topY.toFixed(1)} ` +
-           `Q ${topR.toFixed(1)} ${topY.toFixed(1)} ${topR.toFixed(1)} ${(topY + rTop).toFixed(1)} ` +
-           `L ${botR.toFixed(1)} ${(botY - rBot).toFixed(1)} ` +
-           `Q ${botR.toFixed(1)} ${botY.toFixed(1)} ${(botR - rBot).toFixed(1)} ${botY.toFixed(1)} ` +
-           `L ${(botL + rBot).toFixed(1)} ${botY.toFixed(1)} ` +
-           `Q ${botL.toFixed(1)} ${botY.toFixed(1)} ${botL.toFixed(1)} ${(botY - rBot).toFixed(1)} ` +
-           `L ${topL.toFixed(1)} ${(topY + rTop).toFixed(1)} ` +
-           `Q ${topL.toFixed(1)} ${topY.toFixed(1)} ${(topL + rTop).toFixed(1)} ${topY.toFixed(1)} Z`;
-  }
-}
-
+/* ============================================================================
+   GPU-ACCELERATED 60/120FPS LIQUID GLASS PLAYER TRANSITION ENGINE (ZERO LAG)
+   Usa esclusivamente transform: translate3d() scale3d(), border-radius e opacity
+   compositi direttamente su GPU (niente clip-path: path() o filtri SVG pesanti!)
+   ============================================================================ */
 function applySlimeMorph(progress){
   const f = $('#full');
   const miniEl = $('#mini');
   if(!f) return;
   const winW = window.innerWidth;
   const winH = window.innerHeight;
-  const miniRect = miniEl ? miniEl.getBoundingClientRect() : null;
+  const miniRect = (miniEl && miniEl.offsetWidth > 0) ? miniEl.getBoundingClientRect() : null;
 
-  f.style.transform = 'translate3d(0, 0, 0)';
   f.style.transition = 'none';
+  f.style.clipPath = '';
+  f.style.webkitClipPath = '';
 
-  // Dissolvenza smoothstep progressiva e ultra-fluida verso la barra mini-player colorata
-  if(progress >= 0.48){
-    const tFade = Math.min(1, (progress - 0.48) / 0.52);
+  const p = Math.max(0, Math.min(1, progress));
+
+  if(p <= 0.001){
+    f.classList.remove('morphing-liquid-glass');
+    f.style.transform = 'translate3d(0, 0, 0) scale3d(1, 1, 1)';
+    f.style.borderRadius = '0px';
+    f.style.opacity = '1';
+    resetInternalElements();
+    return;
+  }
+
+  f.classList.toggle('morphing-liquid-glass', p > 0.005 && p < 0.995);
+
+  // Calcolo coordinate target della barra #mini (o fallback centrato in basso)
+  const mLeft = miniRect ? miniRect.left : 14;
+  const mTop = miniRect ? miniRect.top : (winH - 138);
+  const mWidth = miniRect ? miniRect.width : (winW - 28);
+  const mHeight = miniRect ? miniRect.height : 64;
+
+  const fullCx = winW * 0.5;
+  const fullCy = winH * 0.5;
+  const miniCx = mLeft + mWidth * 0.5;
+  const miniCy = mTop + mHeight * 0.5;
+
+  const targetSx = Math.max(0.18, mWidth / Math.max(1, winW));
+  const targetSy = Math.max(0.06, mHeight / Math.max(1, winH));
+
+  // Deformazione organica Liquid Glass a onda sinusoidale durante il volo
+  const midWave = Math.sin(p * Math.PI);
+  const sx = Math.max(0.15, 1 + (targetSx - 1) * p - midWave * 0.032);
+  const sy = Math.max(0.06, 1 + (targetSy - 1) * p + midWave * 0.022);
+
+  const tx = (miniCx - fullCx) * Math.pow(p, 1.05);
+  const ty = (miniCy - fullCy) * p;
+
+  // Raggio inversamente compensato rispetto a scale3d così gli angoli restano sempre morbidi a capsula Liquid Glass
+  const baseRadius = 26 * p + 18 * midWave;
+  const rx = Math.min(240, Math.round(baseRadius / sx));
+  const ry = Math.min(480, Math.round(baseRadius / sy));
+
+  f.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`;
+  f.style.borderRadius = `${rx}px / ${ry}px`;
+
+  // Dissolvenza incrociata burrosa verso la barra #mini
+  if(p >= 0.50){
+    const tFade = Math.min(1, (p - 0.50) / 0.50);
     const smoothFade = tFade * tFade * (3 - 2 * tFade);
     f.style.opacity = Math.max(0, 1 - smoothFade).toFixed(3);
   } else {
     f.style.opacity = '1';
   }
 
-  if(!miniRect || progress <= 0.001){
-    f.classList.remove('morphing-liquid-glass');
-    f.style.clipPath = '';
-    f.style.webkitClipPath = '';
-    f.style.borderRadius = '0px';
-    resetInternalElements();
-    return;
-  }
-
-  const p = Math.max(0, Math.min(1, progress));
-  f.classList.toggle('morphing-liquid-glass', p > 0.005 && p < 0.995);
-  const isWide = winW > 600;
-
-  // Tensione superficiale a goccia Liquid Glass durante la transizione tra schermata canzone e schermata brani
-  const midWave = Math.sin(p * Math.PI);
-
-  if(!isWide){
-    // Su smartphone: lente Liquid Glass con leggera contrazione elastica centrale e bordi a capsula
-    const topY = miniRect.top * p;
-    const botI = (winH - miniRect.bottom) * p;
-    const liquidPinch = midWave * 8;
-    const leftI = miniRect.left * p + liquidPinch;
-    const rightI = (winW - miniRect.right) * p + liquidPinch;
-    const curH = Math.max(1, winH - topY - botI);
-    const r = Math.min(curH * 0.5, 26 + midWave * 14);
-    const clipStr = `inset(${topY.toFixed(1)}px ${rightI.toFixed(1)}px ${botI.toFixed(1)}px ${leftI.toFixed(1)}px round ${r.toFixed(1)}px)`;
-    f.style.clipPath = clipStr;
-    f.style.webkitClipPath = clipStr;
-  } else {
-    const d = makeSlimeMorphPath(p, winW, winH, miniRect);
-    const pathEl = document.getElementById('slime-clip-path');
-    if(pathEl) pathEl.setAttribute('d', d);
-    f.style.clipPath = `path('${d}')`;
-    if(!f.style.clipPath || f.style.clipPath === 'none'){
-      f.style.clipPath = 'url(#slime-clip)';
-    }
-  }
-
-  // Accompagnamento fluido e sincronizzato degli elementi interni verso la barra
-  const card = getActiveFullCard();
-  const metaWrap = f.querySelector('.meta-wrap');
+  // Elementi interni accompagnati con leggerezza (solo opacity su controlli per zero ricalcoli layout)
   const ctlWrap = f.querySelector('.main-ctl');
   const seekWrap = f.querySelector('.seek-wrap');
   const subWrap = f.querySelector('.player-sub-bar');
-  const header = f.querySelector('.sheet-header');
-
-  if(card){
-    const cardScale = Math.max(0.26, 1 - p * 0.74);
-    const cardTransY = p * (miniRect.top * 0.64);
-    card.style.transition = 'none';
-    card.style.transform = `translate3d(0, ${cardTransY.toFixed(1)}px, 0) scale(${cardScale.toFixed(3)})`;
-    card.style.opacity = String(Math.max(0, 1 - p * 1.25));
-  }
-  if(metaWrap){
-    const metaTransY = p * (miniRect.top * 0.56);
-    metaWrap.style.transition = 'none';
-    metaWrap.style.transform = `translate3d(0, ${metaTransY.toFixed(1)}px, 0) scale(${Math.max(0.68, 1 - p * 0.32).toFixed(3)})`;
-    metaWrap.style.opacity = String(Math.max(0, 1 - p * 1.45));
-  }
-  const ctlOpacity = String(Math.max(0, 1 - p * 2.4));
-  if(ctlWrap){ ctlWrap.style.transition = 'none'; ctlWrap.style.opacity = ctlOpacity; }
-  if(seekWrap){ seekWrap.style.transition = 'none'; seekWrap.style.opacity = ctlOpacity; }
-  if(subWrap){ subWrap.style.transition = 'none'; subWrap.style.opacity = ctlOpacity; }
-  if(header){ header.style.transition = 'none'; header.style.opacity = ctlOpacity; }
+  const ctlOpacity = String(Math.max(0, 1 - p * 2.2));
+  if(ctlWrap) ctlWrap.style.opacity = ctlOpacity;
+  if(seekWrap) seekWrap.style.opacity = ctlOpacity;
+  if(subWrap) subWrap.style.opacity = ctlOpacity;
 
   if(miniEl && !miniEl.classList.contains('mini-fuse-bounce')) {
     miniEl.style.transform = '';
@@ -9695,10 +10109,9 @@ function runMorphAnimation(fromP, toP, duration, onComplete){
   const isOpening = toP < fromP;
   let bounceTriggered = false;
 
-  // Curve continue ad alta fluidità senza esitazione iniziale:
   const easeFn = isOpening 
     ? (t => 1 - Math.pow(1 - t, 3.1)) 
-    : (t => 1 - Math.pow(1 - t, 2.65));
+    : (t => 1 - Math.pow(1 - t, 2.7));
 
   function step(now){
     const elapsed = now - startTime;
@@ -9708,8 +10121,7 @@ function runMorphAnimation(fromP, toP, duration, onComplete){
 
     applySlimeMorph(currentP);
 
-    // In chiusura: trasferisce l'inerzia alla barra #mini poco prima del completamento (86%) senza alcuno scatto finale
-    if(!isOpening && !bounceTriggered && currentP >= 0.86 && miniEl){
+    if(!isOpening && !bounceTriggered && currentP >= 0.85 && miniEl){
       bounceTriggered = true;
       miniEl.classList.remove('mini-fuse-bounce');
       void miniEl.offsetWidth;
@@ -9749,8 +10161,16 @@ function resetInternalElements(){
 function openFullPlayer(fromProgress = 1){
   if(typeof fromProgress !== 'number') fromProgress = 1;
   const f = $('#full');
-  if(!f) return;
+  const s = cur();
+  if(!f || !s) return;
   cancelMorphAnimation();
+
+  // Se siamo su schermo grande (iPad / PC / Landscape >= 768px) e si clicca la barra di sotto (#mini, Step 3):
+  // torna allo Step 2 (barra laterale a destra) con l'animazione fluida!
+  if(isLargeScreen()){
+    handleLargeScreenPlayerOnTrackLoad(s);
+    return;
+  }
 
   f.style.display = 'flex';
   f.style.opacity = '1';
@@ -9758,27 +10178,30 @@ function openFullPlayer(fromProgress = 1){
   document.body.classList.add('full-active');
   drawFull(true);
   syncCoverOrientation();
+  checkFullScrollNeeded();
 
   const miniEl = $('#mini');
   const rect = miniEl ? miniEl.getBoundingClientRect() : null;
 
-  if(rect){
+  if(rect && rect.width > 0){
     if(fromProgress >= 0.99){
       applySlimeMorph(1);
     }
-    runMorphAnimation(fromProgress, 0, 300, () => {
+    runMorphAnimation(fromProgress, 0, 290, () => {
       f.classList.remove('morphing-liquid-glass');
-      f.style.clipPath = '';
+      f.style.transform = '';
       f.style.borderRadius = '0px';
       f.style.pointerEvents = '';
       resetInternalElements();
+      checkFullScrollNeeded();
       updateLavaRhythm();
     });
   } else {
-    f.style.clipPath = '';
+    f.style.transform = '';
     f.style.borderRadius = '0px';
     f.style.pointerEvents = '';
     resetInternalElements();
+    checkFullScrollNeeded();
     updateLavaRhythm();
   }
 }
@@ -9790,32 +10213,20 @@ function closeFullPlayer(fromProgress = 0){
   cancelMorphAnimation();
   toggleZenMode(false);
 
+  // SU SCHERMO GRANDE (Barra laterale / Fullscreen):
+  // Il tasto freccia in basso (#fc) fa tornare la canzone nella barra di sotto (#mini, Step 3)
+  // con animazione fluida senza mettere in pausa la musica!
   if(isLargeScreen()){
-    desktopPlayerOpen = false;
-    try{ au.pause(); }catch(x){}
-    f.style.transition = 'transform 0.34s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.28s ease';
-    f.style.transform = 'scale3d(0.86, 0.86, 1) translate3d(24px, 0, 0)';
-    f.style.opacity = '0';
-    document.body.classList.remove('desktop-player-open', 'full-active', 'has-mini');
-    setTimeout(() => {
-      if(!desktopPlayerOpen){
-        f.style.display = 'none';
-        f.style.transition = '';
-        f.style.transform = '';
-        f.style.opacity = '1';
-      }
-    }, 340);
+    animateSidebarToMiniBar(f);
     return;
   }
 
   f.style.pointerEvents = 'none';
-
-  const miniEl = $('#mini');
-
   document.body.classList.remove('full-active');
-  runMorphAnimation(fromProgress, 1, 300, () => {
+  runMorphAnimation(fromProgress, 1, 280, () => {
     f.classList.remove('morphing-liquid-glass');
     f.style.display = 'none';
+    f.style.transform = '';
     f.style.clipPath = '';
     f.style.webkitClipPath = '';
     f.style.borderRadius = '';
@@ -9916,6 +10327,9 @@ function drawFull(force=false){
    sk.style.background=`linear-gradient(to right, var(--acc) ${pct}%, rgba(255, 255, 255, 0.16) ${pct}%)`;
   }
   setupSeekEvents(f.querySelector('.seek-wrap'), sk);
+  updateFullscreenBtnUI();
+  attachFullPlayerHalos(f);
+  checkFullScrollNeeded();
   return;
  }
  f.innerHTML=`<div class="bgc" ${coverSrc?`style="background-image:url('${coverSrc}')"`:''}></div>
@@ -9923,9 +10337,12 @@ function drawFull(force=false){
  <div class="bgc-overlay"></div>
  <div class="sheet-drag-handle"></div>
  <div class="full-top">
-  <button class="sheet-close-btn" id="fc" title="Chiudi">${SVG_DOWN}</button>
+  <button class="sheet-close-btn" id="fc" title="Riduci nella barra in basso">${SVG_DOWN}</button>
   <div class="full-header-title">In riproduzione</div>
-  <button class="sheet-close-btn" id="fc-locate" title="Mostra nella lista">${SVG_LOCATE}</button>
+  <div class="full-top-actions">
+   <button class="sheet-close-btn ${desktopFullscreenOpen?'on':''}" id="f-fullscreen" title="${desktopFullscreenOpen?'Riduci in barra laterale':'Schermo intero (somma barra canzoni e barra laterale)'}">${desktopFullscreenOpen?SVG_FULLSCREEN_COLLAPSE:SVG_FULLSCREEN_EXPAND}</button>
+   <button class="sheet-close-btn" id="fc-locate" title="Mostra nella lista">${SVG_LOCATE}</button>
+  </div>
  </div>
  <div class="cov-wrap" id="full-cov-wrap" style="${showLyrics ? 'display:none;' : ''}">
   <div class="cov-ambient" ${coverSrc?`style="background-image:url('${coverSrc}')"`:''}></div>
@@ -9977,6 +10394,7 @@ function drawFull(force=false){
  </div>`;
 
  $('#fc').onclick=closeFullPlayer;
+ const fFull=$('#f-fullscreen');if(fFull){fFull.onclick=toggleDesktopFullscreen;}
  const fLoc=$('#fc-locate');if(fLoc){fLoc.onclick=locateCurrentSong;fLoc.addEventListener('pointerup',locateCurrentSong);}
  const handle=f.querySelector('.sheet-drag-handle');
  if(handle)handle.onclick=closeFullPlayer;
@@ -10085,6 +10503,7 @@ function drawFull(force=false){
      }
     }
    }
+   checkFullScrollNeeded();
   };
  }
  const lyrContainer=$('#full-lyrics-container');
@@ -10159,7 +10578,100 @@ function drawFull(force=false){
  }
 
  setupSeekEvents(f.querySelector('.seek-wrap'), $('#seek'));
+ attachFullPlayerHalos(f);
+ checkFullScrollNeeded();
  tick();
+}
+
+/* ============================================================================
+   CERCHIO LIQUID GLASS DEFORMABILE CHE SEGUE IL DITO IN OVALI / ELLISSI
+   SUI PULSANTI DELLA SCHERMATA CANZONE (#full)
+   ============================================================================ */
+function ensureHaloOnButton(btn){
+  if(!btn) return null;
+  let halo = btn.querySelector('.liquid-finger-halo');
+  if(!halo){
+    halo = document.createElement('span');
+    halo.className = 'liquid-finger-halo';
+    halo.setAttribute('aria-hidden', 'true');
+    btn.insertBefore(halo, btn.firstChild);
+  }
+  return halo;
+}
+
+function attachFullPlayerHalos(f){
+  if(!f) return;
+  f.querySelectorAll('.ctl-btn, .play-btn, .sheet-close-btn, .sub-btn').forEach(ensureHaloOnButton);
+  setupFullPlayerFluidGlassButtons();
+}
+
+function setupFullPlayerFluidGlassButtons(){
+  if(window._fullFluidBtnsSetup) return;
+  window._fullFluidBtnsSetup = true;
+
+  const BTN_SEL = '#full .ctl-btn, #full .play-btn, #full .sheet-close-btn, #full .sub-btn';
+  let activeBtn = null;
+  let activeHalo = null;
+  let btnCenterX = 0;
+  let btnCenterY = 0;
+
+  function updateHaloDeformation(clientX, clientY){
+    if(!activeBtn || !activeHalo) return;
+    const dx = clientX - btnCenterX;
+    const dy = clientY - btnCenterY;
+    const dist = Math.hypot(dx, dy);
+    const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
+
+    // Più il dito si sposta tenendo premuto, più il cerchio Liquid Glass si allunga in un ovale / ellisse
+    // orientato esattamente nella direzione del dito, seguendolo fluidamente!
+    const major = 1 + Math.min(1.22, dist / 26);
+    const minor = Math.max(0.52, 1 / Math.sqrt(major));
+    const maxShift = 42;
+    const shiftFactor = dist > 0 ? Math.min(maxShift, dist * 0.52) / dist : 0;
+    const tx = dx * shiftFactor;
+    const ty = dy * shiftFactor;
+
+    activeHalo.style.transition = 'opacity 0.12s ease';
+    activeHalo.style.opacity = '1';
+    activeHalo.style.transform = `translate3d(calc(-50% + ${tx.toFixed(1)}px), calc(-50% + ${ty.toFixed(1)}px), 0) rotate(${angleDeg.toFixed(1)}deg) scale3d(${major.toFixed(3)}, ${minor.toFixed(3)}, 1)`;
+  }
+
+  function releaseActiveHalo(){
+    if(!activeBtn) return;
+    const btn = activeBtn;
+    const halo = activeHalo;
+    activeBtn = null;
+    activeHalo = null;
+    btn.classList.remove('fluid-btn-holding');
+    if(halo){
+      halo.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease';
+      halo.style.transform = 'translate3d(-50%, -50%, 0) rotate(0deg) scale3d(0.72, 0.72, 1)';
+      halo.style.opacity = '0';
+    }
+  }
+
+  document.addEventListener('pointerdown', e => {
+    const btn = e.target.closest ? e.target.closest(BTN_SEL) : null;
+    if(!btn) return;
+    const halo = ensureHaloOnButton(btn);
+    if(!halo) return;
+    const r = btn.getBoundingClientRect();
+    btnCenterX = r.left + r.width * 0.5;
+    btnCenterY = r.top + r.height * 0.5;
+    activeBtn = btn;
+    activeHalo = halo;
+    btn.classList.add('fluid-btn-holding');
+    try{ if(btn.setPointerCapture && e.pointerId !== undefined) btn.setPointerCapture(e.pointerId); }catch(x){}
+    updateHaloDeformation(e.clientX, e.clientY);
+  }, { passive: true });
+
+  document.addEventListener('pointermove', e => {
+    if(!activeBtn || !activeHalo) return;
+    updateHaloDeformation(e.clientX, e.clientY);
+  }, { passive: true });
+
+  document.addEventListener('pointerup', releaseActiveHalo, { passive: true });
+  document.addEventListener('pointercancel', releaseActiveHalo, { passive: true });
 }
 
 function commitSeek(val){
@@ -10302,10 +10814,11 @@ function resetFullSwipe(){
  fullTouchVelocity=0;
 
  if(fullEl){
-  fullEl.style.transition='clip-path 0.22s cubic-bezier(0.2, 0.9, 0.3, 1), border-radius 0.22s ease';
+  fullEl.style.transition='transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1), border-radius 0.22s ease';
   fullEl.style.transform='translate3d(0, 0, 0)';
-  fullEl.style.clipPath='inset(0px 0px 0px 0px round 0px)';
-  fullEl.style.borderRadius='0px';
+  fullEl.style.clipPath='';
+  fullEl.style.webkitClipPath='';
+  fullEl.style.borderRadius='';
   const ctl = fullEl.querySelector('.main-ctl');
   const sub = fullEl.querySelector('.player-sub-bar');
   const skWrap = fullEl.querySelector('.seek-wrap');
@@ -10483,8 +10996,13 @@ if(fullEl){
   }
 
   if(fullGesture==='none'){
-   // Sheet pull-down gesture (solo su smartphone; su iPad/PC è una finestra fissa a destra)
-   if(!isLargeScreen() && dy>4 && dy>absX*0.75){
+   // Se siamo in modalità scroll verticale per spazio insufficiente (.full-needs-scroll), lascia scorrere nativamente la barra!
+   if(fullEl.classList.contains('full-needs-scroll') && absY > absX){
+    fullIsDragging = false;
+    return;
+   }
+   // Sheet pull-down gesture (solo su smartphone quando non serve scroll interno; su iPad/PC è una finestra fissa a destra)
+   if(!isLargeScreen() && !fullEl.classList.contains('full-needs-scroll') && dy>4 && dy>absX*0.75){
     fullGesture='vertical';
     cancelMorphAnimation();
    // Horizontal track skip: only if gesture originated in eligible artwork/lyrics area
