@@ -448,3 +448,13 @@ unMorphAnimation, rimossa l'esitazione iniziale della curva ease-in-out con una 
    - **Alla prima pressione di una canzone (nimateLavaLampFluidDetach)**: la finestra a destra nasce staccandosi direttamente dalla riga della canzone premuta con un vero effetto **Lava Lamp (fluido in acqua)** tramite filtro metaball SVG #lava-goo-filter (eGaussianBlur + eColorMatrix), con ponte liquido viscoso che si stira, si spezza per tensione superficiale e fluttua espandendosi nella finestra della canzone a destra.
    - **Cambio canzone con finestra già aperta**: se la finestra a destra è già visibile (desktopPlayerOpen === true), premendo un altro brano la finestra non ripete lo stacco ma aggiorna semplicemente la canzone con una morbida transizione (.desktop-track-switching).
 
+
+
+### Aggiornamento v117 (Liquid Glass Unification & Motion Refinements)
+- **Animazione Pop-Up Brani Limitata e Discreta (`handleStandUpScroll` & `rowPopUpEntrance`)**: Ridotta l'intensità della scala (`minScaleX = 0.88`, `scaleY = 0.94..1.0`, `rotateX` max `5deg`, `opacity` da `0.76` a `1`) confinata nella fascia bassa dello schermo.
+- **Scorrimento verso l'alto dell'Island G MUSIC (`header.nav-hidden`)**: Quando l'isoletta scompare dopo uno scorrimento prolungato verso il basso, scorre fluidamente verso l'alto (`translate3d(0, -135%, 0) scale(0.92)`).
+- **Barra Inferiore Sezioni (`.tabs` e `.tabs-indicator`) Stile Island Liquid Glass**: Pillola fluttuante e indicatore di scorrimento con effetto vetro liquido traslucido, riflesso speculare superiore e scorrimento elastico morbido.
+- **Zero Scatto Finale alla Chiusura della Canzone (`closeFullPlayer` & `#mini`)**: Rimossa l'animazione base `miniSlideIn` su `#mini` che causava un riavvio/scatto al termine di `.mini-fuse-bounce`, eliminando qualsiasi scatto dopo la chiusura della canzone nella barra inferiore.
+- **Tasto Play (`#mini #mp` e `#full .play-btn`) Effetto Liquid Glass**: Maggiore trasparenza, sfocatura `backdrop-filter: blur(28px)` e colore più delicato con riflessi speculari.
+- **Controlli Canzone (`#fp`, `#fn`, `#fs`, `#fr`) e Barra Sotto (`.player-sub-bar`, `.sub-btn`) Liquid Glass**: Stile vetro liquido traslucido unificato per skip, shuffle, ripeti e barra strumenti inferiore.
+- **Scorrimento Canzoni Coda / Elimina (`.row-act-btn`, `.row-action-fill`)**: Colore iniziale neutro grigio Liquid Glass; al superamento della soglia (`.threshold-active`), il colore dell'azione appare e riempie gradualmente tutta la riga (`0.56s`) con effetto Liquid Glass.

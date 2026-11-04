@@ -1348,7 +1348,7 @@ select option {
   z-index: 92 !important;
   overflow: hidden;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease, background 0.45s ease;
-  animation: miniSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: none;
 }
 .mini-content {
   display: flex !important;
@@ -4271,12 +4271,8 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
 
 @keyframes rowPopUpEntrance {
   0% {
-    transform: perspective(850px) scale3d(0.52, 0.76, 1) rotateX(16deg) translateZ(-35px);
-    opacity: 0.35;
-  }
-  65% {
-    transform: perspective(850px) scale3d(1.025, 1.015, 1) rotateX(-2deg) translateZ(4px);
-    opacity: 1;
+    transform: perspective(850px) scale3d(0.88, 0.94, 1) rotateX(5deg) translateZ(-10px);
+    opacity: 0.76;
   }
   100% {
     transform: perspective(850px) scale3d(1, 1, 1) rotateX(0deg) translateZ(0);
@@ -4642,6 +4638,346 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
     width: min(96%, 350px) !important;
     max-height: min(46vh, 330px) !important;
   }
+}
+
+
+/* ========================================================
+   v117 LIQUID GLASS UNIFICATION & MOTION REFINEMENTS:
+   1. Island upward slide-out animation (header.nav-hidden)
+   2. Bottom Tabs (.tabs & .tabs-indicator) Liquid Glass Island style
+   3. Play buttons (#mini #mp & #full .play-btn) translucent Liquid Glass
+   4. Transport controls (#fp, #fn, #fs, #fr) & Sub-bar (.player-sub-bar, .sub-btn) Liquid Glass
+   5. Row swipe neutral gray Liquid Glass -> smooth unhurried Liquid Glass color fill
+   ======================================================== */
+
+/* 1. Quando l'island G MUSIC scompare (nav-hidden): animazione fluida di scorrimento verso l'alto */
+header.header-scrolled {
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.40s cubic-bezier(0.22, 1, 0.36, 1),
+              padding 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+header.nav-hidden {
+  transform: translate3d(0, -135%, 0) scale(0.92) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: transform 0.50s cubic-bezier(0.32, 0, 0.15, 1),
+              opacity 0.42s cubic-bezier(0.32, 0, 0.15, 1) !important;
+}
+header.nav-hidden .unified-header {
+  transform: translate3d(0, -28px, 0) scale(0.92) !important;
+  transition: transform 0.50s cubic-bezier(0.32, 0, 0.15, 1) !important;
+}
+
+/* 2. Barra inferiore (Brani, Playlist, Coda, Ascolti) e cursore di scorrimento (.tabs-indicator) in stile Island Liquid Glass */
+.tabs {
+  background: var(--glass) !important;
+  backdrop-filter: blur(32px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+  border: 1.5px solid var(--bd) !important;
+  border-top: 1.5px solid var(--border-highlight) !important;
+  border-radius: 999px !important;
+  padding: 5px !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.44),
+              0 0 22px var(--glow),
+              inset 0 1px 2px rgba(255, 255, 255, 0.32) !important;
+}
+:root[data-theme=light] .tabs {
+  background: rgba(255, 255, 255, 0.76) !important;
+  border: 1.5px solid rgba(14, 165, 233, 0.22) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow: 0 12px 32px rgba(10, 25, 60, 0.10),
+              0 0 18px rgba(14, 165, 233, 0.12),
+              inset 0 1px 2px #ffffff !important;
+}
+.tabs button {
+  border-radius: 999px !important;
+  transition: color 0.3s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.tabs-indicator {
+  top: 5px !important;
+  bottom: 5px !important;
+  left: 5px !important;
+  width: calc((100% - 10px) / 4) !important;
+  border-radius: 999px !important;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.28) 0%, transparent 70%),
+              linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(0, 210, 255, 0.22) 55%, rgba(2, 132, 199, 0.20) 100%) !important;
+  backdrop-filter: blur(26px) saturate(195%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(195%) !important;
+  border: 1px solid rgba(0, 210, 255, 0.36) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.62) !important;
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.45),
+              inset 0 -1px 2px rgba(0, 0, 0, 0.16),
+              0 6px 20px rgba(0, 0, 0, 0.30),
+              0 0 16px rgba(0, 210, 255, 0.20) !important;
+  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.32s ease,
+              background 0.32s ease !important;
+}
+:root[data-theme=light] .tabs-indicator {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.92) 0%, transparent 70%),
+              linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(14, 165, 233, 0.20) 100%) !important;
+  border: 1px solid rgba(14, 165, 233, 0.32) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow: inset 0 1.5px 2px #ffffff,
+              0 5px 16px rgba(14, 165, 233, 0.16) !important;
+}
+:root[data-theme=light] .tabs button.on,
+body.light .tabs button.on {
+  color: #0369a1 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+}
+.tabs.dragging .tabs-indicator {
+  transform-origin: center !important;
+  box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.65),
+              0 8px 26px rgba(0, 0, 0, 0.36),
+              0 0 22px rgba(0, 210, 255, 0.32) !important;
+}
+
+/* 3. Tasto Play (#mini #mp e #full .play-btn / #fy) effetto Liquid Glass con più trasparenza e colore meno intenso */
+#mini #mp,
+.play-btn,
+#full .play-btn {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.30) 0%, transparent 65%),
+              linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(56, 189, 248, 0.20) 55%, rgba(2, 132, 199, 0.22) 100%) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.30) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.45),
+              inset 0 -1px 2px rgba(0, 0, 0, 0.16),
+              0 8px 24px rgba(0, 0, 0, 0.28),
+              0 0 16px rgba(56, 189, 248, 0.16) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25) !important;
+}
+#mini #mn {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.22) 0%, transparent 65%),
+              linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(148, 163, 184, 0.10) 100%) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.50) !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.32),
+              0 4px 14px rgba(0, 0, 0, 0.22) !important;
+  color: #ffffff !important;
+}
+:root[data-theme=light] #mini #mp,
+:root[data-theme=light] .play-btn,
+:root[data-theme=light] #full .play-btn {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.88) 0%, transparent 65%),
+              linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0%, rgba(14, 165, 233, 0.20) 100%) !important;
+  border: 1.5px solid rgba(14, 165, 233, 0.30) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow: inset 0 1.5px 2px #ffffff,
+              0 8px 22px rgba(14, 165, 233, 0.16) !important;
+  color: #0369a1 !important;
+  text-shadow: none !important;
+}
+@keyframes liquidGlassHeroBreath {
+  0%, 100% {
+    transform: scale(1) translateZ(0);
+    box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.45), 0 8px 24px rgba(0, 0, 0, 0.28), 0 0 16px rgba(56, 189, 248, 0.16);
+  }
+  50% {
+    transform: scale(1.022) translateZ(0);
+    box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.58), 0 10px 30px rgba(0, 0, 0, 0.32), 0 0 22px rgba(56, 189, 248, 0.24);
+  }
+}
+
+/* 4. Pulsanti Skip (#fp, #fn), Shuffle (#fs), Ripeti (#fr) e Barra Sotto (.player-sub-bar, .sub-btn) nella schermata canzone — Liquid Glass */
+.ctl-btn:not(.play-btn) {
+  width: 46px !important;
+  height: 46px !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.22) 0%, transparent 68%),
+              linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(148, 163, 184, 0.06) 100%) !important;
+  backdrop-filter: blur(24px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.48) !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.32),
+              0 6px 18px rgba(0, 0, 0, 0.24) !important;
+  color: var(--fg) !important;
+  opacity: 0.92 !important;
+}
+.ctl-btn:not(.play-btn).on {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.28) 0%, transparent 68%),
+              linear-gradient(145deg, rgba(56, 189, 248, 0.20) 0%, rgba(2, 132, 199, 0.14) 100%) !important;
+  border-color: rgba(56, 189, 248, 0.40) !important;
+  border-top-color: rgba(255, 255, 255, 0.62) !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.42),
+              0 6px 20px rgba(0, 0, 0, 0.26),
+              0 0 14px rgba(56, 189, 248, 0.20) !important;
+  color: #38e1ff !important;
+  opacity: 1 !important;
+}
+.main-ctl #fp:active,
+.main-ctl #fn:active {
+  transform: scale(0.92) !important;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.34) 0%, transparent 70%),
+              linear-gradient(145deg, rgba(56, 189, 248, 0.24) 0%, rgba(2, 132, 199, 0.18) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.52) !important;
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.50),
+              0 4px 16px rgba(56, 189, 248, 0.25) !important;
+  color: #ffffff !important;
+  filter: none !important;
+}
+:root[data-theme=light] .ctl-btn:not(.play-btn) {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.85) 0%, transparent 70%),
+              linear-gradient(145deg, rgba(255, 255, 255, 0.62) 0%, rgba(226, 232, 240, 0.42) 100%) !important;
+  border: 1px solid rgba(14, 165, 233, 0.22) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow: inset 0 1px 2px #ffffff,
+              0 4px 14px rgba(10, 25, 60, 0.08) !important;
+  color: #0f172a !important;
+}
+:root[data-theme=light] .ctl-btn:not(.play-btn).on {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.90) 0%, transparent 70%),
+              linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(14, 165, 233, 0.20) 100%) !important;
+  border-color: rgba(14, 165, 233, 0.38) !important;
+  color: #0284c7 !important;
+}
+
+.player-sub-bar {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.14) 0%, transparent 75%),
+              linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(15, 23, 42, 0.28) 100%) !important;
+  backdrop-filter: blur(28px) saturate(195%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(195%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.42) !important;
+  border-radius: 24px !important;
+  padding: 6px 10px !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.28),
+              0 10px 28px rgba(0, 0, 0, 0.28) !important;
+}
+.sub-btn {
+  border-radius: 14px !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.30) !important;
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.20) !important;
+  color: var(--fg) !important;
+  opacity: 0.85 !important;
+}
+.sub-btn.on {
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.18) 0%, rgba(2, 132, 199, 0.12) 100%) !important;
+  border-color: rgba(56, 189, 248, 0.36) !important;
+  border-top-color: rgba(255, 255, 255, 0.52) !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.34),
+              0 0 12px rgba(56, 189, 248, 0.18) !important;
+  color: #38e1ff !important;
+  opacity: 1 !important;
+}
+.sub-btn#ff.on {
+  background: linear-gradient(145deg, rgba(239, 68, 68, 0.18) 0%, rgba(220, 38, 38, 0.12) 100%) !important;
+  border-color: rgba(239, 68, 68, 0.38) !important;
+  border-top-color: rgba(255, 255, 255, 0.50) !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.32),
+              0 0 12px rgba(239, 68, 68, 0.20) !important;
+  color: #f87171 !important;
+  opacity: 1 !important;
+}
+:root[data-theme=light] .player-sub-bar {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(241, 245, 249, 0.58) 100%) !important;
+  border: 1px solid rgba(14, 165, 233, 0.20) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow: inset 0 1px 2px #ffffff,
+              0 8px 24px rgba(10, 25, 60, 0.08) !important;
+}
+:root[data-theme=light] .sub-btn {
+  background: rgba(255, 255, 255, 0.58) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  border-top: 1px solid #ffffff !important;
+  color: #334155 !important;
+}
+
+/* 5. Scorrimento canzoni (Coda / Elimina):
+      - All'inizio sono di colore NEUTRO GRIGIO Liquid Glass
+      - Quando si scorre abbastanza da attivare l'azione (.threshold-active), i colori appaiono e riempiono tutto non troppo velocemente in stile Liquid Glass */
+.row-actions-left,
+.row-actions-right {
+  background: linear-gradient(135deg, rgba(148, 163, 184, 0.16) 0%, rgba(71, 85, 105, 0.14) 100%) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.34) !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.20) !important;
+}
+:root[data-theme=light] .row-actions-left,
+:root[data-theme=light] .row-actions-right {
+  background: linear-gradient(135deg, rgba(148, 163, 184, 0.22) 0%, rgba(100, 116, 139, 0.16) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.32) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.90) !important;
+}
+
+/* Bottoni azione inizialmente di colore neutro grigio Liquid Glass */
+.row-act-btn.act-queue,
+.row-act-btn.act-playlist,
+.row-act-btn.act-delete {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.25) 0%, transparent 70%),
+              linear-gradient(135deg, rgba(148, 163, 184, 0.28) 0%, rgba(100, 116, 139, 0.22) 100%) !important;
+  backdrop-filter: blur(22px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.50) !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.32),
+              0 4px 14px rgba(0, 0, 0, 0.22) !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  transition: background 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+:root[data-theme=light] .row-act-btn.act-queue,
+:root[data-theme=light] .row-act-btn.act-playlist,
+:root[data-theme=light] .row-act-btn.act-delete {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.75) 0%, transparent 70%),
+              linear-gradient(135deg, rgba(100, 116, 139, 0.45) 0%, rgba(71, 85, 105, 0.40) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+}
+
+/* Layer di riempimento Liquid Glass: espansione fluida e non troppo veloce (0.56s) */
+.row-action-fill {
+  backdrop-filter: blur(26px) saturate(195%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(195%) !important;
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.row-actions-left .row-action-fill {
+  background: radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.32) 0%, transparent 65%),
+              linear-gradient(135deg, rgba(16, 185, 129, 0.48) 0%, rgba(5, 150, 105, 0.40) 100%) !important;
+  border: 1px solid rgba(52, 211, 153, 0.48) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.42),
+              0 0 24px rgba(16, 185, 129, 0.30) !important;
+}
+.row-actions-right .row-action-fill {
+  background: radial-gradient(circle at 80% 0%, rgba(255, 255, 255, 0.32) 0%, transparent 65%),
+              linear-gradient(135deg, rgba(239, 68, 68, 0.48) 0%, rgba(220, 38, 38, 0.40) 100%) !important;
+  border: 1px solid rgba(248, 113, 113, 0.48) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.42),
+              0 0 24px rgba(239, 68, 68, 0.30) !important;
+}
+
+/* All'attivazione della soglia (.threshold-active) anche il bottone si accende in Liquid Glass */
+.row-actions-left.threshold-active .act-queue {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.42) 0%, transparent 65%),
+              linear-gradient(135deg, rgba(16, 185, 129, 0.58) 0%, rgba(5, 150, 105, 0.48) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.68) !important;
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.55),
+              0 4px 18px rgba(16, 185, 129, 0.38) !important;
+  transform: scale(1.06) !important;
+}
+.row-actions-right.threshold-active .act-delete {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.42) 0%, transparent 65%),
+              linear-gradient(135deg, rgba(239, 68, 68, 0.58) 0%, rgba(220, 38, 38, 0.48) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.68) !important;
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.55),
+              0 4px 18px rgba(239, 68, 68, 0.38) !important;
+  transform: scale(1.06) !important;
 }
 
 </style></head><body>
@@ -6563,12 +6899,15 @@ if(mainEl){
 
    // FULL SWIPE RIGHT (soglia superata): Se l'utente ha superato la soglia con effetto riempimento, esegue l'azione (Metti in coda)
    if(isThresholdActiveLeft){
-    curActiveTrack.style.transition='transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1)';
+    const closingRow = curActiveRow;
+    curActiveTrack.style.transition='transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
     curActiveTrack.style.transform='translate3d(0, 0, 0)';
-    curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
-    const _aL=curActiveRow.querySelector('.row-actions-left'), _aR=curActiveRow.querySelector('.row-actions-right');
-    if(_aL){ _aL.classList.remove('threshold-active'); const f=_aL.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
-    if(_aR){ _aR.classList.remove('threshold-active'); const f=_aR.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
+    closingRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
+    const _aL=closingRow.querySelector('.row-actions-left'), _aR=closingRow.querySelector('.row-actions-right');
+    setTimeout(() => {
+     if(_aL){ _aL.classList.remove('threshold-active'); const f=_aL.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
+     if(_aR){ _aR.classList.remove('threshold-active'); const f=_aR.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
+    }, 300);
     if(songId){
      if(!uq.includes(songId)) uq.push(songId);
      const sItem = byId(songId);
@@ -6580,12 +6919,15 @@ if(mainEl){
 
    // FULL SWIPE LEFT (soglia superata): Se l'utente ha superato la soglia con effetto riempimento, esegue l'azione (Elimina)
    if(isThresholdActiveRight){
-    curActiveTrack.style.transition='transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1)';
+    const closingRow = curActiveRow;
+    curActiveTrack.style.transition='transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
     curActiveTrack.style.transform='translate3d(0, 0, 0)';
-    curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
-    const _aL=curActiveRow.querySelector('.row-actions-left'), _aR=curActiveRow.querySelector('.row-actions-right');
-    if(_aL){ _aL.classList.remove('threshold-active'); const f=_aL.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
-    if(_aR){ _aR.classList.remove('threshold-active'); const f=_aR.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
+    closingRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
+    const _aL=closingRow.querySelector('.row-actions-left'), _aR=closingRow.querySelector('.row-actions-right');
+    setTimeout(() => {
+     if(_aL){ _aL.classList.remove('threshold-active'); const f=_aL.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
+     if(_aR){ _aR.classList.remove('threshold-active'); const f=_aR.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
+    }, 300);
     if(songId){
      try{if(navigator.vibrate)navigator.vibrate(30)}catch(x){}
      if(tab==='q'){
@@ -8830,22 +9172,19 @@ function runMorphAnimation(fromP, toP, duration, onComplete){
 
     applySlimeMorph(currentP);
 
-    // In chiusura: trasferisce l'inerzia alla barra #mini poco prima del completamento (88%) per una fusione continua senza stacchi
-    if(!isOpening && !bounceTriggered && currentP >= 0.88 && miniEl){
+    // In chiusura: trasferisce l'inerzia alla barra #mini poco prima del completamento (86%) senza alcuno scatto finale
+    if(!isOpening && !bounceTriggered && currentP >= 0.86 && miniEl){
       bounceTriggered = true;
-      miniEl.style.transition = '';
-      miniEl.style.transform = '';
       miniEl.classList.remove('mini-fuse-bounce');
       void miniEl.offsetWidth;
       miniEl.classList.add('mini-fuse-bounce');
-      setTimeout(() => { miniEl.classList.remove('mini-fuse-bounce'); }, 440);
     }
 
     if(rawT < 1){
       morphRafId = requestAnimationFrame(step);
     } else {
       morphRafId = null;
-      applySlimeMorph(toP);
+      if(isOpening) applySlimeMorph(0);
       if(onComplete) onComplete();
     }
   }
@@ -8936,16 +9275,15 @@ function closeFullPlayer(fromProgress = 0){
 
   const miniEl = $('#mini');
 
-  runMorphAnimation(fromProgress, 1, 290, () => {
+  document.body.classList.remove('full-active');
+  runMorphAnimation(fromProgress, 1, 300, () => {
     f.style.display = 'none';
     f.style.clipPath = '';
     f.style.webkitClipPath = '';
     f.style.borderRadius = '';
     f.style.pointerEvents = '';
-    resetInternalElements();
-    document.body.classList.remove('full-active');
-    updateLavaRhythm();
     f.style.opacity = '1';
+    resetInternalElements();
   });
 }
 
@@ -10155,39 +10493,39 @@ function handleStandUpScroll(){
     if(!rows.length) return;
     const winH = window.innerHeight;
     
-    // L'animazione di pop-up inizia sul fondo e si completa interamente nella PARTE BASSA del telefono (mai fino al centro)
-    const bottomCutoff = winH - 55;
-    const topCutoff = winH - 190;
-    const span = bottomCutoff - topCutoff; // ~135px confinati nella parte bassa dello schermo
+    // L'animazione di pop-up è morbida, discreta e si completa interamente nella PARTE BASSA del telefono
+    const bottomCutoff = winH - 50;
+    const topCutoff = winH - 160;
+    const span = bottomCutoff - topCutoff; // ~110px nella fascia bassa
 
-    const velocityFactor = Math.min(0.20, dynamicScrollVelocity * 0.09);
+    const velocityFactor = Math.min(0.08, dynamicScrollVelocity * 0.04);
 
     for(let i = 0; i < rows.length; i++){
       const r = rows[i];
       if(r.classList.contains('row-swiping')) continue;
       const rect = r.getBoundingClientRect();
 
-      // Card nella fascia bassa dello schermo: compie il pop-up e raggiunge il 100% già nella parte bassa
+      // Card nella fascia bassa dello schermo: pop-up leggero e delicato
       if(rect.top >= topCutoff && rect.top <= winH + 80){
         const rawProgress = Math.max(0, Math.min(1, (bottomCutoff - rect.top) / span));
         const progress = Math.max(0, rawProgress - velocityFactor);
         
-        const minScaleX = 0.52 - velocityFactor * 0.06;
+        const minScaleX = 0.88 - velocityFactor * 0.04;
         const scaleX = minScaleX + (1.0 - minScaleX) * Math.sin(progress * Math.PI / 2);
-        const scaleY = 0.78 + 0.22 * progress;
-        const rotX = (1 - progress) * 15;
-        const transZ = (1 - progress) * -32;
-        const op = 0.42 + 0.58 * progress;
+        const scaleY = 0.94 + 0.06 * progress;
+        const rotX = (1 - progress) * 5;
+        const transZ = (1 - progress) * -10;
+        const op = 0.76 + 0.24 * progress;
 
         r.style.transform = `perspective(850px) scale3d(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
         r.style.opacity = op.toFixed(2);
         r.style.transformOrigin = 'center center';
         r._is3DStandUp = true;
       } else if(rect.top > winH + 80){
-        // Al di sotto dello schermo: conservata SEMPRE come piccolo rettangolino compatto 3D
+        // Al di sotto dello schermo: stato iniziale discreto e misurato
         if(!r._is3DStandUp || dynamicScrollVelocity > 0.08){
-          r.style.transform = `perspective(850px) scale3d(0.50, 0.76, 1) rotateX(15deg) translateZ(-32px)`;
-          r.style.opacity = '0.38';
+          r.style.transform = `perspective(850px) scale3d(0.88, 0.94, 1) rotateX(5deg) translateZ(-10px)`;
+          r.style.opacity = '0.76';
           r.style.transformOrigin = 'center center';
           r._is3DStandUp = true;
         }
