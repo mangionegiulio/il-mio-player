@@ -438,3 +438,13 @@ unMorphAnimation, rimossa l'esitazione iniziale della curva ease-in-out con una 
    - Rimosse tutte le emoji dalle etichette di MOOD_FILTERS.
    - Aggiunto lex-shrink: 0 !important, min-width: 88px !important e padding: 6px 18px !important su .mood-pill, impedendo a Flexbox di comprimere i bottoni in quadratini su schermi smartphone e rendendoli capsule orizzontali slanciate.
 
+### Aggiornamento v116 (Novembre 2026):
+1. **Isoletta fluttuante G MUSIC persistente durante lo scroll verso il basso**:
+   - Corretto il comportamento per cui, scorrendo verso il basso, l'isoletta G MUSIC si staccava a scrollY > 20px e scompariva subito dopo (scrollY > 60px).
+   - Aggiunto un timer di permanenza (	imeSinceDetach > 2600ms) e una soglia estesa (curY > 540px e scrollAccum > 380px), così quando l'isoletta si stacca rimane ben visibile a lungo sopra i brani.
+2. **Finestra della Canzone a Destra su Schermi Grandi (iPad e Computer, >= 768px) & Distacco Fluido Lava Lamp**:
+   - Su iPad e Computer (@media (min-width: 768px)), la barra inferiore #mini è sostituita da una finestra rettangolare dedicata sul lato destro dello schermo (#full ancorato a destra con width: clamp(335px, 38vw, 435px)), mentre la lista dei brani e la barra .tabs si dispongono dinamicamente a sinistra.
+   - **Quando non c'è una canzone attiva**: a destra non viene mostrato nulla (ody:not(.desktop-player-open) #full { display: none }).
+   - **Alla prima pressione di una canzone (nimateLavaLampFluidDetach)**: la finestra a destra nasce staccandosi direttamente dalla riga della canzone premuta con un vero effetto **Lava Lamp (fluido in acqua)** tramite filtro metaball SVG #lava-goo-filter (eGaussianBlur + eColorMatrix), con ponte liquido viscoso che si stira, si spezza per tensione superficiale e fluttua espandendosi nella finestra della canzone a destra.
+   - **Cambio canzone con finestra già aperta**: se la finestra a destra è già visibile (desktopPlayerOpen === true), premendo un altro brano la finestra non ripete lo stacco ma aggiorna semplicemente la canzone con una morbida transizione (.desktop-track-switching).
+

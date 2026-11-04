@@ -4520,6 +4520,130 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ========================================================
+   v116 LARGE SCREEN (iPad & Computer >= 768px):
+   Right-Side Docked Song Window & Lava Lamp Fluid Detachment
+   ======================================================== */
+#lava-detach-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 92;
+  overflow: hidden;
+  display: none;
+  filter: url(#lava-goo-filter);
+  -webkit-filter: url(#lava-goo-filter);
+}
+#lava-detach-stage.active {
+  display: block;
+}
+.lava-detach-blob {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, var(--lava-1, #00f0ff), var(--lava-2, #0284c7) 60%, var(--lava-3, #1e40af) 100%);
+  box-shadow: 0 0 32px var(--lava-1, rgba(0, 240, 255, 0.65));
+  will-change: transform, width, height, border-radius, opacity;
+  transform-origin: center center;
+}
+@keyframes rowLavaEmitPulse {
+  0% { transform: scale3d(1, 1, 1); }
+  28% { transform: translateX(12px) scale3d(1.035, 0.94, 1); box-shadow: 0 0 28px var(--lava-1, var(--glow)); }
+  62% { transform: translateX(-4px) scale3d(0.985, 1.02, 1); }
+  100% { transform: translateX(0) scale3d(1, 1, 1); }
+}
+.row.row-lava-emitting .row-track {
+  animation: rowLavaEmitPulse 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+@keyframes desktopTrackSwitchAnim {
+  0% { opacity: 0.45; transform: scale(0.955) translateY(6px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+#full.desktop-track-switching .cov-wrap,
+#full.desktop-track-switching .meta-wrap {
+  animation: desktopTrackSwitchAnim 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --desktop-player-w: clamp(335px, 38vw, 435px);
+  }
+  /* Su iPad e Computer la barra inferiore #mini è sostituita dalla finestra canzone a destra */
+  #mini {
+    display: none !important;
+  }
+  /* Quando non c'è alcuna canzone attiva: a destra non c'è niente */
+  body:not(.desktop-player-open) #full {
+    display: none !important;
+  }
+  body.full-active {
+    overflow: auto !important;
+    touch-action: auto !important;
+  }
+  body.full-active .tabs {
+    pointer-events: auto !important;
+  }
+  #main {
+    transition: max-width 0.52s cubic-bezier(0.22, 1, 0.36, 1), margin 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.desktop-player-open #main {
+    max-width: min(820px, calc(100vw - var(--desktop-player-w) - 44px)) !important;
+    margin-left: max(12px, calc((100vw - var(--desktop-player-w) - 26px - min(820px, calc(100vw - var(--desktop-player-w) - 44px))) / 2)) !important;
+    margin-right: calc(var(--desktop-player-w) + 28px) !important;
+  }
+  body.desktop-player-open .tabs {
+    left: 16px !important;
+    right: calc(var(--desktop-player-w) + 30px) !important;
+    max-width: min(640px, calc(100vw - var(--desktop-player-w) - 52px)) !important;
+    margin: 0 auto !important;
+    pointer-events: auto !important;
+    transition: right 0.52s cubic-bezier(0.22, 1, 0.36, 1), max-width 0.52s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  body.desktop-player-open #btn-locate-float {
+    display: flex !important;
+    right: calc(var(--desktop-player-w) + 38px) !important;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body.desktop-player-open #full {
+    position: fixed !important;
+    top: calc(76px + env(safe-area-inset-top, 0px)) !important;
+    right: 16px !important;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+    left: auto !important;
+    width: var(--desktop-player-w) !important;
+    height: auto !important;
+    border-radius: 28px !important;
+    border: 1.5px solid var(--bd) !important;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.38) !important;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.58), 0 0 38px var(--glow), inset 0 1px 2px rgba(255, 255, 255, 0.25) !important;
+    padding: 14px 18px 16px !important;
+    z-index: 88 !important;
+    overflow: hidden !important;
+    transform-origin: center center;
+    will-change: transform, border-radius, opacity;
+  }
+  body.desktop-player-open #full .sheet-drag-handle {
+    display: none !important;
+  }
+  body.desktop-player-open #full .cov-wrap {
+    width: min(82%, 250px) !important;
+    max-height: min(28vh, 240px) !important;
+    aspect-ratio: 1 / 1 !important;
+    margin: auto auto !important;
+  }
+  body.desktop-player-open #full.is-landscape-cover .cov-wrap {
+    width: min(94%, 330px) !important;
+    max-height: min(25vh, 200px) !important;
+    aspect-ratio: 16 / 9 !important;
+  }
+  body.desktop-player-open #full.zen-active .cov-wrap {
+    width: min(96%, 350px) !important;
+    max-height: min(46vh, 330px) !important;
+  }
+}
+
 </style></head><body>
 <div id="splash-screen" class="splash-screen" onclick="dismissSplash()">
   <div class="splash-content">
@@ -4586,8 +4710,14 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
     <clipPath id="slime-clip" clipPathUnits="userSpaceOnUse">
       <path id="slime-clip-path" d=""></path>
     </clipPath>
+    <filter id="lava-goo-filter" x="-35%" y="-35%" width="170%" height="170%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="20" result="blur" />
+      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 28 -11" result="goo" />
+      <feBlend in="SourceGraphic" in2="goo" mode="normal" />
+    </filter>
   </defs>
 </svg>
+<div id="lava-detach-stage" aria-hidden="true"></div>
 <div id="full"></div>
 <div id="sheet"></div>
 <div id="toast"></div>
@@ -6123,6 +6253,11 @@ function render(dir=''){
 
   const rm = e.target.closest('.row-main');
   if(rm){
+   const clickedRow = rm.closest('.row');
+   if(clickedRow){
+    lastClickedRowEl = clickedRow;
+    lastClickedRowRect = clickedRow.getBoundingClientRect();
+   }
    const i = +rm.dataset.p;
    if(tab==='q'){const id=uq.splice(i,1)[0];if(id)playOne(id)}
    else if(view && view.length && i >= 0 && i < view.length){play(view.map(s=>s.id), i);}
@@ -6853,6 +6988,7 @@ function load(id){
    });
   }
   updateActiveRow();
+  handleLargeScreenPlayerOnTrackLoad(s);
   drawMini();
   if($('#full')&&$('#full').style.display==='flex')drawFull();
   au.loop=true; // ALWAYS true on iOS to prevent WebKit from firing natural 'ended' and terminating the background audio session
@@ -7899,7 +8035,7 @@ function locateCurrentSong(e){
  if(e){try{e.preventDefault();e.stopPropagation()}catch(x){}}
  const s=cur();
  if(!s){toast('Nessun brano in riproduzione',1400);return}
- if($('#full')&&$('#full').style.display==='flex')closeFullPlayer();
+ if(!isLargeScreen() && $('#full')&&$('#full').style.display==='flex')closeFullPlayer();
  if(tab!=='lib'){
   tab='lib';
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='lib'));
@@ -7942,9 +8078,19 @@ function locateCurrentSong(e){
 }
 
 function drawMini(){
- const s=cur(),m=$('#mini');if(!s){m.style.display='none';document.body.classList.remove('has-mini');return}
- document.body.classList.add('has-mini');
- m.style.display='flex';
+ const s=cur(),m=$('#mini');
+ if(!s || (isLargeScreen() && !desktopPlayerOpen)){
+  if(m)m.style.display='none';
+  document.body.classList.remove('has-mini');
+  return;
+ }
+ if(isLargeScreen()){
+  if(m)m.style.display='none';
+  document.body.classList.remove('has-mini');
+ } else {
+  document.body.classList.add('has-mini');
+  m.style.display='flex';
+ }
  const isP=!au.paused;
  const coverSrc=getCover(s);
  if(coverSrc){
@@ -8277,6 +8423,234 @@ function updateLavaRhythm(){
  }
 }
 
+
+/* ============================================================================
+   LARGE SCREEN RIGHT-SIDE PLAYER & LAVA LAMP FLUID DETACHMENT ENGINE
+   ============================================================================ */
+let desktopPlayerOpen = false;
+let lastClickedRowEl = null;
+let lastClickedRowRect = null;
+let lavaDetachRaf = null;
+let lastDesktopTrackId = null;
+
+function isLargeScreen(){
+  return window.innerWidth >= 768;
+}
+
+function handleLargeScreenPlayerOnTrackLoad(s){
+  const f = $('#full');
+  if(!f || !s) return;
+
+  if(!isLargeScreen()){
+    return;
+  }
+
+  // Assicura i colori lava del brano prima dell'animazione
+  const coverSrc = getCover(s);
+  if(coverSrc){
+    applyLavaCoverColors(coverSrc);
+  } else {
+    setLavaVars(getSongFallbackColors(s));
+  }
+
+  if(!desktopPlayerOpen){
+    // PRIMA VOLTA CHE SI PREME UNA CANZONE:
+    // Appare la finestra a destra staccandosi dalla canzone nella lista con effetto Lava Lamp (fluido in acqua)
+    const rowInDom = (lastClickedRowEl && lastClickedRowEl.isConnected)
+      ? lastClickedRowEl
+      : document.querySelector(`.row[data-id="${s.id}"]`);
+    const initialRect = lastClickedRowRect || (rowInDom ? rowInDom.getBoundingClientRect() : null);
+
+    desktopPlayerOpen = true;
+    lastDesktopTrackId = s.id;
+    document.body.classList.add('desktop-player-open', 'full-active');
+    f.style.display = 'flex';
+    f.style.clipPath = '';
+    f.style.webkitClipPath = '';
+    drawFull(true);
+    syncCoverOrientation();
+    updateLavaRhythm();
+
+    if(rowInDom){
+      rowInDom.classList.remove('row-lava-emitting');
+      void rowInDom.offsetWidth;
+      rowInDom.classList.add('row-lava-emitting');
+      setTimeout(() => rowInDom.classList.remove('row-lava-emitting'), 680);
+    }
+
+    // Misura la posizione della canzone e della finestra a destra dopo il layout shift
+    const startRect = (rowInDom && rowInDom.isConnected) ? rowInDom.getBoundingClientRect() : initialRect;
+    const targetRect = f.getBoundingClientRect();
+    lastClickedRowEl = null;
+    lastClickedRowRect = null;
+
+    if(startRect && targetRect && targetRect.width > 0){
+      animateLavaLampFluidDetach(startRect, targetRect, f);
+    }
+  } else {
+    // SE LA FINESTRA A DESTRA C'ERA GIÀ: cambia semplicemente canzone con transizione fluida
+    f.style.display = 'flex';
+    document.body.classList.add('desktop-player-open', 'full-active');
+    drawFull(true);
+    syncCoverOrientation();
+    updateLavaRhythm();
+    if(lastDesktopTrackId !== s.id){
+      lastDesktopTrackId = s.id;
+      f.classList.remove('desktop-track-switching');
+      void f.offsetWidth;
+      f.classList.add('desktop-track-switching');
+      setTimeout(() => f.classList.remove('desktop-track-switching'), 340);
+    }
+    lastClickedRowEl = null;
+    lastClickedRowRect = null;
+  }
+}
+
+function animateLavaLampFluidDetach(startRect, targetRect, fullEl){
+  if(lavaDetachRaf){
+    cancelAnimationFrame(lavaDetachRaf);
+    lavaDetachRaf = null;
+  }
+  const stage = document.getElementById('lava-detach-stage');
+  if(!stage) return;
+
+  stage.innerHTML = '';
+  stage.classList.add('active');
+
+  // Crea 4 metaball organiche che si fondono tramite #lava-goo-filter creando il ponte liquido che si stacca in acqua
+  const blobAnchor = document.createElement('div');
+  const blobNeck = document.createElement('div');
+  const blobDrop = document.createElement('div');
+  const blobCore = document.createElement('div');
+  [blobAnchor, blobNeck, blobDrop, blobCore].forEach(b => {
+    b.className = 'lava-detach-blob';
+    stage.appendChild(b);
+  });
+
+  const sCx = Math.min(startRect.right - 60, startRect.left + startRect.width * 0.72);
+  const sCy = startRect.top + startRect.height * 0.5;
+  const sW = Math.max(120, Math.min(260, startRect.width * 0.52));
+  const sH = Math.max(48, startRect.height * 0.92);
+
+  const eCx = targetRect.left + targetRect.width * 0.5;
+  const eCy = targetRect.top + targetRect.height * 0.5;
+  const eW = targetRect.width;
+  const eH = targetRect.height;
+
+  const duration = 760;
+  const startTime = performance.now();
+
+  fullEl.style.transition = 'none';
+
+  function step(now){
+    const rawT = Math.min(1, (now - startTime) / duration);
+    // Curva viscosa a tensione superficiale: lenta durante lo stiramento del ponte liquido (0..0.35),
+    // poi scatta fluida in acqua quando la goccia si stacca (0.35..1.0)
+    const viscousT = rawT < 0.34
+      ? 0.22 * Math.pow(rawT / 0.34, 1.65)
+      : 0.22 + 0.78 * (1 - Math.pow(1 - (rawT - 0.34) / 0.66, 2.7));
+
+    // Oscillazione idrodinamica ("fluido in acqua")
+    const waterWaveY = Math.sin(rawT * Math.PI * 2.0) * 24 * (1 - rawT);
+    const wobbleX = Math.sin(rawT * Math.PI * 3.0) * 0.065 * (1 - rawT);
+    const wobbleY = -wobbleX * 0.85;
+
+    // 1. Blob Ancora sulla riga della canzone: si protende verso destra e poi rimbalza indietro allo stacco (t ~ 0.44)
+    const anchorPull = rawT < 0.44
+      ? Math.sin((rawT / 0.44) * Math.PI * 0.5) * 44
+      : Math.cos(((rawT - 0.44) / 0.56) * Math.PI * 0.5) * 44 * (1 - rawT);
+    const anchorScale = rawT < 0.55 ? (1 - rawT * 0.5) : Math.max(0, 1 - (rawT - 0.25) * 1.33);
+    blobAnchor.style.width = `${sW * 0.68}px`;
+    blobAnchor.style.height = `${sH}px`;
+    blobAnchor.style.transform = `translate3d(${(sCx - (sW * 0.34) + anchorPull).toFixed(1)}px, ${(sCy - sH * 0.5).toFixed(1)}px, 0) scale(${anchorScale.toFixed(3)})`;
+    blobAnchor.style.opacity = String(Math.max(0, 1 - rawT * 1.45));
+
+    // 2. Blob Collo / Filamento liquido che si assottiglia e si spezza a metà percorso
+    const neckT = Math.max(0, Math.min(1, viscousT * 0.82));
+    const neckX = sCx + (eCx - sCx) * neckT;
+    const neckY = sCy + (eCy - sCy) * neckT + waterWaveY * 0.7;
+    const neckPinch = rawT < 0.46
+      ? (1 - rawT * 1.1)
+      : Math.max(0, (1 - (rawT - 0.46) * 2.4));
+    const neckW = 95 * neckPinch;
+    const neckH = 54 * neckPinch;
+    blobNeck.style.width = `${neckW.toFixed(1)}px`;
+    blobNeck.style.height = `${neckH.toFixed(1)}px`;
+    blobNeck.style.transform = `translate3d(${(neckX - neckW * 0.5).toFixed(1)}px, ${(neckY - neckH * 0.5).toFixed(1)}px, 0)`;
+    blobNeck.style.opacity = String(Math.max(0, neckPinch));
+
+    // 3. Goccia satellite di lava che segue la goccia principale fluttuando in acqua prima di fondersi
+    const dropT = Math.max(0, Math.min(1, Math.pow(rawT, 1.35)));
+    const dropX = sCx + (eCx - sCx) * dropT;
+    const dropY = sCy + (eCy - sCy) * dropT - waterWaveY * 1.15;
+    const dropSize = 78 * Math.sin(rawT * Math.PI);
+    blobDrop.style.width = `${dropSize.toFixed(1)}px`;
+    blobDrop.style.height = `${dropSize.toFixed(1)}px`;
+    blobDrop.style.transform = `translate3d(${(dropX - dropSize * 0.5).toFixed(1)}px, ${(dropY - dropSize * 0.5).toFixed(1)}px, 0)`;
+    blobDrop.style.opacity = String(Math.max(0, Math.sin(rawT * Math.PI) * 0.95));
+
+    // 4. Nucleo Lava Principale + Finestra #full che nasce dalla goccia
+    const curCx = sCx + (eCx - sCx) * viscousT;
+    const curCy = sCy + (eCy - sCy) * viscousT + waterWaveY;
+    const sizeGrow = Math.pow(viscousT, 1.25);
+    const curW = sW + (eW - sW) * sizeGrow;
+    const curH = sH + (eH - sH) * sizeGrow;
+    const coreRadius = Math.round(120 * (1 - sizeGrow) + 28 * sizeGrow);
+
+    blobCore.style.width = `${curW.toFixed(1)}px`;
+    blobCore.style.height = `${curH.toFixed(1)}px`;
+    blobCore.style.borderRadius = `${coreRadius}px`;
+    blobCore.style.transform = `translate3d(${(curCx - curW * 0.5).toFixed(1)}px, ${(curCy - curH * 0.5).toFixed(1)}px, 0) scale(${(1 + wobbleX).toFixed(3)}, ${(1 + wobbleY).toFixed(3)})`;
+    // Il nucleo lava sfuma dolcemente mentre la finestra reale #full prende pieno corpo
+    const coreOpacity = rawT < 0.55 ? 0.92 : Math.max(0, 0.92 * (1 - (rawT - 0.55) / 0.45));
+    blobCore.style.opacity = coreOpacity.toFixed(3);
+
+    // Trasformazione sincronizzata della finestra #full che viaggia dentro la goccia di lava
+    const dx = curCx - eCx;
+    const dy = curCy - eCy;
+    const scaleX = (curW / Math.max(1, eW)) * (1 + wobbleX);
+    const scaleY = (curH / Math.max(1, eH)) * (1 + wobbleY);
+    const winRadius = Math.round(140 * (1 - sizeGrow) + 28);
+
+    fullEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}, 1)`;
+    fullEl.style.borderRadius = `${winRadius}px`;
+    fullEl.style.opacity = Math.min(1, 0.15 + viscousT * 0.95).toFixed(3);
+
+    if(rawT < 1){
+      lavaDetachRaf = requestAnimationFrame(step);
+    } else {
+      lavaDetachRaf = null;
+      stage.classList.remove('active');
+      stage.innerHTML = '';
+      fullEl.style.transform = '';
+      fullEl.style.borderRadius = '';
+      fullEl.style.opacity = '1';
+      fullEl.style.transition = '';
+    }
+  }
+
+  lavaDetachRaf = requestAnimationFrame(step);
+}
+
+window.addEventListener('resize', () => {
+  const f = $('#full');
+  const s = cur();
+  if(isLargeScreen()){
+    if(desktopPlayerOpen && s && f){
+      document.body.classList.add('desktop-player-open', 'full-active');
+      f.style.display = 'flex';
+      drawFull(true);
+    }
+    drawMini();
+  } else {
+    if(document.body.classList.contains('desktop-player-open')){
+      document.body.classList.remove('desktop-player-open', 'full-active');
+      if(f) f.style.display = 'none';
+    }
+    drawMini();
+  }
+}, { passive: true });
+
 function syncCoverOrientation(){
  const f=$('#full');if(!f)return;
  const isLandscape=(window.innerWidth/window.innerHeight)>=1.15;
@@ -8539,6 +8913,25 @@ function closeFullPlayer(fromProgress = 0){
   if(!f || f.style.display !== 'flex') return;
   cancelMorphAnimation();
   toggleZenMode(false);
+
+  if(isLargeScreen()){
+    desktopPlayerOpen = false;
+    try{ au.pause(); }catch(x){}
+    f.style.transition = 'transform 0.34s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.28s ease';
+    f.style.transform = 'scale3d(0.86, 0.86, 1) translate3d(24px, 0, 0)';
+    f.style.opacity = '0';
+    document.body.classList.remove('desktop-player-open', 'full-active', 'has-mini');
+    setTimeout(() => {
+      if(!desktopPlayerOpen){
+        f.style.display = 'none';
+        f.style.transition = '';
+        f.style.transform = '';
+        f.style.opacity = '1';
+      }
+    }, 340);
+    return;
+  }
+
   f.style.pointerEvents = 'none';
 
   const miniEl = $('#mini');
@@ -9214,8 +9607,8 @@ if(fullEl){
   }
 
   if(fullGesture==='none'){
-   // Sheet pull-down gesture
-   if(dy>4 && dy>absX*0.75){
+   // Sheet pull-down gesture (solo su smartphone; su iPad/PC è una finestra fissa a destra)
+   if(!isLargeScreen() && dy>4 && dy>absX*0.75){
     fullGesture='vertical';
     cancelMorphAnimation();
    // Horizontal track skip: only if gesture originated in eligible artwork/lyrics area
@@ -9813,10 +10206,11 @@ window.addEventListener('scroll', () => {
   handleStandUpScroll();
 }, { passive: true });
 
-/* SMART SCROLL HEADER (Rettangolone in cima -> Mini pillola durante lo scroll) */
+/* SMART SCROLL HEADER (Rettangolone in cima -> Mini isoletta fluttuante che rimane visibile durante lo scroll) */
 let lastScrollY = window.scrollY;
 let scrollTicking = false;
-let scrollAccum = 0; /* spostamento cumulativo nella direzione corrente (px) */
+let scrollAccum = 0;
+let headerDetachTimestamp = 0;
 window.addEventListener('scroll', () => {
  if (!scrollTicking) {
   scrollTicking = true;
@@ -9828,6 +10222,9 @@ window.addEventListener('scroll', () => {
      if (!h.classList.contains('header-scrolled')) {
       h.classList.add('header-scrolled');
       h.classList.remove('header-reattached');
+      h.classList.remove('nav-hidden');
+      headerDetachTimestamp = performance.now();
+      scrollAccum = 0;
      }
     } else {
      if (h.classList.contains('header-scrolled')) {
@@ -9840,18 +10237,21 @@ window.addEventListener('scroll', () => {
      scrollAccum = 0;
     }
 
-    /* Isteresi: serve un tratto di scroll continuo nella stessa direzione
-       prima di nascondere (12px) o mostrare (28px) l'isola, cosi' i micro-tremori
-       del dito non la fanno sfarfallare. */
+    /* Quando l'isoletta G MUSIC si stacca, rimane ben visibile a lungo (almeno 2.6 secondi e oltre 520px di discesa continua)
+       così non scompare mai subito dopo essersi staccata! */
     const delta = curY - lastScrollY;
     if (delta !== 0) {
      if ((delta > 0) !== (scrollAccum > 0)) scrollAccum = 0;
      scrollAccum += delta;
     }
-    if (curY > 60 && scrollAccum > 12) {
+    const timeSinceDetach = performance.now() - headerDetachTimestamp;
+    if (curY > 540 && scrollAccum > 380 && timeSinceDetach > 2600) {
      if (!h.classList.contains('nav-hidden')) h.classList.add('nav-hidden');
-    } else if (curY > 20 && scrollAccum < -28) {
-     if (h.classList.contains('nav-hidden')) h.classList.remove('nav-hidden');
+    } else if (curY <= 540 || scrollAccum < -22) {
+     if (h.classList.contains('nav-hidden')) {
+      h.classList.remove('nav-hidden');
+      headerDetachTimestamp = performance.now();
+     }
     }
    }
    lastScrollY = curY;
