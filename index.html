@@ -5244,13 +5244,14 @@ label.pri {
 
 
 /* ========================================================
-   v120 FLUID GLASS & LAYOUT PERFECTION:
-   1. Zero-lag 60/120fps optimizations + Gray Lava Lamp Lobe
-   2. Full-Screen #full ALWAYS non-scrollable (overflow: hidden) & ordered layout
-   3. Smart Sidebar Space Check + Compressed Sidebar Mode (body.sidebar-compact / body.sidebar-essential)
-   4. True Fixed Full-Screen Mode on Large Screens (body.desktop-fullscreen-open #full)
-   5. Circle-only tap & bounded hold-drag oval deformation (.liquid-finger-halo)
-   6. "In caricamento..." placeholder song rows for instant, stutter-free .tabs switching
+   v121 FLUID GLASS PERFECTION & DOCK CONTROL:
+   1. Zero-lag 60/120fps optimizations + Pure GPU transform animations
+   2. Full-Screen #full non-scrollable & ordered layout
+   3. Calmer, non-bouncy bottom tabs (.tabs & .tabs-indicator)
+   4. Tactile Liquid Glass deformation on song rows (.row / .row-track)
+   5. Button tap halo with smooth bloom/fade & controlled hold-drag oval
+   6. Sidebar docking handle (.sidebar-dock-handle) & left/right dropzone
+   7. Structural tailored placeholders for each section
    ======================================================== */
 
 /* 1. Zero-lag performance optimizations for iPad & phones */
@@ -5284,14 +5285,14 @@ label.pri {
   left: 0;
   pointer-events: none;
   background: radial-gradient(ellipse at 35% 30%, rgba(255, 255, 255, 0.38) 0%, rgba(226, 232, 240, 0.24) 42%, rgba(148, 163, 184, 0.18) 75%, rgba(71, 85, 105, 0.14) 100%) !important;
-  backdrop-filter: blur(22px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
   border: 1.5px solid rgba(255, 255, 255, 0.34) !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.62) !important;
   box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.45),
               inset 0 -2px 4px rgba(148, 163, 184, 0.22),
               0 16px 38px rgba(15, 23, 42, 0.32) !important;
-  will-change: transform, width, height, border-radius, opacity;
+  will-change: transform, border-radius, opacity;
   transform-origin: center center;
 }
 :root[data-theme=light] .lava-detach-lobe {
@@ -5300,15 +5301,6 @@ label.pri {
   border-top: 1.5px solid #ffffff !important;
   box-shadow: inset 0 2px 4px #ffffff,
               0 14px 32px rgba(15, 23, 42, 0.14) !important;
-}
-@keyframes rowLavaEmitPulseGray {
-  0% { transform: scale3d(1, 1, 1); }
-  30% { transform: translateX(10px) scale3d(1.025, 0.96, 1); box-shadow: 0 0 22px rgba(226, 232, 240, 0.35); }
-  65% { transform: translateX(-3px) scale3d(0.99, 1.01, 1); }
-  100% { transform: translateX(0) scale3d(1, 1, 1); }
-}
-.row.row-lava-emitting .row-track {
-  animation: rowLavaEmitPulseGray 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
 }
 
 /* 3. Schermata canzone (#full) SEMPRE a schermo intero ordinato e MAI scrollabile */
@@ -5326,50 +5318,267 @@ label.pri {
   display: none !important;
 }
 
-/* Adattamento proporzionale automatico su schermi non-sidebar bassi (es. telefono ruotato in orizzontale) SENZA scroll */
-@media (max-height: 620px) {
-  body:not(.desktop-player-open) #full {
-    padding: calc(4px + env(safe-area-inset-top, 0px)) 18px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
-  }
-  body:not(.desktop-player-open) #full .cov-wrap {
-    width: min(34vh, 145px) !important;
-    max-height: min(34vh, 145px) !important;
-    margin: 2px auto !important;
-  }
-  body:not(.desktop-player-open) #full .meta-wrap {
-    margin: 2px 0 !important;
-  }
-  body:not(.desktop-player-open) #full .full-title {
-    font-size: 16px !important;
-  }
-  body:not(.desktop-player-open) #full .full-subtitle {
-    font-size: 12.5px !important;
-  }
-  body:not(.desktop-player-open) #full .seek-wrap.ios-scrubber {
-    margin: 2px auto !important;
-    padding: 4px 4px 2px !important;
-  }
-  body:not(.desktop-player-open) #full .main-ctl {
-    margin: 2px auto 4px !important;
-  }
-  body:not(.desktop-player-open) #full .player-sub-bar {
-    padding: 3px 8px !important;
-  }
-  body:not(.desktop-player-open) #full .sub-btn {
-    height: 30px !important;
-  }
+/* Centro testata canzone con titolo e maniglietta di docking */
+.full-header-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  padding: 0 4px;
 }
 
-/* 4. Modalità Barra Laterale (SOLO se c'è abbastanza spazio: larghezza >= 768px E altezza >= 480px)
-      + Versione Compressa (.sidebar-compact / .sidebar-essential)
-      + Modalità Vero Schermo Intero Fisso (.desktop-fullscreen-open) */
+/* Maniglietta / rettangolino per spostare la barra laterale (schermi grandi) */
+.sidebar-dock-handle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: grab;
+  margin-top: 3px;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.sidebar-dock-handle:active,
+.sidebar-dock-handle.dock-dragging {
+  cursor: grabbing;
+  transform: scale(1.10);
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #38e1ff !important;
+  box-shadow: 0 0 14px var(--glow);
+}
+.dock-handle-bar {
+  display: block;
+  width: 20px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: background 0.2s ease;
+}
+:root[data-theme=light] .sidebar-dock-handle {
+  background: rgba(0, 0, 0, 0.08);
+  border-color: rgba(0, 0, 0, 0.16);
+}
+:root[data-theme=light] .dock-handle-bar {
+  background: rgba(0, 0, 0, 0.45);
+}
+.sidebar-dock-handle:hover .dock-handle-bar,
+.sidebar-dock-handle.dock-dragging .dock-handle-bar {
+  background: #38e1ff;
+}
+
+/* Rettangolo di anteprima / dropzone sull'altro lato */
+.sidebar-dock-dropzone {
+  position: fixed;
+  top: calc(76px + env(safe-area-inset-top, 0px));
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  width: var(--desktop-player-w, 380px);
+  border-radius: 28px;
+  background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.12) 0%, rgba(14, 165, 233, 0.05) 100%);
+  border: 2px dashed rgba(56, 189, 248, 0.50);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28), inset 0 0 24px rgba(56, 189, 248, 0.16);
+  z-index: 87;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s ease, transform 0.26s ease, border-color 0.26s ease;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+.dock-dropzone-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #38e1ff;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+  user-select: none;
+}
+.dock-dropzone-txt {
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+.dock-dropzone-icon {
+  font-size: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sidebar-dock-dropzone.dock-dropzone-active {
+  opacity: 0.92;
+}
+.sidebar-dock-dropzone.dock-dropzone-hover {
+  opacity: 1;
+  border-color: #38e1ff !important;
+  border-style: solid !important;
+  background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.22) 0%, rgba(14, 165, 233, 0.10) 100%) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38), 0 0 30px rgba(56, 189, 248, 0.35), inset 0 0 32px rgba(56, 189, 248, 0.25) !important;
+  transform: scale(1.015);
+}
+
+/* 4. Barra inferiore .tabs calma e senza rimbalzi eccessivi */
+.tabs {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease !important;
+  will-change: transform;
+}
+.tabs.dragging {
+  transition: none !important;
+}
+.tabs-indicator {
+  transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: transform;
+}
+.tabs.dragging .tabs-indicator {
+  transition: none !important;
+}
+
+/* 5. Deformazione elastica Liquid Glass per brani in lista (.row / .row-track) */
+.row {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease !important;
+}
+.row-track {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: transform;
+}
+.row.lg-pressing .row-track,
+.row-track.lg-pressing {
+  transform: translate3d(var(--lg-tx, 0px), var(--lg-ty, 0px), 0) scale3d(var(--lg-sx, 0.99), var(--lg-sy, 0.99), 1) skewX(var(--lg-skew, 0deg)) !important;
+  transition: transform 0.10s cubic-bezier(0.25, 1, 0.5, 1) !important;
+}
+.row-track.lg-warping {
+  transform: translate3d(var(--lg-tx, 0px), var(--lg-ty, 0px), 0) scale3d(var(--lg-sx, 1), var(--lg-sy, 1), 1) skewX(var(--lg-skew, 0deg)) !important;
+}
+
+/* 6. Pulsanti nella schermata canzone (#full): cerchio Liquid Glass con fade/bloom morbido al tocco */
+#full .ctl-btn,
+#full .ctl-btn:not(.play-btn),
+#full .ctl-btn:not(.play-btn).on,
+#full .play-btn,
+#full .sheet-close-btn,
+#full .sub-btn,
+#full .sub-btn.on,
+#full .sub-btn#ff.on,
+:root[data-theme=light] #full .ctl-btn,
+:root[data-theme=light] #full .ctl-btn:not(.play-btn),
+:root[data-theme=light] #full .ctl-btn:not(.play-btn).on,
+:root[data-theme=light] #full .play-btn,
+:root[data-theme=light] #full .sheet-close-btn,
+:root[data-theme=light] #full .sub-btn {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  position: relative !important;
+  overflow: visible !important;
+  z-index: 2 !important;
+  animation: none !important;
+}
+#full .ctl-btn:active,
+#full .play-btn:active,
+#full .sheet-close-btn:active,
+#full .sub-btn:active {
+  transform: scale(0.96) translateZ(0) !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Icone morbide e luminose quando attive (.on) */
+#full .ctl-btn svg,
+#full .play-btn svg,
+#full .sheet-close-btn svg,
+#full .sub-btn svg,
+#full .sub-btn .speed-label {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, color 0.2s ease;
+}
+#full .play-btn svg {
+  width: 34px !important;
+  height: 34px !important;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+}
+#full .ctl-btn.on,
+#full .sub-btn.on,
+#full .sheet-close-btn.on {
+  color: #38e1ff !important;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.65));
+}
+#full .sub-btn#ff.on {
+  color: #f87171 !important;
+  filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.65));
+}
+:root[data-theme=light] #full .ctl-btn.on,
+:root[data-theme=light] #full .sub-btn.on,
+:root[data-theme=light] #full .sheet-close-btn.on {
+  color: #0284c7 !important;
+  filter: drop-shadow(0 0 8px rgba(14, 165, 233, 0.45));
+}
+
+/* Il cerchio Liquid Glass (.liquid-finger-halo):
+   Alla pressione rapida fa un bloom ed elegante fade-out morbido; tenendo premuto e trascinando si deforma in ovale */
+.liquid-finger-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transform: translate3d(-50%, -50%, 0) rotate(0deg) scale3d(0.72, 0.72, 1);
+  transform-origin: center center;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.46) 0%, rgba(226, 232, 240, 0.22) 50%, rgba(148, 163, 184, 0.15) 100%);
+  border: 1.2px solid rgba(255, 255, 255, 0.44);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.76);
+  box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.60),
+              inset 0 -1px 2px rgba(148, 163, 184, 0.25),
+              0 6px 16px rgba(0, 0, 0, 0.24),
+              0 0 12px rgba(226, 232, 240, 0.22);
+  will-change: transform, opacity;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+.liquid-finger-halo.halo-tap-fade {
+  opacity: 0 !important;
+  transform: translate3d(-50%, -50%, 0) scale3d(1.18, 1.18, 1) !important;
+  transition: transform 0.38s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.38s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+}
+#full .play-btn .liquid-finger-halo {
+  width: 62px;
+  height: 62px;
+}
+#full .sub-btn .liquid-finger-halo {
+  width: 40px;
+  height: 40px;
+}
+:root[data-theme=light] .liquid-finger-halo {
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.92) 0%, rgba(203, 213, 225, 0.52) 55%, rgba(148, 163, 184, 0.32) 100%);
+  border: 1.2px solid rgba(148, 163, 184, 0.45);
+  border-top: 1.5px solid #ffffff;
+  box-shadow: inset 0 1.5px 3px #ffffff,
+              0 6px 16px rgba(15, 23, 42, 0.14);
+}
+
+/* 7. Modalità Barra Laterale (Schermi Grandi >= 768x480) & Docking Sinistra / Destra */
 @media (min-width: 768px) and (min-height: 480px) {
   #f-fullscreen {
     display: inline-flex !important;
   }
-
-  /* Step 2: quando la barra laterale è aperta, #mini sotto è nascosta.
-     Step 3: quando la barra laterale viene chiusa, #mini appare nella barra di sotto! */
   body.desktop-player-open #mini {
     display: none !important;
   }
@@ -5381,8 +5590,57 @@ label.pri {
     right: 16px !important;
   }
 
-  /* VERO SCHERMO INTERO FISSO (#f-fullscreen attivo -> body.desktop-fullscreen-open):
-     Diventa a tutti gli effetti una schermata fissa 100vw x 100dvh identica alla schermata canzone su schermi più piccoli! */
+  body.desktop-player-open:not(.desktop-fullscreen-open) .sidebar-dock-handle {
+    display: inline-flex !important;
+  }
+
+  /* DEFAULT: Barra laterale a DESTRA */
+  body.desktop-player-open:not(.desktop-player-left):not(.desktop-fullscreen-open) #full {
+    right: 16px !important;
+    left: auto !important;
+  }
+  body.desktop-player-open:not(.desktop-player-left) #main {
+    margin-right: calc(var(--desktop-player-w) + 28px) !important;
+    margin-left: max(12px, calc((100vw - var(--desktop-player-w) - 26px - min(820px, calc(100vw - var(--desktop-player-w) - 44px))) / 2)) !important;
+  }
+  body.desktop-player-open:not(.desktop-player-left) .tabs {
+    right: calc(var(--desktop-player-w) + 30px) !important;
+    left: 16px !important;
+  }
+  body.desktop-player-open:not(.desktop-player-left) #btn-locate-float {
+    right: calc(var(--desktop-player-w) + 38px) !important;
+    left: auto !important;
+  }
+  body.desktop-player-open:not(.desktop-player-left):not(.desktop-fullscreen-open) .sidebar-dock-dropzone {
+    display: flex;
+    left: 16px;
+    right: auto;
+  }
+
+  /* DOCKING A SINISTRA (body.desktop-player-left) */
+  body.desktop-player-open.desktop-player-left:not(.desktop-fullscreen-open) #full {
+    left: 16px !important;
+    right: auto !important;
+  }
+  body.desktop-player-open.desktop-player-left #main {
+    margin-left: calc(var(--desktop-player-w) + 28px) !important;
+    margin-right: max(12px, calc((100vw - var(--desktop-player-w) - 26px - min(820px, calc(100vw - var(--desktop-player-w) - 44px))) / 2)) !important;
+  }
+  body.desktop-player-open.desktop-player-left .tabs {
+    left: calc(var(--desktop-player-w) + 30px) !important;
+    right: 16px !important;
+  }
+  body.desktop-player-open.desktop-player-left #btn-locate-float {
+    left: calc(var(--desktop-player-w) + 38px) !important;
+    right: auto !important;
+  }
+  body.desktop-player-open.desktop-player-left:not(.desktop-fullscreen-open) .sidebar-dock-dropzone {
+    display: flex;
+    right: 16px;
+    left: auto;
+  }
+
+  /* Vero Schermo Intero Fisso */
   body.desktop-player-open.desktop-fullscreen-open {
     overflow: hidden !important;
   }
@@ -5410,10 +5668,8 @@ label.pri {
   body.desktop-player-open.desktop-fullscreen-open #full .sheet-drag-handle {
     display: block !important;
   }
-  body.desktop-player-open.desktop-fullscreen-open #full .full-top {
-    width: 100% !important;
-    max-width: min(92vw, 760px) !important;
-    margin: 0 auto !important;
+  body.desktop-player-open.desktop-fullscreen-open #full .sidebar-dock-handle {
+    display: none !important;
   }
   body.desktop-player-open.desktop-fullscreen-open #full .cov-wrap {
     width: min(76vw, 44vh, 380px) !important;
@@ -5462,57 +5718,7 @@ label.pri {
     margin: 0 auto !important;
   }
 
-  /* Layout ordinato nella barra laterale (quando NON è in Full Screen) */
-  body.desktop-player-open:not(.desktop-fullscreen-open) #full {
-    overflow: hidden !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-  }
-  body.desktop-player-open:not(.desktop-fullscreen-open) #full .full-header-title {
-    font-size: clamp(11px, 1.1vw, 13px) !important;
-  }
-  body.desktop-player-open:not(.desktop-fullscreen-open) #full .meta-wrap {
-    margin: 4px 0 2px !important;
-    width: 100% !important;
-  }
-  body.desktop-player-open:not(.desktop-fullscreen-open) #full .full-title {
-    font-size: clamp(16px, 1.7vw, 20px) !important;
-    line-height: 1.22 !important;
-  }
-  body.desktop-player-open:not(.desktop-fullscreen-open) #full .full-subtitle {
-    font-size: clamp(12px, 1.2vw, 14px) !important;
-    margin-top: 2px !important;
-  }
-  body.desktop-player-open:not(.desktop-fullscreen-open) #full .lyrics-container {
-    width: 100% !important;
-    max-height: min(30vh, 230px) !important;
-    padding: 8px 10px !important;
-    margin: 2px 0 !important;
-  }
-  body.desktop-player-open:not(.desktop-fullscreen-open) #full .lyrics-line {
-    font-size: clamp(13px, 1.4vw, 16.5px) !important;
-    line-height: 1.35 !important;
-    margin: 6px 0 !important;
-    padding: 3px 6px !important;
-  }
-  body.desktop-player-open:not(.desktop-fullscreen-open) #full .lyrics-line.active {
-    font-size: clamp(14.5px, 1.6vw, 18.5px) !important;
-    transform: scale(1.02) !important;
-  }
-  body.desktop-player-open:not(.desktop-fullscreen-open) #full .main-ctl {
-    gap: clamp(6px, 1vw, 14px) !important;
-    margin: 4px auto !important;
-    width: 100% !important;
-  }
-  body.desktop-player-open:not(.desktop-fullscreen-open) #full .player-sub-bar {
-    padding: 5px 8px !important;
-    gap: 4px !important;
-    width: 100% !important;
-  }
-
-  /* VERSIONE COMPRESSA DELLA BARRA LATERALE (body.sidebar-compact):
-     Quando c'è spazio per la barra laterale ma in altezza non entra tutto comodamente (altezza < 720px),
-     compatta copertina e spaziature mantenendo tutti i controlli ordinati senza scroll */
+  /* Versione Compressa della Barra Laterale */
   body.desktop-player-open.sidebar-compact:not(.desktop-fullscreen-open) #full {
     padding: 10px 14px 12px !important;
   }
@@ -5560,9 +5766,6 @@ label.pri {
     height: 30px !important;
   }
 
-  /* VERSIONE ESSENZIALE ULTRA-COMPRESSA (body.sidebar-essential, altezza < 580px):
-     Nasconde la sub-bar secondaria e compatta al massimo la vista mostrando i pulsanti fondamentali
-     (Play/Pausa, Skip Avanti/Indietro, Shuffle, Ripetizione, Barra progresso e Titolo) */
   body.desktop-player-open.sidebar-essential:not(.desktop-fullscreen-open) #full .player-sub-bar,
   body.desktop-player-open.sidebar-essential:not(.desktop-fullscreen-open) #full .lyrics-toolbar {
     display: none !important;
@@ -5573,115 +5776,14 @@ label.pri {
   }
 }
 
-/* 5. Pulsanti nella schermata canzone (#full):
-      - Nessun cerchio fisso attorno ai singoli pulsanti a riposo
-      - .player-sub-bar mantiene il suo elegante contenitore pillola Liquid Glass così la barra sotto resta ordinata
-      - Quando premi un pulsante appare UN CERCHIO (.liquid-finger-halo); si deforma in ovale SOLO se tieni premuto e trascini, con limite massimo controllato */
-#full .ctl-btn,
-#full .ctl-btn:not(.play-btn),
-#full .ctl-btn:not(.play-btn).on,
-#full .play-btn,
-#full .sheet-close-btn,
-#full .sub-btn,
-#full .sub-btn.on,
-#full .sub-btn#ff.on,
-:root[data-theme=light] #full .ctl-btn,
-:root[data-theme=light] #full .ctl-btn:not(.play-btn),
-:root[data-theme=light] #full .ctl-btn:not(.play-btn).on,
-:root[data-theme=light] #full .play-btn,
-:root[data-theme=light] #full .sheet-close-btn,
-:root[data-theme=light] #full .sub-btn {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  position: relative !important;
-  overflow: visible !important;
-  z-index: 2 !important;
-  animation: none !important;
-}
-
-/* Icone morbide e luminose quando attive (.on) */
-#full .ctl-btn svg,
-#full .play-btn svg,
-#full .sheet-close-btn svg,
-#full .sub-btn svg,
-#full .sub-btn .speed-label {
-  position: relative;
-  z-index: 2;
-  pointer-events: none;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, color 0.2s ease;
-}
-#full .play-btn svg {
-  width: 34px !important;
-  height: 34px !important;
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
-}
-#full .ctl-btn.on,
-#full .sub-btn.on,
-#full .sheet-close-btn.on {
-  color: #38e1ff !important;
-  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.65));
-}
-#full .sub-btn#ff.on {
-  color: #f87171 !important;
-  filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.65));
-}
-:root[data-theme=light] #full .ctl-btn.on,
-:root[data-theme=light] #full .sub-btn.on,
-:root[data-theme=light] #full .sheet-close-btn.on {
-  color: #0284c7 !important;
-  filter: drop-shadow(0 0 8px rgba(14, 165, 233, 0.45));
-}
-
-/* Il cerchio Liquid Glass (.liquid-finger-halo):
-   Cerchio puro al tocco (scale3d(1,1,1)); si deforma in modo controllato solo se tenuto premuto e trascinato */
-.liquid-finger-halo {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0;
-  transform: translate3d(-50%, -50%, 0) rotate(0deg) scale3d(0.72, 0.72, 1);
-  transform-origin: center center;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.46) 0%, rgba(226, 232, 240, 0.22) 50%, rgba(148, 163, 184, 0.15) 100%);
-  border: 1.2px solid rgba(255, 255, 255, 0.44);
-  border-top: 1.5px solid rgba(255, 255, 255, 0.76);
-  box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.60),
-              inset 0 -1px 2px rgba(148, 163, 184, 0.25),
-              0 6px 16px rgba(0, 0, 0, 0.24),
-              0 0 12px rgba(226, 232, 240, 0.22);
-  will-change: transform, opacity;
-}
-#full .play-btn .liquid-finger-halo {
-  width: 62px;
-  height: 62px;
-}
-#full .sub-btn .liquid-finger-halo {
-  width: 40px;
-  height: 40px;
-}
-:root[data-theme=light] .liquid-finger-halo {
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.92) 0%, rgba(203, 213, 225, 0.52) 55%, rgba(148, 163, 184, 0.32) 100%);
-  border: 1.2px solid rgba(148, 163, 184, 0.45);
-  border-top: 1.5px solid #ffffff;
-  box-shadow: inset 0 1.5px 3px #ffffff,
-              0 6px 16px rgba(15, 23, 42, 0.14);
-}
-
-/* 6. Segnaposto "In caricamento..." (.row-loading-placeholder) per cambio scheda istantaneo e zero scatti */
+/* 8. Segnaposto e shimmer per caricamento personalizzato strutturale */
 @keyframes loadingRowPulse {
   0%, 100% { opacity: 0.55; }
-  50% { opacity: 0.92; }
+  50% { opacity: 0.90; }
 }
 .row.row-loading-placeholder {
   pointer-events: none;
-  animation: loadingRowPulse 1.1s ease-in-out infinite !important;
+  animation: loadingRowPulse 1.2s ease-in-out infinite !important;
 }
 .row.row-loading-placeholder .ph-cover {
   background: linear-gradient(135deg, rgba(148, 163, 184, 0.22) 0%, rgba(56, 189, 248, 0.16) 100%) !important;
@@ -5691,9 +5793,14 @@ label.pri {
   display: inline-block;
   height: 10px;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(148, 163, 184, 0.28), rgba(226, 232, 240, 0.45), rgba(148, 163, 184, 0.28));
-  margin-left: 6px;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.22) 0%, rgba(226, 232, 240, 0.45) 50%, rgba(148, 163, 184, 0.22) 100%);
+  background-size: 200% 100%;
+  animation: loadingPillShimmer 1.6s infinite linear;
   vertical-align: middle;
+}
+@keyframes loadingPillShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 
 </style></head><body>
@@ -5770,6 +5877,7 @@ label.pri {
   </defs>
 </svg>
 <div id="lava-detach-stage" aria-hidden="true"></div>
+<div id="sidebar-dock-dropzone" class="sidebar-dock-dropzone" aria-hidden="true"><div class="dock-dropzone-inner"><div class="dock-dropzone-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3L4 7l4 4"/><path d="M4 7h16"/><path d="M16 21l4-4-4-4"/><path d="M20 17H4"/></svg></div><span class="dock-dropzone-txt">Sposta barra qui</span></div></div>
 <div id="full"></div>
 <div id="sheet"></div>
 <div id="toast"></div>
@@ -7356,40 +7464,116 @@ let tabSwitchRenderTimer = null;
 function triggerTabsLiquidPulse(){
  const indicator = $('.tabs-indicator');
  if(indicator){
-  indicator.classList.remove('liquid-morph-glide');
-  indicator.classList.add('liquid-morph-glide');
-  clearTimeout(indicator._lgTimer);
-  indicator._lgTimer = setTimeout(() => indicator.classList.remove('liquid-morph-glide'), 460);
+  indicator.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
  }
 }
 
+/* CARICAMENTO PERSONALIZZATO STRUTTURALE PER OGNI SEZIONE:
+   Mantiene la struttura fissa (toolbar, impostazioni, filtri già noti)
+   e mostra i rispettivi fac-simile in attesa dei dati reali, per una transizione 100% liscia */
 function renderLoadingPlaceholders(targetTab, dir){
  const m = $('#main');
  if(!m) return;
- const titles = {
-  lib: 'Brani in caricamento...',
-  pl: 'Playlist in caricamento...',
-  q: 'Coda in caricamento...',
-  r: 'Ascolti in caricamento...'
- };
- const label = titles[targetTab] || 'Canzone in caricamento...';
- let rowsHtml = '';
- for(let i = 0; i < 7; i++){
-  rowsHtml += `<div class="row row-loading-placeholder" style="animation-delay:${(i * 0.05).toFixed(2)}s">
-   <div class="row-track">
-    <div class="row-main">
-     <div class="ph-cover">${SVG_NOTE_SM}</div>
-     <div class="t">
-      <b>${label}</b>
-      <span>Caricamento in corso...</span>
-     </div>
+ let h = '';
+
+ if(targetTab === 'lib'){
+  const gcounts = genreCounts();
+  const moodList = Object.entries(MOOD_FILTERS).map(([k,mm])=>({k,m:mm,n:moodCount(mm,gcounts)})).filter(x=>x.n>0);
+  h = `<div class="bar bar-toolbar">
+    <label class="pri imp-wrap" style="position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;"><span>Importa brani</span></label>
+    <select id="srt" class="sort-select" disabled><option>${sortBy==='title'?'Per nome':sortBy==='artist'?'Per artista':'Per album'}</option></select>
+    <button id="shf" class="${shuffle?'on':''}">${SVG_SHUF}</button>
+    <button id="fv" class="${favOnly?'on':''}">${favOnly?SVG_HFULL:SVG_HOUT}</button>
+  </div>
+  <div class="search-bar-wrap">
+    <div class="search-input-box">
+      <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" placeholder="Cerca brani, artisti o album..." value="${esc(q)}" disabled>
     </div>
-   </div>
+  </div>
+  <div class="mood-bar-wrap">
+    <div class="filter-group-header"><span class="filter-group-title">Mix per Mood</span></div>
+    <div class="mood-pills-row">
+      ${moodList.slice(0, 6).map(x => `<button class="mood-pill ${genreF === ('mood:' + x.k) ? 'on' : ''}">${x.m.label}<span class="pill-count">${x.n}</span></button>`).join('')}
+    </div>
+  </div>
+  <div id="song-rows">
+    ${[1,2,3,4,5,6].map(i => `
+      <div class="row row-loading-placeholder" style="animation-delay:${(i * 0.05).toFixed(2)}s">
+        <div class="row-track">
+          <div class="row-main">
+            <div class="ph-cover">${SVG_NOTE_SM}</div>
+            <div class="t">
+              <div class="loading-bar-pill" style="width:min(160px, 48%);height:13px;margin-bottom:6px"></div>
+              <div class="loading-bar-pill" style="width:min(110px, 34%);height:10px;opacity:0.65"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('')}
+  </div>`;
+ } else if(targetTab === 'pl'){
+  h = `<div class="bar">
+    <button class="pri" id="np">Nuova playlist</button>
+    <button id="spp" class="spotify-btn">Importa da Spotify</button>
+    <button id="bkp">Backup</button>
+  </div>
+  <div class="playlist-placeholders-wrap">
+    ${[1,2,3,4,5].map(i => `
+      <div class="row row-loading-placeholder" style="padding:8px 10px; animation-delay:${(i * 0.06).toFixed(2)}s">
+        <div class="row-track">
+          <div class="row-main">
+            <div class="pl-mosaic pl-ph-neon" style="opacity:0.65"><div class="pl-neon-disc">${SVG_DISC}</div></div>
+            <div class="t" style="margin-left:12px">
+              <div class="loading-bar-pill" style="width:min(150px, 45%);height:13px;margin-bottom:6px"></div>
+              <div class="loading-bar-pill" style="width:min(80px, 25%);height:10px;opacity:0.65"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('')}
+  </div>`;
+ } else if(targetTab === 'q'){
+  h = `<div class="bar"><button id="cq">Svuota coda</button></div>
+  <div id="song-rows">
+    ${[1,2,3,4,5].map(i => `
+      <div class="row row-loading-placeholder" style="animation-delay:${(i * 0.05).toFixed(2)}s">
+        <div class="row-track">
+          <div class="row-main">
+            <div class="ph-cover">${SVG_NOTE_SM}</div>
+            <div class="t">
+              <div class="loading-bar-pill" style="width:min(160px, 48%);height:13px;margin-bottom:6px"></div>
+              <div class="loading-bar-pill" style="width:min(100px, 30%);height:10px;opacity:0.65"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('')}
+  </div>`;
+ } else {
+  const top = recMode === 'top';
+  h = `<div class="bar"><button id="r1" class="${top?'':'pri'}">Recenti</button><button id="r2" class="${top?'pri':''}">Più ascoltati</button></div>
+  <div id="song-rows">
+    ${[1,2,3,4,5,6].map(i => `
+      <div class="row row-loading-placeholder" style="animation-delay:${(i * 0.05).toFixed(2)}s">
+        <div class="row-track">
+          <div class="row-main">
+            <div class="ph-cover">${SVG_NOTE_SM}</div>
+            <div class="t">
+              <div class="loading-bar-pill" style="width:min(160px, 48%);height:13px;margin-bottom:6px"></div>
+              <div class="loading-bar-pill" style="width:min(90px, 28%);height:10px;opacity:0.65"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('')}
   </div>`;
  }
- m.innerHTML = `<div id="song-rows">${rowsHtml}</div>`;
+
+ m.innerHTML = h;
  if(dir){
   m.classList.remove('slide-right', 'slide-left');
+  void m.offsetWidth;
   m.classList.add(dir);
  }
 }
@@ -7405,229 +7589,166 @@ function switchTab(newTab, forcedDir){
  const dir=forcedDir||(newIdx>=oldIdx?'slide-right':'slide-left');
  tab=newTab;openPl=null;
 
- // Aggiorna ISTANTANEAMENTE la barra .tabs senza bloccare il thread principale,
- // così lo swipe / scorrimento della pillola Liquid Glass è sempre a 60/120fps senza scatti!
  const tabsEl = $('.tabs');
  if(tabsEl) tabsEl.dataset.active = tab;
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  triggerTabsLiquidPulse();
  window.scrollTo(0, 0);
 
- // Mostra subito le canzoni segnaposto "In caricamento..." (< 0.5ms) mentre la barra sotto scorre fluida,
- // e poi carica gli elementi reali appena terminato lo scorrimento!
  clearTimeout(tabSwitchRenderTimer);
  renderLoadingPlaceholders(newTab, dir);
  tabSwitchRenderTimer = setTimeout(() => {
   tabSwitchRenderTimer = null;
   render('');
- }, 180);
+ }, 140);
 }
 
-/* INTERACTIVE DEFORMABLE LIQUID GLASS TABS & CURSOR TRACKING (ZERO LAYOUT THRASHING) */
+/* INTERACTIVE LIQUID GLASS TABS:
+   - Presa diretta ovunque sulla barra
+   - Segue il dito in tempo reale senza scatti
+   - Rilascio preciso nella scheda target senza rimbalzi eccessivi né click sintetici fantasma */
 function setupTabsDrag(){
  const tabsEl = $('.tabs');
  const indicator = $('.tabs-indicator');
  if(!tabsEl || !indicator || tabsEl._dragSetup) return;
  tabsEl._dragSetup = true;
 
- let dragStartX = 0, dragStartY = 0, isDragging = false, canDrag = false, initialIndicatorLeft = 0;
- let lastMoveX = 0, lastMoveTime = 0, smoothVx = 0;
+ let isDragging = false, canTrack = false;
+ let dragStartX = 0, dragStartY = 0;
  let cachedTabsRect = null;
- let cachedBtns = [];
+ let hasMovedBeyondThreshold = false;
 
  function refreshTabsCache(){
   cachedTabsRect = tabsEl.getBoundingClientRect();
-  cachedBtns = [...tabsEl.querySelectorAll('button')];
  }
 
- function updateLiquidDragPosition(curX, curY){
-  const now = performance.now();
-  const dt = Math.max(1, now - lastMoveTime);
-  const instVx = (curX - lastMoveX) / dt;
-  smoothVx = smoothVx * 0.65 + instVx * 0.35;
-  lastMoveX = curX;
-  lastMoveTime = now;
-
+ function getTabMetrics(){
   if(!cachedTabsRect || !cachedTabsRect.width) refreshTabsCache();
-  const totalWidth = cachedTabsRect.width - 10;
+  const totalWidth = Math.max(10, cachedTabsRect.width - 10);
   const pillWidth = totalWidth / 4;
-  const dx = curX - dragStartX;
-  const rawLeft = initialIndicatorLeft + dx;
-  const clampedLeft = Math.max(0, Math.min(totalWidth - pillWidth, rawLeft));
-
-  const absV = Math.min(1.8, Math.abs(smoothVx));
-  const stretchX = 1.05 + Math.min(0.18, absV * 0.11);
-  const squishY = 0.95 - Math.min(0.10, absV * 0.06);
-  const skewX = Math.max(-6, Math.min(6, smoothVx * 3.2));
-
-  indicator.style.transform = `translate3d(${clampedLeft.toFixed(1)}px, 0, 0) scale3d(${stretchX.toFixed(3)}, ${squishY.toFixed(3)}, 1) skewX(${skewX.toFixed(1)}deg)`;
-
-  const relX = Math.max(0, Math.min(1, (curX - cachedTabsRect.left) / Math.max(1, cachedTabsRect.width)));
-  const relY = Math.max(0, Math.min(1, (curY - cachedTabsRect.top) / Math.max(1, cachedTabsRect.height)));
-  tabsEl.style.setProperty('--lg-x', `${(relX * 100).toFixed(1)}%`);
-  tabsEl.style.setProperty('--lg-y', `${(relY * 100).toFixed(1)}%`);
-
-  // Calcolo matematico O(1) dell'indice del pulsante sotto la pillola (ZERO chiamate a getBoundingClientRect durante touchmove!)
-  const bestIdx = Math.max(0, Math.min(3, Math.floor((clampedLeft + pillWidth * 0.5) / Math.max(1, pillWidth))));
-  cachedBtns.forEach((b, idx) => b.classList.toggle('on', idx === bestIdx));
+  return { totalWidth, pillWidth, left: cachedTabsRect.left + 5 };
  }
 
- tabsEl.addEventListener('touchstart', e => {
-  if(!e.touches || e.touches.length !== 1) return;
-  const t = e.touches[0];
+ function setIndicatorToClientX(clientX, animate = false){
+  const { totalWidth, pillWidth, left } = getTabMetrics();
+  const rawLeft = (clientX - left) - pillWidth * 0.5;
+  const clampedLeft = Math.max(0, Math.min(totalWidth - pillWidth, rawLeft));
+  indicator.style.transition = animate ? 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+  indicator.style.transform = `translate3d(${clampedLeft.toFixed(1)}px, 0, 0)`;
+
+  const curIdx = Math.max(0, Math.min(3, Math.floor((clampedLeft + pillWidth * 0.5) / pillWidth)));
+  tabsEl.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === curIdx));
+  return curIdx;
+ }
+
+ function onDragStart(clientX, clientY){
   refreshTabsCache();
-  const totalWidth = cachedTabsRect.width - 10;
-  const pillWidth = totalWidth / 4;
-  const activeIdx = Math.max(0, TABS_ORDER.indexOf(tab));
-
-  canDrag = true;
-  dragStartX = t.clientX;
-  dragStartY = t.clientY;
-  lastMoveX = t.clientX;
-  lastMoveTime = performance.now();
-  smoothVx = 0;
+  canTrack = true;
   isDragging = false;
+  hasMovedBeyondThreshold = false;
+  dragStartX = clientX;
+  dragStartY = clientY;
+ }
 
-  const activeLeft = cachedTabsRect.left + 5 + activeIdx * pillWidth;
-  const activeRight = activeLeft + pillWidth;
-  const onActive = (t.clientX >= activeLeft - 12 && t.clientX <= activeRight + 12);
-  initialIndicatorLeft = onActive
-   ? (activeIdx * pillWidth)
-   : Math.max(0, Math.min(totalWidth - pillWidth, (t.clientX - cachedTabsRect.left - 5) - pillWidth * 0.5));
- }, { passive: true });
-
- tabsEl.addEventListener('touchmove', e => {
-  if(!canDrag || !e.touches || e.touches.length !== 1) return;
-  const curX = e.touches[0].clientX;
-  const curY = e.touches[0].clientY;
-  const dx = curX - dragStartX;
-  const dy = curY - dragStartY;
-
-  if(Math.abs(dx) > 4 && Math.abs(dx) >= Math.abs(dy) * 0.8){
-   if(e.cancelable) e.preventDefault();
-   if(!isDragging){
+ function onDragMove(clientX, clientY, e){
+  if(!canTrack) return;
+  const dx = clientX - dragStartX;
+  const dy = clientY - dragStartY;
+  if(!hasMovedBeyondThreshold){
+   if(Math.abs(dx) > 4 && Math.abs(dx) >= Math.abs(dy) * 0.7){
+    hasMovedBeyondThreshold = true;
     isDragging = true;
     tabsEl.classList.add('dragging');
-    indicator.classList.remove('liquid-morph-glide');
-    indicator.style.transition = 'none';
+   } else if(Math.abs(dy) > 10){
+    canTrack = false;
+    return;
    }
-   updateLiquidDragPosition(curX, curY);
   }
- }, { passive: false });
 
- const handleDragEnd = e => {
-  if(!canDrag) return;
-  canDrag = false;
-  tabsEl.style.transform = '';
-  if(!isDragging){
-   tabsEl.classList.remove('dragging');
-   return;
+  if(isDragging){
+   if(e && e.cancelable) e.preventDefault();
+   setIndicatorToClientX(clientX, false);
   }
-  isDragging = false;
+ }
+
+ function onDragEnd(clientX){
+  if(!canTrack) return;
+  canTrack = false;
   tabsEl.classList.remove('dragging');
-  indicator.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
 
-  if(!cachedTabsRect || !cachedTabsRect.width) refreshTabsCache();
-  const totalWidth = cachedTabsRect.width - 10;
-  const pillWidth = totalWidth / 4;
-  const endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : lastMoveX;
-  const relEndX = endX - cachedTabsRect.left - 5;
-  const dropIdx = Math.max(0, Math.min(3, Math.floor(relEndX / Math.max(1, pillWidth))));
-
+  // Calcola esattamente la scheda di rilascio
+  const { pillWidth, left } = getTabMetrics();
+  const relX = clientX - left;
+  const dropIdx = Math.max(0, Math.min(3, Math.floor(relX / pillWidth)));
   const targetTab = TABS_ORDER[dropIdx];
+
+  // Anima dolcemente la pillola nella posizione finale corretta senza rimbalzi
+  indicator.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
   indicator.style.transform = '';
   tabsEl.dataset.active = targetTab;
-  cachedBtns.forEach((b, idx) => b.classList.toggle('on', idx === dropIdx));
+  tabsEl.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === dropIdx));
 
-  tabsEl._justDragged = true;
-  setTimeout(() => { tabsEl._justDragged = false; }, 220);
+  // Blocca click sintetici ritardati del browser per evitare che la barra torni indietro!
+  tabsEl._blockClickUntil = performance.now() + 380;
 
   if(targetTab !== tab){
    switchTab(targetTab);
   } else {
    triggerTabsLiquidPulse();
   }
- };
+  isDragging = false;
+ }
 
- tabsEl.addEventListener('touchend', handleDragEnd, { passive: true });
- tabsEl.addEventListener('touchcancel', handleDragEnd, { passive: true });
+ tabsEl.addEventListener('touchstart', e => {
+  if(!e.touches || e.touches.length !== 1) return;
+  onDragStart(e.touches[0].clientX, e.touches[0].clientY);
+ }, { passive: true });
 
- let isMouseDragging = false;
- tabsEl.addEventListener('pointerenter', refreshTabsCache, { passive: true });
+ tabsEl.addEventListener('touchmove', e => {
+  if(!e.touches || e.touches.length !== 1) return;
+  onDragMove(e.touches[0].clientX, e.touches[0].clientY, e);
+ }, { passive: false });
+
+ tabsEl.addEventListener('touchend', e => {
+  const clientX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : dragStartX;
+  onDragEnd(clientX);
+ }, { passive: true });
+
+ tabsEl.addEventListener('touchcancel', () => {
+  canTrack = false;
+  isDragging = false;
+  tabsEl.classList.remove('dragging');
+  indicator.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+  indicator.style.transform = '';
+ }, { passive: true });
+
+ // Mouse pointer events
  tabsEl.addEventListener('pointerdown', e => {
   if(e.pointerType === 'touch' || e.button !== 0) return;
-  refreshTabsCache();
-  const totalWidth = cachedTabsRect.width - 10;
-  const pillWidth = totalWidth / 4;
-  const activeIdx = Math.max(0, TABS_ORDER.indexOf(tab));
-  canDrag = true;
-  isMouseDragging = false;
-  dragStartX = e.clientX;
-  dragStartY = e.clientY;
-  lastMoveX = e.clientX;
-  lastMoveTime = performance.now();
-  smoothVx = 0;
-  const activeLeft = cachedTabsRect.left + 5 + activeIdx * pillWidth;
-  const onActive = (e.clientX >= activeLeft - 10 && e.clientX <= activeLeft + pillWidth + 10);
-  initialIndicatorLeft = onActive
-   ? (activeIdx * pillWidth)
-   : Math.max(0, Math.min(totalWidth - pillWidth, (e.clientX - cachedTabsRect.left - 5) - pillWidth * 0.5));
+  onDragStart(e.clientX, e.clientY);
  });
-
  tabsEl.addEventListener('pointermove', e => {
   if(e.pointerType === 'touch') return;
-  if(!cachedTabsRect || !cachedTabsRect.width) refreshTabsCache();
-  if(!cachedTabsRect.width) return;
-  const relX = Math.max(0, Math.min(1, (e.clientX - cachedTabsRect.left) / cachedTabsRect.width));
-  const relY = Math.max(0, Math.min(1, (e.clientY - cachedTabsRect.top) / cachedTabsRect.height));
-  tabsEl.style.setProperty('--lg-x', `${(relX * 100).toFixed(1)}%`);
-  tabsEl.style.setProperty('--lg-y', `${(relY * 100).toFixed(1)}%`);
-
-  if(canDrag && (e.buttons & 1)){
-   const dx = e.clientX - dragStartX;
-   if(Math.abs(dx) > 4 || isMouseDragging){
-    isMouseDragging = true;
-    isDragging = true;
-    tabsEl.classList.add('dragging');
-    indicator.style.transition = 'none';
-    updateLiquidDragPosition(e.clientX, e.clientY);
-    return;
-   }
+  if(e.buttons & 1){
+   onDragMove(e.clientX, e.clientY, e);
   }
-
-  const activeIdx = Math.max(0, TABS_ORDER.indexOf(tab));
-  const totalWidth = cachedTabsRect.width - 10;
-  const pillWidth = totalWidth / 4;
-  const activeCenter = cachedTabsRect.left + 5 + activeIdx * pillWidth + pillWidth * 0.5;
-  const distFromActive = e.clientX - activeCenter;
-  const pullRatio = Math.max(-1, Math.min(1, distFromActive / Math.max(1, cachedTabsRect.width * 0.6)));
-  const pullPx = pullRatio * 10;
-  const absPull = Math.abs(pullRatio);
-  const stretchX = 1 + absPull * 0.09;
-  const squishY = 1 - absPull * 0.045;
-  const skew = -pullRatio * 2.8;
-
-  indicator.style.transition = 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)';
-  indicator.style.transform = `translate3d(calc(${activeIdx * 100}% + ${pullPx.toFixed(1)}px), 0, 0) scale3d(${stretchX.toFixed(3)}, ${squishY.toFixed(3)}, 1) skewX(${skew.toFixed(1)}deg)`;
+ });
+ tabsEl.addEventListener('pointerup', e => {
+  if(e.pointerType === 'touch') return;
+  onDragEnd(e.clientX);
+ });
+ tabsEl.addEventListener('pointerleave', () => {
+  if(isDragging){
+   onDragEnd(dragStartX);
+  } else {
+   canTrack = false;
+  }
  });
 
- const resetHoverDeform = () => {
-  if(isMouseDragging){
-   handleDragEnd({ changedTouches: [{ clientX: lastMoveX }] });
-   isMouseDragging = false;
-   return;
-  }
-  canDrag = false;
-  indicator.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
-  indicator.style.transform = '';
-  tabsEl.style.transform = '';
- };
- tabsEl.addEventListener('pointerup', resetHoverDeform);
- tabsEl.addEventListener('pointerleave', resetHoverDeform);
-
+ // Click diretto sul pulsante (se non derivato da drag)
  tabsEl.querySelectorAll('button').forEach(btn => {
   btn.onclick = ev => {
-   if(tabsEl._justDragged){
+   if(performance.now() < (tabsEl._blockClickUntil || 0)){
     ev.preventDefault();
     ev.stopPropagation();
     return;
@@ -7639,16 +7760,16 @@ function setupTabsDrag(){
 }
 setupTabsDrag();
 
-/* UNIVERSAL INTERACTIVE LIQUID GLASS DEFORMATION ENGINE
-   Deforma elasticamente come Liquid Glass i tre puntini (.more) e tutti i pulsanti della schermata principale */
+/* UNIVERSAL INTERACTIVE LIQUID GLASS DEFORMATION ENGINE:
+   Deforma elasticamente come Liquid Glass con riflesso speculare sia i pulsanti (.more, toolbar, filtri)
+   sia i brani in lista (.row-track) e i relativi scorrimenti! */
 function setupInteractiveLiquidGlass(){
  if(window._lgEngineSetup) return;
  window._lgEngineSetup = true;
 
- const LG_SELECTOR = '.more, .bar button, .bar .pri, .bar select, label.pri, .mood-pill, .genre-chip, .mix-comp-chip, #btn-locate, #btn-locate-float, .unified-header, .row-act-btn';
+ const LG_SELECTOR = '.more, .bar button, .bar .pri, .bar select, label.pri, .mood-pill, .genre-chip, .mix-comp-chip, #btn-locate, #btn-locate-float, .unified-header, .row-act-btn, .row-track';
 
  let activeLgEl = null;
- let startX = 0, startY = 0;
 
  function applyPointerSpotAndWarp(el, clientX, clientY, isPressed){
   const r = el.getBoundingClientRect();
@@ -7662,15 +7783,17 @@ function setupInteractiveLiquidGlass(){
   const cy = r.top + r.height * 0.5;
   const nx = Math.max(-1, Math.min(1, (clientX - cx) / (r.width * 0.5)));
   const ny = Math.max(-1, Math.min(1, (clientY - cy) / (r.height * 0.5)));
-  const dist = Math.min(1, Math.hypot(nx, ny));
 
   const isMore = el.classList.contains('more');
-  const amp = isMore ? 1.65 : (isPressed ? 1.25 : 0.75);
-  const stretchX = 1 + (Math.abs(nx) * 0.11 - Math.abs(ny) * 0.05 + (isPressed ? 0.06 : 0.02)) * amp;
-  const squishY = 1 + (Math.abs(ny) * 0.09 - Math.abs(nx) * 0.07 - (isPressed ? 0.07 : 0.02)) * amp;
-  const shiftX = nx * (isMore ? 3.5 : 2.8);
-  const shiftY = ny * (isMore ? 2.5 : 2.0);
-  const skew = nx * ny * (isMore ? 5.5 : 3.2);
+  const isRowTrack = el.classList.contains('row-track');
+
+  // Deformazione raffinata e meno eccessiva
+  const amp = isMore ? 1.05 : (isRowTrack ? 0.45 : (isPressed ? 0.72 : 0.40));
+  const stretchX = 1 + (Math.abs(nx) * 0.05 - Math.abs(ny) * 0.02 + (isPressed ? 0.025 : 0.01)) * amp;
+  const squishY = 1 + (Math.abs(ny) * 0.04 - Math.abs(nx) * 0.03 - (isPressed ? 0.03 : 0.01)) * amp;
+  const shiftX = nx * (isMore ? 2.0 : (isRowTrack ? 1.2 : 1.4));
+  const shiftY = ny * (isMore ? 1.4 : (isRowTrack ? 0.8 : 1.0));
+  const skew = nx * ny * (isMore ? 2.8 : (isRowTrack ? 1.0 : 1.6));
 
   el.style.setProperty('--lg-tx', `${shiftX.toFixed(2)}px`);
   el.style.setProperty('--lg-ty', `${shiftY.toFixed(2)}px`);
@@ -7691,15 +7814,13 @@ function setupInteractiveLiquidGlass(){
   void el.offsetWidth;
   el.classList.add('lg-rebound');
   clearTimeout(el._lgReboundTimer);
-  el._lgReboundTimer = setTimeout(() => el.classList.remove('lg-rebound'), 440);
+  el._lgReboundTimer = setTimeout(() => el.classList.remove('lg-rebound'), 360);
  }
 
  document.addEventListener('pointerdown', e => {
   const el = e.target.closest ? e.target.closest(LG_SELECTOR) : null;
   if(!el) return;
   activeLgEl = el;
-  startX = e.clientX;
-  startY = e.clientY;
   el.classList.remove('lg-rebound');
   el.classList.add('lg-pressing', 'lg-warping');
   if(el.classList.contains('row-act-btn')){
@@ -7744,11 +7865,12 @@ function setupInteractiveLiquidGlass(){
    const el = activeLgEl;
    activeLgEl = null;
    if(el.classList.contains('row-act-btn')){
-    setTimeout(() => el.classList.remove('act-illuminated'), 240);
+    setTimeout(() => el.classList.remove('act-illuminated'), 220);
    }
    releaseLgEl(el);
   }
  };
+
  document.addEventListener('pointerup', endActiveLg, { passive: true });
  document.addEventListener('pointercancel', endActiveLg, { passive: true });
 }
@@ -9849,13 +9971,81 @@ function toggleDesktopFullscreen(e){
   }
 }
 
+/* SPPOSTAMENTO / DOCKING DELLA BARRA LATERALE A SINISTRA O A DESTRA */
+let isDraggingSidebarDock = false;
+
+function toggleSidebarDockSide(forceSide){
+  const willBeLeft = (typeof forceSide === 'boolean') ? forceSide : !document.body.classList.contains('desktop-player-left');
+  document.body.classList.toggle('desktop-player-left', willBeLeft);
+  try{ localStorage.setItem('sidebar_dock_side', willBeLeft ? 'left' : 'right'); }catch(x){}
+  toast(willBeLeft ? 'Barra laterale spostata a sinistra' : 'Barra laterale spostata a destra', 1400);
+}
+
+function setupSidebarDockDrag(){
+  const handle = document.getElementById('sidebar-dock-handle');
+  const dropzone = document.getElementById('sidebar-dock-dropzone');
+  if(!handle || handle._dockSetup) return;
+  handle._dockSetup = true;
+
+  let startX = 0, startY = 0, moved = false;
+
+  handle.addEventListener('pointerdown', e => {
+    if(e.button !== 0 && e.pointerType === 'mouse') return;
+    isDraggingSidebarDock = true;
+    moved = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    handle.classList.add('dock-dragging');
+    if(dropzone) dropzone.classList.add('dock-dropzone-active');
+    try{ handle.setPointerCapture(e.pointerId); }catch(x){}
+  });
+
+  handle.addEventListener('pointermove', e => {
+    if(!isDraggingSidebarDock) return;
+    const dx = e.clientX - startX;
+    if(Math.abs(dx) > 6) moved = true;
+    if(dropzone){
+      const isLeft = document.body.classList.contains('desktop-player-left');
+      // Se la barra è a sinistra e trascino verso destra, o viceversa oltre metà schermo:
+      const mid = window.innerWidth * 0.5;
+      const isOverOpposite = isLeft ? (e.clientX > mid - 40) : (e.clientX < mid + 40);
+      dropzone.classList.toggle('dock-dropzone-hover', isOverOpposite);
+    }
+  });
+
+  const finishDock = e => {
+    if(!isDraggingSidebarDock) return;
+    isDraggingSidebarDock = false;
+    handle.classList.remove('dock-dragging');
+    const isHovered = dropzone && dropzone.classList.contains('dock-dropzone-hover');
+    if(dropzone){
+      dropzone.classList.remove('dock-dropzone-active', 'dock-dropzone-hover');
+    }
+    const mid = window.innerWidth * 0.5;
+    const isLeft = document.body.classList.contains('desktop-player-left');
+    const crossedMid = isLeft ? (e.clientX > mid) : (e.clientX < mid);
+
+    // Se rilasciato sull'anteprima/oltre metà schermo oppure se premuto e rilasciato sul posto (tap)
+    if(isHovered || crossedMid || !moved){
+      toggleSidebarDockSide();
+    }
+  };
+
+  handle.addEventListener('pointerup', finishDock);
+  handle.addEventListener('pointercancel', finishDock);
+}
+
+// Inizializza preferenza docking barra laterale salvata
+try{
+  if(localStorage.getItem('sidebar_dock_side') === 'left'){
+    document.body.classList.add('desktop-player-left');
+  }
+}catch(e){}
+
 function handleLargeScreenPlayerOnTrackLoad(s){
   const f = $('#full');
   if(!f || !s) return;
 
-  // Controlla se c'è abbastanza spazio per la barra laterale:
-  // se non c'è spazio (es. schermo >= 768px ma altezza < 480px), non attiva la barra laterale
-  // e apre direttamente la schermata fissa a schermo intero se era stato cliccato un brano su schermo largo!
   if(!isLargeScreen()){
     document.body.classList.remove('desktop-player-open', 'desktop-fullscreen-open', 'sidebar-compact', 'sidebar-essential');
     desktopPlayerOpen = false;
@@ -9876,13 +10066,6 @@ function handleLargeScreenPlayerOnTrackLoad(s){
   }
 
   if(!desktopPlayerOpen){
-    const mainEl = $('#main');
-    const mainBeforeRect = mainEl ? mainEl.getBoundingClientRect() : null;
-    const rowInDom = (lastClickedRowEl && lastClickedRowEl.isConnected)
-      ? lastClickedRowEl
-      : document.querySelector(`.row[data-id="${s.id}"]`);
-    const initialRowRect = lastClickedRowRect || (rowInDom ? rowInDom.getBoundingClientRect() : null);
-
     desktopPlayerOpen = true;
     desktopFullscreenOpen = false;
     lastDesktopTrackId = s.id;
@@ -9893,7 +10076,7 @@ function handleLargeScreenPlayerOnTrackLoad(s){
     const m = $('#mini');
     if(m) m.style.display = 'none';
 
-    // Pre-carica subito #full prima del primo frame dell'animazione di staccamento
+    // Pre-carica subito #full prima dell'animazione
     f.style.display = 'flex';
     f.style.clipPath = '';
     f.style.webkitClipPath = '';
@@ -9901,25 +10084,11 @@ function handleLargeScreenPlayerOnTrackLoad(s){
     drawFull(true);
     syncCoverOrientation();
     updateLavaRhythm();
+    setupSidebarDockDrag();
     void f.offsetWidth;
 
-    if(rowInDom){
-      rowInDom.classList.remove('row-lava-emitting');
-      void rowInDom.offsetWidth;
-      rowInDom.classList.add('row-lava-emitting');
-      setTimeout(() => rowInDom.classList.remove('row-lava-emitting'), 620);
-    }
-
-    const mainAfterRect = mainEl ? mainEl.getBoundingClientRect() : mainBeforeRect;
-    const targetRect = f.getBoundingClientRect();
-    const detachOriginRect = mainAfterRect || initialRowRect;
-    const detachRowY = initialRowRect ? (initialRowRect.top + initialRowRect.height * 0.5) : (targetRect.top + targetRect.height * 0.5);
-    lastClickedRowEl = null;
-    lastClickedRowRect = null;
-
-    if(detachOriginRect && targetRect && targetRect.width > 0){
-      animateLavaLampFluidDetach(detachOriginRect, targetRect, f, detachRowY);
-    }
+    // ANIMAZIONE DI APERTURA UGUALMENTE CURVATA DA SOTTO A LATO (identica al sistema di chiusura ma invertito!)
+    animateMiniBarToSidebar(f);
   } else {
     f.style.display = 'flex';
     document.body.classList.add('desktop-player-open', 'full-active');
@@ -9927,92 +10096,220 @@ function handleLargeScreenPlayerOnTrackLoad(s){
     drawFull(true);
     syncCoverOrientation();
     updateLavaRhythm();
+    setupSidebarDockDrag();
     if(lastDesktopTrackId !== s.id){
       lastDesktopTrackId = s.id;
       f.classList.remove('desktop-track-switching');
       void f.offsetWidth;
       f.classList.add('desktop-track-switching');
-      setTimeout(() => f.classList.remove('desktop-track-switching'), 320);
+      setTimeout(() => f.classList.remove('desktop-track-switching'), 300);
     }
     lastClickedRowEl = null;
     lastClickedRowRect = null;
   }
 }
 
-/* COMPONENTE UNICA DI LAMPADA A LAVA IN LIQUID GLASS GRIGIO NEUTRO */
-function animateLavaLampFluidDetach(mainRect, targetRect, fullEl, originY){
+/* ANIMAZIONE DI APERTURA: DA SOTTO (BARRA DI RIPRODUZIONE) A LATO (BARRA LATERALE)
+   Usa pura GPU transform: translate3d(...) scale3d(...) con zero modifiche a width/height
+   durante il loop RAF, eliminando qualsiasi lag su iPad, telefono e PC! */
+function animateMiniBarToSidebar(fullEl){
   if(lavaDetachRaf){
     cancelAnimationFrame(lavaDetachRaf);
     lavaDetachRaf = null;
   }
-  const stage = document.getElementById('lava-detach-stage');
-  if(!stage) return;
+  const targetRect = fullEl.getBoundingClientRect();
+  const miniEl = $('#mini');
+  const miniRect = (miniEl && miniEl.offsetWidth > 0)
+    ? miniEl.getBoundingClientRect()
+    : { left: Math.max(16, (window.innerWidth - 680) * 0.5), top: window.innerHeight - 138, width: Math.min(680, window.innerWidth - 32), height: 64 };
 
-  stage.innerHTML = '';
-  stage.classList.add('active');
-
-  const lavaBridge = document.createElement('div');
-  lavaBridge.className = 'lava-detach-lobe';
-  stage.appendChild(lavaBridge);
-
-  const startEdgeX = Math.max(240, Math.min(window.innerWidth - targetRect.width - 10, mainRect.right));
+  const sCx = miniRect.left + miniRect.width * 0.5;
+  const sCy = miniRect.top + miniRect.height * 0.5;
   const eCx = targetRect.left + targetRect.width * 0.5;
   const eCy = targetRect.top + targetRect.height * 0.5;
-  const sCx = startEdgeX - targetRect.width * 0.18;
-  const sCy = typeof originY === 'number'
-    ? Math.max(targetRect.top + 80, Math.min(targetRect.bottom - 80, originY))
-    : eCy;
 
-  const duration = 560;
-  const startTime = performance.now();
+  const startSx = miniRect.width / Math.max(1, targetRect.width);
+  const startSy = miniRect.height / Math.max(1, targetRect.height);
+
+  const stage = document.getElementById('lava-detach-stage');
+  let lavaLobe = null;
+  if(stage){
+    stage.innerHTML = '';
+    stage.classList.add('active');
+    lavaLobe = document.createElement('div');
+    lavaLobe.className = 'lava-detach-lobe';
+    // Imposta dimensioni fisse una sola volta (zero reflows nel loop RAF!)
+    lavaLobe.style.width = `${targetRect.width}px`;
+    lavaLobe.style.height = `${targetRect.height}px`;
+    lavaLobe.style.borderRadius = '28px';
+    stage.appendChild(lavaLobe);
+  }
 
   fullEl.style.transition = 'none';
+  fullEl.style.transformOrigin = 'center center';
+  fullEl.style.opacity = '0.35';
+
+  const duration = 440;
+  const startTime = performance.now();
 
   function step(now){
     const rawT = Math.min(1, (now - startTime) / duration);
-    const easeOut = 1 - Math.pow(1 - rawT, 3.1);
-    const stretchPhase = Math.sin(rawT * Math.PI);
+    const easeT = 1 - Math.pow(1 - rawT, 2.9);
+    const midWave = Math.sin(rawT * Math.PI);
 
-    const curCx = sCx + (eCx - sCx) * easeOut;
-    const curCy = sCy + (eCy - sCy) * easeOut;
+    // Curva fluida che sale da sotto e si porta a lato nel dock
+    const curCx = sCx + (eCx - sCx) * easeT;
+    const curCy = sCy + (eCy - sCy) * Math.pow(easeT, 1.08);
     const dx = curCx - eCx;
     const dy = curCy - eCy;
 
-    const sx = 0.46 + 0.54 * easeOut + stretchPhase * 0.08;
-    const sy = 0.72 + 0.28 * easeOut - stretchPhase * 0.04;
-
-    const leftRadius = Math.round(68 * stretchPhase + 28);
-    const rightRadius = 28;
+    const sx = startSx + (1 - startSx) * easeT + midWave * 0.04;
+    const sy = startSy + (1 - startSy) * easeT - midWave * 0.03;
 
     fullEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
-    fullEl.style.borderRadius = `${leftRadius}px ${rightRadius}px ${rightRadius}px ${leftRadius}px`;
-    fullEl.style.opacity = '1';
+    fullEl.style.borderRadius = `${Math.round(36 + (28 - 36) * easeT)}px`;
+    fullEl.style.opacity = Math.min(1, 0.45 + easeT * 0.55).toFixed(3);
 
-    const bridgeLeft = Math.min(startEdgeX - 28, curCx - (targetRect.width * sx * 0.5));
-    const bridgeRight = curCx + (targetRect.width * sx * 0.35);
-    const bridgeW = Math.max(0, bridgeRight - bridgeLeft);
-    const bridgeH = targetRect.height * (0.48 + 0.38 * (1 - rawT * 0.65));
-    const bridgeOp = rawT < 0.38
-      ? (0.88 * (rawT / 0.38))
-      : Math.max(0, 0.88 * (1 - (rawT - 0.38) / 0.62));
-
-    lavaBridge.style.width = `${bridgeW.toFixed(1)}px`;
-    lavaBridge.style.height = `${bridgeH.toFixed(1)}px`;
-    lavaBridge.style.borderRadius = `${Math.round(bridgeH * 0.46)}px`;
-    lavaBridge.style.transform = `translate3d(${bridgeLeft.toFixed(1)}px, ${(curCy - bridgeH * 0.5).toFixed(1)}px, 0)`;
-    lavaBridge.style.opacity = bridgeOp.toFixed(3);
+    if(lavaLobe){
+      lavaLobe.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${(sx * 1.03).toFixed(3)}, ${(sy * 1.03).toFixed(3)}, 1)`;
+      lavaLobe.style.opacity = (midWave * 0.50).toFixed(3);
+    }
 
     if(rawT < 1){
       lavaDetachRaf = requestAnimationFrame(step);
     } else {
       lavaDetachRaf = null;
-      stage.classList.remove('active');
-      stage.innerHTML = '';
+      if(stage){
+        stage.classList.remove('active');
+        stage.innerHTML = '';
+      }
       fullEl.style.transform = '';
       fullEl.style.borderRadius = '';
       fullEl.style.opacity = '1';
       fullEl.style.transition = '';
       updateSidebarSpaceMode();
+    }
+  }
+
+  lavaDetachRaf = requestAnimationFrame(step);
+}
+
+/* ANIMAZIONE DI CHIUSURA DALLA BARRA LATERALE ALLA BARRA DI SOTTO (#mini) — STEP 2 -> STEP 3 */
+function animateSidebarToMiniBar(fullEl, onDone){
+  if(lavaDetachRaf){
+    cancelAnimationFrame(lavaDetachRaf);
+    lavaDetachRaf = null;
+  }
+  const startRect = fullEl.getBoundingClientRect();
+
+  desktopPlayerOpen = false;
+  desktopFullscreenOpen = false;
+  document.body.classList.remove('desktop-player-open', 'desktop-fullscreen-open', 'sidebar-compact', 'sidebar-essential', 'full-active');
+  drawMini();
+
+  const miniEl = $('#mini');
+  const miniRect = miniEl ? miniEl.getBoundingClientRect() : null;
+  if(!miniRect || miniRect.width === 0 || startRect.width === 0){
+    fullEl.style.display = 'none';
+    if(onDone) onDone();
+    return;
+  }
+
+  const stage = document.getElementById('lava-detach-stage');
+  let lavaLobe = null;
+  if(stage){
+    stage.innerHTML = '';
+    stage.classList.add('active');
+    lavaLobe = document.createElement('div');
+    lavaLobe.className = 'lava-detach-lobe';
+    // Imposta dimensioni fisse una sola volta (zero reflows nel loop RAF!)
+    lavaLobe.style.width = `${startRect.width}px`;
+    lavaLobe.style.height = `${startRect.height}px`;
+    lavaLobe.style.borderRadius = '28px';
+    stage.appendChild(lavaLobe);
+  }
+
+  fullEl.style.display = 'flex';
+  fullEl.style.position = 'fixed';
+  fullEl.style.top = `${startRect.top}px`;
+  fullEl.style.left = `${startRect.left}px`;
+  fullEl.style.width = `${startRect.width}px`;
+  fullEl.style.height = `${startRect.height}px`;
+  fullEl.style.right = 'auto';
+  fullEl.style.bottom = 'auto';
+  fullEl.style.pointerEvents = 'none';
+  fullEl.style.transition = 'none';
+  fullEl.style.transformOrigin = 'center center';
+
+  const sCx = startRect.left + startRect.width * 0.5;
+  const sCy = startRect.top + startRect.height * 0.5;
+  const eCx = miniRect.left + miniRect.width * 0.5;
+  const eCy = miniRect.top + miniRect.height * 0.5;
+  const targetSx = miniRect.width / Math.max(1, startRect.width);
+  const targetSy = miniRect.height / Math.max(1, startRect.height);
+
+  if(miniEl){
+    miniEl.style.opacity = '0.15';
+    miniEl.style.transition = 'opacity 0.26s ease';
+  }
+
+  const duration = 420;
+  const startTime = performance.now();
+  let bounceTriggered = false;
+
+  function step(now){
+    const rawT = Math.min(1, (now - startTime) / duration);
+    const easeT = 1 - Math.pow(1 - rawT, 2.85);
+    const midWave = Math.sin(rawT * Math.PI);
+
+    const dx = (eCx - sCx) * easeT;
+    const dy = (eCy - sCy) * Math.pow(easeT, 0.92);
+    const sx = 1 + (targetSx - 1) * easeT + midWave * 0.05;
+    const sy = 1 + (targetSy - 1) * easeT - midWave * 0.04;
+
+    fullEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
+    fullEl.style.borderRadius = `${Math.round(28 + 24 * easeT)}px`;
+    const fadeOp = rawT < 0.52 ? 1 : Math.max(0, 1 - (rawT - 0.52) / 0.48);
+    fullEl.style.opacity = fadeOp.toFixed(3);
+
+    if(lavaLobe){
+      lavaLobe.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${(sx * 1.02).toFixed(3)}, ${(sy * 1.02).toFixed(3)}, 1)`;
+      lavaLobe.style.opacity = (Math.sin(rawT * Math.PI) * 0.65).toFixed(3);
+    }
+
+    if(!bounceTriggered && rawT >= 0.78 && miniEl){
+      bounceTriggered = true;
+      miniEl.style.opacity = '1';
+      miniEl.classList.remove('mini-fuse-bounce');
+      void miniEl.offsetWidth;
+      miniEl.classList.add('mini-fuse-bounce');
+    }
+
+    if(rawT < 1){
+      lavaDetachRaf = requestAnimationFrame(step);
+    } else {
+      lavaDetachRaf = null;
+      if(stage){
+        stage.classList.remove('active');
+        stage.innerHTML = '';
+      }
+      if(miniEl){
+        miniEl.style.opacity = '';
+        miniEl.style.transition = '';
+      }
+      fullEl.style.display = 'none';
+      fullEl.style.position = '';
+      fullEl.style.top = '';
+      fullEl.style.left = '';
+      fullEl.style.width = '';
+      fullEl.style.height = '';
+      fullEl.style.right = '';
+      fullEl.style.bottom = '';
+      fullEl.style.transform = '';
+      fullEl.style.borderRadius = '';
+      fullEl.style.opacity = '1';
+      fullEl.style.pointerEvents = '';
+      if(onDone) onDone();
     }
   }
 
@@ -10417,7 +10714,7 @@ function drawFull(force=false){
  applyLavaCoverColors(coverSrc);
  const repHtml=rep===0?`<button class="ctl-btn rep-btn" id="fr" title="Ripetizione: Off" style="opacity:0.38">${SVG_REP}</button>`:rep===1?`<button class="ctl-btn on rep-btn rep-all" id="fr" title="Ripeti: Tutti">${SVG_REP}<span class="rep-badge all">ALL</span><span class="rep-dot"></span></button>`:`<button class="ctl-btn on rep-btn rep-one" id="fr" title="Ripeti: Questo">${SVG_REP}<span class="rep-badge one">1</span><span class="rep-dot"></span></button>`;
  const existingCov=f.querySelector('.cov');
- if(existingCov && $('#fc') && $('#f-fullscreen')){
+ if(existingCov && $('#fc') && $('#f-fullscreen') && $('#sidebar-dock-handle')){
   const covWrap = $('#full-cov-wrap');
   const lyrWrap = $('#full-lyrics-container');
   const lyrBar = $('#full-lyrics-toolbar');
@@ -10495,6 +10792,7 @@ function drawFull(force=false){
   setupSeekEvents(f.querySelector('.seek-wrap'), sk);
   updateFullscreenBtnUI();
   attachFullPlayerHalos(f);
+  setupSidebarDockDrag();
   updateSidebarSpaceMode();
   return;
  }
@@ -10504,7 +10802,12 @@ function drawFull(force=false){
  <div class="sheet-drag-handle"></div>
  <div class="full-top">
   <button class="sheet-close-btn" id="fc" title="Riduci nella barra in basso">${SVG_DOWN}</button>
-  <div class="full-header-title">In riproduzione</div>
+  <div class="full-header-center">
+   <div class="full-header-title">In riproduzione</div>
+   <div class="sidebar-dock-handle" id="sidebar-dock-handle" title="Trascina o tocca per spostare la barra laterale" role="button" tabindex="0">
+    <span class="dock-handle-bar"></span>
+   </div>
+  </div>
   <div class="full-top-actions">
    <button class="sheet-close-btn ${desktopFullscreenOpen?'on':''}" id="f-fullscreen" title="${desktopFullscreenOpen?'Riduci in barra laterale':'Schermo intero fisso'}">${desktopFullscreenOpen?SVG_FULLSCREEN_COLLAPSE:SVG_FULLSCREEN_EXPAND}</button>
    <button class="sheet-close-btn" id="fc-locate" title="Mostra nella lista">${SVG_LOCATE}</button>
@@ -10745,6 +11048,7 @@ function drawFull(force=false){
 
  setupSeekEvents(f.querySelector('.seek-wrap'), $('#seek'));
  attachFullPlayerHalos(f);
+ setupSidebarDockDrag();
  updateSidebarSpaceMode();
  tick();
 }
@@ -10786,8 +11090,9 @@ function setupFullPlayerFluidGlassButtons(){
 
   function showPureCircleHalo(){
     if(!activeHalo) return;
-    activeHalo.style.transition = 'transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.12s ease';
-    activeHalo.style.opacity = '1';
+    activeHalo.classList.remove('halo-tap-fade');
+    activeHalo.style.transition = 'transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.15s ease';
+    activeHalo.style.opacity = '0.95';
     activeHalo.style.transform = 'translate3d(-50%, -50%, 0) rotate(0deg) scale3d(1, 1, 1)';
   }
 
@@ -10798,7 +11103,6 @@ function setupFullPlayerFluidGlassButtons(){
     const dragDist = Math.hypot(dx, dy);
     const heldMs = performance.now() - downTime;
 
-    // Se premi e basta senza tenere premuto e trascinare, resta SOLO un cerchio perfetto!
     if(!isHoldingAndDragging){
       if(heldMs < 130 || dragDist < 6){
         return;
@@ -10809,15 +11113,15 @@ function setupFullPlayerFluidGlassButtons(){
     const effectiveDist = Math.max(0, dragDist - 5);
     const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
 
-    // Limite massimo rigoroso alla deformazione:
-    // major max 1.28 (invece di 2.22), minor min 0.80 (invece di 0.52), spostamento max 10px (invece di 42px)
-    const major = 1 + Math.min(0.28, effectiveDist / 65);
-    const minor = Math.max(0.80, 1 / Math.sqrt(major));
-    const maxShift = 10;
-    const shiftFactor = dragDist > 0 ? Math.min(maxShift, effectiveDist * 0.25) / dragDist : 0;
+    // Deformazione controllata e morbida
+    const major = 1 + Math.min(0.22, effectiveDist / 75);
+    const minor = Math.max(0.82, 1 / Math.sqrt(major));
+    const maxShift = 8;
+    const shiftFactor = dragDist > 0 ? Math.min(maxShift, effectiveDist * 0.20) / dragDist : 0;
     const tx = dx * shiftFactor;
     const ty = dy * shiftFactor;
 
+    activeHalo.classList.remove('halo-tap-fade');
     activeHalo.style.transition = 'opacity 0.12s ease';
     activeHalo.style.opacity = '1';
     activeHalo.style.transform = `translate3d(calc(-50% + ${tx.toFixed(1)}px), calc(-50% + ${ty.toFixed(1)}px), 0) rotate(${angleDeg.toFixed(1)}deg) scale3d(${major.toFixed(3)}, ${minor.toFixed(3)}, 1)`;
@@ -10827,14 +11131,31 @@ function setupFullPlayerFluidGlassButtons(){
     if(!activeBtn) return;
     const btn = activeBtn;
     const halo = activeHalo;
+    const heldMs = performance.now() - downTime;
+    const wasHoldDrag = isHoldingAndDragging;
+
     activeBtn = null;
     activeHalo = null;
     isHoldingAndDragging = false;
     btn.classList.remove('fluid-btn-holding');
+
     if(halo){
-      halo.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
-      halo.style.transform = 'translate3d(-50%, -50%, 0) rotate(0deg) scale3d(0.72, 0.72, 1)';
-      halo.style.opacity = '0';
+      if(!wasHoldDrag && heldMs < 280){
+        // PREMO E BASTA: Elegante bloom e fade-out morbido nel cerchio (zero scatto!)
+        halo.classList.add('halo-tap-fade');
+        setTimeout(() => {
+          if(halo && !halo.parentElement.classList.contains('fluid-btn-holding')){
+            halo.classList.remove('halo-tap-fade');
+            halo.style.opacity = '0';
+            halo.style.transform = 'translate3d(-50%, -50%, 0) rotate(0deg) scale3d(0.72, 0.72, 1)';
+          }
+        }, 380);
+      } else {
+        // Rilascio da hold-drag
+        halo.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease';
+        halo.style.transform = 'translate3d(-50%, -50%, 0) rotate(0deg) scale3d(0.72, 0.72, 1)';
+        halo.style.opacity = '0';
+      }
     }
   }
 
@@ -10851,7 +11172,6 @@ function setupFullPlayerFluidGlassButtons(){
     activeHalo = halo;
     btn.classList.add('fluid-btn-holding');
     try{ if(btn.setPointerCapture && e.pointerId !== undefined) btn.setPointerCapture(e.pointerId); }catch(x){}
-    // Al tocco mostra SEMPRE e SOLO un cerchio simmetrico perfetto!
     showPureCircleHalo();
   }, { passive: true });
 

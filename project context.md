@@ -493,3 +493,27 @@ otate(angleDeg) scale3d(major, minor, 1)).
 - **Barra Inferiore (`.tabs`) Senza Scatti & Canzoni "In caricamento..." (`switchTab`, `renderLoadingPlaceholders`, `setupTabsDrag`)**:
   - Eliminato ogni ricalcolo sincrono (`getBoundingClientRect()`) durante `touchmove`/`pointermove` in `setupTabsDrag()`.
   - Durante il cambio scheda (`switchTab`), la barra `.tabs` scorre subito a 60/120fps mostrando istantaneamente le righe segnaposto **"In caricamento..."** (`renderLoadingPlaceholders`), per poi caricare i brani reali in modo asincrono senza bloccare lo swipe.
+
+
+### Aggiornamento v121 (Halo Tap Fade, Rebound-Free Tabs Grab Anywhere, Row Liquid Glass, Tab-Specific Structural Placeholders, Sidebar Dock Handle & 60/120fps GPU Animations)
+- **Fade nel Cerchio al Tap Puro dei Pulsanti (`.liquid-finger-halo.halo-tap-fade`)**:
+  - Quando si preme e rilascia un pulsante di controllo (`Play/Pausa`, `Skip`, `Shuffle`, `Ripeti`, `Sottotitoli`), il cerchio non scatta: si dissolve soavemente con un'animazione morbida di fade-out e lieve espansione (`opacity: 0`, `transform: scale3d(1.15, 1.15, 1)` a `0.28s cubic-bezier(0.16, 1, 0.3, 1)`).
+  - Tenendo premuto e trascinando, rimane attiva la deformazione Liquid Glass orientata in tempo reale con intensità calibrata e morbida.
+- **Barra Inferiore Sezioni (`.tabs` / `.tabs-indicator`) Senza Rimbalzo Eccessivo & Risoluzione Bug Trascinamento (`setupTabsDrag`)**:
+  - Rimosso l'eccessivo rimbalzo oscillante: scorrimento pulito e stabile (`transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)`).
+  - La barra ora si può afferrare da qualsiasi punto (non solo dalla linguetta attiva): calcola la posizione relativa del tocco/puntatore in tempo reale, segue il dito fluidamente e rilascia con precisione sulla scheda puntata senza ritornare alla tab di partenza. Bloccati i click sintetici ritardati dei browser mobili che causavano il salto indietro.
+- **Deformazione Tattile Liquid Glass sui Brani in Lista (`setupInteractiveLiquidGlass` & `.row-track`)**:
+  - Calibrata e ridotta la deformazione sui pulsanti principali per renderla più elegante.
+  - Aggiunta la deformazione tattile Liquid Glass ai brani in lista (`.row`, `.row-track`): muovendo o tenendo premuto il cursore/dito sulle tracce musicali, la riga riflette dinamicamente il punto luce e si flette con micro-deformazione elastica `translate3d`/`scale3d` che risponde alla velocità e direzione dello scorrimento.
+- **Caricamento Strutturato Personalizzato per Ogni Scheda (`renderLoadingPlaceholders`)**:
+  - Addio ai brani generici mostrati su ogni scheda: gli elementi già noti (intestazioni, pulsanti di ricerca, filtri per mood, categorie, toolbar di gestione) rimangono visibili e caricati istantaneamente, mentre sotto vengono renderizzati i rispettivi fac-simile/scheletri dedicati in attesa dei contenuti:
+    - **Brani (`lib`)**: barra strumenti, barra di ricerca e filtri mood/genere già caricati + righe scheletro canzone sotto.
+    - **Playlist (`pl`)**: barra superiore playlist ("Nuova playlist", "Importa da Spotify", "Backup") visibile + card scheletro a mosaico per le playlist in arrivo.
+    - **Coda (`q`)**: pulsante "Svuota coda" visibile + righe scheletro per la coda di riproduzione.
+    - **Ascolti (`r`)**: selettore "Recenti / Più ascoltati" visibile + righe scheletro per lo storico degli ascolti.
+- **Maniglia di Riposizionamento Barra Laterale & Docking Sinistra/Destra (`#sidebar-dock-handle`, `#sidebar-dock-dropzone`, `body.desktop-player-left`)**:
+  - Aggiunto un rettangolino smussato Liquid Glass nella parte alta del player laterale (`#sidebar-dock-handle`).
+  - Cliccandolo o trascinandolo verso l'altro lato dello schermo appare una dropzone traslucida di anteprima (`#sidebar-dock-dropzone`); rilasciando o cliccando, la barra laterale si sposta istantaneamente o fluidamente da destra a sinistra (e viceversa), adattando l'elenco principale `#main`, la barra inferiore `.tabs` e il tasto flottante `#btn-locate-float`, memorizzando la preferenza in `localStorage`.
+- **Animazioni GPU Pure (Zero Lag) & Apertura Barra Laterale Speculare dal Basso (`animateMiniBarToSidebar` & `animateSidebarToMiniBar`)**:
+  - Eliminato ogni ricalcolo di reflow (`width`/`height` inline mutati nei cicli RAF) in favore di trasformazioni GPU pure (`translate3d`, `scale3d`, `opacity`), garantendo 60/120fps costanti anche su iPad e telefoni.
+  - L'apertura della barra laterale specchia esattamente la chiusura: parte fluidamente dalla posizione della mini-barra inferiore (`#mini`) e curva verso l'alto espandendosi nel dock laterale con effetto fluido continuo.
