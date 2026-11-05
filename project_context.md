@@ -764,3 +764,31 @@ otate(angleDeg) scale3d(major, minor, 1)).
 4. **Riscrittura Totale Transizione Barra Laterale -> Barra di Riproduzione (#mini)**:
    - In `animateSidebarToMiniBar`: eliminato l'effetto schiacciamento "a fisarmonica" dei comandi.
    - I controlli interni sfumano gradualmente e con grazia nei primi millisecondi, mentre la barra laterale si contrae dolcemente in una capsula liquida e scende lungo un arco armonico per fondersi in `#mini` con decelerazione naturale e confluenza viscosa (`lavaBridge`).
+
+### Aggiornamento v135: Integrazione Completa Google Drive Music (Streaming Cloud & Download Offline)
+1. **Modalità di Importazione Doppia (Liquid Glass Modal)**:
+   - **Scheda 1: Link Diretto / Cartella (Zero-config)**:
+     - Consente di incollare link o ID di file singoli (`/file/d/...`), elenchi di brani multiriga o cartelle Google Drive condivise/pubbliche (`/drive/folders/...`).
+     - Pulsante "Incolla da appunti" integrato e campo personalizzato "Nome Playlist".
+     - Parser intelligente multi-formato (`extractDriveId`, `extractDriveFolderFiles`, `parseDriveInput`) con supporto al caricamento cartelle via proxy CORS.
+   - **Scheda 2: Account Google & Selettore Drive Ufficiale (Google Picker API)**:
+     - Integrazione con Google Identity Services (GIS) e Google Picker API.
+     - Campo per configurare Client ID e API Key OAuth 2.0 salvati in modo permanente su `localStorage`.
+     - Guida a scomparsa ("Come ottenere il Client ID gratis in 2 minuti").
+     - Apertura del file picker nativo di Google Drive con selezione multipla di cartelle e formati audio (MP3, M4A, FLAC, WAV, AAC, OGG).
+2. **Architettura Duale: Streaming Istantaneo (0 MB) + Download Offline su Richiesta**:
+   - I brani importati da Drive vengono registrati con `source: 'gdrive'`, `streamUrl` diretto con bypass conferma virus (`confirm=t`), e `isDownloaded: false`.
+   - **Streaming a 0 MB**: riproduzione istantanea via streaming senza occupare spazio sul dispositivo.
+   - **Download Offline Completo**:
+     - Funzione `downloadDriveTrackOffline(id)`: scarica il file audio (con fallback automatico sui proxy CORS in caso di restrizioni), salva il blob in IndexedDB store `'audio'`, estrae tag ID3 (titolo, artista, album, genere, anno) e copertina incorporata via `readTagsSmart`/`jsmediatags` e li memorizza nello store `'covers'`.
+     - Funzione `removeDriveTrackOffline(id)`: libera lo spazio rimuovendo il blob locale e ripristinando lo streaming cloud.
+     - Funzione `downloadDrivePlaylistOffline(playlistName)`: download sequenziale batch con feedback di progresso di tutti i brani Drive presenti nella playlist.
+3. **Integrazione UI e Distinzione Visiva**:
+   - Badge distintivo su ogni traccia Drive nella lista: logo Google Drive per brani in streaming cloud, icona nuvola con spunta azzurra brillante (`is-offline`) per i brani scaricati offline.
+   - Pulsanti di importazione `.gdrive-btn` con stile Liquid Glass tri-colore (blu, verde, ambra) nella barra Libreria, nello stato vuoto e nella vista Playlist.
+   - Nel foglio opzioni brano (`menu(id)`): opzione rapida "Scarica offline" o "Rimuovi download offline".
+   - Nella scheda informazioni brano (`menu(id, 'i')`): origine Google Drive e stato offline/cloud con indicazione MB.
+   - Nel Full Player (`drawFull()`): pulsante rapido `#fdl` con icona nuvola download/spunta per scaricare o gestire il brano in riproduzione.
+   - Nella vista Playlist aperta (`tab === 'pl' && openPl`): pulsante contestuale per scaricare con 1 tap tutti i brani Drive della playlist offline.
+4. **Service Worker v135**:
+   - Cache aggiornata a `gmusic-v135`. Bypassati i domini Google, Drive, Google APIs e proxy CORS dalle cache statiche per garantire streaming diretto e download senza ostacoli.

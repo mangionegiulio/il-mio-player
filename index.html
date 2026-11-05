@@ -3366,6 +3366,11 @@ body.full-active #btn-locate-float {
   --spotify-bd: rgba(30, 215, 96, 0.55);
   --spotify-fg: #ffffff;
   --spotify-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 16px rgba(30, 215, 96, 0.4);
+  --gdrive-bg: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.28) 0%, transparent 60%),
+               linear-gradient(135deg, rgba(66, 133, 244, 0.42) 0%, rgba(15, 157, 88, 0.32) 50%, rgba(244, 180, 0, 0.32) 100%);
+  --gdrive-bd: rgba(66, 133, 244, 0.55);
+  --gdrive-fg: #ffffff;
+  --gdrive-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 16px rgba(66, 133, 244, 0.35);
   --mini-bg: rgba(6, 24, 56, 0.82);
   --full-bg: rgba(2, 6, 18, 0.97);
   --drag-handle: rgba(255, 255, 255, 0.42);
@@ -3412,6 +3417,10 @@ body.full-active #btn-locate-float {
   --spotify-bd: rgba(22, 163, 74, 0.45);
   --spotify-fg: #15803d;
   --spotify-shadow: 0 4px 16px rgba(22, 163, 74, 0.25);
+  --gdrive-bg: linear-gradient(135deg, rgba(66, 133, 244, 0.16) 0%, rgba(15, 157, 88, 0.12) 50%, rgba(244, 180, 0, 0.14) 100%);
+  --gdrive-bd: rgba(66, 133, 244, 0.4);
+  --gdrive-fg: #1d4ed8;
+  --gdrive-shadow: 0 4px 16px rgba(66, 133, 244, 0.2);
   --mini-bg: rgba(255, 255, 255, 0.92);
   --full-bg: rgba(248, 250, 252, 0.97);
   --drag-handle: rgba(15, 23, 42, 0.35);
@@ -3606,7 +3615,7 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 
 /* Beautiful Spotify Emerald Button (Restored Green Liquid Glass) */
 .spotify-btn {
-  flex: 1.8 !important;
+  flex: 1.3 !important;
   height: 44px !important;
   padding: 0 14px !important;
   border-radius: 14px !important;
@@ -3626,6 +3635,60 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   cursor: pointer !important;
   outline: none !important;
   transition: transform 0.12s ease, border-color 0.15s ease !important;
+}
+
+/* Beautiful Google Drive Button (Tri-Color Liquid Glass) */
+.gdrive-btn {
+  flex: 1.3 !important;
+  height: 44px !important;
+  padding: 0 14px !important;
+  border-radius: 14px !important;
+  background: var(--gdrive-bg) !important;
+  backdrop-filter: blur(24px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(200%) !important;
+  border: 1px solid var(--gdrive-bd) !important;
+  border-top: 1.5px solid var(--border-highlight) !important;
+  box-shadow: var(--gdrive-shadow), inset 0 1px 1.5px rgba(255, 255, 255, 0.45) !important;
+  color: var(--gdrive-fg) !important;
+  text-shadow: 0 0 8px rgba(66, 133, 244, 0.4);
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  cursor: pointer !important;
+  outline: none !important;
+  transition: transform 0.12s ease, border-color 0.15s ease, filter 0.15s ease !important;
+}
+.gdrive-btn:active {
+  transform: translateY(1.5px) scale(0.97) !important;
+}
+.gdrive-track-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 5px;
+  vertical-align: -1px;
+  transition: transform 0.2s ease;
+}
+.gdrive-track-badge.is-offline {
+  color: #0ea5e9;
+  filter: drop-shadow(0 0 6px rgba(14, 165, 233, 0.45));
+}
+.ph-cover.ph-gdrive {
+  background: linear-gradient(135deg, rgba(66, 133, 244, 0.22) 0%, rgba(15, 157, 88, 0.18) 50%, rgba(244, 180, 0, 0.20) 100%) !important;
+  border: 1px solid rgba(66, 133, 244, 0.35) !important;
+}
+.gd-tab-btn {
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  background: transparent !important;
+  color: var(--mut) !important;
+}
+.gd-tab-btn.on {
+  background: var(--card) !important;
+  color: var(--fg) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
 }
 
 /* Ultra-Modern Native Liquid Search Bar */
@@ -6213,6 +6276,10 @@ label.pri {
 const $=s=>document.querySelector(s),au=$('#au');
 const isIOS=typeof navigator!=='undefined'&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
 
+const SVG_GDRIVE = `<svg viewBox="0 0 87.3 78" width="18" height="18" style="display:inline-block;vertical-align:middle;margin-right:4px;flex-shrink:0"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44c-.8 1.4-1.2 2.95-1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg>`;
+const SVG_GDRIVE_MINI = `<svg viewBox="0 0 87.3 78" width="13" height="13" style="display:inline-block;vertical-align:-1px;margin-right:3px;flex-shrink:0"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44c-.8 1.4-1.2 2.95-1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg>`;
+const SVG_CLOUD_CHECK = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#0ea5e9" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:3px;flex-shrink:0"><path d="M19 16.9A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/><polyline points="9 11 12 14 20 6"/></svg>`;
+const SVG_CLOUD_DOWNLOAD = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:4px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
 const SVG_PLAY = `<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M7.6 4.7c-1.2-.7-2.6.2-2.6 1.6v11.4c0 1.4 1.4 2.3 2.6 1.6l9.8-5.7c1.2-.7 1.2-2.5 0-3.2L7.6 4.7z"/></svg>`;
 const SVG_PAUSE = `<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><rect x="6" y="4.5" width="4.5" height="15" rx="2.25"/><rect x="13.5" y="4.5" width="4.5" height="15" rx="2.25"/></svg>`;
 const SVG_PREV = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="4.5" y="5" width="2.8" height="14" rx="1.4"/><path d="M18.4 5.2c1.1-.7 2.4.1 2.4 1.4v10.8c0 1.3-1.3 2.1-2.4 1.4l-8.5-5.4c-1-.6-1-2.2 0-2.8l8.5-5.4z"/></svg>`;
@@ -6480,6 +6547,7 @@ function getTrackAudioUrlSync(id){
   const s=byId(id);if(!s)return null;
   if(s.src)return s.src;
   if(audioUrlCache.has(id))return audioUrlCache.get(id);
+  if(s.source==='gdrive' && !s.isDownloaded && s.streamUrl)return s.streamUrl;
   return null;
 }
 
@@ -6574,6 +6642,9 @@ async function getTrackAudioUrl(id){
       }catch(x2){}
     }
   }
+  if(!u && s.source==='gdrive' && s.streamUrl){
+    u=s.streamUrl;
+  }
   if(u)setBoundedAudioUrl(id,u);
   return u;
 }
@@ -6640,7 +6711,7 @@ async function init(){
   }
 
   // Deduplicazione automatica per nome file pulito
-  const normKey=s=>(s.file?s.file.replace(/[\xa0\s]+/g,' ').trim().toLowerCase():(s.title+':::'+s.artist).toLowerCase());
+  const normKey=s=>(s.source==='gdrive'?('gdrive:'+(s.gdriveId||s.id)):(s.file?s.file.replace(/[\xa0\s]+/g,' ').trim().toLowerCase():(s.title+':::'+s.artist).toLowerCase()));
   const seen=new Map();
   const toDelete=[];
   for(const s of songs){
@@ -6674,6 +6745,7 @@ async function init(){
   }
   // Resetta hasReadTags per tutti i brani che non hanno ancora una copertina estratta
   for(const s of songs){
+   if(s.source==='gdrive' && !s.isDownloaded) continue;
    if(!coverUrls.has(s.id)){
     s.hasReadTags = false;
     delete s.noCover;
@@ -7298,7 +7370,7 @@ function sorted(l){
     (a.title||'').localeCompare(b.title||'', 'it', { sensitivity: 'base' })
   );
 }
-const art=s=>{const c=getCover(s);if(c)return `<img src="${c}" alt="cover" class="row-cov" loading="lazy">`;return `<div class="ph-cover"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div>`};
+const art=s=>{const c=getCover(s);if(c)return `<img src="${c}" alt="cover" class="row-cov" loading="lazy">`;if(s&&s.source==='gdrive')return `<div class="ph-cover ph-gdrive" title="Google Drive">${SVG_GDRIVE_MINI}</div>`;return `<div class="ph-cover"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div>`};
 let renderedCount = 0, libObserver = null;
 const CHUNK_SIZE = 60;
 function rows(list, offset=0, isDraggable=false){
@@ -7325,7 +7397,7 @@ function rows(list, offset=0, isDraggable=false){
       <div class="row-main" data-p="${trueIdx}">
         ${art(s)}
         <div class="t">
-          <b>${s.fav?'<span class="fav-icon" style="color:#ef4444;display:inline-flex;margin-right:4px;vertical-align:middle">'+SVG_HFULL+'</span> ':''}${esc(s.title||'')}${eqHtml}</b>
+          <b>${s.fav?'<span class="fav-icon" style="color:#ef4444;display:inline-flex;margin-right:4px;vertical-align:middle">'+SVG_HFULL+'</span> ':''}${s.source==='gdrive'?`<span class="gdrive-track-badge ${s.isDownloaded?'is-offline':''}" title="${s.isDownloaded?'Google Drive (Scaricato offline)':'Google Drive (Streaming cloud)'}">${s.isDownloaded?SVG_CLOUD_CHECK:SVG_GDRIVE_MINI}</span>`:''}${esc(s.title||'')}${eqHtml}</b>
           <span>${sub}</span>
         </div>
       </div>
@@ -7346,7 +7418,7 @@ async function backgroundScanMissingTags(){
  if(!d)return;
  isScanningTags=true;
  try{
-  let missing=songs.filter(s=>!s.hasReadTags || s.tagV!==TAG_V || (!coverUrls.has(s.id) && !s.noCover));
+  let missing=songs.filter(s=>(!s.source || s.source!=='gdrive' || s.isDownloaded) && (!s.hasReadTags || s.tagV!==TAG_V || (!coverUrls.has(s.id) && !s.noCover)));
   if(!missing.length) return;
   while(missing.length>0){
    const chunk=missing.slice(0,4);
@@ -7589,6 +7661,7 @@ function render(dir=''){
   h=(db?'':'<div class="empty" style="padding:12px">Salvataggio non disponibile: i brani si perdono alla chiusura.</div>')+
     `<div class="bar bar-toolbar">
       <label class="pri imp-wrap" style="position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;"><span>Importa brani</span><input type="file" class="file-picker-overlay" accept="audio/*,.mp3,.m4a,.wav,.flac,.aac,.ogg,.opus,.lrc" multiple title="Seleziona file musicali"></label>
+      <button id="gdl" class="gdrive-btn" title="Importa da Google Drive">${SVG_GDRIVE}<span>Drive</span></button>
       <select id="srt" class="sort-select" aria-label="Ordina brani"><option value="title" ${sortBy==='title'?'selected':''}>Per nome</option><option value="artist" ${sortBy==='artist'?'selected':''}>Per artista</option><option value="album" ${sortBy==='album'?'selected':''}>Per album</option></select>
       <button id="shf" class="${shuffle?'on':''}" title="Casuale">${SVG_SHUF}</button>
       <button id="fv" class="${favOnly?'on':''}" title="Preferiti">${favOnly?SVG_HFULL:SVG_HOUT}</button>
@@ -7639,13 +7712,26 @@ function render(dir=''){
       <div class="empty-icon-wrap">${SVG_DISC}</div>
       <b style="font-size:17px;display:block;margin-bottom:6px">Libreria vuota</b>
       <p style="color:var(--mut);font-size:13px;max-width:320px;margin:0 auto 18px">Seleziona e importa i tuoi brani (MP3/M4A) dalla memoria del tuo dispositivo.</p>
-      <label class="pri empty-imp-wrap" style="position:relative;overflow:hidden;cursor:pointer;padding:14px 34px;font-size:15px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;"><span>Scegli file musicali</span><input type="file" class="file-picker-overlay" accept="audio/*,.mp3,.m4a,.wav,.flac,.aac,.ogg,.opus,.lrc" multiple title="Seleziona file musicali"></label>
+      <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap">
+        <label class="pri empty-imp-wrap" style="position:relative;overflow:hidden;cursor:pointer;padding:14px 28px;font-size:15px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;"><span>Scegli file musicali</span><input type="file" class="file-picker-overlay" accept="audio/*,.mp3,.m4a,.wav,.flac,.aac,.ogg,.opus,.lrc" multiple title="Seleziona file musicali"></label>
+        <button id="empty-gd-btn" class="gdrive-btn" style="padding:14px 24px;font-size:15px;border-radius:18px">${SVG_GDRIVE}<span>Google Drive</span></button>
+      </div>
     </div>`;
   }
  }else if(tab==='pl'){
   if(openPl&&pls[openPl]){
    view=pls[openPl].map(byId).filter(Boolean);
-   h=`<div class="bar"><button id="bk">Indietro</button><button class="pri" id="pa">Riproduci</button><button id="pl-cov-btn">Foto copertina</button><button id="pd">Elimina playlist</button><input type="file" id="pl-cov-inp" accept="image/*" style="display:none"></div><div style="display:flex;align-items:center;gap:12px;padding:4px 16px;margin:6px 0">${renderPlaylistCover(openPl)}<h3 style="margin:0">${esc(openPl)}</h3></div>`+(view.length?`<div id="song-rows">${rows(view.slice(0, Math.min(CHUNK_SIZE, view.length)), 0)}</div>`+(view.length>CHUNK_SIZE?`<div id="lib-sentinel" style="height:38px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;opacity:0.65">Caricamento brani...</div>`:''):'<div class="empty">Playlist vuota.<br>Aggiungi brani dal menu dei brani.</div>');
+   const driveTracks=view.filter(s=>s.source==='gdrive');
+   const driveUndownloaded=driveTracks.filter(s=>!s.isDownloaded);
+   let drivePlBtn='';
+   if(driveTracks.length>0){
+    if(driveUndownloaded.length>0){
+      drivePlBtn=`<button id="pl-dl-drive" class="pri gdrive-btn" style="padding:0 12px;height:38px;font-size:12.5px" title="Scarica brani Drive per l'ascolto offline">${SVG_CLOUD_DOWNLOAD}<span>Scarica Drive (${driveUndownloaded.length})</span></button>`;
+    } else {
+      drivePlBtn=`<button id="pl-dl-drive" class="gdrive-btn" style="padding:0 12px;height:38px;font-size:12.5px;opacity:0.85" title="Tutti i brani Drive sono disponibili offline">${SVG_CLOUD_CHECK}<span>Drive offline</span></button>`;
+    }
+   }
+   h=`<div class="bar"><button id="bk">Indietro</button><button class="pri" id="pa">Riproduci</button>${drivePlBtn}<button id="pl-cov-btn">Foto copertina</button><button id="pd">Elimina playlist</button><input type="file" id="pl-cov-inp" accept="image/*" style="display:none"></div><div style="display:flex;align-items:center;gap:12px;padding:4px 16px;margin:6px 0">${renderPlaylistCover(openPl)}<h3 style="margin:0">${esc(openPl)}</h3></div>`+(view.length?`<div id="song-rows">${rows(view.slice(0, Math.min(CHUNK_SIZE, view.length)), 0)}</div>`+(view.length>CHUNK_SIZE?`<div id="lib-sentinel" style="height:38px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;opacity:0.65">Caricamento brani...</div>`:''):'<div class="empty">Playlist vuota.<br>Aggiungi brani dal menu dei brani.</div>');
   }else{
    const allPls = Object.keys(pls);
    const sortedPls = allPls.sort((a, b) => {
@@ -7655,7 +7741,7 @@ function render(dir=''){
      if(!aPin && bPin) return 1;
      return a.localeCompare(b);
    });
-   h=`<div class="bar"><button class="pri" id="np">Nuova playlist</button><button id="spp" class="spotify-btn">Importa da Spotify</button><button id="bkp">Backup</button></div>`+
+   h=`<div class="bar"><button class="pri" id="np">Nuova playlist</button><button id="gdp" class="gdrive-btn">${SVG_GDRIVE}Drive</button><button id="spp" class="spotify-btn">Spotify</button><button id="bkp">Backup</button></div>`+
      (sortedPls.length?sortedPls.map(n=>{
        const isPin = pinnedPls.includes(n);
        const count = (pls[n]||[]).length;
@@ -7922,6 +8008,10 @@ function render(dir=''){
  if(g('bkp'))g('bkp').onclick=backupMenu;
 
  if(g('np'))g('np').onclick=()=>dlg('Nuova playlist','Crea',n=>{if(!pls[n]){pls[n]=[];savePl();render()}},'Nome playlist');
+ if(g('gdp'))g('gdp').onclick=googleDriveImportModal;
+ if(g('gdl'))g('gdl').onclick=googleDriveImportModal;
+ if(g('empty-gd-btn'))g('empty-gd-btn').onclick=googleDriveImportModal;
+ if(g('pl-dl-drive'))g('pl-dl-drive').onclick=()=>downloadDrivePlaylistOffline(openPl);
  if(g('spp'))g('spp').onclick=spotifyImportModal;
  if(g('logo'))g('logo').onclick=handleHeaderAction;
  if(g('bk'))g('bk').onclick=()=>{openPl=null;render('slide-left')};
@@ -8233,7 +8323,8 @@ function renderLoadingPlaceholders(targetTab, dir){
  } else if(targetTab === 'pl'){
   h = `<div class="bar">
     <button class="pri" id="np">Nuova playlist</button>
-    <button id="spp" class="spotify-btn">Importa da Spotify</button>
+    <button id="gdp" class="gdrive-btn">${SVG_GDRIVE}Drive</button>
+    <button id="spp" class="spotify-btn">Spotify</button>
     <button id="bkp">Backup</button>
   </div>
   <div class="playlist-placeholders-wrap">
@@ -12003,6 +12094,7 @@ function drawFull(force=false){
   <button class="sub-btn ${spd!==1?'on':''}" id="fsp" title="Velocità"><span class="speed-label">${spd}x</span></button>
   <button class="sub-btn ${sleepT?'on':''}" id="fz" title="Timer">${SVG_TM}</button>
   <button class="sub-btn ${eqV.some(Boolean)?'on':''}" id="feq" title="Equalizzatore">${SVG_EQ}</button>
+  ${s.source==='gdrive'?`<button class="sub-btn ${s.isDownloaded?'on':''}" id="fdl" title="${s.isDownloaded?'Disponibile offline (tocca per gestire)':'Scarica offline'}">${s.isDownloaded?SVG_CLOUD_CHECK:SVG_CLOUD_DOWNLOAD}</button>`:''}
   <button class="sub-btn ${showLyrics?'on':''}" id="flyr" title="Testo / Lyrics">${SVG_LYRICS}</button>
   <button class="sub-btn" id="fi" title="Informazioni">${SVG_INFO}</button>
  </div>`;
@@ -12070,6 +12162,7 @@ function drawFull(force=false){
    const b=$('#fs');if(b){b.classList.add('spin-anim');setTimeout(()=>b.classList.remove('spin-anim'),500)}
   };
   const fr=$('#fr');if(fr)fr.onclick=e=>{if(e)e.stopPropagation();onRepeatClick();};
+  const fdl=$('#fdl');if(fdl)fdl.onclick=e=>{if(e)e.stopPropagation();if(s.isDownloaded){removeDriveTrackOffline(s.id);}else{downloadDriveTrackOffline(s.id);}};
   $('#fz').onclick=e=>{if(e)e.stopPropagation();sleepMenu();};
   $('#feq').onclick=e=>{if(e)e.stopPropagation();eqMenu();};
   $('#fsp').onclick=e=>{
@@ -13035,6 +13128,666 @@ function matchSongInLibrary(trackItem, librarySongs){
  return null;
 }
 
+/* ==========================================================
+   GOOGLE DRIVE MUSIC INTEGRATION (Streaming & Offline Engine)
+   ========================================================== */
+
+function extractDriveId(urlOrId){
+  if(!urlOrId)return null;
+  const s=String(urlOrId).trim();
+  const folderMatch=s.match(/\/folders\/([a-zA-Z0-9_-]{25,})/);
+  if(folderMatch)return {id:folderMatch[1],isFolder:true};
+  const fileMatch=s.match(/\/file\/d\/([a-zA-Z0-9_-]{25,})/);
+  if(fileMatch)return {id:fileMatch[1],isFolder:false};
+  const paramMatch=s.match(/[?&]id=([a-zA-Z0-9_-]{25,})/);
+  if(paramMatch)return {id:paramMatch[1],isFolder:false};
+  if(/^[a-zA-Z0-9_-]{25,55}$/.test(s))return {id:s,isFolder:false};
+  return null;
+}
+
+function extractDriveFolderFiles(html){
+  const files=[];
+  const seenIds=new Set();
+  const audioExtRegex=/\.(mp3|m4a|wav|flac|aac|ogg|opus|mp4)/i;
+  
+  // Scansione JSON strutturato _DRIVE_ivd / AF_initDataCallback
+  const tokenRegex=/\["([a-zA-Z0-9_-]{25,45})",\["([^"\\\n]*(?:\\.[^"\\\n]*)*)"/g;
+  let match;
+  while((match=tokenRegex.exec(html))!==null){
+    const id=match[1];
+    let name=match[2];
+    try{name=JSON.parse(`"${name}"`);}catch(e){}
+    if(audioExtRegex.test(name)&&!seenIds.has(id)){
+      seenIds.add(id);
+      files.push({id,name});
+    }
+  }
+
+  if(!files.length){
+    const fallbackRegex=/([a-zA-Z0-9_-]{28,45})[^\w\n]{1,30}([a-zA-Z0-9_\-\s.()]+\.(?:mp3|m4a|wav|flac|aac|ogg|opus))/gi;
+    while((match=fallbackRegex.exec(html))!==null){
+      const id=match[1];
+      const name=match[2].trim();
+      if(!seenIds.has(id)){
+        seenIds.add(id);
+        files.push({id,name});
+      }
+    }
+  }
+  return files;
+}
+
+function parseDriveInput(rawText){
+  const lines=rawText.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const items=[];
+  const seenIds=new Set();
+  let folderId=null;
+
+  for(const line of lines){
+    const fMatch=line.match(/\/folders\/([a-zA-Z0-9_-]{25,})/);
+    if(fMatch){
+      folderId=fMatch[1];
+      continue;
+    }
+
+    let fileId=null;
+    let titleGuess='';
+    const dMatch=line.match(/\/file\/d\/([a-zA-Z0-9_-]{25,})/);
+    const idMatch=line.match(/[?&]id=([a-zA-Z0-9_-]{25,})/);
+
+    if(dMatch)fileId=dMatch[1];
+    else if(idMatch)fileId=idMatch[1];
+    else if(/^[a-zA-Z0-9_-]{25,55}$/.test(line))fileId=line;
+
+    if(fileId&&!seenIds.has(fileId)){
+      seenIds.add(fileId);
+      const stripped=line.replace(/https?:\/\/[^\s]+/g,'').replace(/[:\-–—]+$/,'').trim();
+      if(stripped.length>2){
+        titleGuess=stripped;
+      }
+      items.push({id:fileId,name:titleGuess});
+    }
+  }
+  return {items,folderId};
+}
+
+async function fetchGoogleDriveFolder(folderId){
+  const folderUrl=`https://drive.google.com/drive/folders/${folderId}`;
+  const proxies=[
+    `https://corsproxy.io/?url=${encodeURIComponent(folderUrl)}`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(folderUrl)}`
+  ];
+  for(const p of proxies){
+    try{
+      const res=await fetch(p);
+      if(res.ok){
+        const text=await res.text();
+        const files=extractDriveFolderFiles(text);
+        if(files.length)return {files,raw:text};
+      }
+    }catch(e){}
+  }
+  return null;
+}
+
+async function importGoogleDriveTracks(items, playlistName){
+  if(!items||!items.length){
+    toast('Nessun link o file Google Drive rilevato',3000);
+    return;
+  }
+  const d=await ensureDb();
+  let addCount=0;
+  const newSongIds=[];
+  const plName=(playlistName&&playlistName.trim())?playlistName.trim():'Google Drive';
+
+  for(let i=0;i<items.length;i++){
+    const item=items[i];
+    const fileId=item.id;
+    const existing=songs.find(s=>s.gdriveId===fileId||s.id==='gdrive_'+fileId);
+    if(existing){
+      if(!newSongIds.includes(existing.id))newSongIds.push(existing.id);
+      continue;
+    }
+
+    const sid='gdrive_'+fileId;
+    let tit=item.name?cleanT(item.name.replace(/\.[^.]+$/,'')):'';
+    let art='Google Drive';
+    let alb=plName;
+
+    if(tit.includes(' - ')){
+      const parts=tit.split(' - ').map(x=>x.trim()).filter(Boolean);
+      if(parts.length>=2){
+        art=cleanA(parts[0]);
+        tit=cleanT(parts[1]);
+      }
+    }
+    if(!tit)tit='Traccia Drive '+(songs.length+addCount+1);
+
+    const s={
+      id:sid,
+      source:'gdrive',
+      gdriveId:fileId,
+      streamUrl:`https://docs.google.com/uc?export=download&confirm=t&id=${fileId}`,
+      isDownloaded:false,
+      file:item.name||(tit+'.mp3'),
+      size:item.size||0,
+      title:tit,
+      artist:art,
+      album:alb,
+      genre:'',
+      genres:[],
+      tagV:TAG_V,
+      year:'',
+      fav:false,
+      hasReadTags:false,
+      noCover:false
+    };
+
+    songs.push(s);
+    newSongIds.push(sid);
+    addCount++;
+
+    if(d){
+      try{await tx('readwrite',st=>st.put(s));}catch(err){console.warn('Errore salvataggio traccia Drive:',err);}
+    }
+  }
+
+  if(plName&&newSongIds.length){
+    pls[plName]=pls[plName]||[];
+    newSongIds.forEach(id=>{
+      if(!pls[plName].includes(id))pls[plName].push(id);
+    });
+    savePl();
+  }
+
+  render();
+  toast(`${addCount} brani da Google Drive aggiunti alla libreria e alla playlist "${plName}"!`,4000);
+}
+
+async function downloadDriveTrackOfflineSilent(s){
+  if(!s||s.source!=='gdrive'||s.isDownloaded)return;
+  try{
+    const streamUrl=`https://docs.google.com/uc?export=download&confirm=t&id=${s.gdriveId}`;
+    let blob=null;
+    try{
+      const res=await fetch(streamUrl,{mode:'cors'});
+      if(res.ok)blob=await res.blob();
+    }catch(err){}
+
+    if(!blob||blob.size<1000){
+      const proxies=[
+        `https://corsproxy.io/?url=${encodeURIComponent(streamUrl)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(streamUrl)}`
+      ];
+      for(const p of proxies){
+        try{
+          const res=await fetch(p);
+          if(res.ok){
+            blob=await res.blob();
+            if(blob&&blob.size>1000)break;
+          }
+        }catch(e){}
+      }
+    }
+
+    if(!blob||blob.size<1000)return;
+
+    if(!blob.type||(!blob.type.startsWith('audio/')&&!blob.type.startsWith('video/'))){
+      const ext=(s.file&&s.file.endsWith('.m4a'))?'audio/mp4':'audio/mpeg';
+      blob=new Blob([blob],{type:ext});
+    }
+
+    await txAudio('readwrite',st=>st.put({id:s.id,blob}));
+
+    try{
+      const t=await readTagsSmart(blob);
+      if(tagsUseful(t)){
+        const I=info({name:s.file||s.title},t);
+        if(I.title&&I.title!==s.file)s.title=I.title;
+        if(I.artist&&I.artist!=='Artista sconosciuto')s.artist=I.artist;
+        if(I.album&&I.album!=='Album sconosciuto')s.album=I.album;
+        if(I.genre){s.genre=I.genre;s.genres=I.genres;}
+        if(I.year)s.year=I.year;
+        if(t.picture&&t.picture.data){
+          const cb=new Blob([new Uint8Array(t.picture.data)],{type:t.picture.format||'image/jpeg'});
+          await txCover('readwrite',st=>st.put({id:s.id,blob:cb}));
+          coverUrls.set(s.id,URL.createObjectURL(cb));
+        }
+      }
+    }catch(x){}
+
+    s.isDownloaded=true;
+    s.size=blob.size;
+    s.hasReadTags=true;
+    await tx('readwrite',st=>st.put(s));
+    audioUrlCache.delete(s.id);
+  }catch(e){}
+}
+
+async function downloadDriveTrackOffline(id){
+  const s=byId(id);
+  if(!s||s.source!=='gdrive')return;
+  if(s.isDownloaded){
+    toast(`"${s.title}" è già scaricato sul dispositivo per l'ascolto offline!`,2500);
+    return;
+  }
+  toast(`Download di "${s.title}" in corso...`,0);
+  try{
+    const streamUrl=`https://docs.google.com/uc?export=download&confirm=t&id=${s.gdriveId}`;
+    let blob=null;
+    try{
+      const res=await fetch(streamUrl,{mode:'cors'});
+      if(res.ok)blob=await res.blob();
+    }catch(err){}
+
+    if(!blob||blob.size<1000){
+      const proxies=[
+        `https://corsproxy.io/?url=${encodeURIComponent(streamUrl)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(streamUrl)}`
+      ];
+      for(const p of proxies){
+        try{
+          const res=await fetch(p);
+          if(res.ok){
+            blob=await res.blob();
+            if(blob&&blob.size>1000)break;
+          }
+        }catch(e){}
+      }
+    }
+
+    if(!blob||blob.size<1000){
+      toast(`Impossibile scaricare "${s.title}". Verifica che il link Drive sia pubblico/condiviso.`,4000);
+      return;
+    }
+
+    if(!blob.type||(!blob.type.startsWith('audio/')&&!blob.type.startsWith('video/'))){
+      const ext=(s.file&&s.file.endsWith('.m4a'))?'audio/mp4':'audio/mpeg';
+      blob=new Blob([blob],{type:ext});
+    }
+
+    await txAudio('readwrite',st=>st.put({id:s.id,blob}));
+
+    try{
+      const t=await readTagsSmart(blob);
+      if(tagsUseful(t)){
+        const I=info({name:s.file||s.title},t);
+        if(I.title&&I.title!==s.file)s.title=I.title;
+        if(I.artist&&I.artist!=='Artista sconosciuto')s.artist=I.artist;
+        if(I.album&&I.album!=='Album sconosciuto')s.album=I.album;
+        if(I.genre){s.genre=I.genre;s.genres=I.genres;}
+        if(I.year)s.year=I.year;
+        if(t.picture&&t.picture.data){
+          const cb=new Blob([new Uint8Array(t.picture.data)],{type:t.picture.format||'image/jpeg'});
+          await txCover('readwrite',st=>st.put({id:s.id,blob:cb}));
+          coverUrls.set(s.id,URL.createObjectURL(cb));
+        }
+      }
+    }catch(tagErr){}
+
+    s.isDownloaded=true;
+    s.size=blob.size;
+    s.hasReadTags=true;
+    await tx('readwrite',st=>st.put(s));
+    audioUrlCache.delete(s.id);
+
+    toast(`"${s.title}" scaricato! Pronto per l'ascolto offline 🎵`,3000);
+    render();
+    if($('#full')&&$('#full').style.display==='flex')drawFull();
+  }catch(err){
+    console.warn('Errore download offline Drive:',err);
+    toast(`Errore durante il download di "${s.title}"`,3500);
+  }
+}
+
+async function removeDriveTrackOffline(id){
+  const s=byId(id);
+  if(!s||s.source!=='gdrive')return;
+  dlg(`Rimuovere il file scaricato di "${s.title}" dalla memoria offline? Rimarrà disponibile in streaming.`,'Rimuovi',async()=>{
+    try{
+      await txAudio('readwrite',st=>st.delete(id));
+      s.isDownloaded=false;
+      await tx('readwrite',st=>st.put(s));
+      audioUrlCache.delete(id);
+      toast('Download locale rimosso. Il brano rimane disponibile in streaming!',2500);
+      render();
+      if($('#full')&&$('#full').style.display==='flex')drawFull();
+    }catch(e){
+      toast('Errore rimozione download',2000);
+    }
+  });
+}
+
+async function downloadDrivePlaylistOffline(plName){
+  const list=pls[plName];
+  if(!list||!list.length)return;
+  const driveTracks=list.map(byId).filter(s=>s&&s.source==='gdrive'&&!s.isDownloaded);
+  if(!driveTracks.length){
+    toast('Tutti i brani Drive di questa playlist sono già scaricati offline!',2500);
+    return;
+  }
+  toast(`Inizio download di ${driveTracks.length} brani Drive per l'ascolto offline...`,3000);
+  let done=0;
+  for(let i=0;i<driveTracks.length;i++){
+    const s=driveTracks[i];
+    toast(`Download [${i+1}/${driveTracks.length}]: "${s.title}"...`,0);
+    await downloadDriveTrackOfflineSilent(s);
+    done++;
+  }
+  render();
+  if($('#full')&&$('#full').style.display==='flex')drawFull();
+  toast(`Completato! ${done} brani scaricati e pronti per l'ascolto offline 🎵`,4000);
+}
+
+// Google Identity Services & Picker API Dynamic Loader
+let gapiInited=false;
+let gisInited=false;
+let gdriveSavedConfig=null;
+
+function loadGoogleDriveApis(onReady){
+  let loadedCount=0;
+  function checkDone(){
+    loadedCount++;
+    if(loadedCount>=2&&onReady)onReady();
+  }
+  if(window.gapi&&window.google&&window.google.picker){
+    checkDone();checkDone();return;
+  }
+  if(!window.gapi){
+    const s1=document.createElement('script');
+    s1.src='https://apis.google.com/js/api.js';
+    s1.async=true;
+    s1.defer=true;
+    s1.onload=()=>{
+      window.gapi.load('picker',()=>{
+        gapiInited=true;
+        checkDone();
+      });
+    };
+    s1.onerror=()=>checkDone();
+    document.head.appendChild(s1);
+  }else{
+    window.gapi.load('picker',()=>{gapiInited=true;checkDone();});
+  }
+
+  if(!window.google||!window.google.accounts){
+    const s2=document.createElement('script');
+    s2.src='https://accounts.google.com/gsi/client';
+    s2.async=true;
+    s2.defer=true;
+    s2.onload=()=>{
+      gisInited=true;
+      checkDone();
+    };
+    s2.onerror=()=>checkDone();
+    document.head.appendChild(s2);
+  }else{
+    gisInited=true;
+    checkDone();
+  }
+}
+
+function openGoogleDrivePicker(clientId, apiKey, plName){
+  if(!clientId){
+    toast('Inserisci il tuo Google Client ID per aprire il selettore',3000);
+    return;
+  }
+  toast('Inizializzazione Google Drive Picker...',2000);
+  loadGoogleDriveApis(()=>{
+    try{
+      const tokenClient=google.accounts.oauth2.initTokenClient({
+        client_id:clientId,
+        scope:'https://www.googleapis.com/auth/drive.readonly',
+        callback:async(tokenResponse)=>{
+          if(tokenResponse&&tokenResponse.access_token){
+            createDrivePicker(clientId, apiKey, tokenResponse.access_token, plName);
+          }
+        }
+      });
+      tokenClient.requestAccessToken({prompt:'consent'});
+    }catch(err){
+      console.warn('Errore GIS:',err);
+      toast('Impossibile avviare accesso Google. Verifica il Client ID.',3500);
+    }
+  });
+}
+
+function createDrivePicker(clientId, apiKey, oauthToken, plName){
+  if(typeof google==='undefined'||!google.picker){
+    toast('Libreria Google Picker non pronta',3000);
+    return;
+  }
+  try{
+    const view=new google.picker.View(google.picker.ViewId.DOCS);
+    view.setMimeTypes('audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/wav,audio/flac,audio/ogg,application/vnd.google-apps.folder');
+
+    const pickerBuilder=new google.picker.PickerBuilder()
+      .enableFeature(google.picker.Feature.NAV_HIDDEN)
+      .enableFeature(google.picker.Feature.MULTISELECT_ENABLED)
+      .setAppId(clientId)
+      .setOAuthToken(oauthToken)
+      .addView(view)
+      .addView(new google.picker.DocsUploadView())
+      .setLocale('it')
+      .setCallback(async(data)=>{
+        if(data[google.picker.Response.ACTION]===google.picker.Action.PICKED){
+          const docs=data[google.picker.Response.DOCUMENTS];
+          const items=docs.map(d=>({
+            id:d.id,
+            name:d.name,
+            size:d.sizeBytes||0,
+            mimeType:d.mimeType
+          }));
+          $('#sheet').style.display='none';
+          await importGoogleDriveTracks(items, plName);
+        }
+      });
+
+    if(apiKey)pickerBuilder.setDeveloperKey(apiKey);
+    const picker=pickerBuilder.build();
+    picker.setVisible(true);
+  }catch(e){
+    console.warn('Errore creazione picker:',e);
+    toast('Errore creazione selettore Google Drive',3000);
+  }
+}
+
+function googleDriveImportModal(){
+  try{
+    gdriveSavedConfig=JSON.parse(localStorage.getItem('gmusic_gdrive_config')||'{}');
+  }catch(e){gdriveSavedConfig={};}
+
+  const defPl=openPl||'Google Drive';
+
+  const modalHtml=`
+  <div class="gdrive-modal-content" style="max-height:85vh;overflow-y:auto;padding-right:2px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        ${SVG_GDRIVE}
+        <div>
+          <h3 style="margin:0;font-size:17.5px;font-weight:800;letter-spacing:-0.02em">Google Drive Music</h3>
+          <span style="font-size:12px;color:var(--mut)">Streaming cloud (0 MB) o download offline</span>
+        </div>
+      </div>
+      <button id="gd-close" class="sheet-close-btn" style="width:30px;height:30px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:none;background:rgba(255,255,255,0.08);color:var(--fg);cursor:pointer">&times;</button>
+    </div>
+
+    <div class="gdrive-tabs-pill" style="display:flex;gap:4px;padding:4px;background:var(--input-bg);border:1px solid var(--bd);border-radius:14px;margin-bottom:14px">
+      <button id="gd-tab-direct" class="gd-tab-btn on" style="flex:1;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:700;border:none;cursor:pointer">Link Cartella / File</button>
+      <button id="gd-tab-oauth" class="gd-tab-btn" style="flex:1;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:700;border:none;cursor:pointer">Account Google</button>
+    </div>
+
+    <!-- Tab 1: Direct Link / Folder -->
+    <div id="gd-pane-direct">
+      <p style="color:var(--mut);font-size:12.5px;margin:0 0 10px;line-height:1.45">
+        Incolla il link di una <b>cartella Drive pubblica/condivisa</b>, di un <b>singolo brano</b>, oppure <b>più link</b> (uno per riga). Verranno aggiunti subito alla tua libreria!
+      </p>
+
+      <label style="display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:4px">Nome Playlist (opzionale):</label>
+      <input id="gd-pl-name" type="text" placeholder="Es. Musica Drive, Rock Anni '80..." value="${esc(defPl)}" style="margin-bottom:10px">
+
+      <label style="display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:4px">Link o ID Google Drive:</label>
+      <textarea id="gd-links-inp" placeholder="Incolla link o ID (es. https://drive.google.com/drive/folders/... oppure https://drive.google.com/file/d/...)" rows="4" style="margin-bottom:6px;font-family:monospace;font-size:12px;resize:vertical"></textarea>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <button id="gd-paste-btn" type="button" style="padding:6px 12px;font-size:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;gap:5px">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg> Incolla da appunti
+        </button>
+        <span style="font-size:11px;color:var(--mut);opacity:0.85">Formati: MP3, M4A, FLAC, WAV, AAC, OGG</span>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <button class="pri gdrive-btn" id="gd-submit-direct" style="flex:1;height:44px;font-size:14px">
+          ${SVG_GDRIVE} Importa Brani
+        </button>
+        <button id="gd-cancel" style="flex:0.6;height:44px">Annulla</button>
+      </div>
+    </div>
+
+    <!-- Tab 2: Google Account / OAuth / Picker -->
+    <div id="gd-pane-oauth" style="display:none">
+      <p style="color:var(--mut);font-size:12.5px;margin:0 0 10px;line-height:1.45">
+        Collega il tuo account Google per sfogliare direttamente i tuoi file e cartelle personali tramite il selettore ufficiale Google Drive.
+      </p>
+
+      <div style="background:rgba(14,165,233,0.08);border:1px solid rgba(14,165,233,0.22);border-radius:12px;padding:12px;margin-bottom:12px">
+        <label style="display:block;font-size:11.5px;font-weight:700;color:var(--acc);margin-bottom:3px">Google Client ID (OAuth 2.0 Web Client):</label>
+        <input id="gd-oauth-client-id" type="text" placeholder="123456789-abc.apps.googleusercontent.com" value="${esc(gdriveSavedConfig.clientId||'')}" style="margin-bottom:8px;font-size:12px;font-family:monospace">
+        <label style="display:block;font-size:11.5px;font-weight:700;color:var(--acc);margin-bottom:3px">Google API Key (opzionale):</label>
+        <input id="gd-oauth-api-key" type="text" placeholder="AIzaSy..." value="${esc(gdriveSavedConfig.apiKey||'')}" style="font-size:12px;font-family:monospace">
+      </div>
+
+      <details style="margin-bottom:12px;font-size:12px;color:var(--mut);background:var(--input-bg);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;cursor:pointer">
+        <summary style="font-weight:600;color:var(--fg);outline:none">Come ottenere il Client ID gratis in 2 minuti</summary>
+        <ol style="margin:8px 0 0;padding-left:18px;line-height:1.5">
+          <li>Accedi a <a href="https://console.cloud.google.com/" target="_blank" rel="noopener" style="color:var(--acc);text-decoration:underline">Google Cloud Console</a>.</li>
+          <li>Abilita le API: <b>Google Drive API</b> e <b>Google Picker API</b>.</li>
+          <li>In Credenziali, crea un <b>ID client OAuth 2.0</b> (Tipo: Applicazione web).</li>
+          <li>Aggiungi alle origini JavaScript autorizzate l'indirizzo del player (es. <code>http://localhost:8080</code> o il tuo URL).</li>
+          <li>Incolla qui l'ID client e premi il pulsante sotto!</li>
+        </ol>
+      </details>
+
+      <div style="display:flex;gap:8px">
+        <button class="pri gdrive-btn" id="gd-launch-picker" style="flex:1;height:44px;font-size:14px">
+          ${SVG_GDRIVE} Apri Selettore Google Drive
+        </button>
+        <button id="gd-oauth-cancel" style="flex:0.6;height:44px">Annulla</button>
+      </div>
+    </div>
+  </div>`;
+
+  const e=sheet(modalHtml);
+
+  // Tab switching
+  const tabDirect=$('#gd-tab-direct');
+  const tabOauth=$('#gd-tab-oauth');
+  const paneDirect=$('#gd-pane-direct');
+  const paneOauth=$('#gd-pane-oauth');
+
+  if(tabDirect&&tabOauth){
+    tabDirect.onclick=()=>{
+      tabDirect.classList.add('on');
+      tabOauth.classList.remove('on');
+      paneDirect.style.display='block';
+      paneOauth.style.display='none';
+    };
+    tabOauth.onclick=()=>{
+      tabOauth.classList.add('on');
+      tabDirect.classList.remove('on');
+      paneDirect.style.display='none';
+      paneOauth.style.display='block';
+    };
+  }
+
+  // Close & Cancel buttons
+  const closeBtn=$('#gd-close');
+  if(closeBtn)closeBtn.onclick=()=>e.style.display='none';
+  const cancelBtn=$('#gd-cancel');
+  if(cancelBtn)cancelBtn.onclick=()=>e.style.display='none';
+  const oauthCancelBtn=$('#gd-oauth-cancel');
+  if(oauthCancelBtn)oauthCancelBtn.onclick=()=>e.style.display='none';
+
+  // Paste from clipboard
+  const pasteBtn=$('#gd-paste-btn');
+  if(pasteBtn){
+    pasteBtn.onclick=async()=>{
+      try{
+        if(navigator.clipboard&&navigator.clipboard.readText){
+          const text=await navigator.clipboard.readText();
+          if(text){
+            const inp=$('#gd-links-inp');
+            inp.value=(inp.value?inp.value+'\n':'')+text.trim();
+            toast('Incollato dagli appunti!',1400);
+          }
+        }else{
+          toast('Premi a lungo sul riquadro per incollare',2000);
+        }
+      }catch(err){
+        toast('Premi a lungo sul riquadro per incollare',2000);
+      }
+    };
+  }
+
+  // Submit Tab 1 (Direct links / folder)
+  const submitDirect=$('#gd-submit-direct');
+  if(submitDirect){
+    submitDirect.onclick=async()=>{
+      const rawText=$('#gd-links-inp').value.trim();
+      const plName=$('#gd-pl-name').value.trim()||'Google Drive';
+      if(!rawText){
+        toast('Inserisci almeno un link o ID Google Drive',3000);
+        return;
+      }
+      e.style.display='none';
+
+      const parsed=parseDriveInput(rawText);
+      const allItems=[...parsed.items];
+
+      if(parsed.folderId){
+        toast('Scansione cartella Google Drive in corso...',0);
+        const folderRes=await fetchGoogleDriveFolder(parsed.folderId);
+        if(folderRes&&folderRes.files&&folderRes.files.length){
+          folderRes.files.forEach(f=>{
+            if(!allItems.some(x=>x.id===f.id))allItems.push(f);
+          });
+          toast(`Trovati ${folderRes.files.length} brani nella cartella!`,2500);
+        }else{
+          toast('Cartella non accessibile pubblicamente o vuota. Verifica le impostazioni di condivisione.',4500);
+        }
+      }
+
+      if(allItems.length>0){
+        await importGoogleDriveTracks(allItems, plName);
+      }else if(!parsed.folderId){
+        toast('Nessun file o ID valido trovato nel testo incollato',3500);
+      }
+    };
+  }
+
+  // Submit Tab 2 (Picker / OAuth)
+  const launchPickerBtn=$('#gd-launch-picker');
+  if(launchPickerBtn){
+    launchPickerBtn.onclick=()=>{
+      const clientId=$('#gd-oauth-client-id').value.trim();
+      const apiKey=$('#gd-oauth-api-key').value.trim();
+      const plName=$('#gd-pl-name')?$('#gd-pl-name').value.trim():'Google Drive';
+
+      if(!clientId){
+        toast('Inserisci il tuo Google Client ID prima di procedere',3000);
+        return;
+      }
+
+      try{
+        localStorage.setItem('gmusic_gdrive_config',JSON.stringify({clientId,apiKey}));
+      }catch(x){}
+
+      openGoogleDrivePicker(clientId, apiKey, plName);
+    };
+  }
+}
+
+
 function spotifyImportModal(){
  const e=sheet(`<h3 style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="22" height="22" fill="#1db954"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424c-.18.295-.563.387-.857.207-2.35-1.435-5.308-1.76-8.793-.963-.335.077-.67-.133-.746-.468-.077-.334.132-.67.467-.746 3.808-.87 7.076-.496 9.722 1.115.294.18.386.562.207.855zm1.225-2.723c-.226.367-.706.482-1.072.257-2.687-1.652-6.785-2.131-9.965-1.166-.413.127-.85-.107-.976-.52-.126-.414.108-.851.52-.977 3.632-1.102 8.147-.568 11.236 1.332.366.226.481.707.257 1.074zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71c-.494.15-1.016-.129-1.165-.623-.15-.494.129-1.017.623-1.167 3.532-1.073 9.404-.866 13.115 1.337.445.264.59.838.327 1.282-.264.443-.838.59-1.281.326z"/></svg>Importa da Spotify</h3><p style="color:var(--mut);font-size:13px;margin:6px 0 14px;line-height:1.45">Incolla qui il link di una playlist o album Spotify (es. <code>https://open.spotify.com/playlist/...</code>), oppure incolla l'elenco dei brani. G MUSIC cercherà e aggiungerà automaticamente i brani corrispondenti dalla tua libreria locale!</p><input id="sp-url" type="text" placeholder="https://open.spotify.com/playlist/..." style="margin-bottom:10px"><textarea id="sp-txt" placeholder="Oppure incolla brani (es. Artista - Titolo, uno per riga, o CSV Exportify)" rows="3" style="margin-bottom:12px"></textarea><div style="display:flex;gap:8px"><button class="pri spotify-btn" id="sp-ok" style="flex:1">Importa e Unisci</button><button id="sp-no" style="flex:1">Annulla</button></div>`);
  $('#sp-no').onclick=()=>e.style.display='none';
@@ -13259,15 +14012,27 @@ function menu(id,dir){
  const s=byId(id);if(!s)return;
  if(dir==='q'){uq.push(id);toast(`"${s.title}" aggiunto in coda`,1600);$('#sheet').style.display='none';render();return}
  if(dir==='i'){const au2=s.id===ctx.list[ctx.i]?fmt(au.duration):'—';
-  sheet(`<h3>Informazioni</h3>`+[['Titolo',s.title],['Artista',s.artist],['Album',s.album],['Anno',s.year||'—'],['Genere',songGenres(s).join(' · ')||'—'],['Durata',au2],['File',s.file],['Dimensione',(s.size/1048576).toFixed(1)+' MB']].map(([a,b])=>`<div class="kv"><small>${a}</small>${esc(b)}</div>`).join('')+`<button id="x">Chiudi</button>`);$('#x').onclick=()=>$('#sheet').style.display='none';return}
+  const infoRows=[['Titolo',esc(s.title)],['Artista',esc(s.artist)],['Album',esc(s.album)],['Anno',esc(s.year||'—')],['Genere',esc(songGenres(s).join(' · ')||'—')],['Durata',esc(au2)]];
+  if(s.source==='gdrive'){
+    infoRows.push(['Origine','Google Drive']);
+    infoRows.push(['Stato','<span style="color:'+(s.isDownloaded?'#0ea5e9':'var(--mut)')+';font-weight:600">'+(s.isDownloaded?'Disponibile offline':'Streaming cloud (0 MB)')+'</span>']);
+    if(s.isDownloaded&&s.size)infoRows.push(['Dimensione',(s.size/1048576).toFixed(1)+' MB']);
+  }else{
+    infoRows.push(['File',esc(s.file)],['Dimensione',(s.size/1048576).toFixed(1)+' MB']);
+  }
+  sheet(`<h3>Informazioni</h3>`+infoRows.map(([a,b])=>`<div class="kv"><small>${a}</small>${b}</div>`).join('')+`<button id="x">Chiudi</button>`);$('#x').onclick=()=>$('#sheet').style.display='none';return}
  if(dir==='l'){const ns=Object.keys(pls);
   const e=sheet(`<h3>Aggiungi a playlist</h3>`+ns.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join('')+`<button id="nn">＋ Nuova playlist</button>`);
   e.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const l=pls[b.dataset.n];if(!l.includes(id))l.push(id);savePl();e.style.display='none';render()});
   $('#nn').onclick=()=>dlg('Nuova playlist','Crea',n=>{pls[n]=pls[n]||[];if(!pls[n].includes(id))pls[n].push(id);savePl();render()},'Nome playlist');return}
  const inPl=tab==='pl'&&openPl;
- const e=sheet(`<h3>${esc(s.title)}</h3><button data-a="p">Riproduci</button><button data-a="q">Metti in coda</button><button data-a="f">${s.fav?'Rimuovi dai preferiti':'Aggiungi ai preferiti'}</button><button data-a="l">Aggiungi a playlist</button><button data-a="i">Informazioni</button>${inPl?'<button data-a="r">Rimuovi dalla playlist</button>':''}<button data-a="d" style="color:#ef4444">Elimina dalla libreria</button>`);
+ const isGdrive=s.source==='gdrive';
+ const gdriveDlBtn=isGdrive?(s.isDownloaded?'<button data-a="del-offline" style="color:#f59e0b">Rimuovi download offline</button>':'<button data-a="dl-offline" style="color:#0ea5e9">Scarica offline</button>'):'';
+ const e=sheet(`<h3>${esc(s.title)}</h3><button data-a="p">Riproduci</button><button data-a="q">Metti in coda</button><button data-a="f">${s.fav?'Rimuovi dai preferiti':'Aggiungi ai preferiti'}</button><button data-a="l">Aggiungi a playlist</button>${gdriveDlBtn}<button data-a="i">Informazioni</button>${inPl?'<button data-a="r">Rimuovi dalla playlist</button>':''}<button data-a="d" style="color:#ef4444">Elimina dalla libreria</button>`);
  e.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;e.style.display='none';
   if(a==='p')playOne(id);else if(a==='f'){toggleFav(id)}else if(a==='q'||a==='i'||a==='l')menu(id,a);
+  else if(a==='dl-offline'){downloadDriveTrackOffline(id)}
+  else if(a==='del-offline'){removeDriveTrackOffline(id)}
   else if(a==='r'){pls[openPl]=pls[openPl].filter(x=>x!==id);savePl();render()}
   else if(a==='d'){dlg('Eliminare il brano?','Elimina',async()=>{const k=ctx.list.indexOf(id);if(k>=0){const was=k===ctx.i;ctx.list.splice(k,1);if(k<ctx.i)ctx.i--;else if(was){au.pause();au.removeAttribute('src');au.load();ctx.i=-1;$('#full').style.display='none'}}songs=songs.filter(x=>x.id!==id);uq=uq.filter(x=>x!==id);for(const n in pls)pls[n]=pls[n].filter(x=>x!==id);savePl();await tx('readwrite',st=>st.delete(id));await txAudio('readwrite',st=>st.delete(id));render()})}})}
 

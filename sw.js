@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gmusic-v134';
+const CACHE_NAME = 'gmusic-v135';
 const ASSETS = [
   './',
   './index.html',
@@ -32,9 +32,20 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  if (e.request.url.includes('/api/')) return;
+  const url = e.request.url;
+  // Bypassa cache Service Worker per API esterne, streaming Drive e proxy CORS
+  if (
+    url.includes('/api/') ||
+    url.includes('google.com') ||
+    url.includes('googleapis.com') ||
+    url.includes('googleusercontent.com') ||
+    url.includes('corsproxy.io') ||
+    url.includes('allorigins.win')
+  ) {
+    return;
+  }
   
-  if (e.request.mode === 'navigate' || e.request.destination === 'document' || e.request.url.endsWith('index.html')) {
+  if (e.request.mode === 'navigate' || e.request.destination === 'document' || url.endsWith('index.html')) {
     e.respondWith(
       fetch(e.request).then(res => {
         if (res && res.status === 200) {
