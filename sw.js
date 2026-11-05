@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gmusic-v135';
+const CACHE_NAME = 'gmusic-v136';
 const ASSETS = [
   './',
   './index.html',

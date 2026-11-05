@@ -795,7 +795,7 @@ body.light .tabs button.on {
   height: 100% !important;
   border-radius: 16px !important;
   opacity: 0 !important;
-  z-index: 1 !important;
+  z-index: 0 !important;
   pointer-events: none !important;
   will-change: transform, opacity !important;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease !important;
@@ -842,7 +842,25 @@ body.light .tabs button.on {
 }
 .row-act-btn {
   position: relative !important;
-  z-index: 2 !important;
+  z-index: 10 !important;
+  opacity: 1 !important;
+}
+.row-act-btn span {
+  position: relative !important;
+  z-index: 11 !important;
+  opacity: 1 !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1.5px 3.5px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.8) !important;
+}
+.row-act-btn svg {
+  position: relative !important;
+  z-index: 11 !important;
+  opacity: 1 !important;
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  fill: #ffffff !important;
+  filter: drop-shadow(0 1.5px 3px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 2px rgba(0, 0, 0, 0.95)) !important;
 }
 
 /* ========================================================
@@ -5230,6 +5248,7 @@ body.light .tabs button.on {
 .row-act-btn.act-queue,
 .row-act-btn.act-playlist,
 .row-act-btn.act-delete,
+:root[data-theme=light] .row-act-btn,
 :root[data-theme=light] .row-act-btn.act-queue,
 :root[data-theme=light] .row-act-btn.act-playlist,
 :root[data-theme=light] .row-act-btn.act-delete {
@@ -5239,27 +5258,35 @@ body.light .tabs button.on {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border-radius: 0 !important;
-  color: rgba(226, 232, 240, 0.88) !important;
-  transition: color 0.24s ease,
-              filter 0.24s ease,
+  color: #ffffff !important;
+  opacity: 1 !important;
+  position: relative !important;
+  z-index: 10 !important;
+  transition: filter 0.24s ease,
               transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-:root[data-theme=light] .row-act-btn,
-:root[data-theme=light] .row-act-btn.act-queue,
-:root[data-theme=light] .row-act-btn.act-playlist,
-:root[data-theme=light] .row-act-btn.act-delete {
-  color: #475569 !important;
+.row-act-btn span,
+:root[data-theme=light] .row-act-btn span {
+  position: relative !important;
+  z-index: 11 !important;
+  opacity: 1 !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  font-size: 11px !important;
+  letter-spacing: 0.25px !important;
+  text-shadow: 0 1.5px 3.5px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.8) !important;
+  transition: transform 0.24s ease !important;
 }
-.row-act-btn span {
-  color: inherit !important;
-  text-shadow: none !important;
-  transition: color 0.24s ease, text-shadow 0.24s ease !important;
-}
-.row-act-btn svg {
-  stroke: currentColor !important;
-  fill: currentColor !important;
-  filter: none !important;
-  transition: stroke 0.24s ease, fill 0.24s ease, filter 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+.row-act-btn svg,
+:root[data-theme=light] .row-act-btn svg {
+  position: relative !important;
+  z-index: 11 !important;
+  opacity: 1 !important;
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  fill: #ffffff !important;
+  filter: drop-shadow(0 1.5px 3px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 2px rgba(0, 0, 0, 0.95)) !important;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 /* Illuminazione verde smeraldo per CODA quando premuto o attivato */
@@ -5277,8 +5304,9 @@ body.light .tabs button.on {
 .row-act-btn.act-queue:active span,
 .row-act-btn.act-queue.act-illuminated span,
 .row-actions-left.threshold-active .row-act-btn.act-queue span {
-  color: #a7f3d0 !important;
-  text-shadow: 0 0 10px rgba(16, 185, 129, 0.95), 0 0 20px rgba(52, 211, 153, 0.85) !important;
+  opacity: 1 !important;
+  color: #ffffff !important;
+  text-shadow: 0 0 8px rgba(16, 185, 129, 0.95), 0 1.5px 3px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.95) !important;
 }
 
 /* Illuminazione azzurro/ciano per PLAYLIST quando premuto */
@@ -5313,19 +5341,27 @@ body.light .tabs button.on {
 .row-act-btn.act-delete:active span,
 .row-act-btn.act-delete.act-illuminated span,
 .row-actions-right.threshold-active .row-act-btn.act-delete span {
-  color: #fecaca !important;
-  text-shadow: 0 0 10px rgba(239, 68, 68, 0.95), 0 0 20px rgba(248, 113, 113, 0.85) !important;
+  opacity: 1 !important;
+  color: #ffffff !important;
+  text-shadow: 0 0 8px rgba(239, 68, 68, 0.95), 0 1.5px 3px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.95) !important;
 }
 
 /* 2. Transizione Liquid Glass tra schermata canzone (#full) e schermata brani (#main / #mini) */
 #full.morphing-liquid-glass {
-  background: radial-gradient(circle at 50% 15%, rgba(255, 255, 255, 0.24) 0%, transparent 60%),
-              linear-gradient(145deg, var(--cover-c1, rgba(14, 165, 233, 0.42)) 0%, var(--cover-c2, rgba(6, 182, 212, 0.34)) 50%, rgba(8, 18, 42, 0.62) 100%) !important;
+  background: radial-gradient(circle at 50% 15%, rgba(255, 255, 255, 0.20) 0%, transparent 60%),
+              linear-gradient(145deg, var(--cover-c1, #0e3b68) 0%, var(--cover-c2, #082245) 50%, #061126 100%) !important;
   backdrop-filter: blur(36px) saturate(215%) !important;
   -webkit-backdrop-filter: blur(36px) saturate(215%) !important;
-  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.65),
-              inset 0 -2px 6px var(--cover-glow, rgba(0, 210, 255, 0.42)),
-              0 20px 50px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.45),
+              0 24px 70px rgba(0, 0, 0, 0.65) !important;
+  opacity: 1 !important;
+}
+:root[data-theme=light] #full.morphing-liquid-glass {
+  background: radial-gradient(circle at 50% 15%, rgba(255, 255, 255, 0.85) 0%, transparent 60%),
+              linear-gradient(145deg, var(--cover-c1, #e0f2fe) 0%, var(--cover-c2, #bae6fd) 50%, #f8fafc 100%) !important;
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.8),
+              0 24px 70px rgba(0, 0, 0, 0.22) !important;
+  opacity: 1 !important;
 }
 #full.morphing-liquid-glass .bgc,
 #full.morphing-liquid-glass .bgc-overlay {
@@ -11554,17 +11590,24 @@ function animateSidebarToMiniBar(fullEl, onDone){
     const easeT = 1 - Math.pow(1 - rawT, 3.0);
     const midWave = Math.sin(rawT * Math.PI);
 
-    // Dissolvenza anticipata armoniosa dei comandi interni (evita effetto schiacciamento)
+    // Dissolvenza armoniosa solo dei comandi di controllo
     const innerFade = Math.max(0, 1 - rawT * 2.6).toFixed(2);
     if(ctlWrap) ctlWrap.style.opacity = innerFade;
     if(seekWrap) seekWrap.style.opacity = innerFade;
     if(subWrap) subWrap.style.opacity = innerFade;
     if(fullTop) fullTop.style.opacity = innerFade;
-    if(metaWrap) metaWrap.style.opacity = innerFade;
+
+    // Titolo e Autore rimangono opachi e si ridimensionano scivolando verso la barra
+    if(metaWrap){
+      const metaS = Math.max(0.52, 1 - rawT * 0.48);
+      metaWrap.style.transform = `scale3d(${metaS.toFixed(3)}, ${metaS.toFixed(3)}, 1)`;
+      metaWrap.style.opacity = '1';
+    }
+    // Copertina rimane opaca 1:1 e scivola verso il suo posto nella barra
     if(covWrap){
-      const covS = Math.max(0.35, 1 - rawT * 0.65);
+      const covS = Math.max(0.32, 1 - rawT * 0.68);
       covWrap.style.transform = `scale3d(${covS.toFixed(3)}, ${covS.toFixed(3)}, 1)`;
-      covWrap.style.opacity = Math.max(0, 1 - rawT * 2.2).toFixed(2);
+      covWrap.style.opacity = '1';
     }
 
     const dx = (eCx - sCx) * easeT;
@@ -11576,8 +11619,8 @@ function animateSidebarToMiniBar(fullEl, onDone){
     fullEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
     fullEl.style.borderRadius = `${currentRadius}px`;
 
-    const fadeOp = rawT < 0.65 ? 1 : Math.max(0, 1 - (rawT - 0.65) / 0.35);
-    fullEl.style.opacity = fadeOp.toFixed(3);
+    // LA SCHERMATA NON DIVENTA TRASPARENTE:
+    fullEl.style.opacity = '1';
 
     // Confluenza liquida: ponte di fusione organica verso #mini
     if(lavaBridge){
@@ -11732,42 +11775,84 @@ function applySlimeMorph(progress){
   f.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`;
   f.style.borderRadius = `${rx}px / ${ry}px`;
 
-  if(p >= 0.50){
-    const tFade = Math.min(1, (p - 0.50) / 0.50);
-    const smoothFade = tFade * tFade * (3 - 2 * tFade);
-    f.style.opacity = Math.max(0, 1 - smoothFade).toFixed(3);
-  } else {
-    f.style.opacity = '1';
-  }
+  // LA SCHERMATA NON DIVENTA TRASPARENTE: rimane solida al 100% di opacità durante tutta la chiusura!
+  f.style.opacity = '1';
 
   const ctlWrap = f.querySelector('.main-ctl');
   const seekWrap = f.querySelector('.seek-wrap');
   const subWrap = f.querySelector('.player-sub-bar');
   const fullTopWrap = f.querySelector('.full-top');
-  const ctlOpacity = String(Math.max(0, 1 - p * 2.2));
+  const ctlOpacity = String(Math.max(0, 1 - p * 2.5));
   if(ctlWrap) ctlWrap.style.opacity = ctlOpacity;
   if(seekWrap) seekWrap.style.opacity = ctlOpacity;
   if(subWrap) subWrap.style.opacity = ctlOpacity;
   if(fullTopWrap) fullTopWrap.style.opacity = ctlOpacity;
 
-  // Shared element glide: copertina e blocco titolo/artista scivolano e si ridimensionano dolcemente verso la barra mini player
+  // SHARED ELEMENT GLIDE FLUIDO: Copertina e Titolo/Autore scivolano e si ridimensionano
+  // verso la loro esatta posizione e dimensione nella barra delle canzoni in riproduzione (100% visibili, zero trasparenza!)
   const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
   const metaWrap = f.querySelector('.meta-wrap');
+  const lyrWrap = f.querySelector('#full-lyrics-container');
+  if(lyrWrap && showLyrics) lyrWrap.style.opacity = ctlOpacity;
 
+  // Riferimenti e coordinate target nella barra di riproduzione (#mini o barra laterale)
+  const miniArt = miniEl ? (miniEl.querySelector('.mini-art') || miniEl.querySelector('.mini-cov')) : null;
+  const miniArtRect = (miniArt && miniArt.offsetWidth > 0) ? miniArt.getBoundingClientRect() : null;
+  const miniText = miniEl ? (miniEl.querySelector('.mini-content .t') || miniEl.querySelector('.t')) : null;
+  const miniTextRect = (miniText && miniText.offsetWidth > 0) ? miniText.getBoundingClientRect() : null;
+
+  // Coordinate centro ed estensione della copertina nella barra target
+  const targetArtCx = miniArtRect ? (miniArtRect.left + miniArtRect.width * 0.5) : (mLeft + 32);
+  const targetArtCy = miniArtRect ? (miniArtRect.top + miniArtRect.height * 0.5) : miniCy;
+  const targetArtW = miniArtRect ? miniArtRect.width : 44;
+
+  // Coordinate centro del blocco titolo/artista nella barra target
+  const targetTextCx = miniTextRect ? (miniTextRect.left + miniTextRect.width * 0.5) : (mLeft + 165);
+  const targetTextCy = miniTextRect ? (miniTextRect.top + miniTextRect.height * 0.5) : miniCy;
+
+  // 1. COPERTINA: si ridimensiona 1:1 e viaggia fino al riquadro cover della barra
   if(covWrap && !showLyrics){
-    const covScale = Math.max(0.20, 1 - p * 0.72);
-    const covShiftY = p * (winH * 0.16);
+    const covBaseW = Math.max(1, covWrap.offsetWidth || 280);
+    const targetScaleOnScreen = Math.max(0.12, targetArtW / covBaseW);
+    const curScaleOnScreen = 1 + (targetScaleOnScreen - 1) * p;
+
+    // Compensazione locale delle scale di #full (sx, sy) per mantenere la copertina perfettamente quadrata 1:1
+    const localCovScaleX = curScaleOnScreen / sx;
+    const localCovScaleY = curScaleOnScreen / sy;
+
+    const initCovCx = winW * 0.5;
+    const initCovCy = winH * 0.32;
+    const screenCx = initCovCx + (targetArtCx - initCovCx) * p;
+    const screenCy = initCovCy + (targetArtCy - initCovCy) * p;
+
+    const localCovTx = (screenCx - (fullCx + tx)) / sx;
+    const localCovTy = (screenCy - (fullCy + ty)) / sy - (initCovCy - fullCy);
+
     covWrap.style.transformOrigin = 'center center';
-    covWrap.style.transform = `translate3d(0, ${covShiftY.toFixed(1)}px, 0) scale3d(${covScale.toFixed(3)}, ${covScale.toFixed(3)}, 1)`;
-    covWrap.style.opacity = Math.max(0, 1 - p * 1.5).toFixed(2);
+    covWrap.style.transform = `translate3d(${localCovTx.toFixed(1)}px, ${localCovTy.toFixed(1)}px, 0) scale3d(${localCovScaleX.toFixed(4)}, ${localCovScaleY.toFixed(4)}, 1)`;
+    covWrap.style.opacity = '1';
+    covWrap.style.borderRadius = `${(18 + (10 - 18) * p).toFixed(1)}px`;
   }
 
+  // 2. NOME ED AUTORE: si ridimensionano e viaggiano fino allo slot titolo/artista della barra
   if(metaWrap){
-    const metaScale = Math.max(0.48, 1 - p * 0.44);
-    const metaShiftY = p * (winH * 0.10);
+    const targetMetaScaleOnScreen = 0.54;
+    const curMetaScaleOnScreen = 1 + (targetMetaScaleOnScreen - 1) * p;
+
+    const localMetaScaleX = curMetaScaleOnScreen / sx;
+    const localMetaScaleY = curMetaScaleOnScreen / sy;
+
+    const initMetaCx = winW * 0.5;
+    const initMetaCy = winH * 0.58;
+    const screenMetaCx = initMetaCx + (targetTextCx - initMetaCx) * p;
+    const screenMetaCy = initMetaCy + (targetTextCy - initMetaCy) * p;
+
+    const localMetaTx = (screenMetaCx - (fullCx + tx)) / sx;
+    const localMetaTy = (screenMetaCy - (fullCy + ty)) / sy - (initMetaCy - fullCy);
+
     metaWrap.style.transformOrigin = 'center center';
-    metaWrap.style.transform = `translate3d(0, ${metaShiftY.toFixed(1)}px, 0) scale3d(${metaScale.toFixed(3)}, ${metaScale.toFixed(3)}, 1)`;
-    metaWrap.style.opacity = Math.max(0, 1 - p * 1.7).toFixed(2);
+    metaWrap.style.transform = `translate3d(${localMetaTx.toFixed(1)}px, ${localMetaTy.toFixed(1)}px, 0) scale3d(${localMetaScaleX.toFixed(4)}, ${localMetaScaleY.toFixed(4)}, 1)`;
+    metaWrap.style.opacity = '1';
   }
 
   if(miniEl && !miniEl.classList.contains('mini-fuse-bounce')) {
@@ -12865,7 +12950,7 @@ if(fullEl){
     const scale = Math.max(0.76, 1 - progress * 0.24);
     fullEl.style.transition = 'none';
     fullEl.style.transform = `translate3d(0, ${(dy * 0.68).toFixed(1)}px, 0) scale3d(${scale.toFixed(3)}, ${scale.toFixed(3)}, 1)`;
-    fullEl.style.opacity = Math.max(0.35, 1 - progress * 0.65).toFixed(3);
+    fullEl.style.opacity = '1';
    } else {
     applySlimeMorph(progress);
    }

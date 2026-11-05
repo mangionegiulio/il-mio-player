@@ -792,3 +792,32 @@ otate(angleDeg) scale3d(major, minor, 1)).
    - Nella vista Playlist aperta (`tab === 'pl' && openPl`): pulsante contestuale per scaricare con 1 tap tutti i brani Drive della playlist offline.
 4. **Service Worker v135**:
    - Cache aggiornata a `gmusic-v135`. Bypassati i domini Google, Drive, Google APIs e proxy CORS dalle cache statiche per garantire streaming diretto e download senza ostacoli.
+5. **Script Downloader Spotify -> YouTube Music per Google Drive (`scarica_spotify_drive.py` & `.bat`)**:
+   - Creato script Python dedicato in `C:\Users\Utente\Downloads\musicaytdlp\scarica_spotify_drive.py` e replicato in `C:\Users\Utente\OneDrive\Desktop\il-mio-player\scarica_spotify_drive.py` con relativi lanciatori batch a doppio click (`.bat`).
+   - **Estrazione Spotify Senza Limiti**: sfrutta `spotapi.PublicPlaylist.paginate_playlist()` per estrarre intere playlist di qualsiasi lunghezza (50, 100, 500+ brani) senza necessità di credenziali API Spotify o account sviluppatore, con fallback su endpoint embed per album e brani singoli.
+   - **Ricerca Studio Master YouTube Music**: per ogni brano, interroga YouTube Music estraendo candidati multipli e selezionando preferibilmente le registrazioni ufficiali in studio (topic channels / audio master), evitando video musicali con interruzioni o dialoghi.
+   - **Verifica Smart Corrispondenza Titolo/Audio & Flusso Non-Bloccante**:
+     - Previene il mismatch tra titolo e audio (es. cover, remix, parodie o audio errati) analizzando i candidati YouTube (`ytsearch5:`) con un algoritmo di scoring su: canale Topic / canale ufficiale artista (+30), parole chiave del titolo (+20), presenza dell'artista (+10), congruenza della durata (entro 5-15s rispetto alla durata Deezer/iTunes/Spotify) e penalità drastica (-40) per parole sospette non presenti nell'originale (*cover*, *remix*, *parody*, *slowed*, *karaoke*, *live*).
+     - **Flusso Non-Bloccante**: i brani certi vengono scaricati immediatamente a piena velocità senza alcuna interruzione. I brani incerti o ambigui vengono accodati silenziosamente in una lista di verifica.
+     - **Risoluzione Interattiva a Fine Download**: completate tutte le tracce certe, lo script presenta solo i brani incerti uno a uno, mostrando fino a 5 opzioni numerate con durata, titolo, canale e badge [Topic Ufficiale] / [Consigliato], con opzione rapida di selezione (1-5), salto (`S`) o ricerca personalizzata / incolla link YouTube diretto (`C`).
+   - **Qualità Ottimizzata per Drive (256 kbps CBR Alta Qualità)**: bitrate a 256 kbps MP3 come preset predefinito (~5.2 MB a brano), garantendo trasparenza acustica indistinguibile dal master studio e risparmiando oltre il 30% di spazio sui 15 GB gratuiti di Google Drive rispetto al 320 kbps. Include selettore interattivo di bitrate (160k, 256k, 320k, 96k).
+   - **TUTTI i Metadati Completi (ID3v2.3)**:
+     - Titolo e Artista ripuliti da scritte promozionali o featuring disordinati.
+     - Nome Album originale studio release e Anno di uscita.
+     - Genere musicale reale normalizzato tramite Deezer API e fallback su iTunes Search API.
+     - Numero traccia e totale tracce della playlist/album.
+     - Copertina quadrata HD ad alta risoluzione (600x600 px JPEG, 82% quality) incorporata nel frame APIC tramite Mutagen e Pillow.
+     - Testi sincronizzati (Karaoke / Synced Lyrics con timestamp) cercati via `syncedlyrics` e memorizzati sia all'interno del frame ID3 USLT sia come file `.lrc` esterno.
+   - **Cartelle Dedicate e Workflow Drive**: organizza automaticamente i file scaricati in `canzoni_drive/{Nome_Playlist}/`, salta i duplicati già presenti, e al termine stampa le istruzioni guidate per trascinare la cartella su Google Drive e importarla in G MUSIC con un solo click.
+6. **G MUSIC v136 - Shared Element Player Morphing Opaque & Crisp Swipe Actions**:
+   - **Zero Trasparenza in Chiusura Player**: rimossa qualsiasi dissolvenza verso la trasparenza di `#full` durante il trascinamento o la chiusura (`f.style.opacity = '1'` sempre solida al 100%). Sfondo di `#full.morphing-liquid-glass` reso completamente opaco (senza effetto vedo-non-vedo o trasparente).
+   - **Shared Element Morphing Copertina e Titolo/Autore**:
+     - Durante la chiusura della canzone (swipe verso il basso o morphing), la copertina (`#full-cov-wrap`) non scompare più: mantiene proporzioni quadrate 1:1 perfette grazie alla compensazione locale delle scale del player e scivola con precisione fino alle coordinate dello slot copertina della barra di riproduzione.
+     - Stessa cosa per il blocco Titolo e Autore (`.meta-wrap`): rimane al 100% di opacità e scivola fluidamente rimpicciolendosi fino allo slot del testo nella barra.
+     - I controlli che non esistono nella mini-bar (pulsanti play, seekbar, sub-bar) svaniscono armoniosamente per lasciare spazio agli elementi che dockano nella barra.
+   - **Opacità 100% e Livello Scritte Swipe Brano (Coda / Elimina / Playlist)**:
+     - Risolto il problema delle scritte che sembravano "sotto" il colore di riempimento:
+       - `.row-action-fill` (il layer di colore espanso) impostato rigorosamente a `z-index: 0 !important; pointer-events: none !important;`.
+       - Pulsanti azione `.row-act-btn` impostati a `z-index: 10 !important; position: relative !important;`.
+       - Testo (`span`) e icone (`svg`) impostati a `z-index: 11 !important; position: relative !important;`, opacità 100% (`opacity: 1 !important;`), colore bianco solido puro (`#ffffff !important;`) con marcato `text-shadow` e `drop-shadow` scuro protettivo, sia in tema scuro che chiaro.
+   - **Cache Service Worker**: aggiornata a `gmusic-v136`.
