@@ -989,3 +989,25 @@ ext() e prev(true) senza delay di fade, con transizione fluida e timer di sblocc
         - 
 esetFullSwipe infallibile: se la soglia non viene raggiunta, ripristina sempre la copertina e il testo a 	ranslate3d(0, 0, 0) con opacità al 100%.
       - **Cache Service Worker**: aggiornata a gmusic-v145.
+
+    - **Versione 146 (gmusic-v146) - Unificazione Totale del Player Liquid Glass (iPhone, iPad, PC), Chiusura da Ovunque, Eliminazione Duplicato Mini Bar ed Ergonomia Azioni Lista**:
+      - **Unificazione Totale di Mini Bar (#mini), Schermata Canzone (#full) e Barra Laterale**:
+        - Trattamento di #mini, #full e barra laterale come un'unica entità fisica continua che cambia forma, posizione e coordinate nel tempo in base al dispositivo e all'interazione.
+        - Ripristinato e integrato il motore matematico Version 140 con measureMorphTargets e 
+enderUnifiedMorphFrame:
+          * Espansione bidirezionale su iPhone: partendo dalla barra di riproduzione, #full si espande contemporaneamente sia verso l'alto (fino a 	op: 0) sia verso il basso, colmando interamente il divario della safe area.
+          * Nessuna deformazione della copertina: calcolo delle coordinate assolute con counter-scale tridimensionale scale3d(covScale / sx, covScale / sy, 1), per cui la copertina transita con rapporto 1:1 perfetto dallo slot .mini-art in basso a sinistra fino al centro dello schermo (e viceversa).
+          * Spostamento di titolo e autore: transizione proporzionata con counter-scale scale3d(metaScale / sx, metaScale / sy, 1) dallo slot .mini-content .t al centro dello schermo.
+          * Adattamento dinamico per ogni risoluzione e orientamento di iPhone, iPad e PC.
+      - **Chiusura da Ovunque su #full (Inclusa la Parte Inferiore)**:
+        - Rimosse le esclusioni su 	ouchstart relative alla parte inferiore e ai pulsanti secondari (.sub-btn, .ctl-btn, .vol-wrap, ecc.): lo swipe verso il basso per chiudere funziona ora da qualsiasi punto dello schermo (maniglia superiore, copertina, titolo, comandi e barra inferiore).
+        - La pressione singola (tap) attiva comunque normalmente i comandi senza attivare la chiusura.
+      - **Eliminazione Definitiva Duplicato Barra Mini su iPad/PC**:
+        - Su schermi grandi con supporto sidebar, il click di un brano dalla libreria apre direttamente la barra laterale senza mai mostrare o duplicare #mini in basso.
+        - Quando la sidebar è aperta (desktopPlayerOpen o sidebar-morphing), #mini è forzatamente nascosta con display: none !important.
+        - Transizione fluida Fullscreen <-> Sidebar su iPad: cliccare fullscreen espande a tutta larghezza; scorrere verso il basso da fullscreen richiude tornando dolcemente alla sidebar laterale.
+      - **Pulsanti Swipe Ritorno al Vuoto Puro & Massima Ergonomia Touch**:
+        - Rimossi totalmente riquadri, sfondi e ombre dai bottoni (.row-act-btn): fluttuano nello spazio vuoto della riga con colorazione neutra del tema.
+        - Il colore di attivazione (verde smeraldo per Coda, rosso rubino per Elimina) appare unicamente al raggiungimento della soglia attiva.
+        - Aggiunto handler pointerdown/click dedicato per garantire la reattività immediata al tocco su iPad e dispositivi touch.
+      - **Cache Service Worker**: aggiornata a gmusic-v146.
