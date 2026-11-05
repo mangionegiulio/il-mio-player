@@ -6079,10 +6079,12 @@ label.pri {
   will-change: transform, border-radius !important;
   transition: none !important;
 }
-#full.sidebar-animating,
-#full.morph-active {
+#full.sidebar-animating {
   display: flex !important;
   pointer-events: none !important;
+}
+#full.morph-active {
+  display: flex !important;
 }
 #full.sidebar-drag-pickup *,
 #full.sidebar-animating *,
@@ -11028,27 +11030,26 @@ function setupMiniSwipeUp(){
   if(!f) return;
 
   if(isLargeScreen()){
-   // VERSIONE iPAD / SCHERMO GRANDE: Da barra in basso (#mini) a barra laterale (#full)
    if(!isMiniTracking){
     isMiniTracking=true;
     cancelMorphAnimation();
     prepareSidebarMorphFromMini();
    }
    const winH = window.innerHeight;
-   const progress = Math.max(0.02, Math.min(1, 1 - (dy / (winH * 0.46))));
+   const progress = Math.max(0, Math.min(1, 1 - (dy / (winH * 0.52))));
    currentMiniProgress = progress;
    applySidebarMorph(progress);
    return;
   }
 
-  // VERSIONE TELEFONO / SCHERMO PICCOLO: Da barra in basso (#mini) a schermata canzone totale (#full)
+  // VERSIONE TELEFONO: Da barra in basso a schermata canzone
   if(!isMiniTracking){
    isMiniTracking=true;
    cancelMorphAnimation();
    preparePhoneMorphFromMini();
   }
   const winH = window.innerHeight;
-  const progress = Math.max(0.02, Math.min(1, 1 - (dy / (winH * 0.52))));
+  const progress = Math.max(0, Math.min(1, 1 - (dy / (winH * 0.52))));
   currentMiniProgress = progress;
   applySlimeMorph(progress);
  },{passive:false});
@@ -11720,7 +11721,6 @@ function measureMorphGeometry(isSidebarMode = false){
   const winW = window.innerWidth;
   const winH = window.innerHeight;
 
-  // Coordinate reali della barra mini
   const mRect = (miniEl && miniEl.offsetWidth > 0)
     ? miniEl.getBoundingClientRect()
     : { left: Math.max(12, (winW - 680) * 0.5), top: winH - 146, width: Math.min(680, winW - 24), height: 70 };
@@ -11735,7 +11735,6 @@ function measureMorphGeometry(isSidebarMode = false){
     ? miniText.getBoundingClientRect()
     : { left: mArtRect.left + mArtRect.width + 12, top: mRect.top + 16, width: mRect.width - 150, height: 38 };
 
-  // Posizione naturale degli elementi interni di #full
   let baseCovCx = winW * 0.5;
   let baseCovCy = winH * 0.32;
   let baseCovW = 280;
@@ -11784,9 +11783,54 @@ function measureMorphGeometry(isSidebarMode = false){
   };
 }
 
-/* APPLICAZIONE FRAME A 120FPS GPU SENZA SCHIACCIAMENTI A FISARMONICA:
-   #full scivola fluidamente su Y dal top alla barra mini (#mini),
-   mentre copertina e titolo viaggiano direttamente verso i rispettivi slot senza mai deformarsi! */
+function preparePhoneMorphFromMini(){
+  const f = $('#full');
+  if(!f) return;
+  document.body.classList.add('full-active', 'has-mini');
+  f.classList.add('morph-active');
+  f.style.display = 'flex';
+  f.style.opacity = '1';
+  f.style.pointerEvents = 'auto';
+  drawFull(true);
+  syncCoverOrientation();
+  activeMorphGeo = measureMorphGeometry(false);
+}
+
+function preparePhoneMorphFromFull(){
+  const f = $('#full');
+  if(!f) return;
+  drawMini();
+  document.body.classList.add('full-active', 'has-mini');
+  f.classList.add('morph-active');
+  f.style.pointerEvents = 'auto';
+  activeMorphGeo = measureMorphGeometry(false);
+}
+
+function prepareSidebarMorphFromMini(){
+  const f = $('#full');
+  if(!f) return;
+  document.body.classList.add('sidebar-morphing', 'desktop-player-open', 'has-mini');
+  f.classList.add('sidebar-animating');
+  f.style.display = 'flex';
+  f.style.opacity = '1';
+  f.style.pointerEvents = 'auto';
+  drawFull(true);
+  syncCoverOrientation();
+  activeMorphGeo = measureMorphGeometry(true);
+}
+
+function prepareSidebarMorphFromSidebar(){
+  const f = $('#full');
+  if(!f) return;
+  document.body.classList.add('sidebar-morphing', 'desktop-player-open', 'has-mini');
+  drawMini();
+  f.classList.add('sidebar-animating');
+  f.style.display = 'flex';
+  f.style.opacity = '1';
+  f.style.pointerEvents = 'auto';
+  activeMorphGeo = measureMorphGeometry(true);
+}
+
 function renderFrameProgress(progress, geo){
   const f = $('#full');
   if(!f) return;
@@ -11805,22 +11849,30 @@ function renderFrameProgress(progress, geo){
     return;
   }
 
-  const curY = geo.targetY * p;
+  const g = geo || measureMorphGeometry(isLargeScreen() && desktopPlayerOpen);
+  const targetY = (g && typeof g.targetY === 'number') ? g.targetY : (window.innerHeight * 0.85);
+  const curY = targetY * p;
   const radius = Math.round(26 * p);
 
-  // #full trasla rigidamente su Y senza schiacciare i figli interni
+  // #full trasla fluidamente sull'asse Y senza schiacciamento
   f.style.transformOrigin = 'center top';
   f.style.transform = `translate3d(0, ${curY.toFixed(1)}px, 0)`;
   f.style.borderRadius = `${radius}px ${radius}px 0 0`;
   f.style.clipPath = '';
   f.style.webkitClipPath = '';
 
-  // Copertina: scivola e si ridimensiona con precisione sub-pixel nello slot .mini-art
   const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
   if(covWrap && (!showLyrics || covWrap.style.display !== 'none')){
-    const tx = (geo.mArtCx - geo.baseCovCx) * p;
-    const ty = (geo.mArtCy - (geo.baseCovCy + curY)) * p;
-    const scale = Math.max(0.12, 1 + ((geo.mArtW / Math.max(1, geo.baseCovW)) - 1) * p);
+    const mArtCx = (g && typeof g.mArtCx === 'number') ? g.mArtCx : (window.innerWidth * 0.5);
+    const mArtCy = (g && typeof g.mArtCy === 'number') ? g.mArtCy : (window.innerHeight - 100);
+    const baseCovCx = (g && typeof g.baseCovCx === 'number') ? g.baseCovCx : (window.innerWidth * 0.5);
+    const baseCovCy = (g && typeof g.baseCovCy === 'number') ? g.baseCovCy : (window.innerHeight * 0.32);
+    const baseCovW = (g && typeof g.baseCovW === 'number') ? g.baseCovW : 280;
+    const mArtW = (g && typeof g.mArtW === 'number') ? g.mArtW : 48;
+
+    const tx = (mArtCx - baseCovCx) * p;
+    const ty = (mArtCy - (baseCovCy + curY)) * p;
+    const scale = Math.max(0.12, 1 + ((mArtW / Math.max(1, baseCovW)) - 1) * p);
 
     covWrap.style.transition = 'none';
     covWrap.style.transformOrigin = 'center center';
@@ -11828,11 +11880,15 @@ function renderFrameProgress(progress, geo){
     covWrap.style.opacity = '1';
   }
 
-  // Titolo e Artista: scivolano e atterrano con precisione sub-pixel nello slot testo di #mini
   const metaWrap = f.querySelector('.meta-wrap');
   if(metaWrap){
-    const tx = (geo.mTextCx - geo.baseMetaCx) * p;
-    const ty = (geo.mTextCy - (geo.baseMetaCy + curY)) * p;
+    const mTextCx = (g && typeof g.mTextCx === 'number') ? g.mTextCx : (window.innerWidth * 0.5);
+    const mTextCy = (g && typeof g.mTextCy === 'number') ? g.mTextCy : (window.innerHeight - 100);
+    const baseMetaCx = (g && typeof g.baseMetaCx === 'number') ? g.baseMetaCx : (window.innerWidth * 0.5);
+    const baseMetaCy = (g && typeof g.baseMetaCy === 'number') ? g.baseMetaCy : (window.innerHeight * 0.54);
+
+    const tx = (mTextCx - baseMetaCx) * p;
+    const ty = (mTextCy - (baseMetaCy + curY)) * p;
     const scale = Math.max(0.48, 1 + (0.58 - 1) * p);
 
     metaWrap.style.transition = 'none';
@@ -11841,7 +11897,6 @@ function renderFrameProgress(progress, geo){
     metaWrap.style.opacity = '1';
   }
 
-  // Dissolvenza morbida e pulita dei controlli secondari
   const ctlFade = Math.max(0, 1 - p * 2.2).toFixed(2);
   const ctlWrap = f.querySelector('.main-ctl');
   const seekWrap = f.querySelector('.seek-wrap');
@@ -11881,7 +11936,6 @@ function runFluidTransition(fromP, toP, duration, isSidebar, onComplete){
 
   const startTime = performance.now();
   const isOpening = toP < fromP;
-  // Curve ergonomiche ultra-fluide Apple iOS
   const easeFn = isOpening
     ? (t => 1 - Math.pow(1 - t, 3.2))
     : (t => 1 - Math.pow(1 - t, 2.8));
@@ -11916,9 +11970,7 @@ function runFluidTransition(fromP, toP, duration, isSidebar, onComplete){
   morphSafetyTimer = setTimeout(finish, duration + 40);
 }
 
-/* ============================================================================
-   APERTURA E CHIUSURA: TELEFONO (Schermo Piccolo)
-   ============================================================================ */
+/* APERTURA E CHIUSURA: TELEFONO (Schermo Piccolo) */
 function openFullPlayer(fromProgress = 1){
   if(typeof fromProgress !== 'number' || isNaN(fromProgress)) fromProgress = 1;
   const f = $('#full');
@@ -11946,7 +11998,7 @@ function openFullPlayer(fromProgress = 1){
     f.style.borderRadius = '';
     f.style.clipPath = '';
     f.style.webkitClipPath = '';
-    f.style.pointerEvents = '';
+    f.style.pointerEvents = 'auto';
     f.style.opacity = '1';
     document.body.classList.add('full-active');
     resetInternalElements();
@@ -11982,7 +12034,7 @@ function closeFullPlayer(fromProgress = 0){
     f.style.clipPath = '';
     f.style.webkitClipPath = '';
     f.style.borderRadius = '';
-    f.style.pointerEvents = '';
+    f.style.pointerEvents = 'auto';
     f.style.opacity = '1';
     document.body.classList.remove('full-active');
     resetInternalElements();
@@ -12000,9 +12052,7 @@ function closeFullPlayer(fromProgress = 0){
   });
 }
 
-/* ============================================================================
-   APERTURA E CHIUSURA: iPAD / DESKTOP (Barra Laterale)
-   ============================================================================ */
+/* APERTURA E CHIUSURA: iPAD / DESKTOP (Barra Laterale) */
 function openSidebarFromMini(fromProgress = 1){
   if(typeof fromProgress !== 'number' || isNaN(fromProgress)) fromProgress = 1;
   const f = $('#full');
@@ -12034,7 +12084,7 @@ function openSidebarFromMini(fromProgress = 1){
     f.style.borderRadius = '';
     f.style.clipPath = '';
     f.style.webkitClipPath = '';
-    f.style.pointerEvents = '';
+    f.style.pointerEvents = 'auto';
     f.style.opacity = '1';
     resetInternalElements();
     setMiniVisualEmpty(false);
@@ -12075,7 +12125,7 @@ function closeSidebarToMini(fromProgress = 0, onDone){
     f.style.borderRadius = '';
     f.style.clipPath = '';
     f.style.webkitClipPath = '';
-    f.style.pointerEvents = '';
+    f.style.pointerEvents = 'auto';
     f.style.opacity = '1';
     resetInternalElements();
     drawMini();
@@ -13059,7 +13109,7 @@ if(fullEl){
   if(fullGesture==='vertical'){
    if(e.cancelable)e.preventDefault();
    const winH = window.innerHeight;
-   const progress = Math.min(0.95, Math.max(0, dy / (winH * 0.52)));
+   const progress = Math.min(1, Math.max(0, dy / (winH * 0.52)));
    currentFullDragProgress = progress;
    if(dy > 48 && !fullEl._thresholdVibrated){
     fullEl._thresholdVibrated = true;

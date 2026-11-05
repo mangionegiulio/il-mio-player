@@ -930,3 +930,14 @@ otate(angleDeg) scale3d(major, minor, 1)).
        - **Maniglia Barra Laterale iPad (`#sidebar-dock-handle`)**:
          - Presa millimetrica con `transformOrigin = (grabX, grabY)`: la barra si rimpicciolisce a `scale(0.48)` appena mossa rimanendo bloccata al 100% sotto il dito dell'utente nel punto esatto afferrato.
      - **Cache Service Worker**: aggiornata a `gmusic-v141`.
+
+   - **Versione 142 (gmusic-v142) - Risoluzione Definitiva Blocco a Metà su Telefono (Fix ReferenceError & Rimozione pointer-events: none da .morph-active)**:
+     - **Causa Esatta del Blocco su Telefono Individuata ed Eliminata**:
+       - Nello swipe verso il basso su `#full` e verso l'alto su `#mini`, il codice chiamava le funzioni `preparePhoneMorphFromFull()` e `preparePhoneMorphFromMini()` che erano rimaste non definite nel motore di transizione, lanciando un `Uncaught ReferenceError` al primo pixel di movimento (`dy > 6px`). L'errore interrompeva bruscamente il ciclo eventi JavaScript, lasciando il player bloccato a metà senza poter completare né ricevere altri input.
+       - Nel CSS, la regola `#full.morph-active { pointer-events: none !important; }` tagliava via istantaneamente qualsiasi evento touch dallo schermo dello smartphone nel momento stesso in cui iniziava lo swipe, facendo "morire" il tocco dell'utente a metà corsa.
+     - **Correzione Completa e Blindata**:
+       - Reintrodotte e blindate tutte le funzioni di setup (`preparePhoneMorphFromMini`, `preparePhoneMorphFromFull`, `prepareSidebarMorphFromMini`, `prepareSidebarMorphFromSidebar`) con inizializzazione delle geometrie hardware.
+       - Rimosso `pointer-events: none !important;` da `#full.morph-active` nel CSS: ora durante il trascinamento col dito la schermata riceve costantemente e fluidamente tutti gli eventi `touchmove`, `touchend` e `touchcancel`.
+       - Alla conclusione di ogni transizione (`openFullPlayer` e `closeFullPlayer`), `f.style.pointerEvents = 'auto'` e rimozione di `.morph-active`, garantendo reattività immediata a qualsiasi tocco o swipe successivo.
+       - Aggiunti fallback geometrici solidi in `renderFrameProgress`: se le coordinate non sono ancora calcolate, vengono usate coordinate di sicurezza viewport senza mai generare eccezioni o interruzioni di frame.
+     - **Cache Service Worker**: aggiornata a `gmusic-v142`.
