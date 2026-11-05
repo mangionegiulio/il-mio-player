@@ -793,7 +793,7 @@ otate(angleDeg) scale3d(major, minor, 1)).
 4. **Service Worker v135**:
    - Cache aggiornata a `gmusic-v135`. Bypassati i domini Google, Drive, Google APIs e proxy CORS dalle cache statiche per garantire streaming diretto e download senza ostacoli.
 5. **Script Downloader Spotify -> YouTube Music per Google Drive (`scarica_spotify_drive.py` & `.bat`)**:
-   - Creato script Python dedicato in `C:\Users\Utente\Downloads\musicaytdlp\scarica_spotify_drive.py` e replicato in `C:\Users\Utente\OneDrive\Desktop\il-mio-player\scarica_spotify_drive.py` con relativi lanciatori batch a doppio click (`.bat`).
+   - Creato script Python dedicato in `C:\Users\Utente\Downloads\musicaytdlp\scarica_spotify_drive.py` (completamente separato e isolato dalla cartella del player web).
    - **Estrazione Spotify Senza Limiti**: sfrutta `spotapi.PublicPlaylist.paginate_playlist()` per estrarre intere playlist di qualsiasi lunghezza (50, 100, 500+ brani) senza necessità di credenziali API Spotify o account sviluppatore, con fallback su endpoint embed per album e brani singoli.
    - **Ricerca Studio Master YouTube Music**: per ogni brano, interroga YouTube Music estraendo candidati multipli e selezionando preferibilmente le registrazioni ufficiali in studio (topic channels / audio master), evitando video musicali con interruzioni o dialoghi.
    - **Verifica Smart Corrispondenza Titolo/Audio & Flusso Non-Bloccante**:
@@ -821,3 +821,22 @@ otate(angleDeg) scale3d(major, minor, 1)).
        - Pulsanti azione `.row-act-btn` impostati a `z-index: 10 !important; position: relative !important;`.
        - Testo (`span`) e icone (`svg`) impostati a `z-index: 11 !important; position: relative !important;`, opacità 100% (`opacity: 1 !important;`), colore bianco solido puro (`#ffffff !important;`) con marcato `text-shadow` e `drop-shadow` scuro protettivo, sia in tema scuro che chiaro.
    - **Cache Service Worker**: aggiornata a `gmusic-v136`.
+
+   - **Versione 137 (gmusic-v137) - Correzioni UX/UI, Struttura Coda e Overflow Schermo**:
+     - **Fix Overflow Schermo e Blocco Movimento Orizzontale Pagina**:
+       - Risolto il bug per cui cliccando in una zona morta era possibile trascinare la pagina orizzontalmente: `html, body, #app, main` hanno ora `overflow-x: hidden !important; max-width: 100vw !important; overscroll-behavior-x: none !important; touch-action: pan-y pinch-zoom !important;`.
+       - Riconfigurato il layout di `.bar` con dimensionamento flessibile proporzionale (`min-width: 0 !important;` per i figli flex): i pulsanti Shuffle e Preferiti (Like) entrano sempre al 100% a schermo anche su display compatti (360px-390px) assieme a "+ Aggiungi", "Drive" e dropdown "Ordina", senza spingere elementi fuori schermo.
+     - **Ristrutturazione Sezione Coda & Coda Automatica**:
+       - Il pulsante è stato rinominato da "Svuota coda manuale" a "Svuota coda".
+       - La coda automatica generata dal dispositivo/riproduzione ("A seguire...") non viene più mostrata di default: la vista mostra unicamente i brani scelti dall'utente ("In coda") e il brano "In riproduzione".
+       - Sotto il logo G MUSIC, a destra di "Svuota coda", è stato aggiunto il pulsante "Mostra coda automatica" (che commuta in "Nascondi coda automatica" quando aperto), permettendo di consultare la coda automatica solo su richiesta esplicita.
+     - **Opacità 100% Brano in Riproduzione nella Sezione Coda**:
+       - Eliminata la trasparenza (0.22) in `.row.cur .row-track` e `#queue-cur-wrap .row-track`, ora 100% solida sia in tema scuro che chiaro: quando si scorre il brano per eseguire azioni, il colore di riempimento non traspare più attraverso la card della canzone.
+     - **Animazione Volo del Titolo verso la Coda ("Viaggio a Rimbalzo")**:
+       - Aggiunta la funzione `animateTitleToQueue(songId, sourceElement)`: quando un brano viene messo in coda da lista, swipe o menu, il testo del titolo rimbalza uscendo dalla card verso l'alto ed esegue un rapido tuffo parabolico verso il pulsante "Coda" nella barra di navigazione in basso in ~620ms (< 1s), con assorbimento elastico e vibrazione tattile all'impatto.
+     - **Scorrimento Brani con Deformazione e Resistenza Elastica ("Incollata alla Parete")**:
+       - Per i primi 34px di scorrimento orizzontale, la riga offre una decisa resistenza fisica (`effectiveDelta = currentDelta * 0.35`) e si deforma elasticamente (`scaleX` fino a 1.038) ancorata al bordo; superata la soglia si stacca con un "pop" tattile e prosegue fluida a inseguimento 1:1.
+     - **Animazione iPad / Desktop: Barra Laterale <-> Barra Mini in Basso**:
+       - Rimosso definitivamente il rettangolino flottante (`lavaBridge` / `lava-detach-lobe`).
+       - Sia in apertura che in chiusura, l'intera barra esegue un morphing diretto, progressivo e solido al 100% senza alcuna trasparenza, con la copertina e il blocco titolo/artista che scivolano e atterrano esattamente nei rispettivi slot della barra.
+     - **Cache Service Worker**: aggiornata a `gmusic-v137`.

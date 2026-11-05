@@ -24,6 +24,18 @@ html, body {
   user-select: none;
   -webkit-user-select: none;
   overscroll-behavior-y: none;
+  overscroll-behavior-x: none !important;
+  overflow-x: hidden !important;
+  max-width: 100vw !important;
+  width: 100% !important;
+  position: relative !important;
+  touch-action: pan-y pinch-zoom !important;
+}
+#app, main {
+  overflow-x: hidden !important;
+  max-width: 100vw !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
 html {
   scroll-behavior: smooth;
@@ -820,6 +832,24 @@ body.light .tabs button.on {
 }
 
 /* Superamento della soglia: SOLO all'attivazione del bottone si riempie il box a partire dal bottone stesso */
+.row-actions-left .row-action-fill {
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+}
+.row-actions-right .row-action-fill {
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+}
 .row-actions-left.threshold-active .row-action-fill {
   transform: scaleX(1) !important;
   opacity: 1 !important;
@@ -831,23 +861,24 @@ body.light .tabs button.on {
 .row-actions {
   overflow: hidden !important;
   border-radius: 16px !important;
+  z-index: 1 !important;
 }
 .row-actions-left.threshold-active .act-queue {
-  transform: scale(1.08) !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 14px rgba(255, 255, 255, 0.9) !important;
+  transform: scale(1.02) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 12px rgba(255, 255, 255, 0.8) !important;
 }
 .row-actions-right.threshold-active .act-delete {
-  transform: scale(1.08) !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 14px rgba(255, 255, 255, 0.9) !important;
+  transform: scale(1.02) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 12px rgba(255, 255, 255, 0.8) !important;
 }
 .row-act-btn {
   position: relative !important;
-  z-index: 10 !important;
+  z-index: 20 !important;
   opacity: 1 !important;
 }
 .row-act-btn span {
   position: relative !important;
-  z-index: 11 !important;
+  z-index: 21 !important;
   opacity: 1 !important;
   color: #ffffff !important;
   font-weight: 800 !important;
@@ -855,7 +886,7 @@ body.light .tabs button.on {
 }
 .row-act-btn svg {
   position: relative !important;
-  z-index: 11 !important;
+  z-index: 21 !important;
   opacity: 1 !important;
   color: #ffffff !important;
   stroke: #ffffff !important;
@@ -1104,14 +1135,30 @@ select option {
 .row.cur {
   border: none !important;
   box-shadow: none !important;
+  background: transparent !important;
 }
-:root[data-theme=dark] .row.cur, @media (prefers-color-scheme: dark) {
-  .row.cur {
-    background: linear-gradient(135deg, rgba(14, 165, 233, 0.22) 0%, rgba(9, 20, 48, 0.88) 100%);
+.row-track {
+  position: relative !important;
+  z-index: 2 !important;
+  opacity: 1 !important;
+  background-color: var(--card-solid) !important;
+}
+:root[data-theme=dark] .row.cur .row-track,
+@media (prefers-color-scheme: dark) {
+  .row.cur .row-track,
+  #queue-cur-wrap .row.cur .row-track,
+  #queue-cur-wrap .row-track {
+    background: linear-gradient(135deg, #0e2a4a 0%, #08162b 100%) !important;
+    background-color: #08162b !important;
+    opacity: 1 !important;
   }
 }
-:root[data-theme=light] .row.cur {
-  background: linear-gradient(135deg, rgba(14, 165, 233, 0.15) 0%, rgba(255, 255, 255, 0.95) 100%);
+:root[data-theme=light] .row.cur .row-track,
+#queue-cur-wrap .row.cur .row-track,
+#queue-cur-wrap .row-track {
+  background: linear-gradient(135deg, #e0f2fe 0%, #ffffff 100%) !important;
+  background-color: #ffffff !important;
+  opacity: 1 !important;
 }
 .row.cur b {
   color: var(--acc);
@@ -3513,19 +3560,29 @@ body.has-mini {
 
 /* Header floating pill backdrop override neutralized */
 
-/* Control Bar Layout */
+/* Modern Control Bar Layout - 100% Proporzionale senza overflow orizzontale */
 .bar {
   display: flex !important;
   align-items: center !important;
-  gap: 8px !important;
-  padding: 8px 14px !important;
-  max-width: 800px;
-  margin: 0 auto;
+  gap: 6px !important;
+  padding: 8px 10px !important;
+  max-width: 800px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+  margin: 0 auto !important;
 }
 
 /* Fix Button Overlap & Scaling Glitches */
 button, input, select {
   box-sizing: border-box !important;
+}
+.bar > * {
+  margin: 0 !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  box-sizing: border-box !important;
+  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.16s ease !important;
 }
 button:active, .bar button:active, .bar select:active, .pri:active {
   transform: translateY(1.5px) !important;
@@ -3536,38 +3593,41 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   }
 }
 
-/* Primary Translucent Liquid Glass Button (3D Light Edge) */
+/* Primary Translucent Liquid Glass Button (+ Aggiungi) */
 .bar .pri, .pri, label.pri, .imp-wrap, .empty-imp-wrap {
-  flex: 2 !important;
-  min-width: 120px !important;
-  height: 44px !important;
-  padding: 0 16px !important;
-  border-radius: 14px !important;
+  flex: 1.15 1 auto !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  padding: 0 10px !important;
+  border-radius: 13px !important;
   background: var(--btn-pri-bg) !important;
   backdrop-filter: blur(24px) saturate(190%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
   border: 1px solid var(--acc) !important;
   border-top: 1.5px solid var(--border-highlight) !important;
   box-shadow: var(--glow-shadow), inset 0 1px 1.5px rgba(255, 255, 255, 0.45) !important;
-  color: var(--btn-pri-fg) !important;
+  color: var(--btn-pri-fg, #02121f) !important;
   text-shadow: var(--btn-pri-shadow);
-  font-size: 14px !important;
+  font-size: 13px !important;
   font-weight: 700 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   cursor: pointer !important;
   outline: none !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease !important;
 }
 
 /* Secondary Frosted Glass Dropdown (Sort/Filter) */
-.bar select {
-  flex: 1.6 !important;
-  min-width: 100px !important;
-  height: 44px !important;
-  padding: 0 28px 0 12px !important;
-  border-radius: 14px !important;
+.bar select, .bar select.sort-select {
+  flex: 1.1 1 auto !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  padding: 0 18px 0 8px !important;
+  border-radius: 13px !important;
   background-color: var(--btn-neutral-bg) !important;
   backdrop-filter: blur(24px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
@@ -3575,31 +3635,35 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   border-top: 1.5px solid var(--border-highlight) !important;
   box-shadow: var(--sh), inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
   color: var(--fg) !important;
-  font-size: 13.5px !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
   cursor: pointer !important;
   outline: none !important;
   -webkit-appearance: none !important;
   appearance: none !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2338bdf8' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%2338bdf8' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
-  background-position: right 10px center !important;
+  background-position: right 6px center !important;
+  background-size: 8px !important;
   transition: border-color 0.15s ease, transform 0.12s ease !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 .bar select option {
   background-color: var(--card-solid) !important;
   color: var(--fg) !important;
 }
 
-/* Sleek Capsule Icon Buttons in Bar (Shuffle & Fav) */
+/* Sleek Capsule Icon Buttons in Bar (Shuffle & Fav) - Entrano perfettamente a schermo */
 .bar button#shf, .bar button#fv {
-  flex: 0 0 44px !important;
-  width: 44px !important;
-  min-width: 44px !important;
-  max-width: 44px !important;
-  height: 44px !important;
+  flex: 0 0 38px !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  max-width: 38px !important;
+  height: 40px !important;
   padding: 0 !important;
-  border-radius: 14px !important;
+  border-radius: 13px !important;
   background: var(--btn-neutral-bg) !important;
   backdrop-filter: blur(24px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
@@ -3625,10 +3689,10 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   border-top: 1.5px solid rgba(255, 255, 255, 0.7) !important;
   box-shadow: 0 0 14px rgba(239, 68, 68, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
   color: #ef4444 !important;
-  flex: 0 0 44px !important;
-  width: 44px !important;
-  min-width: 44px !important;
-  max-width: 44px !important;
+  flex: 0 0 38px !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  max-width: 38px !important;
 }
 
 /* Beautiful Spotify Emerald Button (Restored Green Liquid Glass) */
@@ -3657,27 +3721,29 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 
 /* Beautiful Google Drive Button (Tri-Color Liquid Glass) */
 .gdrive-btn {
-  flex: 1.3 !important;
-  height: 44px !important;
-  padding: 0 14px !important;
-  border-radius: 14px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  padding: 0 8px !important;
+  border-radius: 13px !important;
   background: var(--gdrive-bg) !important;
   backdrop-filter: blur(24px) saturate(200%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(200%) !important;
   border: 1px solid var(--gdrive-bd) !important;
   border-top: 1.5px solid var(--border-highlight) !important;
-  box-shadow: var(--gdrive-shadow), inset 0 1px 1.5px rgba(255, 255, 255, 0.45) !important;
-  color: var(--gdrive-fg) !important;
-  text-shadow: 0 0 8px rgba(66, 133, 244, 0.4);
-  font-size: 13.5px !important;
+  box-shadow: 0 4px 18px var(--gdrive-glow), inset 0 1px 1.5px rgba(255, 255, 255, 0.35) !important;
+  color: var(--fg) !important;
   font-weight: 700 !important;
+  font-size: 13px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 5px !important;
+  gap: 4px !important;
   cursor: pointer !important;
-  outline: none !important;
-  transition: transform 0.12s ease, border-color 0.15s ease, filter 0.15s ease !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.16s ease, filter 0.15s ease !important;
 }
 .gdrive-btn:active {
   transform: translateY(1.5px) scale(0.97) !important;
@@ -5296,10 +5362,9 @@ body.light .tabs button.on {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  color: #34d399 !important;
-  transform: scale3d(1.18, 0.90, 1) !important;
-  filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.95))
-          drop-shadow(0 0 18px rgba(52, 211, 153, 0.85)) !important;
+  color: #ffffff !important;
+  transform: scale(1.02) !important;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9)) !important;
 }
 .row-act-btn.act-queue:active span,
 .row-act-btn.act-queue.act-illuminated span,
@@ -5333,10 +5398,9 @@ body.light .tabs button.on {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  color: #f87171 !important;
-  transform: scale3d(1.18, 0.90, 1) !important;
-  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.95))
-          drop-shadow(0 0 18px rgba(248, 113, 113, 0.85)) !important;
+  color: #ffffff !important;
+  transform: scale(1.02) !important;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9)) !important;
 }
 .row-act-btn.act-delete:active span,
 .row-act-btn.act-delete.act-illuminated span,
@@ -6343,7 +6407,7 @@ const SVG_FULLSCREEN_EXPAND = `<svg viewBox="0 0 24 24" width="18" height="18" f
 const SVG_FULLSCREEN_COLLAPSE = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
 
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let db,songs=[],pls={},plsCovers={},pinnedPls=[],tab='lib',openPl=null,sortBy='title',q='',favOnly=false,spd=1,genreF='',ctx={list:[],i:-1},uq=[],shuffle=false,rep=0,curUrl=null,curCoverUrl=null;
+let db,songs=[],pls={},plsCovers={},pinnedPls=[],tab='lib',openPl=null,sortBy='title',q='',favOnly=false,spd=1,genreF='',ctx={list:[],i:-1},uq=[],shuffle=false,rep=0,curUrl=null,curCoverUrl=null,showAutoQueue=false;
 try{plsCovers=JSON.parse(localStorage.getItem('pls_covers')||'{}')}catch(e){}
 try{pinnedPls=JSON.parse(localStorage.getItem('pinned_pls')||'[]')}catch(e){}
 const savePlsCovers=()=>{try{localStorage.setItem('pls_covers',JSON.stringify(plsCovers))}catch(e){}};
@@ -7836,8 +7900,9 @@ function render(dir=''){
    }
   }
 
-  h = `<div class="bar">
-    <button id="cq" ${userQueueSongs.length ? '' : 'disabled style="opacity:0.45;pointer-events:none"'}>Svuota coda manuale</button>
+  h = `<div class="bar queue-bar" style="display:flex;gap:8px;padding:8px 14px;align-items:center;">
+    <button id="cq" class="sub-btn" ${userQueueSongs.length ? '' : 'disabled style="opacity:0.45;pointer-events:none"'}>Svuota coda</button>
+    ${upcomingSongs.length ? `<button id="btn-toggle-auto-q" class="sub-btn ${showAutoQueue ? 'on' : ''}" style="margin-left:auto;">${showAutoQueue ? 'Nascondi coda automatica' : 'Mostra coda automatica'}</button>` : ''}
   </div>`;
 
   if(curSong){
@@ -7850,9 +7915,9 @@ function render(dir=''){
    <div id="song-rows">${rows(userQueueSongs, 0, true)}</div>`;
   }
 
-  if(upcomingSongs.length){
+  if(upcomingSongs.length && showAutoQueue){
    const fromDesc = ctx.fromSearch ? `da ricerca "${esc(ctx.searchQuery||'risultati')}"` : (openPl ? `da playlist "${esc(openPl)}"` : 'da tutti i brani');
-   h += `<div class="filter-group-header" style="padding:14px 16px 4px"><span class="filter-group-title">A seguire (${fromDesc})</span></div>
+   h += `<div class="filter-group-header" style="padding:14px 16px 4px"><span class="filter-group-title">Coda automatica (${fromDesc})</span></div>
    <div id="queue-upcoming-wrap">
      ${upcomingSongs.map(({song, ctxIdx}) => {
        return rows([song], 0, false).replace('class="row-main"', `class="row-main" data-ctxidx="${ctxIdx}"`);
@@ -7860,8 +7925,8 @@ function render(dir=''){
    </div>`;
   }
 
-  if(!curSong && !userQueueSongs.length && !upcomingSongs.length){
-   h += '<div class="empty">Nessun brano in riproduzione o in coda.<br>Avvia un brano da "Brani" o usa ⋯ → "Metti in coda".</div>';
+  if(!curSong && !userQueueSongs.length && (!upcomingSongs.length || !showAutoQueue)){
+   h += '<div class="empty">Nessun brano in coda.<br>Usa lo swipe verso destra o ⋯ → "Metti in coda" per aggiungere brani.</div>';
   }
  }
  m.innerHTML=h;
@@ -8078,6 +8143,7 @@ function render(dir=''){
   };
  }
  if(g('cq'))g('cq').onclick=()=>{uq=[];render()};
+ if(g('btn-toggle-auto-q'))g('btn-toggle-auto-q').onclick=()=>{showAutoQueue=!showAutoQueue;render()};
  if(libObserver){libObserver.disconnect();libObserver=null;}
  const sentinel=g('lib-sentinel');
  if(sentinel && 'IntersectionObserver' in window){
@@ -8124,6 +8190,7 @@ function render(dir=''){
     if(!uq.includes(id)) uq.push(id);
     const sItem = byId(id);
     toast(`"${sItem ? sItem.title : 'Brano'}" aggiunto in coda`, 1600);
+    animateTitleToQueue(id, rowEl || document.querySelector(`.row[data-id="${id}"]`));
    }else if(act === 'playlist'){
     setTimeout(() => menu(id, 'l'), 150);
    }else if(act === 'delete'){
@@ -8832,7 +8899,32 @@ if(mainEl){
    if(e.cancelable) e.preventDefault();
    curActiveTrack.style.transition = 'none';
    const currentDelta = curX - rowTouchStartX;
-   const rawTranslate = rowInitialOffset + currentDelta;
+   const STICKY_RANGE = 34;
+   let effectiveDelta = currentDelta;
+   let stretchX = 1.0;
+   let origin = 'center center';
+
+   if(rowInitialOffset === 0 && Math.abs(currentDelta) <= STICKY_RANGE){
+    // Effetto "Incollata alla parete": forte resistenza ed allungamento elastico
+    effectiveDelta = currentDelta * 0.35;
+    const progress = Math.abs(currentDelta) / STICKY_RANGE;
+    stretchX = 1 + progress * 0.038;
+    origin = currentDelta > 0 ? 'left center' : 'right center';
+    curActiveRow._isStuckToWall = true;
+   } else if(curActiveRow._isStuckToWall && Math.abs(currentDelta) > STICKY_RANGE){
+    // Si stacca dalla parete ("pop" tattile)
+    curActiveRow._isStuckToWall = false;
+    try { if(navigator.vibrate) navigator.vibrate(12); } catch(x){}
+    const sign = currentDelta > 0 ? 1 : -1;
+    effectiveDelta = currentDelta - sign * (STICKY_RANGE * 0.65);
+    origin = 'center center';
+    stretchX = 1.0;
+   } else {
+    origin = 'center center';
+    stretchX = 1.0;
+   }
+
+   const rawTranslate = rowInitialOffset + effectiveDelta;
 
    const LIMIT_RIGHT = 132;
    const LIMIT_LEFT = -72;
@@ -8886,10 +8978,8 @@ if(mainEl){
     curActiveRow.classList.remove('row-swiping-left', 'row-swiping-right');
    }
 
-   const pullFactor = Math.min(1, Math.abs(targetTranslate) / 110);
-   const bubbleScaleY = Math.max(0.965, 1 - pullFactor * 0.035);
-   const bubbleScaleX = Math.min(1.025, 1 + pullFactor * 0.025);
-   curActiveTrack.style.transform = `translate3d(${targetTranslate.toFixed(1)}px, 0, 0) scale3d(${bubbleScaleX.toFixed(3)}, ${bubbleScaleY.toFixed(3)}, 1)`;
+   curActiveTrack.style.transformOrigin = origin;
+   curActiveTrack.style.transform = `translate3d(${targetTranslate.toFixed(1)}px, 0, 0) scale3d(${stretchX.toFixed(3)}, 1, 1)`;
    return;
   }
 
@@ -8898,6 +8988,8 @@ if(mainEl){
  },{passive:false});
 
  mainEl.addEventListener('touchend',e=>{
+  if(curActiveRow){ curActiveRow._isStuckToWall = false; }
+  if(curActiveTrack){ curActiveTrack.style.transformOrigin = 'center center'; }
   if(isRowSwiping && curActiveTrack && curActiveRow){
    isRowSwiping=false;
    curActiveRow.classList.remove('row-swiping', 'row-swiping-right', 'row-swiping-left');
@@ -8931,6 +9023,7 @@ if(mainEl){
      if(!uq.includes(songId)) uq.push(songId);
      const sItem = byId(songId);
      toast(`"${sItem ? sItem.title : 'Brano'}" aggiunto in coda`, 1600);
+     animateTitleToQueue(songId, closingRow);
      try{if(navigator.vibrate)navigator.vibrate(25)}catch(x){}
     }
     return;
@@ -9121,7 +9214,7 @@ if(mainEl){
       togglePinPlaylist(closingRow.dataset.plname);
       return;
     }
-    if(songId){ if(!uq.includes(songId)) uq.push(songId); const sItem=byId(songId); toast(`"${sItem?sItem.title:'Brano'}" aggiunto in coda`, 1600); }
+    if(songId){ if(!uq.includes(songId)) uq.push(songId); const sItem=byId(songId); toast(`"${sItem?sItem.title:'Brano'}" aggiunto in coda`, 1600); animateTitleToQueue(songId, closingRow); }
     return;
    }
    if(isThresholdActiveRight){
@@ -11381,17 +11474,13 @@ function animateMiniBarToSidebar(fullEl, initialMiniRect){
     cancelAnimationFrame(lavaDetachRaf);
     lavaDetachRaf = null;
   }
-  const isLeft = document.body.classList.contains('desktop-player-left');
   const targetRect = fullEl.getBoundingClientRect();
   const miniEl = $('#mini');
   const miniRect = initialMiniRect || ((miniEl && miniEl.offsetWidth > 0)
     ? miniEl.getBoundingClientRect()
     : { left: Math.max(16, (window.innerWidth - 680) * 0.5), top: window.innerHeight - 138, width: Math.min(680, window.innerWidth - 32), height: 64 });
 
-  // Punti di ancoraggio rigorosamente direzionali:
-  // Se la barra è a DESTRA, il distacco avviene dal lato DESTRO di #mini e viaggia verso DESTRA (nulla a sinistra!)
-  // Se la barra è a SINISTRA, il distacco avviene dal lato SINISTRO di #mini e viaggia verso SINISTRA (nulla a destra!)
-  const sCx = isLeft ? (miniRect.left + miniRect.width * 0.28) : (miniRect.left + miniRect.width * 0.72);
+  const sCx = miniRect.left + miniRect.width * 0.5;
   const sCy = miniRect.top + miniRect.height * 0.5;
   const eCx = targetRect.left + targetRect.width * 0.5;
   const eCy = targetRect.top + targetRect.height * 0.5;
@@ -11399,98 +11488,100 @@ function animateMiniBarToSidebar(fullEl, initialMiniRect){
   const startSx = miniRect.width / Math.max(1, targetRect.width);
   const startSy = miniRect.height / Math.max(1, targetRect.height);
 
-  const stage = document.getElementById('lava-detach-stage');
-  let lavaBridge = null;
-  if(stage){
-    stage.innerHTML = '';
-    stage.classList.add('active');
+  const ctlWrap = fullEl.querySelector('.main-ctl');
+  const seekWrap = fullEl.querySelector('.seek-wrap');
+  const subWrap = fullEl.querySelector('.player-sub-bar');
+  const fullTop = fullEl.querySelector('.full-top');
+  const covWrap = fullEl.querySelector('#full-cov-wrap') || fullEl.querySelector('.cov-wrap');
+  const metaWrap = fullEl.querySelector('.meta-wrap');
 
-    // Filamento di distacco leggero ad accelerazione GPU (dimensioni fisse per zero reflow su iPad/PC)
-    lavaBridge = document.createElement('div');
-    lavaBridge.className = 'lava-detach-lobe';
-    lavaBridge.style.position = 'fixed';
-    lavaBridge.style.top = '0';
-    lavaBridge.style.left = '0';
-    lavaBridge.style.width = '140px';
-    lavaBridge.style.height = '64px';
-    lavaBridge.style.borderRadius = '32px';
-    lavaBridge.style.pointerEvents = 'none';
-    lavaBridge.style.transformOrigin = 'center center';
-    lavaBridge.style.willChange = 'transform, opacity';
-    lavaBridge.style.display = 'none';
-    lavaBridge.style.opacity = '0';
-    stage.appendChild(lavaBridge);
-  }
+  // Mini player slots come punto di partenza
+  const miniArt = miniEl ? (miniEl.querySelector('.mini-art') || miniEl.querySelector('.mini-cov')) : null;
+  const miniArtRect = (miniArt && miniArt.offsetWidth > 0) ? miniArt.getBoundingClientRect() : null;
+  const miniText = miniEl ? (miniEl.querySelector('.mini-content .t') || miniEl.querySelector('.t')) : null;
+  const miniTextRect = (miniText && miniText.offsetWidth > 0) ? miniText.getBoundingClientRect() : null;
+
+  const startArtCx = miniArtRect ? (miniArtRect.left + miniArtRect.width * 0.5) : (miniRect.left + 32);
+  const startArtCy = miniArtRect ? (miniArtRect.top + miniArtRect.height * 0.5) : (miniRect.top + miniRect.height * 0.5);
+  const startTextCx = miniTextRect ? (miniTextRect.left + miniTextRect.width * 0.5) : (miniRect.left + 160);
+  const startTextCy = miniTextRect ? (miniTextRect.top + miniTextRect.height * 0.5) : (miniRect.top + miniRect.height * 0.5);
+
+  const targetArtCx = targetRect.left + targetRect.width * 0.5;
+  const targetArtCy = targetRect.top + targetRect.height * 0.28;
+  const targetTextCx = targetRect.left + targetRect.width * 0.5;
+  const targetTextCy = targetRect.top + targetRect.height * 0.44;
 
   fullEl.classList.add('sidebar-animating');
   fullEl.style.transition = 'none';
   fullEl.style.transformOrigin = 'center center';
-  fullEl.style.borderRadius = '32px';
-  fullEl.style.opacity = '0.35';
+  fullEl.style.borderRadius = '26px';
+  fullEl.style.opacity = '1';
 
-  const duration = 440;
+  // Nasconde la barra sotto perch si trasforma direttamente nella barra laterale
+  if(miniEl) miniEl.style.display = 'none';
+
+  const duration = 400;
   const startTime = performance.now();
 
   function step(now){
     const rawT = Math.min(1, (now - startTime) / duration);
-    // Curva di decelerazione viscosa naturale (nessun rimbalzo gommoso)
-    const easeT = 1 - Math.pow(1 - rawT, 3.2);
-    const midWave = Math.sin(rawT * Math.PI);
+    const easeT = 1 - Math.pow(1 - rawT, 3.0);
 
-    // Traiettoria ad arco fluido che sale dalla barra di sotto e si sposta lateralmente nel dock corretto
-    const curCx = sCx + (eCx - sCx) * Math.pow(easeT, 1.22);
+    // I controlli interni compaiono progressivamente
+    const innerFade = Math.min(1, Math.max(0, (rawT - 0.20) / 0.80)).toFixed(2);
+    if(ctlWrap) ctlWrap.style.opacity = innerFade;
+    if(seekWrap) seekWrap.style.opacity = innerFade;
+    if(subWrap) subWrap.style.opacity = innerFade;
+    if(fullTop) fullTop.style.opacity = innerFade;
+
+    const curCx = sCx + (eCx - sCx) * easeT;
     const curCy = sCy + (eCy - sCy) * easeT;
     const dx = curCx - eCx;
     const dy = curCy - eCy;
 
-    // Deformazione a goccia organica durante il volo
-    const sx = startSx + (1 - startSx) * easeT + midWave * 0.05;
-    const sy = startSy + (1 - startSy) * easeT - midWave * 0.04;
+    const sx = startSx + (1 - startSx) * easeT;
+    const sy = startSy + (1 - startSy) * easeT;
 
-    const currentRadius = Math.round(32 + (24 - 32) * easeT);
-    fullEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
-    fullEl.style.borderRadius = `${currentRadius}px`;
-    fullEl.style.opacity = Math.min(1, 0.35 + easeT * 0.65).toFixed(3);
+    fullEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`;
+    fullEl.style.borderRadius = `${Math.round(26 * (1 - easeT))}px`;
+    fullEl.style.opacity = '1';
 
-    // Filamento di distacco dalla lampada a lava (solo GPU: zero reflow su iPad/PC)
-    if(lavaBridge){
-      if(rawT < 0.40){
-        const neckProgress = rawT / 0.40;
-        const nX = sCx + (curCx - sCx) * (0.35 + 0.15 * neckProgress);
-        const nY = sCy + (curCy - sCy) * (0.35 + 0.15 * neckProgress);
+    // Copertina: scivola dal posto mini alla posizione della barra laterale
+    if(covWrap){
+      const curArtScreenCx = startArtCx + (targetArtCx - startArtCx) * easeT;
+      const curArtScreenCy = startArtCy + (targetArtCy - startArtCy) * easeT;
+      const localCovTx = (curArtScreenCx - curCx) / sx;
+      const localCovTy = (curArtScreenCy - curCy) / sy - (targetArtCy - eCy);
+      const covScale = (44 / Math.max(1, covWrap.offsetWidth || 260) + (1 - 44 / Math.max(1, covWrap.offsetWidth || 260)) * easeT) / sx;
 
-        const angleDeg = Math.atan2(curCy - sCy, curCx - sCx) * (180 / Math.PI);
-        const stretch = 1 + neckProgress * 0.35;
-        const thickness = Math.max(0.18, 1 - Math.pow(neckProgress, 1.4));
-        const neckOp = Math.max(0, 0.85 * (1 - neckProgress * neckProgress));
+      covWrap.style.transformOrigin = 'center center';
+      covWrap.style.transform = `translate3d(${localCovTx.toFixed(1)}px, ${localCovTy.toFixed(1)}px, 0) scale(${covScale.toFixed(3)})`;
+      covWrap.style.opacity = '1';
+    }
 
-        lavaBridge.style.display = 'block';
-        lavaBridge.style.transform = `translate3d(${(nX - 70).toFixed(1)}px, ${(nY - 32).toFixed(1)}px, 0) rotate(${angleDeg.toFixed(1)}deg) scale3d(${stretch.toFixed(3)}, ${thickness.toFixed(3)}, 1)`;
-        lavaBridge.style.opacity = neckOp.toFixed(3);
-      } else {
-        lavaBridge.style.display = 'none';
-        lavaBridge.style.opacity = '0';
-      }
+    // Titolo e Autore: scivolano dal posto mini alla barra laterale
+    if(metaWrap){
+      const curTextScreenCx = startTextCx + (targetTextCx - startTextCx) * easeT;
+      const curTextScreenCy = startTextCy + (targetTextCy - startTextCy) * easeT;
+      const localMetaTx = (curTextScreenCx - curCx) / sx;
+      const localMetaTy = (curTextScreenCy - curCy) / sy - (targetTextCy - eCy);
+      const metaScale = (0.48 + (1 - 0.48) * easeT) / sx;
+
+      metaWrap.style.transformOrigin = 'center center';
+      metaWrap.style.transform = `translate3d(${localMetaTx.toFixed(1)}px, ${localMetaTy.toFixed(1)}px, 0) scale(${metaScale.toFixed(3)})`;
+      metaWrap.style.opacity = '1';
     }
 
     if(rawT < 1){
       lavaDetachRaf = requestAnimationFrame(step);
     } else {
       lavaDetachRaf = null;
-      if(stage){
-        stage.classList.remove('active');
-        stage.innerHTML = '';
-      }
-      if(miniEl){
-        miniEl.style.display = 'none';
-        miniEl.style.opacity = '';
-        miniEl.style.transition = '';
-      }
       fullEl.style.transform = '';
       fullEl.style.borderRadius = '';
       fullEl.style.opacity = '1';
       fullEl.style.transition = '';
       fullEl.classList.remove('sidebar-animating');
+      resetInternalElements();
       updateSidebarSpaceMode();
     }
   }
@@ -11506,7 +11597,6 @@ function animateSidebarToMiniBar(fullEl, onDone){
     cancelAnimationFrame(lavaDetachRaf);
     lavaDetachRaf = null;
   }
-  const isLeft = document.body.classList.contains('desktop-player-left');
   const startRect = fullEl.getBoundingClientRect();
 
   desktopPlayerOpen = false;
@@ -11526,34 +11616,23 @@ function animateSidebarToMiniBar(fullEl, onDone){
     return;
   }
 
-  const stage = document.getElementById('lava-detach-stage');
-  let lavaBridge = null;
-  if(stage){
-    stage.innerHTML = '';
-    stage.classList.add('active');
-
-    lavaBridge = document.createElement('div');
-    lavaBridge.className = 'lava-detach-lobe';
-    lavaBridge.style.position = 'fixed';
-    lavaBridge.style.top = '0';
-    lavaBridge.style.left = '0';
-    lavaBridge.style.width = '140px';
-    lavaBridge.style.height = '64px';
-    lavaBridge.style.borderRadius = '32px';
-    lavaBridge.style.pointerEvents = 'none';
-    lavaBridge.style.transformOrigin = 'center center';
-    lavaBridge.style.willChange = 'transform, opacity';
-    lavaBridge.style.display = 'none';
-    lavaBridge.style.opacity = '0';
-    stage.appendChild(lavaBridge);
-  }
-
   const ctlWrap = fullEl.querySelector('.main-ctl');
   const seekWrap = fullEl.querySelector('.seek-wrap');
   const subWrap = fullEl.querySelector('.player-sub-bar');
   const fullTop = fullEl.querySelector('.full-top');
   const covWrap = fullEl.querySelector('#full-cov-wrap') || fullEl.querySelector('.cov-wrap');
   const metaWrap = fullEl.querySelector('.meta-wrap');
+
+  // Riferimenti ai target all'interno del mini player
+  const miniArt = miniEl ? (miniEl.querySelector('.mini-art') || miniEl.querySelector('.mini-cov')) : null;
+  const miniArtRect = (miniArt && miniArt.offsetWidth > 0) ? miniArt.getBoundingClientRect() : null;
+  const miniText = miniEl ? (miniEl.querySelector('.mini-content .t') || miniEl.querySelector('.t')) : null;
+  const miniTextRect = (miniText && miniText.offsetWidth > 0) ? miniText.getBoundingClientRect() : null;
+
+  const targetArtCx = miniArtRect ? (miniArtRect.left + miniArtRect.width * 0.5) : (miniRect.left + 32);
+  const targetArtCy = miniArtRect ? (miniArtRect.top + miniArtRect.height * 0.5) : (miniRect.top + miniRect.height * 0.5);
+  const targetTextCx = miniTextRect ? (miniTextRect.left + miniTextRect.width * 0.5) : (miniRect.left + 160);
+  const targetTextCy = miniTextRect ? (miniTextRect.top + miniTextRect.height * 0.5) : (miniRect.top + miniRect.height * 0.5);
 
   fullEl.classList.add('sidebar-animating');
   fullEl.style.display = 'flex';
@@ -11567,346 +11646,100 @@ function animateSidebarToMiniBar(fullEl, onDone){
   fullEl.style.pointerEvents = 'none';
   fullEl.style.transition = 'none';
   fullEl.style.transformOrigin = 'center center';
-  fullEl.style.borderRadius = '24px';
+  fullEl.style.opacity = '1';
+
+  // Nasconde temporaneamente il contenuto del mini player per fare spazio agli elementi che arrivano
+  const miniContent = miniEl ? miniEl.querySelector('.mini-content') : null;
+  if(miniContent) miniContent.style.opacity = '0';
+  const miniButtons = miniEl ? miniEl.querySelectorAll('button') : [];
+  miniButtons.forEach(b => b.style.opacity = '0');
 
   const sCx = startRect.left + startRect.width * 0.5;
   const sCy = startRect.top + startRect.height * 0.5;
-  const eCx = isLeft ? (miniRect.left + miniRect.width * 0.28) : (miniRect.left + miniRect.width * 0.72);
+  const eCx = miniRect.left + miniRect.width * 0.5;
   const eCy = miniRect.top + miniRect.height * 0.5;
   const targetSx = miniRect.width / Math.max(1, startRect.width);
   const targetSy = miniRect.height / Math.max(1, startRect.height);
 
-  if(miniEl){
-    miniEl.style.opacity = '0.2';
-    miniEl.style.transition = 'opacity 0.20s ease';
-  }
-
-  const duration = 400;
+  const duration = 380;
   const startTime = performance.now();
-  let bounceTriggered = false;
 
   function step(now){
     const rawT = Math.min(1, (now - startTime) / duration);
     const easeT = 1 - Math.pow(1 - rawT, 3.0);
-    const midWave = Math.sin(rawT * Math.PI);
 
-    // Dissolvenza armoniosa solo dei comandi di controllo
-    const innerFade = Math.max(0, 1 - rawT * 2.6).toFixed(2);
+    // Controlli svaniscono con dissolvenza morbida
+    const innerFade = Math.max(0, 1 - rawT * 2.5).toFixed(2);
     if(ctlWrap) ctlWrap.style.opacity = innerFade;
     if(seekWrap) seekWrap.style.opacity = innerFade;
     if(subWrap) subWrap.style.opacity = innerFade;
     if(fullTop) fullTop.style.opacity = innerFade;
 
-    // Titolo e Autore rimangono opachi e si ridimensionano scivolando verso la barra
-    if(metaWrap){
-      const metaS = Math.max(0.52, 1 - rawT * 0.48);
-      metaWrap.style.transform = `scale3d(${metaS.toFixed(3)}, ${metaS.toFixed(3)}, 1)`;
-      metaWrap.style.opacity = '1';
-    }
-    // Copertina rimane opaca 1:1 e scivola verso il suo posto nella barra
+    // Transizione diretta dai bordi della barra laterale a quelli della barra in basso
+    const dx = (eCx - sCx) * easeT;
+    const dy = (eCy - sCy) * easeT;
+    const sx = 1 + (targetSx - 1) * easeT;
+    const sy = 1 + (targetSy - 1) * easeT;
+
+    fullEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`;
+    fullEl.style.borderRadius = `${Math.round(26 * easeT)}px`;
+    fullEl.style.opacity = '1';
+
+    // Copertina: scivola e si ridimensiona con precisione nel riquadro della barra mini
     if(covWrap){
-      const covS = Math.max(0.32, 1 - rawT * 0.68);
-      covWrap.style.transform = `scale3d(${covS.toFixed(3)}, ${covS.toFixed(3)}, 1)`;
+      const covStartCx = sCx;
+      const covStartCy = startRect.top + startRect.height * 0.28;
+      const curCovScreenCx = covStartCx + (targetArtCx - covStartCx) * easeT;
+      const curCovScreenCy = covStartCy + (targetArtCy - covStartCy) * easeT;
+
+      const fullCurCx = sCx + dx;
+      const fullCurCy = sCy + dy;
+      const localCovTx = (curCovScreenCx - fullCurCx) / sx;
+      const localCovTy = (curCovScreenCy - fullCurCy) / sy - (covStartCy - sCy);
+      const covScale = (1 + (44 / Math.max(1, covWrap.offsetWidth || 260) - 1) * easeT) / sx;
+
+      covWrap.style.transformOrigin = 'center center';
+      covWrap.style.transform = `translate3d(${localCovTx.toFixed(1)}px, ${localCovTy.toFixed(1)}px, 0) scale(${covScale.toFixed(3)})`;
       covWrap.style.opacity = '1';
     }
 
-    const dx = (eCx - sCx) * easeT;
-    const dy = (eCy - sCy) * Math.pow(easeT, 0.92);
-    const sx = 1 + (targetSx - 1) * Math.pow(easeT, 1.25) + midWave * 0.02;
-    const sy = 1 + (targetSy - 1) * easeT - midWave * 0.02;
+    // Titolo e Autore: scivolano e atterrano con precisione sub-pixel nello slot testo della barra
+    if(metaWrap){
+      const metaStartCx = sCx;
+      const metaStartCy = startRect.top + startRect.height * 0.44;
+      const curMetaScreenCx = metaStartCx + (targetTextCx - metaStartCx) * easeT;
+      const curMetaScreenCy = metaStartCy + (targetTextCy - metaStartCy) * easeT;
 
-    const currentRadius = Math.round(24 + (32 - 24) * easeT);
-    fullEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
-    fullEl.style.borderRadius = `${currentRadius}px`;
+      const fullCurCx = sCx + dx;
+      const fullCurCy = sCy + dy;
+      const localMetaTx = (curMetaScreenCx - fullCurCx) / sx;
+      const localMetaTy = (curMetaScreenCy - fullCurCy) / sy - (metaStartCy - sCy);
+      const metaScale = (1 + (0.48 - 1) * easeT) / sx;
 
-    // LA SCHERMATA NON DIVENTA TRASPARENTE:
-    fullEl.style.opacity = '1';
-
-    // Confluenza liquida: ponte di fusione organica verso #mini
-    if(lavaBridge){
-      if(rawT >= 0.40){
-        const bridgeProgress = (rawT - 0.40) / 0.60;
-        const curCenterX = sCx + dx;
-        const curCenterY = sCy + dy;
-        const nX = curCenterX + (eCx - curCenterX) * (0.50 + 0.30 * bridgeProgress);
-        const nY = curCenterY + (eCy - curCenterY) * (0.50 + 0.30 * bridgeProgress);
-
-        const angleDeg = Math.atan2(eCy - curCenterY, eCx - curCenterX) * (180 / Math.PI);
-        const stretch = 1 + (1 - bridgeProgress) * 0.35;
-        const thickness = Math.max(0.20, Math.sin(bridgeProgress * Math.PI * 0.85));
-        const bOp = Math.max(0, Math.sin(bridgeProgress * Math.PI) * 0.80);
-
-        lavaBridge.style.display = 'block';
-        lavaBridge.style.transform = `translate3d(${(nX - 70).toFixed(1)}px, ${(nY - 32).toFixed(1)}px, 0) rotate(${angleDeg.toFixed(1)}deg) scale3d(${stretch.toFixed(3)}, ${thickness.toFixed(3)}, 1)`;
-        lavaBridge.style.opacity = bOp.toFixed(3);
-      } else {
-        lavaBridge.style.display = 'none';
-      }
-    }
-
-    if(!bounceTriggered && rawT >= 0.72 && miniEl){
-      bounceTriggered = true;
-      miniEl.style.opacity = '1';
-      miniEl.classList.remove('mini-fuse-bounce');
-      void miniEl.offsetWidth;
-      miniEl.classList.add('mini-fuse-bounce');
+      metaWrap.style.transformOrigin = 'left center';
+      metaWrap.style.transform = `translate3d(${localMetaTx.toFixed(1)}px, ${localMetaTy.toFixed(1)}px, 0) scale(${metaScale.toFixed(3)})`;
+      metaWrap.style.opacity = '1';
     }
 
     if(rawT < 1){
       lavaDetachRaf = requestAnimationFrame(step);
     } else {
       lavaDetachRaf = null;
-      if(stage){
-        stage.classList.remove('active');
-        stage.innerHTML = '';
-      }
-      if(miniEl){
-        miniEl.style.opacity = '';
-        miniEl.style.transition = '';
-      }
       fullEl.style.display = 'none';
-      fullEl.style.position = '';
-      fullEl.style.top = '';
-      fullEl.style.left = '';
-      fullEl.style.width = '';
-      fullEl.style.height = '';
-      fullEl.style.right = '';
-      fullEl.style.bottom = '';
-      fullEl.style.pointerEvents = '';
-      fullEl.style.transition = '';
-      fullEl.style.transform = '';
-      fullEl.style.borderRadius = '';
-      fullEl.style.opacity = '1';
       fullEl.classList.remove('sidebar-animating');
       resetInternalElements();
+      if(miniContent) miniContent.style.opacity = '1';
+      miniButtons.forEach(b => b.style.opacity = '1');
+      miniEl.animate([
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.025)' },
+        { transform: 'scale(1)' }
+      ], { duration: 240, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' });
       if(onDone) onDone();
     }
   }
 
   lavaDetachRaf = requestAnimationFrame(step);
-}
-window.addEventListener('resize', () => {
-  const f = $('#full');
-  const s = cur();
-  if(isLargeScreen()){
-    if(desktopPlayerOpen && s && f){
-      document.body.classList.remove('full-active');
-      document.body.classList.add('desktop-player-open');
-      updateSidebarSpaceMode();
-      f.style.display = 'flex';
-      drawFull(true);
-    }
-    drawMini();
-  } else {
-    if(document.body.classList.contains('desktop-player-open')){
-      desktopPlayerOpen = false;
-      desktopFullscreenOpen = false;
-      document.body.classList.remove('desktop-player-open', 'desktop-fullscreen-open', 'sidebar-compact', 'sidebar-essential', 'full-active');
-      if(f) f.style.display = 'none';
-    }
-    drawMini();
-  }
-}, { passive: true });
-
-function syncCoverOrientation(){
- const f=$('#full');if(!f)return;
- const isLandscape=(window.innerWidth/window.innerHeight)>=1.15;
- f.classList.toggle('is-landscape-cover', isLandscape);
- updateSidebarSpaceMode();
-}
-window.addEventListener('resize', syncCoverOrientation, { passive: true });
-window.addEventListener('orientationchange', () => {
-  syncCoverOrientation();
-  setTimeout(updateSidebarSpaceMode, 120);
-}, { passive: true });
-
-/* ============================================================================
-   GPU-ACCELERATED 60/120FPS LIQUID GLASS PLAYER TRANSITION ENGINE (ZERO LAG)
-   ============================================================================ */
-function applySlimeMorph(progress){
-  const f = $('#full');
-  const miniEl = $('#mini');
-  if(!f) return;
-  const winW = window.innerWidth;
-  const winH = window.innerHeight;
-  const miniRect = (miniEl && miniEl.offsetWidth > 0) ? miniEl.getBoundingClientRect() : null;
-
-  f.style.transition = 'none';
-  f.style.clipPath = '';
-  f.style.webkitClipPath = '';
-
-  const p = Math.max(0, Math.min(1, progress));
-
-  if(p <= 0.001){
-    f.classList.remove('morphing-liquid-glass');
-    f.style.transform = '';
-    f.style.borderRadius = '';
-    f.style.opacity = '1';
-    resetInternalElements();
-    return;
-  }
-
-  f.classList.toggle('morphing-liquid-glass', p > 0.005 && p < 0.995);
-
-  const mLeft = miniRect ? miniRect.left : 14;
-  const mTop = miniRect ? miniRect.top : (winH - 138);
-  const mWidth = miniRect ? miniRect.width : Math.min(680, winW - 28);
-  const mHeight = miniRect ? miniRect.height : 64;
-
-  const fullCx = winW * 0.5;
-  const fullCy = winH * 0.5;
-  const miniCx = mLeft + mWidth * 0.5;
-  const miniCy = mTop + mHeight * 0.5;
-
-  const targetSx = Math.max(0.18, mWidth / Math.max(1, winW));
-  const targetSy = Math.max(0.06, mHeight / Math.max(1, winH));
-
-  const midWave = Math.sin(p * Math.PI);
-  const sx = Math.max(0.15, 1 + (targetSx - 1) * p - midWave * 0.032);
-  const sy = Math.max(0.06, 1 + (targetSy - 1) * p + midWave * 0.022);
-
-  const tx = (miniCx - fullCx) * Math.pow(p, 1.05);
-  const ty = (miniCy - fullCy) * p;
-
-  const baseRadius = 26 * p + 18 * midWave;
-  const rx = Math.min(240, Math.round(baseRadius / sx));
-  const ry = Math.min(480, Math.round(baseRadius / sy));
-
-  f.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`;
-  f.style.borderRadius = `${rx}px / ${ry}px`;
-
-  // LA SCHERMATA NON DIVENTA TRASPARENTE: rimane solida al 100% di opacità durante tutta la chiusura!
-  f.style.opacity = '1';
-
-  const ctlWrap = f.querySelector('.main-ctl');
-  const seekWrap = f.querySelector('.seek-wrap');
-  const subWrap = f.querySelector('.player-sub-bar');
-  const fullTopWrap = f.querySelector('.full-top');
-  const ctlOpacity = String(Math.max(0, 1 - p * 2.5));
-  if(ctlWrap) ctlWrap.style.opacity = ctlOpacity;
-  if(seekWrap) seekWrap.style.opacity = ctlOpacity;
-  if(subWrap) subWrap.style.opacity = ctlOpacity;
-  if(fullTopWrap) fullTopWrap.style.opacity = ctlOpacity;
-
-  // SHARED ELEMENT GLIDE FLUIDO: Copertina e Titolo/Autore scivolano e si ridimensionano
-  // verso la loro esatta posizione e dimensione nella barra delle canzoni in riproduzione (100% visibili, zero trasparenza!)
-  const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
-  const metaWrap = f.querySelector('.meta-wrap');
-  const lyrWrap = f.querySelector('#full-lyrics-container');
-  if(lyrWrap && showLyrics) lyrWrap.style.opacity = ctlOpacity;
-
-  // Riferimenti e coordinate target nella barra di riproduzione (#mini o barra laterale)
-  const miniArt = miniEl ? (miniEl.querySelector('.mini-art') || miniEl.querySelector('.mini-cov')) : null;
-  const miniArtRect = (miniArt && miniArt.offsetWidth > 0) ? miniArt.getBoundingClientRect() : null;
-  const miniText = miniEl ? (miniEl.querySelector('.mini-content .t') || miniEl.querySelector('.t')) : null;
-  const miniTextRect = (miniText && miniText.offsetWidth > 0) ? miniText.getBoundingClientRect() : null;
-
-  // Coordinate centro ed estensione della copertina nella barra target
-  const targetArtCx = miniArtRect ? (miniArtRect.left + miniArtRect.width * 0.5) : (mLeft + 32);
-  const targetArtCy = miniArtRect ? (miniArtRect.top + miniArtRect.height * 0.5) : miniCy;
-  const targetArtW = miniArtRect ? miniArtRect.width : 44;
-
-  // Coordinate centro del blocco titolo/artista nella barra target
-  const targetTextCx = miniTextRect ? (miniTextRect.left + miniTextRect.width * 0.5) : (mLeft + 165);
-  const targetTextCy = miniTextRect ? (miniTextRect.top + miniTextRect.height * 0.5) : miniCy;
-
-  // 1. COPERTINA: si ridimensiona 1:1 e viaggia fino al riquadro cover della barra
-  if(covWrap && !showLyrics){
-    const covBaseW = Math.max(1, covWrap.offsetWidth || 280);
-    const targetScaleOnScreen = Math.max(0.12, targetArtW / covBaseW);
-    const curScaleOnScreen = 1 + (targetScaleOnScreen - 1) * p;
-
-    // Compensazione locale delle scale di #full (sx, sy) per mantenere la copertina perfettamente quadrata 1:1
-    const localCovScaleX = curScaleOnScreen / sx;
-    const localCovScaleY = curScaleOnScreen / sy;
-
-    const initCovCx = winW * 0.5;
-    const initCovCy = winH * 0.32;
-    const screenCx = initCovCx + (targetArtCx - initCovCx) * p;
-    const screenCy = initCovCy + (targetArtCy - initCovCy) * p;
-
-    const localCovTx = (screenCx - (fullCx + tx)) / sx;
-    const localCovTy = (screenCy - (fullCy + ty)) / sy - (initCovCy - fullCy);
-
-    covWrap.style.transformOrigin = 'center center';
-    covWrap.style.transform = `translate3d(${localCovTx.toFixed(1)}px, ${localCovTy.toFixed(1)}px, 0) scale3d(${localCovScaleX.toFixed(4)}, ${localCovScaleY.toFixed(4)}, 1)`;
-    covWrap.style.opacity = '1';
-    covWrap.style.borderRadius = `${(18 + (10 - 18) * p).toFixed(1)}px`;
-  }
-
-  // 2. NOME ED AUTORE: si ridimensionano e viaggiano fino allo slot titolo/artista della barra
-  if(metaWrap){
-    const targetMetaScaleOnScreen = 0.54;
-    const curMetaScaleOnScreen = 1 + (targetMetaScaleOnScreen - 1) * p;
-
-    const localMetaScaleX = curMetaScaleOnScreen / sx;
-    const localMetaScaleY = curMetaScaleOnScreen / sy;
-
-    const initMetaCx = winW * 0.5;
-    const initMetaCy = winH * 0.58;
-    const screenMetaCx = initMetaCx + (targetTextCx - initMetaCx) * p;
-    const screenMetaCy = initMetaCy + (targetTextCy - initMetaCy) * p;
-
-    const localMetaTx = (screenMetaCx - (fullCx + tx)) / sx;
-    const localMetaTy = (screenMetaCy - (fullCy + ty)) / sy - (initMetaCy - fullCy);
-
-    metaWrap.style.transformOrigin = 'center center';
-    metaWrap.style.transform = `translate3d(${localMetaTx.toFixed(1)}px, ${localMetaTy.toFixed(1)}px, 0) scale3d(${localMetaScaleX.toFixed(4)}, ${localMetaScaleY.toFixed(4)}, 1)`;
-    metaWrap.style.opacity = '1';
-  }
-
-  if(miniEl && !miniEl.classList.contains('mini-fuse-bounce')) {
-    miniEl.style.transform = '';
-  }
-}
-
-let morphRafId = null;
-function cancelMorphAnimation(){
-  if(morphRafId){
-    cancelAnimationFrame(morphRafId);
-    morphRafId = null;
-  }
-}
-
-function runMorphAnimation(fromP, toP, duration, onComplete){
-  cancelMorphAnimation();
-  const f = $('#full');
-  const miniEl = $('#mini');
-  if(!f) return;
-
-  const startTime = performance.now();
-  const isOpening = toP < fromP;
-  let bounceTriggered = false;
-
-  const easeFn = isOpening 
-    ? (t => 1 - Math.pow(1 - t, 3.1)) 
-    : (t => 1 - Math.pow(1 - t, 2.7));
-
-  function step(now){
-    const elapsed = now - startTime;
-    const rawT = Math.min(1, elapsed / duration);
-    const easedT = easeFn(rawT);
-    const currentP = fromP + (toP - fromP) * easedT;
-
-    applySlimeMorph(currentP);
-
-    if(!isOpening && !bounceTriggered && currentP >= 0.85 && miniEl){
-      bounceTriggered = true;
-      miniEl.classList.remove('mini-fuse-bounce');
-      void miniEl.offsetWidth;
-      miniEl.classList.add('mini-fuse-bounce');
-    }
-
-    if(rawT < 1){
-      morphRafId = requestAnimationFrame(step);
-    } else {
-      morphRafId = null;
-      if(isOpening) applySlimeMorph(0);
-      if(onComplete) onComplete();
-    }
-  }
-
-  morphRafId = requestAnimationFrame(step);
 }
 
 function resetInternalElements(){
@@ -14093,9 +13926,112 @@ function eqMenu(){const P={'Piatto':[0,0,0],'Bassi+':[8,0,-2],'Voce':[-3,5,2],'A
 let sleepT=null;
 function setSleep(m){clearTimeout(sleepT);sleepT=null;if(m)sleepT=setTimeout(()=>{au.pause();sleepT=null;drawFull()},m*60000)}
 function sleepMenu(){const e=sheet(`<h3>Timer spegnimento</h3>`+[15,30,45,60].map(m=>`<button data-s="${m}">${m} minuti</button>`).join('')+(sleepT?`<button data-s="0">Annulla timer</button>`:''));e.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{setSleep(+b.dataset.s);e.style.display='none';drawFull()})}
+function animateTitleToQueue(songId, sourceElement){
+ try {
+  const song = byId(songId);
+  if(!song) return;
+  const targetTabBtn = document.querySelector('.tabs button[data-t="q"]');
+  if(!targetTabBtn) return;
+
+  let titleEl = null;
+  if(sourceElement && sourceElement.querySelector){
+   titleEl = sourceElement.querySelector('.t b') || sourceElement.querySelector('.t');
+  }
+  if(!titleEl){
+   const rowEl = document.querySelector(`.row[data-id="${songId}"]`);
+   if(rowEl){
+    titleEl = rowEl.querySelector('.t b') || rowEl.querySelector('.t');
+   }
+  }
+
+  let startRect;
+  if(titleEl && titleEl.getBoundingClientRect){
+   startRect = titleEl.getBoundingClientRect();
+  } else if(sourceElement && sourceElement.getBoundingClientRect){
+   startRect = sourceElement.getBoundingClientRect();
+  } else {
+   startRect = { left: window.innerWidth * 0.3, top: window.innerHeight * 0.4, width: 140, height: 22 };
+  }
+
+  const endRect = targetTabBtn.getBoundingClientRect();
+  const targetX = endRect.left + endRect.width * 0.5;
+  const targetY = endRect.top + endRect.height * 0.5;
+
+  const flyer = document.createElement('div');
+  flyer.className = 'flyer-title-to-queue';
+  flyer.textContent = song.title || 'Brano';
+  Object.assign(flyer.style, {
+   position: 'fixed',
+   left: `${Math.round(startRect.left)}px`,
+   top: `${Math.round(startRect.top)}px`,
+   zIndex: '999999',
+   pointerEvents: 'none',
+   whiteSpace: 'nowrap',
+   fontWeight: '800',
+   fontSize: '14px',
+   color: '#38bdf8',
+   textShadow: '0 0 14px rgba(56, 189, 248, 0.95), 0 2px 4px rgba(0,0,0,0.9)',
+   willChange: 'transform, opacity',
+   transformOrigin: 'center center'
+  });
+  document.body.appendChild(flyer);
+
+  const duration = 620;
+  const startTime = performance.now();
+  const startX = startRect.left;
+  const startY = startRect.top;
+  const deltaX = targetX - (startX + 30);
+  const deltaY = targetY - startY;
+  const bounceHeight = Math.min(80, Math.max(45, window.innerHeight * 0.08));
+
+  function frame(now){
+   const elapsed = now - startTime;
+   const progress = Math.min(1, elapsed / duration);
+   const easeX = 1 - Math.pow(1 - progress, 2.5);
+   const t = progress;
+
+   const curX = startX + deltaX * easeX;
+   // Rimbalzo iniziale verso l'alto ed esce dal rettangolo della canzone, poi si tuffa nella coda in basso
+   const arcY = -bounceHeight * 4 * t * (1 - t) * (1 - t * 0.65);
+   const curY = startY + deltaY * Math.pow(t, 1.85) + arcY;
+
+   let scale = 1;
+   if(t < 0.22){
+    scale = 1 + (t / 0.22) * 0.18;
+   } else {
+    scale = 1.18 - ((t - 0.22) / 0.78) * 0.92;
+   }
+   const opacity = t > 0.88 ? (1 - (t - 0.88) / 0.12) : 1;
+
+   flyer.style.transform = `translate3d(${(curX - startX).toFixed(1)}px, ${(curY - startY).toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+   flyer.style.opacity = opacity.toFixed(3);
+
+   if(progress < 1){
+    requestAnimationFrame(frame);
+   } else {
+    flyer.remove();
+    targetTabBtn.animate([
+     { transform: 'scale(1)', filter: 'drop-shadow(0 0 0px var(--acc))' },
+     { transform: 'scale(1.26) translateY(-3px)', filter: 'drop-shadow(0 0 16px var(--acc))', color: 'var(--acc)' },
+     { transform: 'scale(0.92)', filter: 'drop-shadow(0 0 6px var(--acc))' },
+     { transform: 'scale(1)', filter: 'none' }
+    ], {
+     duration: 320,
+     easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)'
+    });
+    try { if(navigator.vibrate) navigator.vibrate(20); } catch(x){}
+   }
+  }
+
+  requestAnimationFrame(frame);
+ } catch(err){
+  console.warn('animateTitleToQueue error:', err);
+ }
+}
+
 function menu(id,dir){
  const s=byId(id);if(!s)return;
- if(dir==='q'){uq.push(id);toast(`"${s.title}" aggiunto in coda`,1600);$('#sheet').style.display='none';render();return}
+ if(dir==='q'){uq.push(id);toast(`"${s.title}" aggiunto in coda`,1600);$('#sheet').style.display='none';animateTitleToQueue(id, document.querySelector(`.row[data-id="${id}"]`));render();return}
  if(dir==='i'){const au2=s.id===ctx.list[ctx.i]?fmt(au.duration):'—';
   const infoRows=[['Titolo',esc(s.title)],['Artista',esc(s.artist)],['Album',esc(s.album)],['Anno',esc(s.year||'—')],['Genere',esc(songGenres(s).join(' · ')||'—')],['Durata',esc(au2)]];
   if(s.source==='gdrive'){
