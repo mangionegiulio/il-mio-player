@@ -1017,3 +1017,26 @@ enderUnifiedMorphFrame:
         - In `onDragEnd` e al click dei tab, eliminato il doppio passaggio in cui l'indicatore tornava prima al tab precedente e poi al nuovo. L'indicatore transita direttamente e senza esitazione verso il tab di destinazione (`translateX(${targetIdx * 100}%)`) con blocco dei click sintetici residui.
       - **Cache Service Worker**: aggiornata a gmusic-v147.
 
+    - **Versione 148 (gmusic-v148) - Ripristino Integrità Copertina 1:1, Animazione Tap Mini Player, Slide Pulsanti Play/Skip, Dissolvenza Sfondo Schermata su Mini Bar, Playback & Copertine Google Drive Istantanee, Risoluzione Tasti iPad e Scorrimento PC**:
+      - **Ripristino Integrità e Geometria Copertina (Zero Ritardi, Zero Deformazioni)**:
+        - Eliminata la dissolvenza globale dell'intero container `#full` che causava la scomparsa precoce o ritardata della copertina e forme indeterminate.
+        - La copertina (`.cov-wrap`) rimane al 100% solida, opaca e nitida durante l'intera corsa dell'animazione, atterrando esattamente nello slot `.mini-art` in basso con rapporto d'aspetto 1:1 perfetto.
+      - **Attivazione Animazione Morph da Singolo Tap sulla Mini Bar**:
+        - Gestito il tocco rapido (tap) in `touchend` di `setupMiniSwipeUp` e al `click`: premendo la barra `#mini` da telefono o computer parte l'animazione liquida graduale da 1 a 0 espandendosi senza scatti.
+      - **Slide Dinamico Pulsanti Play e Skip verso la Barra Inferiore**:
+        - I comandi principali Play (`#fy`) e Skip (`#fn`) scivolano e scalano fluidamente dalla loro posizione nella schermata brano fino agli slot esatti della barra di riproduzione (`#mp` e `#mn`).
+      - **Dissolvenza a Fine Corsa di Sfondo e Controlli su Mini Bar**:
+        - A fine corsa di chiusura (`progress >= 0.72`), lo sfondo e la maschera di `#full` sfumano dolcemente in trasparenza per lasciare spazio alla vera barra di riproduzione `#mini`, mentre la copertina è già perfettamente ancorata al suo posto.
+      - **Google Drive: Playback Immediato, Auto-Refresh Token ed Estrazione Istantanea Copertina**:
+        - Cache automatica e riproduzione prioritizzata da IndexedDB (`txAudio`): se il brano è già presente in memoria locale viene avviato all'istante senza rete.
+        - Auto-recupero token con Google Identity Services (`initTokenClient`) in background per evitare blocchi da token scaduto o ricaricamento pagina.
+        - Non appena il flusso audio viene scaricato, la funzione `readTagsSmart(audioBlob)` estrae immediatamente la copertina e i metadati ID3 salvandoli su `txCover` e aggiornando la vista in tempo reale.
+      - **Risoluzione Controlli iPad (Freccetta in Basso, Schermo Intero e Chiusura Sidebar)**:
+        - Esclusi `#fc`, `#f-fullscreen`, `.sheet-close-btn` e `.full-top-actions` dal rilevamento trascinamento touch (`fullIsDragging`), impedendo che i tocchi vengano catturati dalla gesture.
+        - Binding robusto e centralizzato con `bindFullHeaderActions` sia al primo render che nell'aggiornamento veloce (`drawFull`), garantendo che il pulsante freccetta in basso riduca lo schermo intero a barra laterale o chiuda la barra laterale verso `#mini`.
+      - **Ripristino Scorrimento Rotellina Mouse PC e Apertura Istantanea Brani**:
+        - Forzata la proprietà CSS `overflow-y: auto !important` su `html` e `body` per consentire lo scorrimento continuo della libreria con rotellina su desktop.
+        - In `load(id)`, l'aggiornamento grafico e l'apertura della barra laterale (`handleLargeScreenPlayerOnTrackLoad`) avvengono immediatamente al click senza attendere la decodifica audio.
+      - **Cache Service Worker**: aggiornata a `gmusic-v148`.
+
+
