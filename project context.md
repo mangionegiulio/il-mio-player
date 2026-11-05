@@ -647,3 +647,27 @@ otate(angleDeg) scale3d(major, minor, 1)).
    - Quando si avvia un brano da una ricerca (per brano o per artista), la coda di riproduzione immediata (`ctx.list`) include unicamente i risultati della ricerca.
    - Non appena l'utente esce dalla ricerca (cancellando il testo con il tasto cancella, tornando alla scheda "Brani" o aprendo una playlist), la coda (`ctx.list`) si sincronizza ed espande automaticamente all'intero catalogo mantenendo il brano in riproduzione alla posizione corretta.
    - Scheda Coda (`tab === 'q'`) rinnovata: mostra il brano "In riproduzione", i brani manuali "In coda" (`uq`) e i brani "A seguire" dal contesto corrente con indicazione chiara dell'origine (da ricerca o da tutti i brani).
+
+
+### Aggiornamento v129:
+1. **Navigazione Barra Schede Inferiore con Drag & Drop**:
+   - Risolto il problema per cui il trascinamento e rilascio della pillola indicatrice non cambiava scheda se rilasciata: ora `window.addEventListener('touchend')` e `window.addEventListener('pointerup')` rilevano il drop ovunque sullo schermo.
+   - Tracciamento della scheda di arrivo basato su coordinate e `currentHoverIdx`, con transizione fluida e blocco di click sintetici residui.
+2. **Accessibilità Touch Barra Laterale su iPad / Tablet**:
+   - Risolto il blocco completo dei tocchi nella barra laterale su iPad: `body.desktop-player-open #full` impostato a `z-index: 1000 !important; pointer-events: auto !important; touch-action: auto !important;`, prevenendo che header, tabs e pulsanti fluttuanti intercettassero i tocchi.
+   - Aggiunti listener touch globali (`touchend`, `touchcancel`) per rilasciare in modo affidabile lo stato di docking della maniglia senza bloccare l'interfaccia.
+3. **Rimozione del Pulsante con 3 Puntini (⋯) da Tutti i Brani**:
+   - Rimosso `<button class="more">⋯</button>` da tutte le righe dei brani (libreria, playlist, coda, recenti): tutte le azioni sono accessibili direttamente dalla schermata del brano o tramite swipe laterale.
+4. **Scorrimento Orizzontale Marquee per Titoli / Artisti Lunghi**:
+   - Nella schermata del brano (`#full`), se il titolo o l'artista superano la larghezza dello schermo, ora scorrono avanti e indietro automaticamente con l'animazione bounce marquee fluida (`fullTitleMarqueeBounce`), esattamente come nella modalità Zen/Focus.
+5. **Transizione Fluida Morfismo Play / Pause**:
+   - Implementata l'animazione `playPauseMorphPop` con curva elastica cubic-bezier (`scale3d`, leggera rotazione ed opacità) in `setButtonIcon` per i pulsanti play/pause di `#full` e della barra mini player (`#mp`), rendendo il cambio di stato fluido e organico.
+6. **Opacità Righe Canzoni e Risoluzione Perdita Colore Sottostante**:
+   - Le card delle canzoni (`.row-track`) sono ora completamente opache (`#081126` in dark theme, `#ffffff` in light theme).
+   - I pulsanti di azione swipe sottostanti (`.row-actions`) rimangono completamente invisibili (`opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;`) quando la riga non è in scorrimento attivo, eliminando qualsiasi perdita o riflesso di colore a riposo.
+7. **Ottimizzazione Pop-Up 3D nello Scorrimento Veloce**:
+   - Rimossa la proprietà `transition: transform` dal CSS di `.row` che causava ritardi di interpolazione rispetto al frame rate di scorrimento.
+   - In `handleStandUpScroll`, durante lo scorrimento veloce (`dynamicScrollVelocity > 0.85`), tutti i brani visibili vengono immediatamente appiattiti (`transform: ''`), eliminando le righe arretrate o inclinate a metà pagina.
+8. **Animazione di Chiusura Shared-Element (Full Player -> Mini Player)**:
+   - Durante lo scorrimento verso il basso dalla schermata canzone alla barra in riproduzione, la copertina dell'album (se i testi non sono attivi) scivola e si rimpicciolisce progressivamente verso la posizione della copertina nella barra mini player (`#mc`).
+   - Simultaneamente, il blocco titolo e artista trasla e scala armoniosamente verso la posizione del testo del mini player (`.t`).
