@@ -638,3 +638,26 @@ otate(angleDeg) scale3d(major, minor, 1)).
     - Riflesso di luce lineare sul profilo superiore tramite pseudoelemento dedicato (`.row-track::before`) con gradiente speculare orizzontale a 3 punti.
     - Sfumatura interna a luce radente (`box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.38), inset 0 -1px 2px rgba(0, 0, 0, 0.24)`).
     - Sfocatura di sfondo e saturazione potenziata ai bordi (`backdrop-filter: blur(16px) saturate(160%)`).
+
+### Aggiornamento v128:
+1. **Sincronizzazione Emergenza Pop-up con Barra in Riproduzione (`#mini`)**:
+   - `handleStandUpScroll` calcola in tempo reale la posizione del bordo superiore di `#mini` (`miniRect.top`).
+   - Quando la barra in riproduzione è visibile, le canzoni sembrano emergere fisicamente da sotto la barra e salire verso l'alto con un'inclinazione prospettica e scala graduate (da 0.90 a 1.0 e da 7deg a 0deg lungo uno span di 85px).
+   - Se invece la barra laterale desktop/iPad è attiva (oppure non c'è traccia in riproduzione), il pop-up rimane stabilizzato sul fondo dello schermo.
+2. **Deformazione Asimmetrica Direzionale (85% / 15%) e Bordi Minimi Pulsanti**:
+   - Ridotta l'intensità della deformazione dei pulsanti play, skip, ecc. a un massimo del 10%.
+   - La deformazione è distribuita con precisione: 85% verso il verso di scorrimento del dito e 15% sul lato opposto, mantenendo l'asse minore quasi invariato.
+   - Eliminati i contrasti netti del disco alone: i bordi dell'effetto liquid glass sono minimi e sottili (`1px solid rgba(255,255,255,0.12)` con gradiente radiale traslucido), fondendosi dolcemente con lo sfondo.
+3. **Righe Brani a Tutta Larghezza (Full-Width Edge-to-Edge) e Contenimento Luce**:
+   - Rimosse le limitazioni di larghezza e i margini laterali per le card (`margin: 0 !important; width: 100% !important; border-radius: 0 !important;`), estendendo i brani su tutta la riga.
+   - Eliminato qualsiasi bagliore o alone esterno che filtrava sotto la canzone attiva: rimossa la shadow esterna (`0 0 18px var(--glow)`) e implementata una luce interna d'accento confinata (`inset 0 1.5px 2px rgba(255,255,255,0.22), inset 0 -1px 1.5px rgba(0,0,0,0.22)`).
+4. **Funzionalità Playlist (Fissaggio in Alto, Eliminazione e Risoluzione Click)**:
+   - Risolto il bug di accesso alle playlist: riordinati gli handler degli eventi di click così che `[data-o]` e i bottoni azione vengano intercettati prioritariamente rispetto a `.row-main`.
+   - Aggiunto il fissaggio in alto delle playlist con salvataggio persistente in `localStorage` (`pinned_pls`), con indicatore a spilla e priorità di ordinamento.
+   - Aggiunto lo scorrimento a swipe per le playlist: swipe a destra per fissare/sbloccare in alto, swipe a sinistra per eliminare con modale di conferma, speculare ai brani musicali.
+5. **Barra Laterale Proporzionata 1 su 3.5**:
+   - Aggiornata la larghezza della barra laterale per schermi desktop/iPad con rapporto dinamico esatto: `--desktop-player-w: clamp(350px, calc(100vw / 3.5), 580px);`.
+6. **Sincronizzazione Coda di Riproduzione tra Ricerca e Libreria**:
+   - Quando si avvia un brano da una ricerca (per brano o per artista), la coda di riproduzione immediata (`ctx.list`) include unicamente i risultati della ricerca.
+   - Non appena l'utente esce dalla ricerca (cancellando il testo con il tasto cancella, tornando alla scheda "Brani" o aprendo una playlist), la coda (`ctx.list`) si sincronizza ed espande automaticamente all'intero catalogo mantenendo il brano in riproduzione alla posizione corretta.
+   - Scheda Coda (`tab === 'q'`) rinnovata: mostra il brano "In riproduzione", i brani manuali "In coda" (`uq`) e i brani "A seguire" dal contesto corrente con indicazione chiara dell'origine (da ricerca o da tutti i brani).

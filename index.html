@@ -1065,32 +1065,27 @@ select option {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 7px 14px;
-  padding: 10px 12px;
-  border-radius: 18px;
-  background: var(--card-grad);
-  border: 1px solid var(--bd);
-  border-left: 3.5px solid transparent;
-  box-shadow: var(--sh);
+  margin: 0 !important;
+  width: 100% !important;
+  padding: 0;
+  border-radius: 0 !important;
+  background: transparent;
+  border: none !important;
+  box-shadow: none !important;
   transition: transform 0.15s ease, border-color 0.15s ease;
   position: relative;
-  /* contain removed for 3D hardware-accelerated pop-up */
 }
 @media (hover: hover) and (pointer: fine) {
   .row:hover {
-    border-color: var(--bd-glow);
-    transform: translateY(-2px) scale(1.008);
-    box-shadow: var(--specular), 0 8px 28px var(--sh-lg), 0 0 18px var(--glow);
+    transform: translateY(-1px);
   }
 }
 .row:active {
-  transform: scale(0.985);
-  opacity: 0.92;
+  opacity: 0.94;
 }
 .row.cur {
-  border-left: 4px solid var(--acc);
-  border-color: var(--bd-glow);
-  box-shadow: var(--specular), 0 8px 30px var(--sh-lg), 0 0 22px var(--glow);
+  border: none !important;
+  box-shadow: none !important;
 }
 :root[data-theme=dark] .row.cur, @media (prefers-color-scheme: dark) {
   .row.cur {
@@ -2982,17 +2977,52 @@ body.full-active #btn-locate-float {
    Immagine a sinistra, titolo a destra e conteggio brani sotto il titolo */
 .playlist-row {
   display: block !important;
-  margin: 8px 14px !important;
+  margin: 0 !important;
+  width: 100% !important;
   padding: 0 !important;
-  border-radius: 18px !important;
+  border-radius: 0 !important;
 }
 .playlist-track {
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
-  padding: 10px 14px !important;
-  border-radius: 18px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 12px 18px !important;
+  border-radius: 0 !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.14), inset 0 -1px 1px rgba(0, 0, 0, 0.16) !important;
   cursor: pointer;
+}
+.pl-pin-shortcut {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--mut);
+  padding: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, color 0.2s ease;
+  flex-shrink: 0;
+}
+.pl-pin-shortcut:hover, .pl-pin-shortcut.pinned {
+  color: #f59e0b;
+}
+.pl-pinned-badge {
+  display: inline-flex;
+  align-items: center;
+  color: #f59e0b;
+  filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.5));
+  font-size: 13px;
+}
+.act-pin {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.5) !important;
 }
 .playlist-main {
   display: flex !important;
@@ -3651,35 +3681,28 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 /* Solid Opaque Rows with High Contrast Typography - Single Unified Card */
 .row {
   position: relative !important;
-  margin: 7px 14px !important;
+  margin: 0 !important;
   padding: 0 !important;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border-radius: 16px !important;
+  border-radius: 0 !important;
   user-select: none !important;
   -webkit-user-select: none !important;
   -webkit-touch-callout: none !important;
   touch-action: pan-y !important;
   display: block !important;
+  width: 100% !important;
 }
 .row-track {
   opacity: 1 !important;
-  border: 1.2px solid rgba(255, 255, 255, 0.16) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.65) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-left: 3.5px solid transparent !important;
-  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.38),
-              inset 0 -1px 2px rgba(0, 0, 0, 0.24),
-              inset 1.5px 0 2px rgba(255, 255, 255, 0.14),
-              inset -1.5px 0 2px rgba(255, 255, 255, 0.14),
-              0 4px 18px rgba(0, 0, 0, 0.26) !important;
-  backdrop-filter: blur(16px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
-  border-radius: 18px !important;
-  padding: 10px 14px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  padding: 11px 18px !important;
   display: flex !important;
   align-items: center !important;
   gap: 12px !important;
@@ -3689,18 +3712,26 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   user-select: none !important;
   -webkit-user-select: none !important;
   -webkit-touch-callout: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.14),
+              inset 0 -1px 1px rgba(0, 0, 0, 0.16) !important;
+  backdrop-filter: blur(16px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
   transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1), border-color 0.15s ease, box-shadow 0.2s ease;
 }
 .row-track::before {
   content: '';
   position: absolute;
   top: 0;
-  left: 14px;
-  right: 14px;
+  left: 0;
+  right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 30%, rgba(255, 255, 255, 0.95) 50%, rgba(255, 255, 255, 0.85) 70%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.35) 20%, rgba(255, 255, 255, 0.65) 50%, rgba(255, 255, 255, 0.35) 80%, transparent 100%);
   pointer-events: none;
-  opacity: 0.85;
+  opacity: 0.8;
   z-index: 3;
 }
 :root[data-theme=dark] .row-track, :root:not([data-theme=light]) .row-track {
@@ -3726,20 +3757,22 @@ button:active, .bar button:active, .bar select:active, .pri:active {
               0 0 18px var(--glow) !important;
 }
 .row.cur .row-track {
-  border-left: 4px solid var(--acc) !important;
-  border-color: var(--bd-glow) !important;
-  background: linear-gradient(135deg, #0d2855 0%, #081630 100%) !important;
-  box-shadow: var(--specular), var(--sh-lg), 0 0 18px var(--glow) !important;
+  border-left: 4.5px solid var(--acc) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.16) 0%, rgba(13, 40, 85, 0.95) 100%) !important;
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.22), inset 0 -1px 1.5px rgba(0, 0, 0, 0.22) !important;
 }
 :root[data-theme=light] .row.cur .row-track {
   border-left: 4.5px solid var(--active-track-color, var(--mini-cover-c1, #0284c7)) !important;
-  border-color: var(--active-track-border, rgba(14, 165, 233, 0.40)) !important;
+  border-top: 1px solid #ffffff !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
   background: linear-gradient(135deg, 
-    var(--active-track-c1, var(--mini-c1, rgba(14, 165, 233, 0.24))) 0%, 
-    var(--active-track-c2, var(--mini-c2, rgba(6, 182, 212, 0.15))) 45%, 
-    rgba(255, 255, 255, 0.95) 100%
+    var(--active-track-c1, var(--mini-c1, rgba(14, 165, 233, 0.16))) 0%, 
+    var(--active-track-c2, var(--mini-c2, rgba(6, 182, 212, 0.10))) 45%, 
+    rgba(255, 255, 255, 0.98) 100%
   ) !important;
-  box-shadow: 0 4px 20px rgba(10, 25, 60, 0.08), 0 0 18px var(--active-track-glow, rgba(14, 165, 233, 0.28)), inset 0 1px 2px rgba(255, 255, 255, 0.95) !important;
+  box-shadow: inset 0 1.5px 2px #ffffff, inset 0 -1px 1px rgba(0, 0, 0, 0.04) !important;
 }
 :root[data-theme=light] .row.cur .t b {
   color: var(--active-track-color, #0369a1) !important;
@@ -3890,8 +3923,8 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 }
 
 .row.cur .row-track {
-  border-color: var(--active-track-border, var(--bd-glow)) !important;
-  box-shadow: var(--specular), 0 4px 18px var(--active-track-glow, var(--glow)) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.22), inset 0 -1px 1.5px rgba(0, 0, 0, 0.22) !important;
 }
 #mini .t b {
   color: var(--fg) !important;
@@ -4640,7 +4673,7 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
 
 @media (min-width: 768px) and (min-height: 480px) {
   :root {
-    --desktop-player-w: clamp(320px, 32vw, 440px);
+    --desktop-player-w: clamp(350px, calc(100vw / 3.5), 580px);
   }
   /* Su iPad e Computer la barra inferiore #mini è sostituita dalla finestra canzone a destra */
   #mini {
@@ -5621,21 +5654,21 @@ label.pri {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   pointer-events: none;
   z-index: 1;
   opacity: 0;
-  transform: translate3d(-50%, -50%, 0) rotate(0deg) scale3d(0.72, 0.72, 1);
+  transform: translate3d(-50%, -50%, 0) rotate(0deg) scale3d(0.85, 0.85, 1);
   transform-origin: center center;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.52) 0%, rgba(226, 232, 240, 0.26) 50%, rgba(148, 163, 184, 0.16) 100%);
-  border: none !important;
-  box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.65),
-              0 6px 18px rgba(0, 0, 0, 0.22),
-              0 0 14px rgba(226, 232, 240, 0.28) !important;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.06) 60%, transparent 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
   will-change: transform, opacity;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
 .liquid-finger-halo.halo-tap-fade {
   opacity: 0 !important;
@@ -5644,12 +5677,12 @@ label.pri {
 }
 @keyframes haloTapBloom {
   0% {
-    opacity: 0.88;
-    transform: translate3d(-50%, -50%, 0) scale3d(0.85, 0.85, 1);
+    opacity: 0.50;
+    transform: translate3d(-50%, -50%, 0) scale3d(0.92, 0.92, 1);
   }
   100% {
     opacity: 0;
-    transform: translate3d(-50%, -50%, 0) scale3d(1.28, 1.28, 1);
+    transform: translate3d(-50%, -50%, 0) scale3d(1.10, 1.10, 1);
   }
 }
 .liquid-finger-halo.halo-tap-bloom {
@@ -5693,10 +5726,9 @@ label.pri {
   height: 40px;
 }
 :root[data-theme=light] .liquid-finger-halo {
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.95) 0%, rgba(203, 213, 225, 0.55) 55%, rgba(148, 163, 184, 0.30) 100%);
-  border: none !important;
-  box-shadow: inset 0 1.5px 3px #ffffff,
-              0 6px 16px rgba(15, 23, 42, 0.14) !important;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.14) 60%, transparent 100%) !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.04) !important;
 }
 
 /* 7. Modalità Barra Laterale (Schermi Grandi >= 768x480) & Docking Sinistra / Destra */
@@ -5746,8 +5778,8 @@ label.pri {
     max-width: 100% !important;
     margin-right: var(--desktop-player-w) !important;
     margin-left: 0 !important;
-    padding-left: clamp(14px, 2.5vw, 32px) !important;
-    padding-right: clamp(14px, 2.5vw, 32px) !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
     box-sizing: border-box !important;
   }
   body.desktop-player-open:not(.desktop-player-left) .tabs {
@@ -5788,8 +5820,8 @@ label.pri {
     max-width: 100% !important;
     margin-left: var(--desktop-player-w) !important;
     margin-right: 0 !important;
-    padding-left: clamp(14px, 2.5vw, 32px) !important;
-    padding-right: clamp(14px, 2.5vw, 32px) !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
     box-sizing: border-box !important;
   }
   body.desktop-player-open.desktop-player-left .tabs {
@@ -6072,15 +6104,82 @@ const SVG_TRASH = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" s
 const SVG_NOTE_SM = `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
 const SVG_NOTE_LG = `<svg viewBox="0 0 24 24" width="68" height="68" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
 const SVG_DISC = `<svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`;
+const SVG_PIN = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.89A2 2 0 0 1 15 10.77V5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5.77a2 2 0 0 1-1.11 1.79l-1.78.89A2 2 0 0 0 5 15.24Z"/></svg>`;
+const SVG_PIN_FILL = `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.89A2 2 0 0 1 15 10.77V5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5.77a2 2 0 0 1-1.11 1.79l-1.78.89A2 2 0 0 0 5 15.24Z"/></svg>`;
 const SVG_MOON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
 const SVG_LOCATE = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>`;
 const SVG_FULLSCREEN_EXPAND = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
 const SVG_FULLSCREEN_COLLAPSE = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
 
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let db,songs=[],pls={},plsCovers={},tab='lib',openPl=null,sortBy='title',q='',favOnly=false,spd=1,genreF='',ctx={list:[],i:-1},uq=[],shuffle=false,rep=0,curUrl=null,curCoverUrl=null;
+let db,songs=[],pls={},plsCovers={},pinnedPls=[],tab='lib',openPl=null,sortBy='title',q='',favOnly=false,spd=1,genreF='',ctx={list:[],i:-1},uq=[],shuffle=false,rep=0,curUrl=null,curCoverUrl=null;
 try{plsCovers=JSON.parse(localStorage.getItem('pls_covers')||'{}')}catch(e){}
+try{pinnedPls=JSON.parse(localStorage.getItem('pinned_pls')||'[]')}catch(e){}
 const savePlsCovers=()=>{try{localStorage.setItem('pls_covers',JSON.stringify(plsCovers))}catch(e){}};
+const savePinnedPls=()=>{try{localStorage.setItem('pinned_pls',JSON.stringify(pinnedPls))}catch(e){}};
+
+function togglePinPlaylist(name, e){
+  if(e && e.stopPropagation) e.stopPropagation();
+  if(!name) return;
+  const idx = pinnedPls.indexOf(name);
+  if(idx >= 0){
+    pinnedPls.splice(idx, 1);
+    toast('Playlist sbloccata dall\'alto', 1400);
+  } else {
+    pinnedPls.unshift(name);
+    toast('Playlist fissata in alto', 1400);
+  }
+  savePinnedPls();
+  render();
+}
+
+function deletePlaylist(name, e){
+  if(e && e.stopPropagation) e.stopPropagation();
+  if(!name) return;
+  dlg(`Eliminare la playlist "${esc(name)}"?`, 'Elimina', () => {
+    delete pls[name];
+    const pIdx = pinnedPls.indexOf(name);
+    if(pIdx >= 0){ pinnedPls.splice(pIdx, 1); savePinnedPls(); }
+    savePl();
+    if(openPl === name) openPl = null;
+    render();
+    toast('Playlist eliminata', 1500);
+  });
+}
+
+// SINCRONIZZAZIONE DELLA CODA DI RIPRODUZIONE DOPO LA RICERCA:
+// Se un brano è stato avviato da una ricerca e l'utente ritorna su "Tutti i brani" o cambia schermata,
+// la coda (ctx.list) si espande automaticamente all'intero catalogo mantenendo il brano corrente.
+function syncQueueWithDestination(customList = null){
+  if(!ctx || !ctx.fromSearch) return;
+  const curId = (ctx.list && ctx.i >= 0 && ctx.i < ctx.list.length) ? ctx.list[ctx.i] : null;
+  if(!curId) return;
+
+  let targetIds = customList;
+  if(!targetIds || !targetIds.includes(curId)){
+    const libView = (typeof filterLibraryView === 'function') ? filterLibraryView() : [];
+    const libIds = libView.map(s => s.id);
+    targetIds = libIds.includes(curId) ? libIds : sorted(songs).map(s => s.id);
+  }
+  if(!targetIds.length || !targetIds.includes(curId)) return;
+
+  if(shuffle){
+    const rest = targetIds.filter(id => id !== curId);
+    ctx.origList = [...targetIds];
+    ctx.list = [curId, ...shuffleArray(rest)];
+    ctx.i = 0;
+  } else {
+    const newIdx = targetIds.indexOf(curId);
+    ctx.origList = [...targetIds];
+    ctx.list = [...targetIds];
+    ctx.i = newIdx >= 0 ? newIdx : 0;
+  }
+
+  ctx.fromSearch = false;
+  ctx.searchQuery = '';
+  preloadAdjacentTracks();
+  if(tab === 'q') render();
+}
 
 function renderPlaylistCover(name){
  if(plsCovers[name]){
@@ -7301,28 +7400,100 @@ function render(dir=''){
    view=pls[openPl].map(byId).filter(Boolean);
    h=`<div class="bar"><button id="bk">Indietro</button><button class="pri" id="pa">Riproduci</button><button id="pl-cov-btn">Foto copertina</button><button id="pd">Elimina playlist</button><input type="file" id="pl-cov-inp" accept="image/*" style="display:none"></div><div style="display:flex;align-items:center;gap:12px;padding:4px 16px;margin:6px 0">${renderPlaylistCover(openPl)}<h3 style="margin:0">${esc(openPl)}</h3></div>`+(view.length?`<div id="song-rows">${rows(view.slice(0, Math.min(CHUNK_SIZE, view.length)), 0)}</div>`+(view.length>CHUNK_SIZE?`<div id="lib-sentinel" style="height:38px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;opacity:0.65">Caricamento brani...</div>`:''):'<div class="empty">Playlist vuota.<br>Aggiungi brani dal menu dei brani.</div>');
   }else{
+   const allPls = Object.keys(pls);
+   const sortedPls = allPls.sort((a, b) => {
+     const aPin = pinnedPls.includes(a);
+     const bPin = pinnedPls.includes(b);
+     if(aPin && !bPin) return -1;
+     if(!aPin && bPin) return 1;
+     return a.localeCompare(b);
+   });
    h=`<div class="bar"><button class="pri" id="np">Nuova playlist</button><button id="spp" class="spotify-btn">Importa da Spotify</button><button id="bkp">Backup</button></div>`+
-     (Object.keys(pls).length?Object.keys(pls).map(n=>`
-       <div class="row playlist-row" data-o="${esc(n)}">
+     (sortedPls.length?sortedPls.map(n=>{
+       const isPin = pinnedPls.includes(n);
+       const count = (pls[n]||[]).length;
+       return `
+       <div class="row playlist-row ${isPin ? 'is-pinned' : ''}" data-o="${esc(n)}" data-plname="${esc(n)}">
+         <div class="row-actions row-actions-left">
+           <div class="row-action-fill" style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%) !important; box-shadow: 0 0 32px rgba(245, 158, 11, 0.85) !important;"></div>
+           <button class="row-act-btn act-pin" data-plpin="${esc(n)}" title="${isPin ? 'Sblocca dall\'alto' : 'Fissa in alto'}">
+             ${isPin ? SVG_PIN_FILL : SVG_PIN}
+             <span>${isPin ? 'Sblocca' : 'Fissa'}</span>
+           </button>
+         </div>
+         <div class="row-actions row-actions-right">
+           <div class="row-action-fill" style="background: linear-gradient(135deg, #ff3366 0%, #ef4444 50%, #dc2626 100%) !important; box-shadow: 0 0 32px rgba(255, 51, 102, 0.85) !important;"></div>
+           <button class="row-act-btn act-delete" data-pldel="${esc(n)}" title="Elimina playlist">
+             ${SVG_TRASH}
+             <span>Elimina</span>
+           </button>
+         </div>
          <div class="row-track playlist-track">
-           <div class="row-main playlist-main">
+           <div class="playlist-main">
              ${renderPlaylistCover(n)}
              <div class="t playlist-meta">
-               <b class="playlist-title">${esc(n)}</b>
-               <span class="playlist-count">${(pls[n]||[]).length} ${(pls[n]||[]).length === 1 ? 'brano' : 'brani'}</span>
+               <div style="display:flex;align-items:center;gap:6px">
+                 <b class="playlist-title">${esc(n)}</b>
+                 ${isPin ? `<span class="pl-pinned-badge" title="Fissata in alto">${SVG_PIN_FILL}</span>` : ''}
+               </div>
+               <span class="playlist-count">${count} ${count === 1 ? 'brano' : 'brani'}</span>
              </div>
            </div>
+           <button class="pl-pin-shortcut ${isPin ? 'pinned' : ''}" data-plpin="${esc(n)}" title="${isPin ? 'Sblocca dall\'alto' : 'Fissa in alto'}">
+             ${isPin ? SVG_PIN_FILL : SVG_PIN}
+           </button>
          </div>
-       </div>
-     `).join(''):'<div class="empty">Nessuna playlist.<br>Tocca "Importa da Spotify" per crearne una!</div>');
+       </div>`;
+     }).join(''):'<div class="empty">Nessuna playlist.<br>Tocca "Importa da Spotify" per crearne una!</div>');
   }
  }else if(tab==='r'){
   const top=recMode==='top';
   view=top?Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([id])=>byId(id)).filter(Boolean).slice(0,90):rec.map(byId).filter(Boolean).slice(0,90);
   h=`<div class="bar"><button id="r1" class="${top?'':'pri'}">Recenti</button><button id="r2" class="${top?'pri':''}">Più ascoltati</button></div>`+(view.length?rows(view):'<div class="empty">Nessun ascolto registrato.<br>Un brano conta come ascoltato dopo 20 secondi.</div>');
  }else{
-  view=uq.map(byId).filter(Boolean);
-  h=`<div class="bar"><button id="cq">Svuota coda</button></div>`+(view.length?rows(view):'<div class="empty">La coda è vuota.<br>Usa ⋯ → “Metti in coda”.</div>');
+  const curSong = (ctx.list && ctx.i >= 0 && ctx.i < ctx.list.length) ? byId(ctx.list[ctx.i]) : null;
+  const userQueueSongs = uq.map(byId).filter(Boolean);
+  view = userQueueSongs;
+
+  let upcomingSongs = [];
+  if(ctx.list && ctx.list.length > 1 && ctx.i >= 0){
+   const len = ctx.list.length;
+   const limit = Math.min(80, len - 1);
+   for(let step = 1; step <= limit; step++){
+    const nextIdx = (ctx.i + step) % len;
+    if(nextIdx === ctx.i) break;
+    const s = byId(ctx.list[nextIdx]);
+    if(s) upcomingSongs.push({ song: s, ctxIdx: nextIdx });
+   }
+  }
+
+  h = `<div class="bar">
+    <button id="cq" ${userQueueSongs.length ? '' : 'disabled style="opacity:0.45;pointer-events:none"'}>Svuota coda manuale</button>
+  </div>`;
+
+  if(curSong){
+   h += `<div class="filter-group-header" style="padding:10px 16px 4px"><span class="filter-group-title">In riproduzione</span></div>
+   <div id="queue-cur-wrap">${rows([curSong], 0)}</div>`;
+  }
+
+  if(userQueueSongs.length){
+   h += `<div class="filter-group-header" style="padding:10px 16px 4px"><span class="filter-group-title">In coda (${userQueueSongs.length})</span></div>
+   <div id="song-rows">${rows(userQueueSongs, 0)}</div>`;
+  }
+
+  if(upcomingSongs.length){
+   const fromDesc = ctx.fromSearch ? `da ricerca "${esc(ctx.searchQuery||'risultati')}"` : (openPl ? `da playlist "${esc(openPl)}"` : 'da tutti i brani');
+   h += `<div class="filter-group-header" style="padding:14px 16px 4px"><span class="filter-group-title">A seguire (${fromDesc})</span></div>
+   <div id="queue-upcoming-wrap">
+     ${upcomingSongs.map(({song, ctxIdx}) => {
+       return rows([song], 0).replace('class="row-main"', `class="row-main" data-ctxidx="${ctxIdx}"`);
+     }).join('')}
+   </div>`;
+  }
+
+  if(!curSong && !userQueueSongs.length && !upcomingSongs.length){
+   h += '<div class="empty">Nessun brano in riproduzione o in coda.<br>Avvia un brano da "Brani" o usa ⋯ → "Metti in coda".</div>';
+  }
  }
  m.innerHTML=h;
   document.querySelectorAll('.file-picker-overlay').forEach(inp=>{
@@ -7460,6 +7631,7 @@ function render(dir=''){
    if(sqInput){sqInput.value='';sqInput.focus();}
    sqClear.style.display='none';
    updateSongRowsLive();
+   syncQueueWithDestination();
   };
  }
 
@@ -7468,6 +7640,9 @@ function render(dir=''){
    q=e.target.value;
    if(sqClear)sqClear.style.display=q?'flex':'none';
    updateSongRowsLive();
+   if(!q.trim()){
+    syncQueueWithDestination();
+   }
   };
   sqInput.onkeydown=e=>{
    if(e.key==='Enter'){
@@ -7478,6 +7653,7 @@ function render(dir=''){
     sqInput.value='';
     if(sqClear)sqClear.style.display='none';
     updateSongRowsLive();
+    syncQueueWithDestination();
     sqInput.blur();
    }
   };
@@ -7600,6 +7776,30 @@ function render(dir=''){
    return;
   }
 
+  // 1. Azioni veloci playlist (Fissa in alto o Elimina)
+  const pinBtn = e.target.closest('[data-plpin]');
+  if(pinBtn){
+   togglePinPlaylist(pinBtn.dataset.plpin, e);
+   return;
+  }
+  const delPlBtn = e.target.closest('[data-pldel]');
+  if(delPlBtn){
+   deletePlaylist(delPlBtn.dataset.pldel, e);
+   return;
+  }
+
+  // 2. Apertura Playlist (GESTITA PRIMA DI .row-main PER RISOLVERE L'ACCESSO)
+  const plRow = e.target.closest('[data-o]');
+  if(plRow && !e.target.closest('.more') && !e.target.closest('.row-act-btn') && !e.target.closest('.pl-pin-shortcut')){
+   openPl = plRow.dataset.o;
+   if(ctx && ctx.fromSearch){
+    syncQueueWithDestination(pls[openPl] || null);
+   }
+   render('slide-right');
+   return;
+  }
+
+  // 3. Brani musicali (.row-main)
   const rm = e.target.closest('.row-main');
   if(rm){
    const clickedRow = rm.closest('.row');
@@ -7608,8 +7808,26 @@ function render(dir=''){
     lastClickedRowRect = clickedRow.getBoundingClientRect();
    }
    const i = +rm.dataset.p;
-   if(tab==='q'){const id=uq.splice(i,1)[0];if(id)playOne(id)}
-   else if(view && view.length && i >= 0 && i < view.length){play(view.map(s=>s.id), i);}
+   if(tab==='q'){
+    if(rm.dataset.ctxidx !== undefined){
+     const ctxIdx = +rm.dataset.ctxidx;
+     if(ctxIdx >= 0 && ctxIdx < ctx.list.length){
+      ctx.i = ctxIdx;
+      load(ctx.list[ctx.i]);
+      au.play().catch(()=>{});
+      render();
+     }
+    } else {
+     const id=uq.splice(i,1)[0];
+     if(id)playOne(id);
+    }
+   }
+   else if(view && view.length && i >= 0 && i < view.length){
+    const wasFromSearch = Boolean(tab === 'lib' && q && q.trim());
+    play(view.map(s=>s.id), i);
+    ctx.fromSearch = wasFromSearch;
+    ctx.searchQuery = wasFromSearch ? q.trim() : '';
+   }
    return;
   }
   const moreBtn = e.target.closest('.more');
@@ -7619,12 +7837,6 @@ function render(dir=''){
    moreBtn.classList.add('more-liquid-pop');
    setTimeout(() => moreBtn.classList.remove('more-liquid-pop'), 460);
    menu(moreBtn.dataset.m);
-   return;
-  }
-  const plRow = e.target.closest('[data-o]');
-  if(plRow && !e.target.closest('.more')){
-   openPl = plRow.dataset.o;
-   render('slide-right');
    return;
   }
  };
@@ -7758,13 +7970,25 @@ function renderLoadingPlaceholders(targetTab, dir){
 function switchTab(newTab, forcedDir){
  if(newTab===tab&&openPl===null){
   triggerTabsLiquidPulse();
-  if(newTab==='lib')window.scrollTo({top:0,behavior:'smooth'});
+  if(newTab==='lib'){
+   if(q.trim()){
+    q='';
+    const sqIn=$('#sq'); if(sqIn) sqIn.value='';
+    const sqCl=$('#sq-clear'); if(sqCl) sqCl.style.display='none';
+    updateSongRowsLive();
+   }
+   syncQueueWithDestination();
+   window.scrollTo({top:0,behavior:'smooth'});
+  }
   return;
  }
  const oldIdx=TABS_ORDER.indexOf(tab);
  const newIdx=TABS_ORDER.indexOf(newTab);
  const dir=forcedDir||(newIdx>=oldIdx?'slide-right':'slide-left');
  tab=newTab;openPl=null;
+ if(newTab==='lib'){
+  syncQueueWithDestination();
+ }
 
  const tabsEl = $('.tabs');
  if(tabsEl) tabsEl.dataset.active = tab;
@@ -8220,7 +8444,7 @@ if(mainEl){
    const isThresholdActiveLeft = curActiveRow.querySelector('.row-actions-left')?.classList.contains('threshold-active') || finalTranslate >= 120;
    const isThresholdActiveRight = curActiveRow.querySelector('.row-actions-right')?.classList.contains('threshold-active') || finalTranslate <= -65;
 
-   // FULL SWIPE RIGHT (soglia superata): Se l'utente ha superato la soglia con effetto riempimento, esegue l'azione (Metti in coda)
+   // FULL SWIPE RIGHT (soglia superata): Metti in coda brano o Fissa playlist
    if(isThresholdActiveLeft){
     const closingRow = curActiveRow;
     curActiveTrack.style.transition='transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
@@ -8231,6 +8455,10 @@ if(mainEl){
      if(_aL){ _aL.classList.remove('threshold-active'); const f=_aL.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
      if(_aR){ _aR.classList.remove('threshold-active'); const f=_aR.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
     }, 300);
+    if(closingRow.dataset.plname){
+     togglePinPlaylist(closingRow.dataset.plname);
+     return;
+    }
     if(songId){
      if(!uq.includes(songId)) uq.push(songId);
      const sItem = byId(songId);
@@ -8240,7 +8468,7 @@ if(mainEl){
     return;
    }
 
-   // FULL SWIPE LEFT (soglia superata): Se l'utente ha superato la soglia con effetto riempimento, esegue l'azione (Elimina)
+   // FULL SWIPE LEFT (soglia superata): Elimina brano o Elimina playlist
    if(isThresholdActiveRight){
     const closingRow = curActiveRow;
     curActiveTrack.style.transition='transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
@@ -8251,6 +8479,10 @@ if(mainEl){
      if(_aL){ _aL.classList.remove('threshold-active'); const f=_aL.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
      if(_aR){ _aR.classList.remove('threshold-active'); const f=_aR.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
     }, 300);
+    if(closingRow.dataset.plname){
+     deletePlaylist(closingRow.dataset.plname);
+     return;
+    }
     if(songId){
      try{if(navigator.vibrate)navigator.vibrate(30)}catch(x){}
      if(tab==='q'){
@@ -8415,6 +8647,10 @@ if(mainEl){
     closingRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
     const _aL=closingRow.querySelector('.row-actions-left');
     setTimeout(() => { if(_aL) _aL.classList.remove('threshold-active'); }, 300);
+    if(closingRow.dataset.plname){
+      togglePinPlaylist(closingRow.dataset.plname);
+      return;
+    }
     if(songId){ if(!uq.includes(songId)) uq.push(songId); const sItem=byId(songId); toast(`"${sItem?sItem.title:'Brano'}" aggiunto in coda`, 1600); }
     return;
    }
@@ -8425,6 +8661,10 @@ if(mainEl){
     closingRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
     const _aR=closingRow.querySelector('.row-actions-right');
     setTimeout(() => { if(_aR) _aR.classList.remove('threshold-active'); }, 300);
+    if(closingRow.dataset.plname){
+      deletePlaylist(closingRow.dataset.plname);
+      return;
+    }
     if(songId){
      if(tab==='q'){ dlg('Rimuovere questo brano dalla coda?','Rimuovi',()=>{ const k=uq.indexOf(songId); if(k>=0){uq.splice(k,1);render();toast('Rimosso dalla coda',1500)} }); }
      else if(tab==='pl'&&openPl&&pls[openPl]){ dlg('Rimuovere questo brano dalla playlist?','Rimuovi',()=>{ const k=pls[openPl].indexOf(songId); if(k>=0){pls[openPl].splice(k,1);savePl();render();toast('Rimosso dalla playlist',1500)} }); }
@@ -11460,17 +11700,19 @@ function setupFullPlayerFluidGlassButtons(){
     const effectiveDist = Math.max(0, dragDist - 3);
     const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
 
-    // Deformazione asimmetrica direzionale: si allunga solo nel verso di scorrimento, l'altro lato rimane ancorato
-    const major = 1 + Math.min(0.35, effectiveDist / 50);
-    const minor = Math.max(0.94, 1 - (effectiveDist / 260)); // L'altro lato cambia poco e niente
-    const maxShift = 14;
-    const shiftFactor = dragDist > 0 ? Math.min(maxShift, effectiveDist * 0.48) / dragDist : 0;
-    const tx = dx * shiftFactor;
-    const ty = dy * shiftFactor;
+    // Deformazione MINIMA unificata con ripartizione esatta: 85% verso lo scorrimento, 15% lato opposto
+    const S = Math.min(0.10, effectiveDist / 120);
+    const shiftRatio = 0.35 * S; // Centro avanza di (0.85 - 0.15)/2 = 0.35 * S
+    const shiftPx = shiftRatio * 22;
+    const tx = dragDist > 0 ? (dx / dragDist) * shiftPx : 0;
+    const ty = dragDist > 0 ? (dy / dragDist) * shiftPx : 0;
+
+    const major = 1 + S;
+    const minor = Math.max(0.98, 1 - S * 0.18);
 
     activeHalo.classList.remove('halo-tap-fade', 'halo-tap-bloom');
     activeHalo.style.transition = 'opacity 0.10s ease';
-    activeHalo.style.opacity = '0.95';
+    activeHalo.style.opacity = '0.75';
     activeHalo.style.transform = `translate3d(calc(-50% + ${tx.toFixed(1)}px), calc(-50% + ${ty.toFixed(1)}px), 0) rotate(${angleDeg.toFixed(1)}deg) scale3d(${major.toFixed(3)}, ${minor.toFixed(3)}, 1)`;
   }
 
@@ -12447,42 +12689,76 @@ function handleStandUpScroll(){
     const rows = document.querySelectorAll('.row');
     if(!rows.length) return;
     const winH = window.innerHeight;
-    
-    // POP-UP ATTIVO SOLO ED ESCLUSIVAMENTE NELLA PARTE BASSA DELLO SCHERMO:
-    // La transizione si attiva solo nella fascia inferiore (ultimi ~22% dello schermo).
-    // Tutto il resto dello schermo superiore e intermedio rimane piatto e stabilizzato!
-    const lowerCutoff = winH * 0.78;
-    const bottomSpan = Math.max(60, winH - lowerCutoff);
+
+    // Controllo sincronizzazione con barra in riproduzione (#mini):
+    // Se c'è la barra in riproduzione, la canzone sembra fisicamente uscire da sotto la barra e salire!
+    // Se c'è la barra laterale aperta (desktopPlayerOpen), il pop-up rimane normale sul fondo dello schermo.
+    const miniEl = $('#mini');
+    const isMiniVisible = miniEl && miniEl.style.display !== 'none' && !desktopPlayerOpen && !document.body.classList.contains('desktop-player-open');
+    let emergenceCutoff = winH * 0.78;
+    let span = Math.max(60, winH - emergenceCutoff);
+
+    if(isMiniVisible){
+      const miniRect = miniEl.getBoundingClientRect();
+      if(miniRect && miniRect.top > 0){
+        emergenceCutoff = miniRect.top;
+        span = 85; // Si completa e stabilizza appena supera di 85px la barra di riproduzione
+      }
+    }
 
     for(let i = 0; i < rows.length; i++){
       const r = rows[i];
       if(r.classList.contains('row-swiping')) continue;
       const rect = r.getBoundingClientRect();
 
-      if(rect.top >= lowerCutoff && rect.top <= winH + 50){
-        // Solo ed esclusivamente nella parte bassa dello schermo: comparsa pop-up fluida
-        const progress = Math.max(0, Math.min(1, (winH - rect.top) / bottomSpan));
-        const scale = 0.92 + 0.08 * progress;
-        const rotX = (1 - progress) * 6;
-        const transZ = (1 - progress) * -12;
-        const op = 0.76 + 0.24 * progress;
+      if(isMiniVisible){
+        // Modalità sincronizzata con barra in riproduzione: esce da sotto la barra
+        if(rect.top >= emergenceCutoff - span && rect.top <= emergenceCutoff + 50){
+          const progress = Math.max(0, Math.min(1, (emergenceCutoff - rect.top) / span));
+          const scale = 0.90 + 0.10 * progress;
+          const rotX = (1 - progress) * 7;
+          const transZ = (1 - progress) * -16;
+          const op = 0.65 + 0.35 * progress;
 
-        r.style.transform = `perspective(850px) scale3d(${scale.toFixed(3)}, ${scale.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
-        r.style.opacity = op.toFixed(2);
-        r.style.transformOrigin = 'center center';
-        r._is3DStandUp = true;
-      } else if(rect.top > winH + 50){
-        // Sotto lo schermo: stato pronto per la comparsa
-        r.style.transform = 'perspective(850px) scale3d(0.92, 0.92, 1) rotateX(6deg) translateZ(-12px)';
-        r.style.opacity = '0.76';
-        r.style.transformOrigin = 'center center';
-        r._is3DStandUp = true;
-      } else if(r._is3DStandUp || (rect.top < lowerCutoff && r.style.transform)){
-        // Nella parte centrale e superiore dello schermo: NESSUN effetto pop-up, completamente piatto e fermo
-        r.style.transform = '';
-        r.style.opacity = '';
-        r.style.transformOrigin = '';
-        r._is3DStandUp = false;
+          r.style.transform = `perspective(850px) scale3d(${scale.toFixed(3)}, ${scale.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
+          r.style.opacity = op.toFixed(2);
+          r.style.transformOrigin = 'center center';
+          r._is3DStandUp = true;
+        } else if(rect.top > emergenceCutoff + 50){
+          r.style.transform = 'perspective(850px) scale3d(0.88, 0.88, 1) rotateX(7deg) translateZ(-16px)';
+          r.style.opacity = '0.60';
+          r.style.transformOrigin = 'center center';
+          r._is3DStandUp = true;
+        } else if(r._is3DStandUp || (rect.top < emergenceCutoff - span && r.style.transform)){
+          r.style.transform = '';
+          r.style.opacity = '';
+          r.style.transformOrigin = '';
+          r._is3DStandUp = false;
+        }
+      } else {
+        // Modalità normale a fondo schermo (barra laterale attiva o nessun brano in riproduzione)
+        if(rect.top >= emergenceCutoff && rect.top <= winH + 50){
+          const progress = Math.max(0, Math.min(1, (winH - rect.top) / span));
+          const scale = 0.92 + 0.08 * progress;
+          const rotX = (1 - progress) * 6;
+          const transZ = (1 - progress) * -12;
+          const op = 0.76 + 0.24 * progress;
+
+          r.style.transform = `perspective(850px) scale3d(${scale.toFixed(3)}, ${scale.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
+          r.style.opacity = op.toFixed(2);
+          r.style.transformOrigin = 'center center';
+          r._is3DStandUp = true;
+        } else if(rect.top > winH + 50){
+          r.style.transform = 'perspective(850px) scale3d(0.92, 0.92, 1) rotateX(6deg) translateZ(-12px)';
+          r.style.opacity = '0.76';
+          r.style.transformOrigin = 'center center';
+          r._is3DStandUp = true;
+        } else if(r._is3DStandUp || (rect.top < emergenceCutoff && r.style.transform)){
+          r.style.transform = '';
+          r.style.opacity = '';
+          r.style.transformOrigin = '';
+          r._is3DStandUp = false;
+        }
       }
     }
   });
