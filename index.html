@@ -4700,14 +4700,12 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 92;
+  z-index: 99990 !important;
   overflow: hidden;
   display: none;
-  filter: url(#lava-goo-filter);
-  -webkit-filter: url(#lava-goo-filter);
 }
 #lava-detach-stage.active {
-  display: block;
+  display: block !important;
 }
 .lava-detach-blob {
   position: absolute;
@@ -6928,16 +6926,124 @@ function hideToast(){
   },180);
 }
 
-function hapticFeedback(pattern = 'light'){
+let hapticAudioCtx = null;
+let iosHapticInput = null;
+let iosHapticLabel = null;
+
+function initIOSTaptic(){
+  if(iosHapticInput || typeof document === 'undefined') return;
   try {
-    if(!navigator || !navigator.vibrate) return;
-    if(pattern === 'tick') navigator.vibrate(6);
-    else if(pattern === 'light') navigator.vibrate(10);
-    else if(pattern === 'medium') navigator.vibrate(18);
-    else if(pattern === 'heavy') navigator.vibrate(26);
-    else if(Array.isArray(pattern)) navigator.vibrate(pattern);
-    else if(typeof pattern === 'number') navigator.vibrate(pattern);
+    iosHapticLabel = document.createElement('label');
+    iosHapticLabel.id = 'ios-haptic-lbl';
+    iosHapticLabel.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none;z-index:-1;';
+    iosHapticInput = document.createElement('input');
+    iosHapticInput.type = 'checkbox';
+    iosHapticInput.setAttribute('switch', '');
+    iosHapticInput.id = 'ios-haptic-sw';
+    iosHapticLabel.appendChild(iosHapticInput);
+    document.body.appendChild(iosHapticLabel);
   } catch(e){}
+}
+
+function triggerIOSTaptic(){
+  try {
+    initIOSTaptic();
+    if(iosHapticInput && iosHapticLabel){
+      iosHapticInput.checked = !iosHapticInput.checked;
+      iosHapticLabel.click();
+    }
+  } catch(e){}
+}
+
+function playHapticTick(intensity = 'light'){
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if(!AudioContextClass) return;
+    if(!hapticAudioCtx){
+      hapticAudioCtx = new AudioContextClass();
+    }
+    if(hapticAudioCtx.state === 'suspended'){
+      hapticAudioCtx.resume().catch(()=>{});
+    }
+
+    const now = hapticAudioCtx.currentTime;
+    const osc = hapticAudioCtx.createOscillator();
+    const gain = hapticAudioCtx.createGain();
+
+    let freq = 160;
+    let dur = 0.008;
+    let vol = 0.08;
+
+    if(intensity === 'tick'){
+      freq = 195;
+      dur = 0.006;
+      vol = 0.05;
+    } else if(intensity === 'medium'){
+      freq = 135;
+      dur = 0.012;
+      vol = 0.12;
+    } else if(intensity === 'heavy'){
+      freq = 110;
+      dur = 0.018;
+      vol = 0.16;
+    }
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(30, now + dur);
+
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    osc.connect(gain);
+    gain.connect(hapticAudioCtx.destination);
+
+    osc.start(now);
+    osc.stop(now + dur);
+  } catch(e){}
+}
+
+// Sblocca immediatamente l'AudioContext e la taptic engine al primo tocco
+if(typeof document !== 'undefined'){
+  const unlockHaptics = () => {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if(AudioContextClass && !hapticAudioCtx) hapticAudioCtx = new AudioContextClass();
+      if(hapticAudioCtx && hapticAudioCtx.state === 'suspended') hapticAudioCtx.resume().catch(()=>{});
+      initIOSTaptic();
+    } catch(e){}
+    document.removeEventListener('pointerdown', unlockHaptics);
+    document.removeEventListener('touchstart', unlockHaptics);
+    document.removeEventListener('click', unlockHaptics);
+  };
+  document.addEventListener('pointerdown', unlockHaptics, { passive: true });
+  document.addEventListener('touchstart', unlockHaptics, { passive: true });
+  document.addEventListener('click', unlockHaptics, { passive: true });
+}
+
+function hapticFeedback(pattern = 'light'){
+  // 1. Android & browser che supportano la Vibration API standard
+  try {
+    if(navigator && typeof navigator.vibrate === 'function'){
+      if(pattern === 'tick') navigator.vibrate(8);
+      else if(pattern === 'light') navigator.vibrate(12);
+      else if(pattern === 'medium') navigator.vibrate(20);
+      else if(pattern === 'heavy') navigator.vibrate(30);
+      else if(typeof pattern === 'number') navigator.vibrate(pattern);
+      else if(Array.isArray(pattern)) navigator.vibrate(pattern);
+    }
+  } catch(err){}
+
+  // 2. iOS Safari (iPhone con Taptic Engine via trucco del native switch)
+  try {
+    triggerIOSTaptic();
+  } catch(err){}
+
+  // 3. Micro-impulso audio-tattile sintetico ad altissima precisione (per iPad, PC, Mac e quando la vibrazione è mutata)
+  try {
+    const intensity = (typeof pattern === 'string') ? pattern : (typeof pattern === 'number' && pattern > 15 ? 'medium' : 'light');
+    playHapticTick(intensity);
+  } catch(err){}
 }
 
 function toast(m,ms=2400){
@@ -11029,7 +11135,12 @@ function handleLargeScreenPlayerOnTrackLoad(s){
     updateSidebarSpaceMode();
 
     const m = $('#mini');
-    if(m) m.style.display = 'none';
+    let capturedMiniRect = null;
+    if(m && m.offsetWidth > 0){
+      capturedMiniRect = m.getBoundingClientRect();
+      m.style.opacity = '0.2';
+      m.style.transition = 'opacity 0.2s ease';
+    }
 
     // Pre-carica subito #full prima dell'animazione
     f.style.display = 'flex';
@@ -11042,8 +11153,8 @@ function handleLargeScreenPlayerOnTrackLoad(s){
     setupSidebarDockDrag();
     void f.offsetWidth;
 
-    // ANIMAZIONE DI APERTURA UGUALMENTE CURVATA DA SOTTO A LATO (identica al sistema di chiusura ma invertito!)
-    animateMiniBarToSidebar(f);
+    // ANIMAZIONE DI DISTACCO A BOLLA DA SOTTO A LATO
+    animateMiniBarToSidebar(f, capturedMiniRect);
   } else {
     f.style.display = 'flex';
     document.body.classList.remove('full-active');
@@ -11065,21 +11176,19 @@ function handleLargeScreenPlayerOnTrackLoad(s){
   }
 }
 
-/* ANIMAZIONE DI APERTURA: DA SOTTO (BARRA DI RIPRODUZIONE) A LATO (BARRA LATERALE)
-   Usa pura GPU transform: translate3d(...) scale3d(...) con zero modifiche a width/height
-   durante il loop RAF, eliminando qualsiasi lag su iPad, telefono e PC! */
-/* ANIMAZIONE DI APERTURA: DA SOTTO (BARRA DI RIPRODUZIONE) A LATO (BARRA LATERALE)
-   Pura GPU transform a 60/120fps fluido e senza scatti su iPad e PC */
-function animateMiniBarToSidebar(fullEl){
+/* ANIMAZIONE DI APERTURA: DA SOTTO (#mini) A LATO (BARRA LATERALE)
+   EFFETTO LAMPADA A LAVA: Bolla di Liquid Glass con filamento viscoso che si allunga da #mini,
+   si stacca per tensione superficiale a t ~ 0.40 e atterra fluidamente nel dock laterale */
+function animateMiniBarToSidebar(fullEl, initialMiniRect){
   if(lavaDetachRaf){
     cancelAnimationFrame(lavaDetachRaf);
     lavaDetachRaf = null;
   }
   const targetRect = fullEl.getBoundingClientRect();
   const miniEl = $('#mini');
-  const miniRect = (miniEl && miniEl.offsetWidth > 0)
+  const miniRect = initialMiniRect || ((miniEl && miniEl.offsetWidth > 0)
     ? miniEl.getBoundingClientRect()
-    : { left: Math.max(16, (window.innerWidth - 680) * 0.5), top: window.innerHeight - 138, width: Math.min(680, window.innerWidth - 32), height: 64 };
+    : { left: Math.max(16, (window.innerWidth - 680) * 0.5), top: window.innerHeight - 138, width: Math.min(680, window.innerWidth - 32), height: 64 });
 
   const sCx = miniRect.left + miniRect.width * 0.5;
   const sCy = miniRect.top + miniRect.height * 0.5;
@@ -11089,34 +11198,98 @@ function animateMiniBarToSidebar(fullEl){
   const startSx = miniRect.width / Math.max(1, targetRect.width);
   const startSy = miniRect.height / Math.max(1, targetRect.height);
 
+  const stage = document.getElementById('lava-detach-stage');
+  let lavaBridge = null;
+  let lavaLobe = null;
+  if(stage){
+    stage.innerHTML = '';
+    stage.classList.add('active');
+
+    // Filamento viscoso / collo di distacco ancorato alla barra di sotto
+    lavaBridge = document.createElement('div');
+    lavaBridge.className = 'lava-detach-lobe';
+    stage.appendChild(lavaBridge);
+
+    // Bolla liquida esterna che avvolge e ammorbidisce l'espansione
+    lavaLobe = document.createElement('div');
+    lavaLobe.className = 'lava-detach-lobe';
+    lavaLobe.style.width = `${targetRect.width}px`;
+    lavaLobe.style.height = `${targetRect.height}px`;
+    lavaLobe.style.borderRadius = '32px';
+    stage.appendChild(lavaLobe);
+  }
+
   fullEl.classList.add('sidebar-animating');
   fullEl.style.transition = 'none';
   fullEl.style.transformOrigin = 'center center';
-  fullEl.style.borderRadius = '20px';
-  fullEl.style.opacity = '0.45';
+  fullEl.style.borderRadius = '32px';
+  fullEl.style.opacity = '0.35';
 
-  const duration = 280;
+  const duration = 460;
   const startTime = performance.now();
 
   function step(now){
     const rawT = Math.min(1, (now - startTime) / duration);
-    const easeT = 1 - Math.pow(1 - rawT, 3);
+    // Curva di decelerazione viscosa naturale (nessun rimbalzo gommoso/bouncy)
+    const easeT = 1 - Math.pow(1 - rawT, 3.2);
+    const midWave = Math.sin(rawT * Math.PI);
 
-    const curCx = sCx + (eCx - sCx) * easeT;
+    // Traiettoria ad arco fluido che sale dalla barra di sotto e si sposta lateralmente nel dock
+    const curCx = sCx + (eCx - sCx) * Math.pow(easeT, 1.22);
     const curCy = sCy + (eCy - sCy) * easeT;
     const dx = curCx - eCx;
     const dy = curCy - eCy;
 
-    const sx = startSx + (1 - startSx) * easeT;
-    const sy = startSy + (1 - startSy) * easeT;
+    // Deformazione a goccia organica durante il volo
+    const sx = startSx + (1 - startSx) * easeT + midWave * 0.05;
+    const sy = startSy + (1 - startSy) * easeT - midWave * 0.04;
 
+    const currentRadius = Math.round(32 + (24 - 32) * easeT);
     fullEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
-    fullEl.style.opacity = Math.min(1, 0.45 + easeT * 0.55).toFixed(3);
+    fullEl.style.borderRadius = `${currentRadius}px`;
+    fullEl.style.opacity = Math.min(1, 0.35 + easeT * 0.65).toFixed(3);
+
+    // Animazione del filamento che si stacca dalla lampada a lava
+    if(lavaBridge){
+      if(rawT < 0.42){
+        const neckProgress = rawT / 0.42;
+        const neckX = miniRect.left + (curCx - sCx) * 0.5;
+        const neckY = miniRect.top + (curCy - sCy) * 0.5;
+        const neckW = Math.max(24, miniRect.width * (1 - neckProgress * 0.74));
+        const neckH = Math.max(30, Math.abs(curCy - sCy) * 1.15);
+        const neckOp = Math.max(0, 0.85 * (1 - Math.pow(neckProgress, 2)));
+
+        lavaBridge.style.display = 'block';
+        lavaBridge.style.width = `${neckW.toFixed(1)}px`;
+        lavaBridge.style.height = `${neckH.toFixed(1)}px`;
+        lavaBridge.style.borderRadius = `${Math.round(neckW * 0.48)}px`;
+        lavaBridge.style.transform = `translate3d(${(neckX - neckW * 0.5).toFixed(1)}px, ${(neckY - neckH * 0.5).toFixed(1)}px, 0)`;
+        lavaBridge.style.opacity = neckOp.toFixed(3);
+      } else {
+        lavaBridge.style.display = 'none';
+        lavaBridge.style.opacity = '0';
+      }
+    }
+
+    if(lavaLobe){
+      lavaLobe.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${(sx * 1.025).toFixed(3)}, ${(sy * 1.025).toFixed(3)}, 1)`;
+      lavaLobe.style.borderRadius = `${currentRadius}px`;
+      lavaLobe.style.opacity = (midWave * 0.45).toFixed(3);
+    }
 
     if(rawT < 1){
       lavaDetachRaf = requestAnimationFrame(step);
     } else {
       lavaDetachRaf = null;
+      if(stage){
+        stage.classList.remove('active');
+        stage.innerHTML = '';
+      }
+      if(miniEl){
+        miniEl.style.display = 'none';
+        miniEl.style.opacity = '';
+        miniEl.style.transition = '';
+      }
       fullEl.style.transform = '';
       fullEl.style.borderRadius = '';
       fullEl.style.opacity = '1';
@@ -11129,8 +11302,9 @@ function animateMiniBarToSidebar(fullEl){
   lavaDetachRaf = requestAnimationFrame(step);
 }
 
-/* ANIMAZIONE DI CHIUSURA: DALLA BARRA LATERALE ALLA BARRA DI SOTTO (#mini) — STEP 2 -> STEP 3
-   Pura GPU transform a 60/120fps fluido e senza scatti */
+/* ANIMAZIONE DI CHIUSURA: DALLA BARRA LATERALE ALLA BARRA DI SOTTO (#mini)
+   EFFETTO LAMPADA A LAVA: La bolla scende ad arco fluido verso #mini, forma un ponte di
+   fusione viscosa ("liquido che si unisce ad un suo simile") e si ricongiunge fluidamente */
 function animateSidebarToMiniBar(fullEl, onDone){
   if(lavaDetachRaf){
     cancelAnimationFrame(lavaDetachRaf);
@@ -11154,6 +11328,22 @@ function animateSidebarToMiniBar(fullEl, onDone){
     return;
   }
 
+  const stage = document.getElementById('lava-detach-stage');
+  let lavaLobe = null;
+  let lavaBridge = null;
+  if(stage){
+    stage.innerHTML = '';
+    stage.classList.add('active');
+
+    lavaLobe = document.createElement('div');
+    lavaLobe.className = 'lava-detach-lobe';
+    stage.appendChild(lavaLobe);
+
+    lavaBridge = document.createElement('div');
+    lavaBridge.className = 'lava-detach-lobe';
+    stage.appendChild(lavaBridge);
+  }
+
   fullEl.classList.add('sidebar-animating');
   fullEl.style.display = 'flex';
   fullEl.style.position = 'fixed';
@@ -11166,7 +11356,7 @@ function animateSidebarToMiniBar(fullEl, onDone){
   fullEl.style.pointerEvents = 'none';
   fullEl.style.transition = 'none';
   fullEl.style.transformOrigin = 'center center';
-  fullEl.style.borderRadius = '20px';
+  fullEl.style.borderRadius = '24px';
 
   const sCx = startRect.left + startRect.width * 0.5;
   const sCy = startRect.top + startRect.height * 0.5;
@@ -11177,27 +11367,66 @@ function animateSidebarToMiniBar(fullEl, onDone){
 
   if(miniEl){
     miniEl.style.opacity = '0.2';
-    miniEl.style.transition = 'opacity 0.2s ease';
+    miniEl.style.transition = 'opacity 0.22s ease';
   }
 
-  const duration = 280;
+  const duration = 430;
   const startTime = performance.now();
   let bounceTriggered = false;
 
   function step(now){
     const rawT = Math.min(1, (now - startTime) / duration);
-    const easeT = 1 - Math.pow(1 - rawT, 3.2);
+    const easeT = 1 - Math.pow(1 - rawT, 3.1);
+    const midWave = Math.sin(rawT * Math.PI);
 
     const dx = (eCx - sCx) * easeT;
-    const dy = (eCy - sCy) * easeT;
-    const sx = 1 + (targetSx - 1) * easeT;
-    const sy = 1 + (targetSy - 1) * easeT;
+    const dy = (eCy - sCy) * Math.pow(easeT, 0.88);
+    const sx = 1 + (targetSx - 1) * easeT + midWave * 0.04;
+    const sy = 1 + (targetSy - 1) * easeT - midWave * 0.03;
 
+    const currentRadius = Math.round(24 + (32 - 24) * easeT);
     fullEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
-    const fadeOp = rawT < 0.6 ? 1 : Math.max(0, 1 - (rawT - 0.6) / 0.4);
+    fullEl.style.borderRadius = `${currentRadius}px`;
+
+    const fadeOp = rawT < 0.62 ? 1 : Math.max(0, 1 - (rawT - 0.62) / 0.38);
     fullEl.style.opacity = fadeOp.toFixed(3);
 
-    if(!bounceTriggered && rawT >= 0.72 && miniEl){
+    // Confluenza liquida: la goccia si allunga e si unisce a #mini
+    if(lavaBridge){
+      if(rawT >= 0.38){
+        const bridgeProgress = (rawT - 0.38) / 0.62;
+        const curCenterX = sCx + dx;
+        const curCenterY = sCy + dy;
+        const bW = Math.max(32, miniRect.width * (0.35 + 0.65 * bridgeProgress));
+        const bH = Math.max(28, (miniRect.top - curCenterY + 30));
+        const bX = curCenterX - bW * 0.5;
+        const bY = curCenterY;
+        const bOp = Math.sin(bridgeProgress * Math.PI) * 0.65;
+
+        lavaBridge.style.display = 'block';
+        lavaBridge.style.width = `${bW.toFixed(1)}px`;
+        lavaBridge.style.height = `${bH.toFixed(1)}px`;
+        lavaBridge.style.borderRadius = `${Math.round(bW * 0.45)}px`;
+        lavaBridge.style.transform = `translate3d(${bX.toFixed(1)}px, ${bY.toFixed(1)}px, 0)`;
+        lavaBridge.style.opacity = bOp.toFixed(3);
+      } else {
+        lavaBridge.style.display = 'none';
+      }
+    }
+
+    if(lavaLobe){
+      const curW = startRect.width * sx;
+      const curH = startRect.height * sy;
+      const curX = sCx + dx - curW * 0.5;
+      const curY = sCy + dy - curH * 0.5;
+      lavaLobe.style.width = `${curW.toFixed(1)}px`;
+      lavaLobe.style.height = `${curH.toFixed(1)}px`;
+      lavaLobe.style.borderRadius = `${currentRadius}px`;
+      lavaLobe.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
+      lavaLobe.style.opacity = (midWave * 0.52).toFixed(3);
+    }
+
+    if(!bounceTriggered && rawT >= 0.74 && miniEl){
       bounceTriggered = true;
       miniEl.style.opacity = '1';
       miniEl.classList.remove('mini-fuse-bounce');
@@ -11209,6 +11438,10 @@ function animateSidebarToMiniBar(fullEl, onDone){
       lavaDetachRaf = requestAnimationFrame(step);
     } else {
       lavaDetachRaf = null;
+      if(stage){
+        stage.classList.remove('active');
+        stage.innerHTML = '';
+      }
       if(miniEl){
         miniEl.style.opacity = '';
         miniEl.style.transition = '';
@@ -11221,18 +11454,19 @@ function animateSidebarToMiniBar(fullEl, onDone){
       fullEl.style.height = '';
       fullEl.style.right = '';
       fullEl.style.bottom = '';
+      fullEl.style.pointerEvents = '';
+      fullEl.style.transition = '';
       fullEl.style.transform = '';
       fullEl.style.borderRadius = '';
       fullEl.style.opacity = '1';
-      fullEl.style.pointerEvents = '';
       fullEl.classList.remove('sidebar-animating');
+      resetInternalElements();
       if(onDone) onDone();
     }
   }
 
   lavaDetachRaf = requestAnimationFrame(step);
 }
-
 window.addEventListener('resize', () => {
   const f = $('#full');
   const s = cur();

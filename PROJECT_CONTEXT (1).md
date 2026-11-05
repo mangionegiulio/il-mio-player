@@ -722,3 +722,15 @@ otate(angleDeg) scale3d(major, minor, 1)).
    - **Tema scuro**: colore tendente all'azzurrino semitrasparente (`rgba(56, 189, 248, 0.16)` sfumato su `rgba(14, 165, 233, 0.08)`) con bordo tratteggiato cyan.
    - **Tema chiaro**: colore tendente al bianco semitrasparente (`rgba(255, 255, 255, 0.78)` sfumato su `rgba(240, 245, 255, 0.58)`) con bordo morbido e accenti blu navy.
    - Posizionamento dinamico automatico sul lato opposto (`left: 14px` se la barra è a destra, `right: 14px` se a sinistra) durante il trascinamento dell'handle.
+
+### Aggiornamento Versione v132 (Ripristino Distacco Bolla a Lampada Lavica per Barra -> Barra Laterale & Motore Aptico Multi-Piattaforma iOS/iPad/Android)
+1. **Ripristino Animazione a Lampada Lavica con Distacco e Confluenza a Bolla**:
+   - In `animateMiniBarToSidebar`: catturato il rettangolo effettivo di `#mini` prima della transizione; ricreato il filamento viscoso / collo liquido in `#lava-detach-stage` (con `z-index: 99990`) che collega `#mini` alla capsula in risalita e si assottiglia progressivamente fino a staccarsi per tensione superficiale a `t ~ 0.40`, consentendo alla bolla di atterrare fluidamente nel dock laterale con decelerazione organica senza rimbalzi gommosi.
+   - In `animateSidebarToMiniBar`: la barra laterale si arrotonda a capsula liquida e scende lungo un arco viscoso verso `#mini`; a `t >= 0.38` si forma un ponte di confluenza liquida ("come se fosse un liquido che si unisce ad un suo simile, o come una bolla che si unisce ad un'altra") che si fonde armoniosamente in `#mini`.
+2. **Motore Aptico Multi-Piattaforma Universale (iOS, iPadOS, Android, PC)**:
+   - Risolto il blocco di `navigator.vibrate` (non supportato su iOS Safari e privo di motori fisici su iPad).
+   - Implementato un sistema ibrido a 3 livelli:
+     a) **Vibration API Hardware**: `navigator.vibrate` per dispositivi Android.
+     b) **WebKit Taptic Engine**: attivazione del motore Taptic Engine su iPhone (iOS 17.4+) tramite `<input type="checkbox" switch>`.
+     c) **Sintesi Audio-Tattile Ultra-Crisp**: generatore micro-tattile Web Audio (sinusoide decadente in 6-12ms) attivo universalmente su iPad, iPhone, Android e desktop, sbloccato al primo tocco utente.
+   - Il feedback tattile ora è chiaramente percepibile e funzionante su qualsiasi dispositivo.
