@@ -953,3 +953,23 @@ otate(angleDeg) scale3d(major, minor, 1)).
         - Durante la discesa verso la barra mini (p -> 1), il filtro della copertina sfocata di sfondo passa progressivamente da 7px a 35px di blur e aumenta di saturazione.
         - Contestualmente si attiva e sfuma in entrata l'overlay a gradiente con la gamma esatta della barra mini (--mini-c1, --mini-c2, --mini-c3, --mini-c4) e ackdrop-filter: blur(32px), trasformando morbidamente l'intero sfondo della schermata nella stessa combinazione cromatica liquida della barra di riproduzione.
       - **Cache Service Worker**: aggiornata a gmusic-v143.
+
+    - **Versione 144 (gmusic-v144) - Rimozione Riquadri Bottoni Coda/Playlist, Colore Neutro Iniziale, Effetto Colla Potenziato, Morphing Orizzontale/2D iPad-PC e Fix Blocco Animazione**:
+      - **Pulsanti Azione Coda, Playlist ed Elimina Uniformi e Senza Riquadri**:
+        - Rimossi completamente riquadri, bordi, sfondi e box-shadow dai pulsanti (.row-act-btn).
+        - Colorazione iniziale neutra integrata con il tema (.row-act-btn ha colore semitrasparente uniforme sia in Dark che in Light mode).
+        - Solo al raggiungimento della soglia attiva di swipe (.threshold-active):
+          * Verso destra (Coda): il fondo si riempie di verde smeraldo brillante e il tasto Coda si illumina in primo piano con contrasto solido.
+          * Verso sinistra (Elimina): il fondo si riempie di rosso rubino e il tasto Elimina si illumina in primo piano con contrasto solido.
+        - Tasti 100% toccabili e cliccabili: escluso .row-act-btn da mainEl 	ouchstart e priorità assoluta al click in m.onclick senza essere bloccato dal timer di sicurezza dello swipe.
+      - **Effetto Colla / Sticker Semicircolare Potenziato**:
+        - Aumentato il range elastico a 100px con resistenza non-lineare marcata (Math.pow(absD, 0.42) * 0.28).
+        - Curvatura di sfaldamento semicircolare dei bordi verso il centro portata fino a 48px con stacco tattile deciso al rilascio.
+      - **Ottimizzazione Spostamento Copertina, Titolo e Artista per iPad e Computer (2D / Orizzontale)**:
+        - In modalità barra laterale su schermi grandi, #full gestisce la transizione in orizzontale lungo l'asse X (verso il bordo o verso la barra mini).
+        - La copertina e il blocco titolo/artista viaggiano con traiettoria bidimensionale (X e Y) continua direttamente dalla loro posizione nella sidebar fino agli slot esatti della barra mini a fondo schermo, con scalatura proporzionale fluida.
+        - Aggiunto supporto alla gesture di chiusura orizzontale diretta sulla barra laterale.
+      - **Risoluzione Definitiva Blocco Animazione**:
+        - Eliminati tutti i pointerEvents = 'none' impostati via JavaScript sul player che disabilitavano i touch in caso di gesti ripetuti o transizioni concorrenti.
+        - Garanzia di reset e fallback istantaneo in ogni condizione.
+      - **Cache Service Worker**: aggiornata a gmusic-v144.

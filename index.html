@@ -3014,20 +3014,13 @@ body.full-active #btn-locate-float {
 .row-act-btn:active {
   transform: scale(0.92);
 }
-.row-act-btn.act-queue {
-  background: linear-gradient(135deg, #00f59b 0%, #10b981 50%, #059669 100%) !important;
-  color: #ffffff !important;
-  box-shadow: 0 4px 16px rgba(0, 245, 155, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.5) !important;
-}
-.row-act-btn.act-playlist {
-  background: linear-gradient(135deg, #00e5ff 0%, #0ea5e9 50%, #0284c7 100%) !important;
-  color: #ffffff !important;
-  box-shadow: 0 4px 16px rgba(0, 229, 255, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.5) !important;
-}
-.row-act-btn.act-delete {
-  background: linear-gradient(135deg, #ff3366 0%, #ef4444 50%, #dc2626 100%) !important;
-  color: #ffffff !important;
-  box-shadow: 0 4px 16px rgba(255, 51, 102, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.5) !important;
+.row-act-btn.act-queue,
+.row-act-btn.act-playlist,
+.row-act-btn.act-delete,
+.row-act-btn.act-pin {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 .row-act-btn span {
   color: #ffffff !important;
@@ -5329,11 +5322,11 @@ body.light .tabs button.on {
 }
 
 /* 5. Scorrimento canzoni (Coda / Elimina / Playlist):
-      - NESSUN RETTANGOLINO EXTRA: contenitore .row-actions trasparente senza bordi!
-      - SULLO SWIPE DI PEEK (anteprima): i bottoni sono pillole solide e ben visibili (Verde Smeraldo Coda, Azzurro Playlist, Cremisi Raffinato Elimina)
-      - SULL'ATTIVAZIONE SOGLIA (.threshold-active): il colore di riempimento si espande a z-index 1,
-        mentre il bottone dell'azione si posiziona a z-index 99 IN PRIMO PIANO con badge solido ad altissimo contrasto sopra al colore!
-      - Tasto Elimina meno saturato (raffinato rubino/cremisi) */
+      - NESSUN RIQUADRO O COLORE INIZIALE: bottoni completamente trasparenti e uniformi di colore neutro in base al tema!
+      - SULL'ATTIVAZIONE SOGLIA (.threshold-active):
+        * Swipe verso destra (Coda): si riempie di verde smeraldo (.row-action-fill) e il tasto Coda si illumina in primo piano!
+        * Swipe verso sinistra (Elimina): si riempie di rosso rubino (.row-action-fill) e il tasto Elimina si illumina in primo piano!
+      - Massima ergonomia touch: z-index elevato (10 e 25) e pointer-events attivi al 100%! */
 .row-actions-left,
 .row-actions-right,
 :root[data-theme=light] .row-actions-left,
@@ -5345,63 +5338,102 @@ body.light .tabs button.on {
   box-shadow: none !important;
 }
 
-/* Bottoni azione: solide pillole distinte visibili fin da subito allo swipe */
-.row-act-btn {
+.row-actions-left {
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 140px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding-left: 12px !important;
+  box-sizing: border-box !important;
+  gap: 8px !important;
+  z-index: 10 !important;
+  pointer-events: auto !important;
+}
+
+.row-actions-right {
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  right: 0 !important;
+  width: 90px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  padding-right: 14px !important;
+  box-sizing: border-box !important;
+  z-index: 10 !important;
+  pointer-events: auto !important;
+}
+
+/* Bottoni azione swipe: SENZA RIQUADRI, SENZA COLORI INIZIALI, TOTALMENTE UNIFORMI E NEUTRI */
+.row-act-btn,
+.row-act-btn.act-queue,
+.row-act-btn.act-playlist,
+.row-act-btn.act-delete,
+.row-act-btn.act-pin {
   position: relative !important;
-  z-index: 20 !important;
+  z-index: 25 !important;
   display: inline-flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 3px !important;
-  width: 58px !important;
-  height: calc(100% - 10px) !important;
-  margin: auto 4px !important;
-  border-radius: 12px !important;
+  width: 50px !important;
+  height: calc(100% - 8px) !important;
+  margin: auto 2px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
   cursor: pointer !important;
   opacity: 1 !important;
   visibility: visible !important;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, opacity 0.24s ease !important;
+  pointer-events: auto !important;
+  color: rgba(255, 255, 255, 0.78) !important;
+  stroke: rgba(255, 255, 255, 0.78) !important;
+  fill: currentColor !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, color 0.2s ease !important;
 }
-.row-act-btn.act-queue {
-  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
-  border: 1px solid rgba(52, 211, 153, 0.45) !important;
-  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.45) !important;
-  color: #ffffff !important;
-}
-.row-act-btn.act-playlist {
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
-  border: 1px solid rgba(56, 189, 248, 0.45) !important;
-  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45) !important;
-  color: #ffffff !important;
-}
-.row-act-btn.act-delete {
-  background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
-  border: 1px solid rgba(251, 113, 133, 0.45) !important;
-  box-shadow: 0 4px 14px rgba(225, 29, 72, 0.42) !important;
-  color: #ffffff !important;
+
+:root[data-theme=light] .row-act-btn,
+:root[data-theme=light] .row-act-btn.act-queue,
+:root[data-theme=light] .row-act-btn.act-playlist,
+:root[data-theme=light] .row-act-btn.act-delete,
+:root[data-theme=light] .row-act-btn.act-pin {
+  color: #334155 !important;
+  stroke: #334155 !important;
+  fill: currentColor !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 .row-act-btn span,
 :root[data-theme=light] .row-act-btn span {
   position: relative !important;
-  z-index: 21 !important;
+  z-index: 26 !important;
   opacity: 1 !important;
-  color: #ffffff !important;
-  font-weight: 800 !important;
+  color: inherit !important;
+  font-weight: 700 !important;
   font-size: 11px !important;
-  letter-spacing: 0.25px !important;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65) !important;
+  letter-spacing: 0.2px !important;
+  text-shadow: none !important;
 }
+
 .row-act-btn svg,
 :root[data-theme=light] .row-act-btn svg {
   position: relative !important;
-  z-index: 21 !important;
+  z-index: 26 !important;
   opacity: 1 !important;
-  color: #ffffff !important;
-  stroke: #ffffff !important;
+  color: inherit !important;
+  stroke: currentColor !important;
   fill: currentColor !important;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55)) !important;
+  filter: none !important;
 }
 
 /* Layer di riempimento: espansione fluida a z-index 1 */
@@ -5420,13 +5452,12 @@ body.light .tabs button.on {
 .row-actions-left .row-action-fill {
   background: linear-gradient(135deg, #00f59b 0%, #10b981 50%, #059669 100%) !important;
   box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.5), 0 0 28px rgba(0, 245, 155, 0.6) !important;
-  transform-origin: 45px center !important;
+  transform-origin: 35px center !important;
 }
 .row-actions-right .row-action-fill {
   background: linear-gradient(135deg, #f43f5e 0%, #e11d48 50%, #be123c 100%) !important;
   box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.5), 0 0 24px rgba(225, 29, 72, 0.45) !important;
-  border: 1px solid rgba(244, 63, 94, 0.35) !important;
-  transform-origin: calc(100% - 45px) center !important;
+  transform-origin: calc(100% - 35px) center !important;
 }
 .row-actions-left.threshold-active .row-action-fill,
 .row-actions-right.threshold-active .row-action-fill {
@@ -5434,24 +5465,22 @@ body.light .tabs button.on {
   opacity: 1 !important;
 }
 
-/* SOGLIA ATTIVATA: I BOTTONI RESTANO RIGOROSAMENTE IN PRIMISSIMO PIANO SOPRA AL COLORE */
+/* SOGLIA ATTIVATA: SI ILLUMINA IN VERDE QUANDO ATTIVA CODA, IN ROSSO QUANDO ATTIVA ELIMINA */
 .row-actions-left.threshold-active .act-queue {
-  position: relative !important;
-  z-index: 99 !important;
-  background: #022c22 !important;
-  border: 2px solid #34d399 !important;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 16px rgba(52, 211, 153, 0.75) !important;
-  transform: scale(1.08) !important;
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  transform: scale(1.10) !important;
 }
 .row-actions-left.threshold-active .act-queue span {
   color: #ffffff !important;
   font-weight: 900 !important;
-  text-shadow: 0 0 6px #34d399 !important;
+  text-shadow: 0 0 8px rgba(0, 245, 155, 0.95), 0 1px 3px rgba(0, 0, 0, 0.6) !important;
 }
 .row-actions-left.threshold-active .act-queue svg {
   stroke: #ffffff !important;
   color: #ffffff !important;
-  filter: drop-shadow(0 0 4px #34d399) !important;
+  fill: #ffffff !important;
+  filter: drop-shadow(0 0 6px rgba(0, 245, 155, 0.9)) !important;
 }
 .row-actions-left.threshold-active .act-playlist {
   opacity: 0 !important;
@@ -5460,22 +5489,20 @@ body.light .tabs button.on {
 }
 
 .row-actions-right.threshold-active .act-delete {
-  position: relative !important;
-  z-index: 99 !important;
-  background: #4c0519 !important;
-  border: 2px solid #fb7185 !important;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 16px rgba(251, 113, 133, 0.75) !important;
-  transform: scale(1.08) !important;
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  transform: scale(1.10) !important;
 }
 .row-actions-right.threshold-active .act-delete span {
   color: #ffffff !important;
   font-weight: 900 !important;
-  text-shadow: 0 0 6px #fb7185 !important;
+  text-shadow: 0 0 8px rgba(244, 63, 94, 0.95), 0 1px 3px rgba(0, 0, 0, 0.6) !important;
 }
 .row-actions-right.threshold-active .act-delete svg {
   stroke: #ffffff !important;
   color: #ffffff !important;
-  filter: drop-shadow(0 0 4px #fb7185) !important;
+  fill: #ffffff !important;
+  filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.9)) !important;
 }
 /* 2. Transizione Liquid Glass tra schermata canzone (#full) e schermata brani (#main / #mini) */
 #full.morphing-liquid-glass {
@@ -8306,13 +8333,10 @@ function render(dir=''){
 
  // Gestione bottoni azione swipe (Coda, Playlist, Elimina)
  m.onclick = e => {
-  if(performance.now() < (window._rowSwipeJustEnded || 0)){
-   e.preventDefault();
-   e.stopPropagation();
-   return;
-  }
   const actBtn = e.target.closest('.row-act-btn');
   if(actBtn){
+   e.preventDefault();
+   e.stopPropagation();
    const act = actBtn.dataset.act;
    const id = actBtn.dataset.id;
    const rowEl = actBtn.closest('.row');
@@ -8351,6 +8375,12 @@ function render(dir=''){
      }
     }, 150);
    }
+   return;
+  }
+
+  if(performance.now() < (window._rowSwipeJustEnded || 0)){
+   e.preventDefault();
+   e.stopPropagation();
    return;
   }
 
@@ -9010,7 +9040,7 @@ if(mainEl){
  mainEl.addEventListener('touchstart',e=>{
   if(!e.touches || !e.touches[0] || isDraggingSidebarDock) return;
   if(e.target.closest('#sidebar-dock-handle') || e.target.closest('.sidebar-dock-handle') || e.target.closest('#full')) return;
-  if(e.target.closest('.genre-chips-wrap') || e.target.closest('.mood-bar-wrap') || e.target.closest('.more')) return;
+  if(e.target.closest('.genre-chips-wrap') || e.target.closest('.mood-bar-wrap') || e.target.closest('.more') || e.target.closest('.row-act-btn')) return;
   const t=e.touches[0];
   mainTouchStartX=t.clientX;
   mainTouchStartY=t.clientY;
@@ -9075,19 +9105,20 @@ if(mainEl){
     let compressY = 1.0;
     let origin = 'center center';
 
-    if(rowInitialOffset === 0 && Math.abs(currentDelta) <= STICKY_RANGE){
-      // Effetto gomma / sticker incollato alla parete: forte resistenza e deformazione semicircolare
+    const STICKY_WALL_RANGE = 100;
+    if(rowInitialOffset === 0 && Math.abs(currentDelta) <= STICKY_WALL_RANGE){
+      // Effetto gomma / sticker incollato alla parete ultra-potenziato: altissima resistenza e distacco semicircolare
       const sign = Math.sign(currentDelta);
       const absD = Math.abs(currentDelta);
-      effectiveDelta = sign * Math.pow(absD, 0.52) * 0.26;
-      const peelProgress = absD / STICKY_RANGE;
-      stretchX = 1 + peelProgress * 0.12;
-      compressY = 1 - peelProgress * 0.04;
+      effectiveDelta = sign * Math.pow(absD, 0.42) * 0.28;
+      const peelProgress = absD / STICKY_WALL_RANGE;
+      stretchX = 1 + peelProgress * 0.24;
+      compressY = 1 - peelProgress * 0.08;
       origin = currentDelta > 0 ? 'left center' : 'right center';
       curActiveRow._isStuckToWall = true;
 
-      // Semicircolare meniscus peeling: i bordi a contatto con la parete si staccano per primi verso il centro
-      const cornerRadius = Math.round(peelProgress * 34);
+      // Semicircolare meniscus peeling: i bordi a contatto con la parete si sfaldano per primi verso il centro
+      const cornerRadius = Math.round(peelProgress * 48);
       if(currentDelta > 0){
         curActiveTrack.style.borderTopLeftRadius = cornerRadius + 'px';
         curActiveTrack.style.borderBottomLeftRadius = cornerRadius + 'px';
@@ -9099,11 +9130,11 @@ if(mainEl){
         curActiveTrack.style.borderTopLeftRadius = '16px';
         curActiveTrack.style.borderBottomLeftRadius = '16px';
       }
-    } else if(curActiveRow._isStuckToWall && Math.abs(currentDelta) > STICKY_RANGE){
+    } else if(curActiveRow._isStuckToWall && Math.abs(currentDelta) > 100){
       curActiveRow._isStuckToWall = false;
-      try { if(navigator.vibrate) navigator.vibrate(22); } catch(x){}
+      try { if(navigator.vibrate) navigator.vibrate([28, 14, 20]); } catch(x){}
       const sign = currentDelta > 0 ? 1 : -1;
-      effectiveDelta = currentDelta - sign * (STICKY_RANGE * 0.65);
+      effectiveDelta = currentDelta - sign * 55;
       origin = 'center center';
       stretchX = 1.0;
       compressY = 1.0;
@@ -9117,7 +9148,7 @@ if(mainEl){
 
     const rawTranslate = rowInitialOffset + effectiveDelta;
 
-   const LIMIT_RIGHT = 132;
+   const LIMIT_RIGHT = 138;
    const LIMIT_LEFT = -72;
    let targetTranslate = rawTranslate;
 
@@ -9189,7 +9220,7 @@ if(mainEl){
    const finalTranslate=rowInitialOffset+currentDelta;
    const songId=curActiveRow.dataset.id || (curActiveRow.querySelector('.row-act-btn') ? curActiveRow.querySelector('.row-act-btn').dataset.id : null);
 
-   const LIMIT_RIGHT = 132;
+   const LIMIT_RIGHT = 138;
    const LIMIT_LEFT = -72;
 
    const isThresholdActiveLeft = curActiveRow.querySelector('.row-actions-left')?.classList.contains('threshold-active') || finalTranslate >= 120;
@@ -9348,17 +9379,18 @@ if(mainEl){
    let compressY = 1.0;
    let origin = 'center center';
 
-   if(rowInitialOffset === 0 && Math.abs(currentDelta) <= STICKY_RANGE){
+   const STICKY_WALL_RANGE = 100;
+   if(rowInitialOffset === 0 && Math.abs(currentDelta) <= STICKY_WALL_RANGE){
      const sign = Math.sign(currentDelta);
      const absD = Math.abs(currentDelta);
-     effectiveDelta = sign * Math.pow(absD, 0.52) * 0.26;
-     const peelProgress = absD / STICKY_RANGE;
-     stretchX = 1 + peelProgress * 0.12;
-     compressY = 1 - peelProgress * 0.04;
+     effectiveDelta = sign * Math.pow(absD, 0.42) * 0.28;
+     const peelProgress = absD / STICKY_WALL_RANGE;
+     stretchX = 1 + peelProgress * 0.24;
+     compressY = 1 - peelProgress * 0.08;
      origin = currentDelta > 0 ? 'left center' : 'right center';
      curActiveRow._isStuckToWall = true;
 
-     const cornerRadius = Math.round(peelProgress * 34);
+     const cornerRadius = Math.round(peelProgress * 48);
      if(currentDelta > 0){
        curActiveTrack.style.borderTopLeftRadius = cornerRadius + 'px';
        curActiveTrack.style.borderBottomLeftRadius = cornerRadius + 'px';
@@ -9370,11 +9402,11 @@ if(mainEl){
        curActiveTrack.style.borderTopLeftRadius = '16px';
        curActiveTrack.style.borderBottomLeftRadius = '16px';
      }
-   } else if(curActiveRow._isStuckToWall && Math.abs(currentDelta) > STICKY_RANGE){
+   } else if(curActiveRow._isStuckToWall && Math.abs(currentDelta) > 100){
      curActiveRow._isStuckToWall = false;
-     try { if(navigator.vibrate) navigator.vibrate(22); } catch(x){}
+     try { if(navigator.vibrate) navigator.vibrate([28, 14, 20]); } catch(x){}
      const sign = currentDelta > 0 ? 1 : -1;
-     effectiveDelta = currentDelta - sign * (STICKY_RANGE * 0.65);
+     effectiveDelta = currentDelta - sign * 55;
      origin = 'center center';
      stretchX = 1.0;
      compressY = 1.0;
@@ -9387,7 +9419,7 @@ if(mainEl){
    }
 
    const rawTranslate = rowInitialOffset + effectiveDelta;
-   const LIMIT_RIGHT = 132;
+   const LIMIT_RIGHT = 138;
    const LIMIT_LEFT = -72;
    let targetTranslate = rawTranslate;
    if(rawTranslate > 0){
@@ -11751,29 +11783,42 @@ function measureMorphGeometry(isSidebarMode = false){
     ? miniText.getBoundingClientRect()
     : { left: mArtRect.left + mArtRect.width + 12, top: mRect.top + 16, width: mRect.width - 150, height: 38 };
 
-  // Posizione target del testo nella barra mini (in coordinate schermo assolute)
-  const targetTextLeft = mTextRect.left;
-  const targetTextCy = mTextRect.top + mTextRect.height * 0.5;
-
-  let baseTitleLeft = winW * 0.12;
-  let baseTitleCy = winH * 0.54;
+  const covWrap = f ? (f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap')) : null;
+  const baseCovRect = (covWrap && covWrap.offsetWidth > 0)
+    ? covWrap.getBoundingClientRect()
+    : { left: winW * 0.5 - 130, top: winH * 0.14, width: 260, height: 260 };
 
   const metaWrap = f ? f.querySelector('.meta-wrap') : null;
+  let baseMetaRect = { left: winW * 0.12, top: winH * 0.54, width: winW * 0.76, height: 50 };
   if(metaWrap && metaWrap.offsetWidth > 0){
-    const mr = metaWrap.getBoundingClientRect();
-    const titleEl = metaWrap.querySelector('.full-title');
-    const tr = (titleEl && titleEl.offsetWidth > 0) ? titleEl.getBoundingClientRect() : mr;
-    baseTitleLeft = tr.left;
-    baseTitleCy = mr.top + mr.height * 0.5;
+    baseMetaRect = metaWrap.getBoundingClientRect();
   }
+
+  const isDockedLeft = document.body.classList.contains('desktop-player-left');
+  const fRect = (f && f.offsetWidth > 0) ? f.getBoundingClientRect() : { width: Math.min(520, winW * 0.33), left: winW - 420 };
+  const slideOutX = isDockedLeft ? -fRect.width : fRect.width;
 
   return {
     isSidebarMode,
+    isDockedLeft,
+    slideOutX,
     targetY: Math.max(100, mRect.top),
-    targetTextLeft,
-    targetTextCy,
-    baseTitleLeft,
-    baseTitleCy
+    // Target mini coords
+    targetArtLeft: mArtRect.left,
+    targetArtTop: mArtRect.top,
+    mArtW: mArtRect.width,
+    mArtH: mArtRect.height,
+    targetTextLeft: mTextRect.left,
+    targetTextCy: mTextRect.top + mTextRect.height * 0.5,
+    mTextH: mTextRect.height,
+    // Base full coords
+    baseCovLeft: baseCovRect.left,
+    baseCovTop: baseCovRect.top,
+    baseCovW: baseCovRect.width,
+    baseCovH: baseCovRect.height,
+    baseMetaLeft: baseMetaRect.left,
+    baseMetaCy: baseMetaRect.top + baseMetaRect.height * 0.5,
+    baseMetaH: baseMetaRect.height
   };
 }
 
@@ -11825,10 +11870,10 @@ function prepareSidebarMorphFromSidebar(){
   activeMorphGeo = measureMorphGeometry(true);
 }
 
-/* TRANSIZIONE FLUIDA GPU:
-   1. Nessuna deformazione della copertina o della copertina blurrata: scivola semplicemente verso il basso scomparendo oltre il riquadro.
-   2. Lo sfondo sfuma e incrementa il blur fino a diventare la composizione dei colori della gamma della copertina blurrati della barra mini.
-   3. Titolo e autore viaggiano e atterrano con precisione assoluta nello slot testo della barra mini. */
+/* TRANSIZIONE FLUIDA GPU TELEFONO ED iPAD/PC:
+   1. Nessuna deformazione della copertina: su telefono scivola verso il basso scomparendo oltre il riquadro; su iPad/PC viaggia in orizzontale e verticale direttamente verso lo slot mini.
+   2. Titolo e autore atterrano con precisione assoluta nello slot testo della barra mini (calibrati per telefono e per barra laterale iPad/PC).
+   3. Lo sfondo sfuma e incrementa il blur fino alla gamma colori satinati della barra di riproduzione. */
 function renderFrameProgress(progress, geo){
   const f = $('#full');
   if(!f) return;
@@ -11848,14 +11893,22 @@ function renderFrameProgress(progress, geo){
   }
 
   const g = geo || measureMorphGeometry(isLargeScreen() && desktopPlayerOpen);
-  const targetY = (g && typeof g.targetY === 'number') ? g.targetY : (window.innerHeight * 0.85);
-  const curY = targetY * p;
-  const radius = Math.round(26 * p);
+  const isSidebar = Boolean(g && g.isSidebarMode);
 
-  // 1. #full trasla fluidamente sull'asse Y verso il basso
-  f.style.transformOrigin = 'center top';
-  f.style.transform = `translate3d(0, ${curY.toFixed(1)}px, 0)`;
-  f.style.borderRadius = `${radius}px ${radius}px 0 0`;
+  // 1. Spostamento del player #full (Verticale su Telefono, Orizzontale su iPad / PC Sidebar)
+  if(isSidebar){
+    const curX = (g.slideOutX || (g.isDockedLeft ? -420 : 420)) * p;
+    f.style.transformOrigin = g.isDockedLeft ? 'left center' : 'right center';
+    f.style.transform = `translate3d(${curX.toFixed(1)}px, 0, 0)`;
+    f.style.borderRadius = '0';
+  } else {
+    const targetY = (g && typeof g.targetY === 'number') ? g.targetY : (window.innerHeight * 0.85);
+    const curY = targetY * p;
+    const radius = Math.round(26 * p);
+    f.style.transformOrigin = 'center top';
+    f.style.transform = `translate3d(0, ${curY.toFixed(1)}px, 0)`;
+    f.style.borderRadius = `${radius}px ${radius}px 0 0`;
+  }
   f.style.clipPath = '';
   f.style.webkitClipPath = '';
 
@@ -11863,8 +11916,8 @@ function renderFrameProgress(progress, geo){
   const bgc = f.querySelector('.bgc');
   if(bgc){
     bgc.style.transition = 'none';
-    const blurAmount = 7 + p * 28; // Da 7px a 35px di blur satinato
-    const sat = 135 + p * 80;      // Gamma colori copertina viva e saturata al 215%
+    const blurAmount = 7 + p * 28;
+    const sat = 135 + p * 80;
     const bright = (0.68 + p * 0.16).toFixed(2);
     bgc.style.filter = `blur(${blurAmount.toFixed(1)}px) saturate(${sat.toFixed(0)}%) brightness(${bright})`;
     bgc.style.opacity = (0.60 + p * 0.35).toFixed(2);
@@ -11892,35 +11945,57 @@ function renderFrameProgress(progress, geo){
     f.style.borderColor = '';
   }
 
-  // 3. COPERTINA (E AMBIENT GLOW): NESSUNA DEFORMAZIONE! Scivola verso il basso scomparendo oltre il riquadro
+  // 3. COPERTINA: SPOSTAMENTO OTTIMIZZATO PER TELEFONO ED iPAD/PC
   const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
   if(covWrap && (!showLyrics || covWrap.style.display !== 'none')){
     covWrap.style.transition = 'none';
-    covWrap.style.transformOrigin = 'center center';
-    // Scivola naturalmente verso il basso senza alcuna distorsione o scale deformativo
-    const covTy = curY * 0.55;
-    covWrap.style.transform = `translate3d(0, ${covTy.toFixed(1)}px, 0)`;
-    // Svanisce gradualmente mentre scorre oltre il riquadro
-    covWrap.style.opacity = Math.max(0, 1 - p * 1.6).toFixed(2);
+    if(isSidebar){
+      // iPad / PC: Viaggia in orizzontale e verticale verso la copertina di #mini
+      const covTx = (g.targetArtLeft - g.baseCovLeft) * p;
+      const covTy = (g.targetArtTop - g.baseCovTop) * p;
+      const covScale = Math.max(0.18, 1 - p * (1 - (g.mArtW / Math.max(1, g.baseCovW))));
+      covWrap.style.transformOrigin = g.isDockedLeft ? 'left top' : 'right top';
+      covWrap.style.transform = `translate3d(${covTx.toFixed(1)}px, ${covTy.toFixed(1)}px, 0) scale(${covScale.toFixed(3)})`;
+      covWrap.style.opacity = Math.max(0, 1 - p * 1.15).toFixed(2);
+    } else {
+      // TELEFONO: Nessuna deformazione o scale deformativo: scivola rigidamente verso il basso mascherata dal container
+      const targetY = (g && typeof g.targetY === 'number') ? g.targetY : (window.innerHeight * 0.85);
+      const curY = targetY * p;
+      covWrap.style.transformOrigin = 'center center';
+      covWrap.style.transform = `translate3d(0, ${(curY * 0.55).toFixed(1)}px, 0)`;
+      covWrap.style.opacity = Math.max(0, 1 - p * 1.6).toFixed(2);
+    }
   }
 
-  // 4. TITOLO E ARTISTA: SISTEMAZIONE ESATTA NELLO SLOT TESTO DELLA BARRA MINI
+  // 4. TITOLO E ARTISTA: SPOSTAMENTO OTTIMIZZATO NELLO SLOT TESTO DELLA BARRA MINI
   const metaWrap = f.querySelector('.meta-wrap');
   if(metaWrap){
-    const targetTextLeft = (g && typeof g.targetTextLeft === 'number') ? g.targetTextLeft : (window.innerWidth * 0.22);
-    const targetTextCy = (g && typeof g.targetTextCy === 'number') ? g.targetTextCy : (window.innerHeight - 110);
-    const baseTitleLeft = (g && typeof g.baseTitleLeft === 'number') ? g.baseTitleLeft : (window.innerWidth * 0.12);
-    const baseTitleCy = (g && typeof g.baseTitleCy === 'number') ? g.baseTitleCy : (window.innerHeight * 0.54);
-
-    const tx = (targetTextLeft - baseTitleLeft) * p;
-    const ty = (targetTextCy - (baseTitleCy + curY)) * p;
-    // Raccordo della dimensione testo verso quella della barra mini (14.5px)
-    const scale = Math.max(0.58, 1 - p * 0.35);
-
     metaWrap.style.transition = 'none';
-    metaWrap.style.transformOrigin = 'left center';
-    metaWrap.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-    metaWrap.style.opacity = '1';
+    if(isSidebar){
+      // iPad / PC: Viaggia orizzontalmente e verticalmente verso lo slot testo di #mini
+      const textTx = (g.targetTextLeft - g.baseMetaLeft) * p;
+      const textTy = (g.targetTextCy - g.baseMetaCy) * p;
+      const textScale = Math.max(0.55, 1 - p * (1 - (g.mTextH / Math.max(1, g.baseMetaH * 0.75))));
+      metaWrap.style.transformOrigin = 'left center';
+      metaWrap.style.transform = `translate3d(${textTx.toFixed(1)}px, ${textTy.toFixed(1)}px, 0) scale(${textScale.toFixed(3)})`;
+      metaWrap.style.opacity = '1';
+    } else {
+      // TELEFONO: Transita dallo schermo centro verso lo slot sinistro della barra mini
+      const targetY = (g && typeof g.targetY === 'number') ? g.targetY : (window.innerHeight * 0.85);
+      const curY = targetY * p;
+      const targetTextLeft = (g && typeof g.targetTextLeft === 'number') ? g.targetTextLeft : (window.innerWidth * 0.22);
+      const targetTextCy = (g && typeof g.targetTextCy === 'number') ? g.targetTextCy : (window.innerHeight - 110);
+      const baseTitleLeft = (g && typeof g.baseTitleLeft === 'number') ? g.baseTitleLeft : (window.innerWidth * 0.12);
+      const baseTitleCy = (g && typeof g.baseTitleCy === 'number') ? g.baseTitleCy : (window.innerHeight * 0.54);
+
+      const tx = (targetTextLeft - baseTitleLeft) * p;
+      const ty = (targetTextCy - (baseTitleCy + curY)) * p;
+      const scale = Math.max(0.58, 1 - p * 0.35);
+
+      metaWrap.style.transformOrigin = 'left center';
+      metaWrap.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+      metaWrap.style.opacity = '1';
+    }
   }
 
   // 5. Controlli secondari sfumano dolcemente
@@ -12015,7 +12090,7 @@ function openFullPlayer(fromProgress = 1){
   f.classList.add('morph-active');
   f.style.display = 'flex';
   f.style.opacity = '1';
-  f.style.pointerEvents = 'none';
+  f.style.pointerEvents = 'auto';
   drawFull(true);
   syncCoverOrientation();
 
@@ -12052,7 +12127,7 @@ function closeFullPlayer(fromProgress = 0){
   drawMini();
   document.body.classList.add('full-active', 'has-mini');
   f.classList.add('morph-active');
-  f.style.pointerEvents = 'none';
+  f.style.pointerEvents = 'auto';
 
   runFluidTransition(fromProgress, 1, 240, false, () => {
     f.classList.remove('morph-active', 'morphing-liquid-glass');
@@ -12097,7 +12172,7 @@ function openSidebarFromMini(fromProgress = 1){
   f.classList.add('sidebar-animating');
   f.style.display = 'flex';
   f.style.opacity = '1';
-  f.style.pointerEvents = 'none';
+  f.style.pointerEvents = 'auto';
   drawFull(true);
   syncCoverOrientation();
   setupSidebarDockDrag();
@@ -12139,7 +12214,7 @@ function closeSidebarToMini(fromProgress = 0, onDone){
   f.classList.add('sidebar-animating');
   f.style.display = 'flex';
   f.style.opacity = '1';
-  f.style.pointerEvents = 'none';
+  f.style.pointerEvents = 'auto';
 
   runFluidTransition(fromProgress, 1, 260, true, () => {
     desktopPlayerOpen = false;
@@ -13117,31 +13192,46 @@ if(fullEl){
   fullTouchLastTime=now;
 
   if(fullGesture==='none'){
-   if(dy > 6 && dy > absX * 0.75){
-    fullGesture='vertical';
+   const isSidebarMode = isLargeScreen() && desktopPlayerOpen && !desktopFullscreenOpen;
+   const isDockedLeft = document.body.classList.contains('desktop-player-left');
+   const isSidebarHorizontalClose = isSidebarMode && (
+     (isDockedLeft && dx < -8 && absX > absY * 0.8) ||
+     (!isDockedLeft && dx > 8 && absX > absY * 0.8)
+   );
+
+   if(isSidebarHorizontalClose || (dy > 6 && dy > absX * 0.75)){
+    fullGesture = isSidebarHorizontalClose ? 'sidebar-horizontal' : 'vertical';
     cancelMorphAnimation();
-    if(isLargeScreen() && desktopPlayerOpen && !desktopFullscreenOpen){
+    if(isSidebarMode){
      prepareSidebarMorphFromSidebar();
     } else {
      preparePhoneMorphFromFull();
     }
    }else if(fullCanHorizontalSkip && absX > absY + 4 && absX > 8){
     fullGesture='horizontal';
-   }else if(dy < -10 && !fullCanHorizontalSkip){
+   }else if(dy < -10 && !fullCanHorizontalSkip && !isSidebarMode){
     fullIsDragging=false;
     return;
    }
   }
 
-  if(fullGesture==='vertical'){
+  if(fullGesture==='vertical' || fullGesture==='sidebar-horizontal'){
    if(e.cancelable)e.preventDefault();
-   const winH = window.innerHeight;
-   const progress = Math.min(1, Math.max(0, dy / (winH * 0.52)));
+   let progress = 0;
+   if(fullGesture==='sidebar-horizontal'){
+     const isDockedLeft = document.body.classList.contains('desktop-player-left');
+     const dragDist = isDockedLeft ? -dx : dx;
+     const maxDist = Math.max(180, (fullEl.offsetWidth || 380) * 0.65);
+     progress = Math.min(1, Math.max(0, dragDist / maxDist));
+   } else {
+     const winH = window.innerHeight;
+     progress = Math.min(1, Math.max(0, dy / (winH * 0.52)));
+   }
    currentFullDragProgress = progress;
-   if(dy > 48 && !fullEl._thresholdVibrated){
+   if(progress > 0.22 && !fullEl._thresholdVibrated){
     fullEl._thresholdVibrated = true;
     hapticFeedback('medium');
-   } else if(dy <= 32){
+   } else if(progress <= 0.12){
     fullEl._thresholdVibrated = false;
    }
    if(isLargeScreen() && (desktopPlayerOpen || document.body.classList.contains('sidebar-morphing')) && !desktopFullscreenOpen){
@@ -13180,10 +13270,10 @@ if(fullEl){
    setTimeout(()=>{ fullJustDragged = false; }, 320);
   }
 
-  if(fullGesture==='vertical'){
+  if(fullGesture==='vertical' || fullGesture==='sidebar-horizontal'){
    const endY=(e && e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : fullTouchLastY;
    const dy=endY-fullTouchStartY;
-   const isFlick = fullTouchVelocityY > 0.25;
+   const isFlick = fullTouchVelocityY > 0.25 || Math.abs(fullTouchVelocity) > 0.25;
    const shouldClose = dy > 45 || (isFlick && dy > 16) || currentFullDragProgress >= 0.18;
    fullGesture='none';
    fullCanHorizontalSkip=false;
