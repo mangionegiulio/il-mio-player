@@ -840,3 +840,31 @@ otate(angleDeg) scale3d(major, minor, 1)).
        - Rimosso definitivamente il rettangolino flottante (`lavaBridge` / `lava-detach-lobe`).
        - Sia in apertura che in chiusura, l'intera barra esegue un morphing diretto, progressivo e solido al 100% senza alcuna trasparenza, con la copertina e il blocco titolo/artista che scivolano e atterrano esattamente nei rispettivi slot della barra.
      - **Cache Service Worker**: aggiornata a `gmusic-v137`.
+
+   - **Versione 138 (gmusic-v138) - Ripristino Completo Apertura/Chiusura, Contrasto Tema Chiaro, Resistenza Parete, Neon Actions e Tasto Dock 1:1**:
+     - **Ripristino Apertura su Mobile e Chiusura su iPad**:
+       - Reintrodotte le funzioni applySlimeMorph(progress), runMorphAnimation(fromP, toP, duration, onComplete) e cancelMorphAnimation().
+       - Risolto il bug di chiusura su iPad in closeFullPlayer: la chiusura della barra laterale (isLargeScreen() && desktopPlayerOpen) viene ora valutata all'istante all'inizio della funzione senza essere bloccata dal controllo inline su display === 'flex'.
+     - **Transizione Lampada a Lava Solida 100% (No Trasparenza) tra Schermata Canzone e Barra Mini**:
+       - Durante lo swipe verticale verso il basso per chiudere la canzone su mobile, lo sfondo di #full e i layer .bgc/.bgc-overlay mantengono rigidamente l'opacità al 100% solida, senza mai lasciar trasparire l'elenco sottostante.
+       - La capsula #full riduce la propria forma via clip-path: inset(...) round 24px raccordandosi al millimetro al riquadro di #mini.
+       - La copertina e il blocco titolo/artista scivolano e atterrano con precisione sub-pixel negli slot della barra mini.
+       - La barra mini rimane vuota durante la discesa e riceve la fusione organica con assorbimento fluido a bolla (merge) al momento del contatto.
+     - **Legibilità Perfetta e Alto Contrasto nel Tema Chiaro**:
+       - Eliminato il lavaggio cromatico sui titoli dei brani: nel tema chiaro .row.cur .t b è forzato a un nitido blu cobalto #0284c7 !important; e .row .t b a un nero ardesia #0f172a !important; (con artista in grigio ardesia #475569 !important;), garantendo leggibilità impeccabile e zero bagliori sfocati.
+     - **Correzione Brano Bianco nella Coda in Tema Scuro**:
+       - Risolto il selettore CSS non isolato: il box del brano in riproduzione nella coda (#queue-cur-wrap .row-track) ha ora un gradiente blu notte solido #08162b in tema scuro e bianco ghiaccio #ffffff solo in tema chiaro.
+     - **Eliminata Trasparenza Card Canzone (.row.cur .row-track)**:
+       - Rimosse tutte le regole residue con trasparenze 0.22 e 0.16. La card è sempre solida e opaca al 100% a z-index: 20, impedendo ai colori di coda ed eliminazione di trasparire sotto la card.
+     - **Colori Azione Neon Fluo e Layering Rigido**:
+       - Coda: verde neon fluorescente #00ff87 con bagliore intenso.
+       - Elimina: rosso neon fluorescente #ff1744 con bagliore intenso.
+       - Testo e icone minimalisti in maiuscolo a z-index: 6 in bianco puro #ffffff !important; con ombreggiatura netta, disposti al di sopra della luce colorata.
+     - **Forte Resistenza ed Effetto Elastico "Incollata alla Parete"**:
+       - Range esteso a 55px con resistenza progressiva decisa (pow(dx, 0.65) * 0.35), deformazione orizzontale tangibile fino al 9.5% (scaleX: 1.095) e contrazione verticale elastica (scaleY: 0.965) ancorata al bordo laterale, con stacco e scatto tattile a vibrazione 22ms al superamento della soglia.
+     - **Tasto di Trasposizione Barra Laterale iPad 1:1 (Nessun Rimpicciolimento)**:
+       - Rimosso scale(0.48) da pointerdown e pointermove in setupSidebarDockDrag: il tasto mantiene scale(1.0) e segue direttamente il dito dell'utente 1:1, rimanendo esattamente sotto la punta del dito durante tutto il trascinamento.
+     - **Blocco Movimento Orizzontale Finestra & Adattamento Proporzionale Toolbar**:
+       - html, body, #app fissati con overflow-x: hidden !important; max-width: 100vw !important;.
+       - .bar.bar-toolbar riorganizzata con proporzioni compatte: Importa brani, Drive, Ordina, Shuffle e Preferiti entrano tutti e 5 su una singola riga senza sforare e senza provocare lo scorrimento laterale della finestra.
+     - **Cache Service Worker**: aggiornata a gmusic-v138.
