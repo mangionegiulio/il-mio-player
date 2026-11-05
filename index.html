@@ -39254,7 +39254,7 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
 
 
 
-  body:not(.desktop-player-open):not(.sidebar-morphing) #full:not(.sidebar-animating):not(.morph-active) {
+  body:not(.desktop-player-open):not(.has-mini) #full:not(.player-mini):not(.player-full):not(.sidebar-animating):not(.morph-active) {
 
 
 
@@ -52302,6 +52302,260 @@ body.desktop-fullscreen-open {
 
 
 
+
+/* ==========================================================================
+   UNIFIED SINGLE-ELEMENT PLAYER (#full): MINI BAR & FULL SCREEN & SIDEBAR
+   Unico elemento nel DOM che si espande e contrae senza transizioni scattose
+   ========================================================================== */
+#mini {
+  display: none !important;
+}
+
+#full {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              height 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              width 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              max-width 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              border-radius 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              bottom 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              top 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              left 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              right 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.45s ease,
+              background 0.45s ease !important;
+}
+
+#full.player-mini,
+#full.player-full,
+body.full-active #full,
+body.desktop-player-open #full {
+  display: flex !important;
+}
+
+#full.player-full {
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  z-index: 99999 !important;
+}
+
+#full.player-mini {
+  position: fixed !important;
+  left: 16px !important;
+  right: 16px !important;
+  top: auto !important;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  width: auto !important;
+  max-width: min(680px, calc(100vw - 32px)) !important;
+  height: 70px !important;
+  min-height: 70px !important;
+  max-height: 70px !important;
+  margin: 0 auto !important;
+  border-radius: 26px !important;
+  border: 1.5px solid var(--mini-cover-border, rgba(14, 165, 233, 0.40)) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 12px 36px rgba(10, 25, 60, 0.28), 0 0 28px var(--mini-cover-glow, rgba(14, 165, 233, 0.28)) !important;
+  padding: 0 !important;
+  z-index: 95 !important;
+  cursor: pointer !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  backdrop-filter: blur(32px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+  touch-action: pan-y !important;
+}
+
+:root[data-theme=light] #full.player-mini {
+  border-color: rgba(14, 165, 233, 0.35) !important;
+  box-shadow: 0 10px 28px rgba(10, 25, 60, 0.08), 0 0 20px rgba(14, 165, 233, 0.20) !important;
+}
+
+#full.player-mini .bgc {
+  filter: blur(28px) saturate(180%) !important;
+  opacity: 0.85 !important;
+  transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+#full.player-mini .bgc-overlay {
+  background: linear-gradient(115deg, 
+    var(--mini-c1, rgba(14, 165, 233, 0.44)) 0%, 
+    var(--mini-c3, rgba(99, 102, 241, 0.38)) 35%, 
+    var(--mini-c2, rgba(6, 182, 212, 0.42)) 70%, 
+    var(--mini-c4, rgba(56, 189, 248, 0.36)) 100%
+  ) !important;
+  opacity: 0.92 !important;
+}
+
+#full .mini-bar {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  z-index: 20;
+}
+#full.player-mini .mini-bar {
+  display: block !important;
+}
+#full .mini-bar .mini-prog {
+  height: 100%;
+  width: 0%;
+  background: var(--acc, #38bdf8);
+  box-shadow: 0 0 8px var(--acc, #38bdf8);
+}
+
+#full.player-mini .cov-wrap {
+  position: absolute !important;
+  left: 12px !important;
+  top: 11px !important;
+  bottom: auto !important;
+  right: auto !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  min-height: 48px !important;
+  max-width: 48px !important;
+  max-height: 48px !important;
+  margin: 0 !important;
+  border-radius: 12px !important;
+  aspect-ratio: 1 / 1 !important;
+  z-index: 10 !important;
+  transform: none !important;
+  transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+#full.player-mini .cov-wrap .cov {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 12px !important;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.3) !important;
+  transform: none !important;
+}
+#full.player-mini .cov-wrap .cov-ambient {
+  display: none !important;
+}
+
+#full.player-mini .meta-wrap {
+  position: absolute !important;
+  left: 70px !important;
+  right: 116px !important;
+  top: 14px !important;
+  bottom: auto !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  z-index: 10 !important;
+  pointer-events: none !important;
+  transform: none !important;
+  transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+#full.player-mini .meta-wrap .full-title {
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  text-align: left !important;
+  color: var(--fg) !important;
+}
+#full.player-mini .meta-wrap .full-subtitle {
+  font-size: 12px !important;
+  opacity: 0.75 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+  margin: 2px 0 0 0 !important;
+  text-align: left !important;
+}
+#full.player-mini .meta-wrap .meta-dot,
+#full.player-mini .meta-wrap .meta-alb {
+  display: none !important;
+}
+
+#full.player-mini .main-ctl {
+  position: absolute !important;
+  right: 8px !important;
+  top: 11px !important;
+  width: auto !important;
+  height: 48px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 4px !important;
+  z-index: 15 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+#full.player-mini .main-ctl .play-btn.big {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  font-size: 20px !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+#full.player-mini .main-ctl .ctl-btn#fn {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  font-size: 18px !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  opacity: 0.88 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+#full.player-mini .full-top,
+#full.player-mini .seek-wrap,
+#full.player-mini .player-sub-bar,
+#full.player-mini .sheet-drag-handle,
+#full.player-mini #full-lyrics-container,
+#full.player-mini #full-lyrics-toolbar,
+#full.player-mini .main-ctl #fs,
+#full.player-mini .main-ctl #fp,
+#full.player-mini .main-ctl #fr {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
 </style></head><body>
 
 
@@ -79582,17 +79836,24 @@ function load(id){
  
 
  updateActiveRow();
-
- if(isLargeScreen()){
-
-   handleLargeScreenPlayerOnTrackLoad(s);
-
- } else {
-
-   drawMini();
-
+ const fullEl = $('#full');
+ if(fullEl){
+   fullEl.style.display = 'flex';
+   if(isLargeScreen()){
+     fullEl.classList.remove('player-mini', 'player-full');
+     document.body.classList.remove('has-mini', 'full-active');
+     document.body.classList.add('desktop-player-open');
+     desktopPlayerOpen = true;
+     updateSidebarSpaceMode();
+   } else {
+     if(!fullEl.classList.contains('player-full')){
+       fullEl.classList.add('player-mini');
+       document.body.classList.add('has-mini');
+       document.body.classList.remove('full-active');
+     }
+   }
  }
-
+ drawFull(true);
  updateMediaSessionMetadata(s);
 
 
@@ -79858,54 +80119,24 @@ function load(id){
 
 
   updateActiveRow();
-
-
-
-
-
-
-
-  if(isLargeScreen()){
-
-
-
-
-
-
-
-    handleLargeScreenPlayerOnTrackLoad(s);
-
-
-
-
-
-
-
-  } else {
-
-
-
-
-
-
-
-    drawMini();
-
-
-
-
-
-
-
+  const fullEl2 = $('#full');
+  if(fullEl2){
+    fullEl2.style.display = 'flex';
+    if(isLargeScreen()){
+      fullEl2.classList.remove('player-mini', 'player-full');
+      document.body.classList.remove('has-mini', 'full-active');
+      document.body.classList.add('desktop-player-open');
+      desktopPlayerOpen = true;
+      updateSidebarSpaceMode();
+    } else {
+      if(!fullEl2.classList.contains('player-full')){
+        fullEl2.classList.add('player-mini');
+        document.body.classList.add('has-mini');
+        document.body.classList.remove('full-active');
+      }
+    }
   }
-
-
-
-
-
-
-
-  if($('#full')&&$('#full').style.display==='flex'&&!document.body.classList.contains('sidebar-morphing'))drawFull();
+  drawFull(true);
 
 
 
@@ -92344,6 +92575,16 @@ function bindFullHeaderActions(f){
     }
   };
 
+    if(!f._unifiedTapBound){
+    f._unifiedTapBound = true;
+    f.addEventListener('click', e => {
+      if(f.classList.contains('player-mini')){
+        if(e.target.closest('#fy') || e.target.closest('#fn')) return;
+        e.stopPropagation();
+        expandPlayer();
+      }
+    });
+  }
   const fc = f.querySelector('#fc');
   if(fc){
     fc.onclick = safeHdrAction(handleClose);
@@ -94812,1715 +95053,20 @@ function resetInternalElements(){
 
 
 
-function measureMorphTargets(f, miniEl, fallbackFullRect){
-  const winW = window.innerWidth;
-  const winH = window.innerHeight;
-
-  const prevFTransform = f.style.transform;
-  const prevFClip = f.style.clipPath;
-  f.style.transform = 'none';
-  f.style.clipPath = '';
-  f.style.webkitClipPath = '';
-
-  const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
-  const metaWrap = f.querySelector('.meta-wrap');
-  const fyEl = f.querySelector('#fy');
-  const fnEl = f.querySelector('#fn');
-
-  if(covWrap) covWrap.style.transform = 'none';
-  if(metaWrap) metaWrap.style.transform = 'none';
-  if(fyEl) fyEl.style.transform = 'none';
-  if(fnEl) fnEl.style.transform = 'none';
-
-  const fRectRaw = f.getBoundingClientRect();
-  const sRect = (fRectRaw && fRectRaw.width > 50 && fRectRaw.height > 50)
-    ? fRectRaw
-    : (fallbackFullRect || { left: 0, top: 0, width: winW, height: winH });
-
-  const covRectRaw = (covWrap && covWrap.offsetWidth > 0) ? covWrap.getBoundingClientRect() : null;
-  const sCovCx = covRectRaw ? (covRectRaw.left + covRectRaw.width * 0.5) : (sRect.left + sRect.width * 0.5);
-  const sCovCy = covRectRaw ? (covRectRaw.top + covRectRaw.height * 0.5) : (sRect.top + sRect.height * 0.30);
-  const sCovW = covRectRaw ? Math.max(48, covRectRaw.width) : Math.min(260, sRect.width * 0.68);
-
-  const metaRectRaw = (metaWrap && metaWrap.offsetWidth > 0) ? metaWrap.getBoundingClientRect() : null;
-  const sMetaLeft = metaRectRaw ? metaRectRaw.left : (sRect.left + 24);
-  const sMetaCy = metaRectRaw ? (metaRectRaw.top + metaRectRaw.height * 0.5) : (sRect.top + sRect.height * 0.54);
-
-  const fyRect = (fyEl && fyEl.offsetWidth > 0) ? fyEl.getBoundingClientRect() : null;
-  const sPlayCx = fyRect ? (fyRect.left + fyRect.width * 0.5) : (sRect.left + sRect.width * 0.5);
-  const sPlayCy = fyRect ? (fyRect.top + fyRect.height * 0.5) : (sRect.top + sRect.height * 0.75);
-  const sPlayW = fyRect ? fyRect.width : 74;
-
-  const fnRect = (fnEl && fnEl.offsetWidth > 0) ? fnEl.getBoundingClientRect() : null;
-  const sNextCx = fnRect ? (fnRect.left + fnRect.width * 0.5) : (sRect.left + sRect.width * 0.72);
-  const sNextCy = fnRect ? (fnRect.top + fnRect.height * 0.5) : (sRect.top + sRect.height * 0.75);
-  const sNextW = fnRect ? fnRect.width : 44;
-
-  const mRectRaw = (miniEl && miniEl.offsetWidth > 0) ? miniEl.getBoundingClientRect() : null;
-  const mW = mRectRaw ? mRectRaw.width : Math.min(680, winW - 32);
-  const mH = mRectRaw ? mRectRaw.height : 70;
-  const mLeft = mRectRaw ? mRectRaw.left : (winW - mW) * 0.5;
-  const mTop = mRectRaw ? mRectRaw.top : (winH - 146);
-  const mRight = mLeft + mW;
-  const mBottom = mTop + mH;
-
-  const miniArt = miniEl ? (miniEl.querySelector('.mini-art') || miniEl.querySelector('.mini-cov')) : null;
-  const mArtRaw = (miniArt && miniArt.offsetWidth > 0) ? miniArt.getBoundingClientRect() : null;
-  const mArtW = mArtRaw ? mArtRaw.width : 48;
-  const mArtCx = mArtRaw ? (mArtRaw.left + mArtRaw.width * 0.5) : (mLeft + 16 + mArtW * 0.5);
-  const mArtCy = mArtRaw ? (mArtRaw.top + mArtRaw.height * 0.5) : (mTop + mH * 0.5);
-
-  const miniText = miniEl ? (miniEl.querySelector('.mini-content .t') || miniEl.querySelector('.t')) : null;
-  const mTextRaw = (miniText && miniText.offsetWidth > 0) ? miniText.getBoundingClientRect() : null;
-  const mTextLeft = mTextRaw ? mTextRaw.left : (mArtCx + mArtW * 0.5 + 12);
-  const mTextCy = mTextRaw ? (mTextRaw.top + mTextRaw.height * 0.5) : (mTop + mH * 0.5);
-
-  const mPlay = miniEl ? (miniEl.querySelector('#mp') || miniEl.querySelector('.play-btn')) : null;
-  const mPlayRaw = (mPlay && mPlay.offsetWidth > 0) ? mPlay.getBoundingClientRect() : null;
-  const mPlayCx = mPlayRaw ? (mPlayRaw.left + mPlayRaw.width * 0.5) : (mLeft + mW - 82);
-  const mPlayCy = mPlayRaw ? (mPlayRaw.top + mPlayRaw.height * 0.5) : (mTop + mH * 0.5);
-  const mPlayW = mPlayRaw ? mPlayRaw.width : 44;
-
-  const mNext = miniEl ? (miniEl.querySelector('#mn') || miniEl.querySelector('.next-btn')) : null;
-  const mNextRaw = (mNext && mNext.offsetWidth > 0) ? mNext.getBoundingClientRect() : null;
-  const mNextCx = mNextRaw ? (mNextRaw.left + mNextRaw.width * 0.5) : (mLeft + mW - 36);
-  const mNextCy = mNextRaw ? (mNextRaw.top + mNextRaw.height * 0.5) : (mTop + mH * 0.5);
-  const mNextW = mNextRaw ? mNextRaw.width : 38;
-
-  f.style.transform = prevFTransform;
-  f.style.clipPath = prevFClip;
-  f.style.webkitClipPath = prevFClip;
-
-  return {
-    winW,
-    winH,
-    mLeft,
-    mRight,
-    mTop,
-    mBottom,
-    mW,
-    mH,
-    sCovCx,
-    sCovCy,
-    sCovW,
-    mArtCx,
-    mArtCy,
-    mArtW,
-    sMetaLeft,
-    sMetaCy,
-    mTextLeft,
-    mTextCy,
-    sPlayCx,
-    sPlayCy,
-    sPlayW,
-    mPlayCx,
-    mPlayCy,
-    mPlayW,
-    sNextCx,
-    sNextCy,
-    sNextW,
-    mNextCx,
-    mNextCy,
-    mNextW
-  };
-}
-
-function renderUnifiedMorphFrame(f, g, progress, arcHeight){
-  const p = Math.max(0, Math.min(1, progress));
-  f.style.opacity = '1';
-  f.style.transition = 'none';
-
-  if(p <= 0.001){
-    f.style.transform = 'none';
-    f.style.borderRadius = '';
-    f.style.clipPath = '';
-    f.style.webkitClipPath = '';
-    resetInternalElements();
-    setMiniVisualEmpty(false);
-    return;
-  }
-
-  // MACRO GRUPPO 1: #full si restringe dall'alto verso il basso e dal basso verso l'alto
-  // fino al limite esatto della barra #mini (sopra i tab!)
-  const curTop = g.mTop * p;
-  const curBottom = g.winH - (g.winH - g.mBottom) * p;
-  const curLeft = g.mLeft * p;
-  const curRight = g.winW - (g.winW - g.mRight) * p;
-  const radius = Math.round(26 * p);
-
-  const insetTop = curTop;
-  const insetBottom = g.winH - curBottom;
-  const insetLeft = curLeft;
-  const insetRight = g.winW - curRight;
-
-  f.style.transform = 'none';
-  f.style.clipPath = `inset(${insetTop.toFixed(1)}px ${insetRight.toFixed(1)}px ${insetBottom.toFixed(1)}px ${insetLeft.toFixed(1)}px round ${radius}px)`;
-  f.style.webkitClipPath = `inset(${insetTop.toFixed(1)}px ${insetRight.toFixed(1)}px ${insetBottom.toFixed(1)}px ${insetLeft.toFixed(1)}px round ${radius}px)`;
-
-  // Sfondo: blur e saturazione satinata
-  const bgc = f.querySelector('.bgc');
-  if(bgc){
-    bgc.style.transition = 'none';
-    const blurAmount = 7 + p * 28;
-    const sat = 135 + p * 80;
-    const bright = (0.68 + p * 0.16).toFixed(2);
-    bgc.style.filter = `blur(${blurAmount.toFixed(1)}px) saturate(${sat.toFixed(0)}%) brightness(${bright})`;
-  }
-
-  const bgcOverlay = f.querySelector('.bgc-overlay');
-  if(bgcOverlay){
-    bgcOverlay.style.transition = 'none';
-    if(p > 0.04){
-      bgcOverlay.style.background = 'linear-gradient(115deg, var(--mini-c1, rgba(14, 165, 233, 0.44)) 0%, var(--mini-c3, rgba(99, 102, 241, 0.38)) 35%, var(--mini-c2, rgba(6, 182, 212, 0.42)) 70%, var(--mini-c4, rgba(56, 189, 248, 0.36)) 100%)';
-    } else {
-      bgcOverlay.style.background = '';
-    }
-  }
-
-  // MACRO GRUPPO 2: MOTO RETTILINEO UNIFORME (Zero Parabole, Zero Ritardi)
-  // 1. COPERTINA: linea retta pura verso lo slot mArt, puro quadrato 1:1 costante
-  const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
-  if(covWrap && (!showLyrics || covWrap.style.display !== 'none')){
-    const tx = (g.mArtCx - g.sCovCx) * p;
-    const ty = (g.mArtCy - g.sCovCy) * p;
-    const scale = Math.max(0.12, 1 + ((g.mArtW / Math.max(1, g.sCovW)) - 1) * p);
-
-    covWrap.style.transition = 'none';
-    covWrap.style.transformOrigin = 'center center';
-    covWrap.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
-    covWrap.style.opacity = '1';
-  }
-
-  // 2. TITOLO E ARTISTA: linea retta pura verso lo slot testo a destra della copertina
-  const metaWrap = f.querySelector('.meta-wrap');
-  if(metaWrap){
-    const tx = (g.mTextLeft - g.sMetaLeft) * p;
-    const ty = (g.mTextCy - g.sMetaCy) * p;
-    const scale = Math.max(0.48, 1 + (0.55 - 1) * p);
-
-    metaWrap.style.transition = 'none';
-    metaWrap.style.transformOrigin = 'left center';
-    metaWrap.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-    metaWrap.style.textAlign = p > 0.05 ? 'left' : '';
-  }
-
-  // 3. PULSANTE PLAY (#fy): linea retta pura scivola sopra #mp
-  const fy = f.querySelector('#fy');
-  if(fy && g.sPlayCx && g.mPlayCx){
-    const tx = (g.mPlayCx - g.sPlayCx) * p;
-    const ty = (g.mPlayCy - g.sPlayCy) * p;
-    const scale = Math.max(0.45, 1 + ((g.mPlayW / Math.max(1, g.sPlayW)) - 1) * p);
-
-    fy.style.transition = 'none';
-    fy.style.transformOrigin = 'center center';
-    fy.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-    fy.style.opacity = '1';
-  }
-
-  // 4. PULSANTE SKIP (#fn): linea retta pura scivola sopra #mn
-  const fn = f.querySelector('#fn');
-  if(fn && g.sNextCx && g.mNextCx){
-    const tx = (g.mNextCx - g.sNextCx) * p;
-    const ty = (g.mNextCy - g.sNextCy) * p;
-    const scale = Math.max(0.45, 1 + ((g.mNextW / Math.max(1, g.sNextW)) - 1) * p);
-
-    fn.style.transition = 'none';
-    fn.style.transformOrigin = 'center center';
-    fn.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-    fn.style.opacity = '1';
-  }
-
-  // DISSOLVENZA A FINE CORSA (p >= 0.70): sfuma delicatamente sulla barra sottostante
-  if(p >= 0.70){
-    const fadeP = (p - 0.70) / 0.30;
-    const fadeAlpha = Math.max(0, 1 - fadeP).toFixed(2);
-
-    if(metaWrap) metaWrap.style.opacity = fadeAlpha;
-    if(bgc) bgc.style.opacity = Math.max(0, (0.60 + p * 0.35) * (1 - fadeP)).toFixed(2);
-    if(bgcOverlay) bgcOverlay.style.opacity = fadeAlpha;
-    const lavaLamp = f.querySelector('.lava-lamp');
-    if(lavaLamp) lavaLamp.style.opacity = fadeAlpha;
-
-    setMiniVisualEmpty(false);
-    const miniEl = $('#mini');
-    if(miniEl) miniEl.style.display = 'flex';
-  } else {
-    if(metaWrap) metaWrap.style.opacity = '1';
-    if(bgc) bgc.style.opacity = (0.60 + p * 0.35).toFixed(2);
-    if(bgcOverlay){
-      bgcOverlay.style.opacity = Math.min(1, p * 1.15).toFixed(2);
-    }
-    const lavaLamp = f.querySelector('.lava-lamp');
-    if(lavaLamp) lavaLamp.style.opacity = '1';
-    setMiniVisualEmpty(true);
-  }
-
-  // Dissolvenza immediata controlli secondari
-  const ctlFade = Math.max(0, 1 - p * 2.2).toFixed(2);
-  const ctlWrap = f.querySelector('.main-ctl');
-  const seekWrap = f.querySelector('.seek-wrap');
-  const subWrap = f.querySelector('.player-sub-bar');
-  const fullTop = f.querySelector('.full-top') || f.querySelector('.sheet-header');
-  const lyrWrap = f.querySelector('#full-lyrics-container');
-  const lyrBar = f.querySelector('#full-lyrics-toolbar');
-  const otherCtl = f.querySelectorAll('#fp, #fr, #fs, #ff');
-
-  if(ctlWrap) ctlWrap.style.opacity = ctlFade;
-  if(seekWrap) seekWrap.style.opacity = ctlFade;
-  if(subWrap) subWrap.style.opacity = ctlFade;
-  if(fullTop) fullTop.style.opacity = ctlFade;
-  if(lyrWrap) lyrWrap.style.opacity = ctlFade;
-  if(lyrBar) lyrBar.style.opacity = ctlFade;
-  otherCtl.forEach(c => { c.style.opacity = ctlFade; });
-}
-
-function preparePhoneMorphFromMini(){
-  const f = $('#full');
-  const miniEl = $('#mini');
-  if(!f) return;
-  document.body.classList.add('full-active', 'has-mini');
-  f.classList.add('morph-active', 'morphing-liquid-glass');
-  f.style.display = 'flex';
-  f.style.opacity = '1';
-  f.style.pointerEvents = 'auto';
-  drawFull(true);
-  syncCoverOrientation();
-  phoneMorphGeo = measureMorphTargets(f, miniEl, { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight });
-}
-
-function preparePhoneMorphFromFull(){
-  const f = $('#full');
-  const miniEl = $('#mini');
-  if(!f) return;
-  drawMini();
-  document.body.classList.add('full-active', 'has-mini');
-  f.classList.add('morph-active', 'morphing-liquid-glass');
-  f.style.display = 'flex';
-  f.style.opacity = '1';
-  f.style.pointerEvents = 'auto';
-  phoneMorphGeo = measureMorphTargets(f, miniEl, { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight });
-}
-
-function applySlimeMorph(progress){
-  const f = $('#full');
-  if(!f) return;
-  if(!phoneMorphGeo){
-    phoneMorphGeo = measureMorphTargets(f, $('#mini'), { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight });
-  }
-  renderUnifiedMorphFrame(f, phoneMorphGeo, progress, 0);
-}
-
-function runMorphAnimation(fromP, toP, duration, onComplete){
-  cancelMorphAnimation();
-  const f = $('#full');
-  if(!f) return;
-  if(!phoneMorphGeo){
-    phoneMorphGeo = measureMorphTargets(f, $('#mini'), { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight });
-  }
-
-  const startTime = performance.now();
-  const isOpening = toP < fromP;
-  const easeFn = isOpening
-    ? (t => 1 - Math.pow(1 - t, 3.1))
-    : (t => 1 - Math.pow(1 - t, 2.9));
-
-  let finished = false;
-  function finish(){
-    if(finished) return;
-    finished = true;
-    cancelMorphAnimation();
-    try{ applySlimeMorph(toP); }catch(x){}
-    phoneMorphGeo = null;
-    if(onComplete) onComplete();
-  }
-
-  function step(now){
-    if(finished) return;
-    const elapsed = Math.max(0, now - startTime);
-    const rawT = Math.min(1, elapsed / Math.max(1, duration));
-    const easedT = easeFn(rawT);
-    const currentP = fromP + (toP - fromP) * easedT;
-
-    try{ applySlimeMorph(currentP); }catch(x){}
-
-    if(rawT < 1){
-      morphRafId = requestAnimationFrame(step);
-    } else {
-      finish();
-    }
-  }
-
-  morphRafId = requestAnimationFrame(step);
-  morphSafetyTimer = setTimeout(finish, duration + 40);
-}
-
-function openSidebarFromMini(){
-  const f = $('#full');
-  if(!f) return;
-  cancelMorphAnimation();
-  desktopPlayerOpen = true;
-  desktopFullscreenOpen = false;
-  document.body.classList.remove('sidebar-morphing', 'has-mini', 'full-active');
-  document.body.classList.add('desktop-player-open');
-  f.classList.remove('sidebar-animating', 'morph-active', 'morphing-liquid-glass');
-  f.style.display = 'flex';
-  f.style.transform = 'none';
-  f.style.borderRadius = '';
-  f.style.clipPath = '';
-  f.style.webkitClipPath = '';
-  f.style.pointerEvents = 'auto';
-  f.style.opacity = '1';
-  resetInternalElements();
-  setMiniVisualEmpty(false);
-  const miniEl = $('#mini');
-  if(miniEl) miniEl.style.display = 'none';
-  drawFull(true);
-  updateSidebarSpaceMode();
-  updateLavaRhythm();
-  setupSidebarDockDrag();
-}
-
-function closeSidebarToMini(){
-  const f = $('#full');
-  if(!f) return;
-  cancelMorphAnimation();
-  desktopPlayerOpen = false;
-  desktopFullscreenOpen = false;
-  document.body.classList.remove('desktop-player-open', 'desktop-fullscreen-open', 'sidebar-morphing', 'sidebar-compact', 'sidebar-essential', 'full-active');
-  document.body.classList.add('has-mini');
-  f.classList.remove('sidebar-animating', 'morph-active', 'morphing-liquid-glass');
-  f.style.display = 'none';
-  f.style.transform = 'none';
-  f.style.borderRadius = '';
-  f.style.clipPath = '';
-  f.style.webkitClipPath = '';
-  f.style.pointerEvents = 'auto';
-  f.style.opacity = '1';
-  resetInternalElements();
-  drawMini();
-  setMiniVisualEmpty(false);
-  const miniEl = $('#mini');
-  if(miniEl){
-    miniEl.style.display = 'flex';
-    miniEl.style.transform = '';
-  }
-}
-
-function prepareSidebarMorphFromMini(){ openSidebarFromMini(); }
-function prepareSidebarMorphFromSidebar(){ /* stationary */ }
-function applySidebarMorph(p){ /* stationary */ }
-function runSidebarMorphAnimation(fromP, toP, dur, cb){ if(toP === 0) openSidebarFromMini(); else closeSidebarToMini(); if(cb) cb(); }
-/* APERTURA E CHIUSURA: TELEFONO (Schermo Piccolo) */
-
-
-
-
-
-
-
-function openFullPlayer(fromProgress = 1){
-
-
-
-
-
-
-
-  if(typeof fromProgress !== 'number' || isNaN(fromProgress)) fromProgress = 1;
-
-
-
-
-
-
-
-  const f = $('#full');
-
-
-
-
-
-
-
-  const s = cur();
-
-
-
-
-
-
-
-  if(!f || !s) return;
-
-
-
-
-
-
-
-  cancelMorphAnimation();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  // iPad / Desktop >= 768x480: esegue la versione barra laterale
-
-
-
-
-
-
-
-  if(isLargeScreen()){
-
-
-
-
-
-
-
-    openSidebarFromMini(fromProgress);
-
-
-
-
-
-
-
-    return;
-
-
-
-
-
-
-
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  if(!phoneMorphGeo || fromProgress >= 0.99){
-
-
-
-
-
-
-
-    preparePhoneMorphFromMini();
-
-
-
-
-
-
-
-    applySlimeMorph(fromProgress);
-
-
-
-
-
-
-
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  runMorphAnimation(fromProgress, 0, 270, () => {
-
-
-
-
-
-
-
-    f.classList.remove('morph-active', 'morphing-liquid-glass');
-
-
-
-
-
-
-
-    f.style.transform = '';
-
-
-
-
-
-
-
-    f.style.borderRadius = '';
-
-
-
-
-
-
-
-    f.style.clipPath = '';
-
-
-
-
-
-
-
-    f.style.webkitClipPath = '';
-
-
-
-
-
-
-
-    f.style.pointerEvents = 'auto';
-
-
-
-
-
-
-
-    f.style.opacity = '1';
-
-
-
-
-
-
-
-    document.body.classList.add('full-active');
-
-
-
-
-
-
-
-    resetInternalElements();
-
-
-
-
-
-
-
-    setMiniVisualEmpty(false);
-
-
-
-
-
-
-
-    updateLavaRhythm();
-
-
-
-
-
-
-
-  });
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-function closeFullPlayer(fromProgress = 0){
-
-
-
-
-
-
-
-  if(typeof fromProgress !== 'number' || isNaN(fromProgress)) fromProgress = 0;
-
-
-
-
-
-
-
-  const f = $('#full');
-
-
-
-
-
-
-
-  if(!f) return;
-
-
-
-
-
-
-
-  cancelMorphAnimation();
-
-
-
-
-
-
-
-  toggleZenMode(false);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  if(isLargeScreen()){
-
-    if(desktopFullscreenOpen){
-
-      toggleDesktopFullscreen();
-
-      return;
-
-    }
-
-    if(desktopPlayerOpen || document.body.classList.contains('sidebar-morphing') || document.body.classList.contains('desktop-player-open')){
-
-      closeSidebarToMini(fromProgress);
-
-      return;
-
-    }
-
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  if(f.style.display !== 'flex' && getComputedStyle(f).display === 'none') return;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  if(!phoneMorphGeo || fromProgress <= 0.01){
-
-
-
-
-
-
-
-    preparePhoneMorphFromFull();
-
-
-
-
-
-
-
-    applySlimeMorph(fromProgress);
-
-
-
-
-
-
-
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  runMorphAnimation(fromProgress, 1, 250, () => {
-
-
-
-
-
-
-
-    f.classList.remove('morph-active', 'morphing-liquid-glass');
-
-
-
-
-
-
-
-    f.style.display = 'none';
-
-
-
-
-
-
-
-    f.style.transform = '';
-
-
-
-
-
-
-
-    f.style.clipPath = '';
-
-
-
-
-
-
-
-    f.style.webkitClipPath = '';
-
-
-
-
-
-
-
-    f.style.borderRadius = '';
-
-
-
-
-
-
-
-    f.style.pointerEvents = 'auto';
-
-
-
-
-
-
-
-    f.style.opacity = '1';
-
-
-
-
-
-
-
-    document.body.classList.remove('full-active');
-
-
-
-
-
-
-
-    resetInternalElements();
-
-
-
-
-
-
-
-    drawMini();
-
-
-
-
-
-
-
-    setMiniVisualEmpty(false);
-
-
-
-
-
-
-
-    const miniEl = $('#mini');
-
-
-
-
-
-
-
-    if(miniEl){
-
-
-
-
-
-
-
-      miniEl.style.transform = '';
-
-
-
-
-
-
-
-      miniEl.animate([
-
-
-
-
-
-
-
-        { transform: 'scale(0.97)' },
-
-
-
-
-
-
-
-        { transform: 'scale(1.02)' },
-
-
-
-
-
-
-
-        { transform: 'scale(1)' }
-
-
-
-
-
-
-
-      ], { duration: 200, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' });
-
-
-
-
-
-
-
-    }
-
-
-
-
-
-
-
-  });
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* APERTURA E CHIUSURA: iPAD / DESKTOP (Barra Laterale) */
-
-
-
-
-
-
-
-function openSidebarFromMini(fromProgress = 1){
-
-
-
-
-
-
-
-  if(typeof fromProgress !== 'number' || isNaN(fromProgress)) fromProgress = 1;
-
-
-
-
-
-
-
-  const f = $('#full');
-
-
-
-
-
-
-
-  const s = cur();
-
-
-
-
-
-
-
-  if(!f || !s) return;
-
-
-
-
-
-
-
-  cancelMorphAnimation();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  lastDesktopTrackId = s.id;
-
-
-
-
-
-
-
-  if(!sidebarMorphGeo || fromProgress >= 0.99){
-
-
-
-
-
-
-
-    prepareSidebarMorphFromMini();
-
-
-
-
-
-
-
-    applySidebarMorph(fromProgress);
-
-
-
-
-
-
-
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  runSidebarMorphAnimation(fromProgress, 0, 290, () => {
-
-
-
-
-
-
-
-    document.body.classList.remove('sidebar-morphing', 'has-mini', 'full-active');
-
-
-
-
-
-
-
-    document.body.classList.add('desktop-player-open');
-
-
-
-
-
-
-
-    desktopPlayerOpen = true;
-
-
-
-
-
-
-
-    f.classList.remove('sidebar-animating', 'morph-active', 'morphing-liquid-glass');
-
-
-
-
-
-
-
-    f.style.transform = '';
-
-
-
-
-
-
-
-    f.style.borderRadius = '';
-
-
-
-
-
-
-
-    f.style.clipPath = '';
-
-
-
-
-
-
-
-    f.style.webkitClipPath = '';
-
-
-
-
-
-
-
-    f.style.pointerEvents = 'auto';
-
-
-
-
-
-
-
-    f.style.opacity = '1';
-
-
-
-
-
-
-
-    resetInternalElements();
-
-
-
-
-
-
-
-    setMiniVisualEmpty(false);
-
-
-
-
-
-
-
-    const miniEl = $('#mini');
-
-
-
-
-
-
-
-    if(miniEl) miniEl.style.display = 'none';
-
-
-
-
-
-
-
-    updateSidebarSpaceMode();
-
-
-
-
-
-
-
-    updateLavaRhythm();
-
-
-
-
-
-
-
-    setupSidebarDockDrag();
-
-
-
-
-
-
-
-  });
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-function closeSidebarToMini(fromProgress = 0, onDone){
-
-
-
-
-
-
-
-  if(typeof fromProgress !== 'number' || isNaN(fromProgress)) fromProgress = 0;
-
-
-
-
-
-
-
-  const f = $('#full');
-
-
-
-
-
-
-
-  if(!f) return;
-
-
-
-
-
-
-
-  cancelMorphAnimation();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  if(!sidebarMorphGeo || fromProgress <= 0.01){
-
-
-
-
-
-
-
-    prepareSidebarMorphFromSidebar();
-
-
-
-
-
-
-
-    applySidebarMorph(fromProgress);
-
-
-
-
-
-
-
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  runSidebarMorphAnimation(fromProgress, 1, 280, () => {
-
-
-
-
-
-
-
-    desktopPlayerOpen = false;
-
-
-
-
-
-
-
-    desktopFullscreenOpen = false;
-
-
-
-
-
-
-
-    document.body.classList.remove('desktop-player-open', 'desktop-fullscreen-open', 'sidebar-morphing', 'sidebar-compact', 'sidebar-essential', 'full-active');
-
-
-
-
-
-
-
-    document.body.classList.add('has-mini');
-
-
-
-
-
-
-
-    f.classList.remove('sidebar-animating', 'morph-active', 'morphing-liquid-glass');
-
-
-
-
-
-
-
-    f.style.display = 'none';
-
-
-
-
-
-
-
-    f.style.transform = '';
-
-
-
-
-
-
-
-    f.style.borderRadius = '';
-
-
-
-
-
-
-
-    f.style.clipPath = '';
-
-
-
-
-
-
-
-    f.style.webkitClipPath = '';
-
-
-
-
-
-
-
-    f.style.pointerEvents = 'auto';
-
-
-
-
-
-
-
-    f.style.opacity = '1';
-
-
-
-
-
-
-
-    resetInternalElements();
-
-
-
-
-
-
-
-    drawMini();
-
-
-
-
-
-
-
-    setMiniVisualEmpty(false);
-
-
-
-
-
-
-
-    const miniEl = $('#mini');
-
-
-
-
-
-
-
-    if(miniEl){
-
-
-
-
-
-
-
-      miniEl.style.display = 'flex';
-
-
-
-
-
-
-
-      miniEl.style.transform = '';
-
-
-
-
-
-
-
-      miniEl.animate([
-
-
-
-
-
-
-
-        { transform: 'scale(0.97)' },
-
-
-
-
-
-
-
-        { transform: 'scale(1.02)' },
-
-
-
-
-
-
-
-        { transform: 'scale(1)' }
-
-
-
-
-
-
-
-      ], { duration: 200, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' });
-
-
-
-
-
-
-
-    }
-
-
-
-
-
-
-
-    if(onDone) onDone();
-
-
-
-
-
-
-
-  });
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-function animateMiniBarToSidebar(fullEl){
-
-
-
-
-
-
-
-  openSidebarFromMini(1);
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-function animateSidebarToMiniBar(fullEl, onDone){
-
-
-
-
-
-
-
-  closeSidebarToMini(0, onDone);
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
-
-function handleLargeScreenPlayerOnTrackLoad(s){
-  const f = $('#full');
-  if(!f || !s) return;
-  resetInternalElements();
-
-  if(!isLargeScreen()){
-    document.body.classList.remove('desktop-player-open', 'desktop-fullscreen-open', 'sidebar-morphing', 'sidebar-compact', 'sidebar-essential');
-    desktopPlayerOpen = false;
-    desktopFullscreenOpen = false;
-    openFullPlayer(1);
-    return;
-  }
-
-  const coverSrc = getCover(s);
-  if(coverSrc){
-    applyLavaCoverColors(coverSrc);
-  } else {
-    setLavaVars(getSongFallbackColors(s));
-  }
-
-  openSidebarFromMini();
-  if(lastDesktopTrackId !== s.id){
-    lastDesktopTrackId = s.id;
-    f.classList.remove('desktop-track-switching');
-    void f.offsetWidth;
-    f.classList.add('desktop-track-switching');
-    setTimeout(() => f.classList.remove('desktop-track-switching'), 300);
-  }
-}
+// Lightweight stubs for obsolete morphing system (unified single element handles transitions via GPU CSS)
+function measureMorphTargets(){ return null; }
+function renderUnifiedMorphFrame(){}
+function applySlimeMorph(){}
+function runMorphAnimation(fromP, toP, dur, cb){ if(toP === 0) expandPlayer(); else collapsePlayer(); if(cb) cb(); }
+function cancelMorphAnimation(){}
+function preparePhoneMorphFromMini(){}
+function preparePhoneMorphFromFull(){}
+function prepareSidebarMorphFromMini(){}
+function prepareSidebarMorphFromSidebar(){}
+function applySidebarMorph(){}
+function runSidebarMorphAnimation(fromP, toP, dur, cb){ if(toP === 0) expandPlayer(); else collapsePlayer(); if(cb) cb(); }
+function animateMiniBarToSidebar(){}
+function animateSidebarToMiniBar(){}
 
 function onRepeatClick(){
 
@@ -96578,31 +95124,65 @@ function onRepeatClick(){
 
 
 
+
+function expandPlayer(){
+  const f = $('#full');
+  if(!f || !cur()) return;
+  f.style.display = 'flex';
+  if(isLargeScreen()){
+    f.classList.remove('player-mini', 'player-full');
+    document.body.classList.remove('has-mini');
+    document.body.classList.add('desktop-player-open');
+    desktopPlayerOpen = true;
+    updateSidebarSpaceMode();
+  } else {
+    f.classList.remove('player-mini');
+    f.classList.add('player-full');
+    document.body.classList.add('full-active');
+    document.body.classList.remove('has-mini');
+  }
+  drawFull(true);
+  updateLavaRhythm();
+}
+
+function collapsePlayer(){
+  const f = $('#full');
+  if(!f) return;
+  f.style.display = 'flex';
+  if(isLargeScreen()){
+    if(desktopFullscreenOpen){
+      toggleDesktopFullscreen();
+      return;
+    }
+    desktopPlayerOpen = false;
+    document.body.classList.remove('desktop-player-open', 'desktop-fullscreen-open');
+    document.body.classList.add('has-mini');
+    f.classList.remove('player-full');
+    f.classList.add('player-mini');
+  } else {
+    f.classList.remove('player-full');
+    f.classList.add('player-mini');
+    document.body.classList.remove('full-active');
+    document.body.classList.add('has-mini');
+  }
+  drawFull(true);
+}
+
+function openFullPlayer(){ expandPlayer(); }
+function closeFullPlayer(){ collapsePlayer(); }
+function openSidebarFromMini(){ expandPlayer(); }
+function closeSidebarToMini(){ collapsePlayer(); }
+function drawMini(){ drawFull(); }
 function drawFull(force=false){
-
-
-
-
-
-
-
  const f=$('#full');if(!f)return;
-
-
-
-
-
-
-
- if(!force&&f.style.display!=='flex')return;
-
-
-
-
-
-
-
- const s=cur();if(!s)return;
+ const s=cur();
+ if(!s){
+   f.style.display = 'none';
+   f.classList.remove('player-mini', 'player-full');
+   document.body.classList.remove('has-mini', 'full-active', 'desktop-player-open', 'desktop-fullscreen-open');
+   return;
+ }
+ f.style.display = 'flex';
 
 
 
@@ -97364,7 +95944,7 @@ function drawFull(force=false){
 
 
 
- f.innerHTML=`<div class="bgc" ${coverSrc?`style="background-image:url('${coverSrc}')"`:''}></div>
+ f.innerHTML=`<div class="mini-bar"><div class="mini-prog" id="mprog"></div></div><div class="bgc" ${coverSrc?`style="background-image:url('${coverSrc}')"`:''}></div>
 
 
 
@@ -103188,1382 +101768,168 @@ if(fullEl){
 
 
 
- fullEl.addEventListener('touchstart',e=>{
-
-
-
-
-
-
-
+ fullEl.addEventListener('touchstart', e => {
   if(!e.touches || !e.touches[0]) return;
-  if(isLargeScreen() && !desktopFullscreenOpen) return; // Su iPad/Desktop la barra laterale e stazionaria
-
-
-
-
-
-
-
-  const t=e.touches[0];
-
-
-
-
-
-
-
-  const winH=window.innerHeight;
-
-
-
-
-
-
-
-  const winW=window.innerWidth;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  // Permetti lo swipe verso il basso per chiudere da OVUNQUE (inclusa la parte inferiore, controlli, titolo e copertina)
-
-
-
-
-
-
-
-  // Escludi solo seekbar (per consentire lo scrub continuo) e il dock handle per il trasporto della barra laterale
-
-
-
-
-
-
+  if(isLargeScreen() && !desktopFullscreenOpen) return; // iPad/Desktop stationary sidebar
 
   if(isDraggingSidebarDock || seeking ||
-
      e.target.closest('#fc') ||
-
      e.target.closest('#f-fullscreen') ||
-
      e.target.closest('.sheet-close-btn') ||
-
      e.target.closest('.full-top-actions') ||
-
      e.target.closest('#sidebar-dock-handle') ||
-
      e.target.closest('.sidebar-dock-handle') ||
-
      e.target.closest('.dock-handle-bar') ||
-
      e.target.closest('.seek-wrap') ||
-
      e.target.closest('#seek') ||
-
      e.target.closest('.lyrics-container') ||
-
      e.target.closest('.lyrics-toolbar')){
-
-   fullIsDragging=false;
-
-   fullCanHorizontalSkip=false;
-
-   return;
-
+    fullIsDragging = false;
+    fullCanHorizontalSkip = false;
+    return;
   }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  fullTouchStartY=t.clientY;
-
-
-
-
-
-
-
-  fullTouchStartX=t.clientX;
-
-
-
-
-
-
-
-  fullTouchLastX=t.clientX;
-
-
-
-
-
-
-
-  fullTouchLastY=t.clientY;
-
-
-
-
-
-
-
-  fullTouchLastTime=performance.now();
-
-
-
-
-
-
-
-  fullTouchVelocity=0;
-
-
-
-
-
-
-
-  fullTouchVelocityY=0;
-
-
-
-
-
-
-
-  currentFullDragProgress=0;
-
-
-
-
-
-
-
-  fullIsDragging=true;
-
-
-
-
-
-
-
-  fullGesture='none';
-
-
-
-
-
-
-
-  // Skip canzone orizzontale sempre abilitato tranne su handle e controlli audio
-
-
-
-
-
-
-
-  fullCanHorizontalSkip = !e.target.closest('.sheet-drag-handle') && !e.target.closest('.main-ctl') && !e.target.closest('.seek-wrap') && !e.target.closest('.player-sub-bar');
-
-
-
-
-
-
-
- },{passive:true});
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- fullEl.addEventListener('touchmove',e=>{
-
-
-
-
-
-
-
+  const t = e.touches[0];
+  fullTouchStartY = t.clientY;
+  fullTouchStartX = t.clientX;
+  fullTouchLastX = t.clientX;
+  fullTouchLastY = t.clientY;
+  fullTouchLastTime = performance.now();
+  fullTouchVelocity = 0;
+  fullTouchVelocityY = 0;
+  currentFullDragProgress = 0;
+  fullIsDragging = true;
+  fullGesture = 'none';
+
+  if(fullEl.classList.contains('player-mini')){
+    fullCanHorizontalSkip = false;
+  } else {
+    fullCanHorizontalSkip = !e.target.closest('.sheet-drag-handle') && !e.target.closest('.main-ctl') && !e.target.closest('.seek-wrap') && !e.target.closest('.player-sub-bar');
+  }
+}, { passive: true });
+
+fullEl.addEventListener('touchmove', e => {
   if(isLargeScreen() && !desktopFullscreenOpen) return;
   if(!fullIsDragging || !e.touches || !e.touches[0] || isDraggingSidebarDock || seeking) return;
 
-
-
-
-
-
-
-  const curY=e.touches[0].clientY;
-
-
-
-
-
-
-
-  const curX=e.touches[0].clientX;
-
-
-
-
-
-
-
-  const dy=curY-fullTouchStartY;
-
-
-
-
-
-
-
-  const dx=curX-fullTouchStartX;
-
-
-
-
-
-
-
-  const absX=Math.abs(dx);
-
-
-
-
-
-
-
-  const absY=Math.abs(dy);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  const now=performance.now();
-
-
-
-
-
-
-
-  const dt=Math.max(8, now-fullTouchLastTime);
-
-
-
-
-
-
-
-  fullTouchVelocity=(curX-fullTouchLastX)/dt;
-
-
-
-
-
-
-
-  fullTouchVelocityY=(curY-fullTouchLastY)/dt;
-
-
-
-
-
-
-
-  fullTouchLastX=curX;
-
-
-
-
-
-
-
-  fullTouchLastY=curY;
-
-
-
-
-
-
-
-  fullTouchLastTime=now;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  if(fullGesture==='none'){
-
-
-
-
-
-
-
-   // Priorità 1: Skip canzone orizzontale su swipe sinistra/destra
-
-
-
-
-
-
-
-   if(fullCanHorizontalSkip && absX > 7 && absX > absY * 0.85){
-
-
-
-
-
-
-
-    fullGesture='horizontal';
-
-
-
-
-
-
-
-   }else if(dy > 6 && dy > absX * 0.75){
-
-
-
-
-
-
-
-    fullGesture='vertical';
-
-
-
-
-
-
-
-    cancelMorphAnimation();
-
-
-
-
-
-
-
-    if(isLargeScreen() && desktopPlayerOpen && !desktopFullscreenOpen){
-
-
-
-
-
-
-
-     prepareSidebarMorphFromSidebar();
-
-
-
-
-
-
-
-    } else {
-
-
-
-
-
-
-
-     preparePhoneMorphFromFull();
-
-
-
-
-
-
-
+  const curY = e.touches[0].clientY;
+  const curX = e.touches[0].clientX;
+  const dy = curY - fullTouchStartY;
+  const dx = curX - fullTouchStartX;
+  const absX = Math.abs(dx);
+  const absY = Math.abs(dy);
+
+  const now = performance.now();
+  const dt = Math.max(8, now - fullTouchLastTime);
+  fullTouchVelocity = (curX - fullTouchLastX) / dt;
+  fullTouchVelocityY = (curY - fullTouchLastY) / dt;
+  fullTouchLastX = curX;
+  fullTouchLastY = curY;
+  fullTouchLastTime = now;
+
+  // Mini bar mode: swipe up opens full player
+  if(fullEl.classList.contains('player-mini')){
+    if(dy < -20){
+      fullIsDragging = false;
+      fullGesture = 'none';
+      expandPlayer();
     }
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
+    return;
   }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  if(fullGesture==='horizontal'){
-
-
-
-
-
-
-
-   if(e.cancelable)e.preventDefault();
-
-
-
-
-
-
-
-   const activeCard = getActiveFullCard();
-
-
-
-
-
-
-
-   const meta = fullEl.querySelector('.meta-wrap');
-
-
-
-
-
-
-
-   if(activeCard){
-
-
-
-
-
-
-
-    activeCard.style.transition='none';
-
-
-
-
-
-
-
-    activeCard.style.transform=`translate3d(${dx}px, 0, 0)`;
-
-
-
-
-
-
-
-    activeCard.style.opacity=Math.max(0.40, 1 - absX / 420);
-
-
-
-
-
-
-
-    activeCard.style.willChange='transform, opacity';
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-   if(meta){
-
-
-
-
-
-
-
-    meta.style.transition='none';
-
-
-
-
-
-
-
-    meta.style.transform=`translate3d(${(dx*0.45).toFixed(1)}px, 0, 0)`;
-
-
-
-
-
-
-
-    meta.style.opacity=Math.max(0.30, 1 - absX / 280);
-
-
-
-
-
-
-
-    meta.style.willChange='transform, opacity';
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-  }else if(fullGesture==='vertical'){
-
-
-
-
-
-
-
-   if(e.cancelable)e.preventDefault();
-
-
-
-
-
-
-
-   const winH = window.innerHeight;
-
-
-
-
-
-
-
-   const progress = Math.min(1, Math.max(0, dy / (winH * 0.52)));
-
-
-
-
-
-
-
-   currentFullDragProgress = progress;
-
-
-
-
-
-
-
-   if(progress > 0.22 && !fullEl._thresholdVibrated){
-
-
-
-
-
-
-
-    fullEl._thresholdVibrated = true;
-
-
-
-
-
-
-
-    hapticFeedback('medium');
-
-
-
-
-
-
-
-   } else if(progress <= 0.12){
-
-
-
-
-
-
-
-    fullEl._thresholdVibrated = false;
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-   if(isLargeScreen() && (desktopPlayerOpen || document.body.classList.contains('sidebar-morphing')) && !desktopFullscreenOpen){
-
-
-
-
-
-
-
-    applySidebarMorph(progress);
-
-
-
-
-
-
-
-   } else {
-
-
-
-
-
-
-
-    applySlimeMorph(progress);
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
+  // Full player mode
+  if(fullGesture === 'none'){
+    if(fullCanHorizontalSkip && absX > 8 && absX > absY * 0.85){
+      fullGesture = 'horizontal';
+    } else if(dy > 6 && dy > absX * 0.75){
+      fullGesture = 'vertical';
+    }
   }
 
+  if(fullGesture === 'horizontal'){
+    if(e.cancelable) e.preventDefault();
+    const activeCard = getActiveFullCard();
+    const meta = fullEl.querySelector('.meta-wrap');
+    if(activeCard){
+      activeCard.style.transition = 'none';
+      activeCard.style.transform = `translate3d(${dx}px, 0, 0)`;
+      activeCard.style.opacity = Math.max(0.2, 1 - (absX / (window.innerWidth * 0.85))).toFixed(2);
+    }
+    if(meta){
+      meta.style.transition = 'none';
+      meta.style.transform = `translate3d(${dx * 0.5}px, 0, 0)`;
+      meta.style.opacity = Math.max(0.25, 1 - (absX / (window.innerWidth * 0.85))).toFixed(2);
+    }
+  } else if(fullGesture === 'vertical'){
+    if(e.cancelable) e.preventDefault();
+    if(dy > 0){
+      fullEl.style.transition = 'none';
+      fullEl.style.transform = `translate3d(0, ${dy}px, 0)`;
+    }
+  }
+}, { passive: false });
 
-
-
-
-
-
- },{passive:false});
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- const finishFullSwipe = e => {
-
-
-
-
-
-
-
+const finishFullSwipe = e => {
   if(isLargeScreen() && !desktopFullscreenOpen){ fullIsDragging = false; return; }
   if(!fullIsDragging || isDraggingSidebarDock || seeking){
-
-
-
-
-
-
-
-   fullIsDragging=false;
-
-
-
-
-
-
-
-   fullCanHorizontalSkip=false;
-
-
-
-
-
-
-
-   return;
-
-
-
-
-
-
-
+    fullIsDragging = false;
+    fullCanHorizontalSkip = false;
+    return;
   }
-
-
-
-
-
-
-
-  fullIsDragging=false;
-
-
-
-
-
-
-
+  fullIsDragging = false;
   const currentGesture = fullGesture;
-
-
-
-
-
-
-
-  fullGesture='none';
-
-
-
-
-
-
-
-  fullCanHorizontalSkip=false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+  fullGesture = 'none';
+  fullCanHorizontalSkip = false;
 
   if(currentGesture !== 'none'){
-
-
-
-
-
-
-
-   fullJustDragged = true;
-
-
-
-
-
-
-
-   setTimeout(()=>{ fullJustDragged = false; }, 320);
-
-
-
-
-
-
-
+    fullJustDragged = true;
+    setTimeout(() => { fullJustDragged = false; }, 320);
   }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  if(currentGesture==='horizontal'){
-
-
-
-
-
-
-
-   const endX=(e && e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : fullTouchLastX;
-
-
-
-
-
-
-
-   const dx=endX-fullTouchStartX;
-
-
-
-
-
-
-
-   const isFlick = Math.abs(fullTouchVelocity) > 0.20;
-
-
-
-
-
-
-
-   const shouldSkip = Math.abs(dx) >= 32 || (isFlick && Math.abs(dx) >= 16);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   if(shouldSkip && (dx < 0 || fullTouchVelocity < -0.20)){
-
-
-
-
-
-
-
-    executeTrackSwipe(true);
-
-
-
-
-
-
-
-   }else if(shouldSkip && (dx > 0 || fullTouchVelocity > 0.20)){
-
-
-
-
-
-
-
-    executeTrackSwipe(false);
-
-
-
-
-
-
-
-   }else{
-
-
-
-
-
-
-
-    resetFullSwipe();
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-   return;
-
-
-
-
-
-
-
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  if(currentGesture==='vertical'){
-
-
-
-
-
-
-
-   const endY=(e && e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : fullTouchLastY;
-
-
-
-
-
-
-
-   const dy=endY-fullTouchStartY;
-
-
-
-
-
-
-
-   const isFlick = fullTouchVelocityY > 0.25;
-
-
-
-
-
-
-
-   const shouldClose = dy > 45 || (isFlick && dy > 16) || currentFullDragProgress >= 0.18;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   if(shouldClose){
-
-
-
-
-
-
-
-    hapticFeedback('medium');
-
-
-
-
-
-
-
-    if(isLargeScreen()){
-
-
-
-
-
-
-
-     if(desktopFullscreenOpen){
-
-
-
-
-
-
-
-      toggleDesktopFullscreen();
-
-
-
-
-
-
-
-     } else if(desktopPlayerOpen || document.body.classList.contains('sidebar-morphing')){
-
-
-
-
-
-
-
-      closeSidebarToMini(currentFullDragProgress);
-
-
-
-
-
-
-
-     } else {
-
-
-
-
-
-
-
-      closeFullPlayer(currentFullDragProgress);
-
-
-
-
-
-
-
-     }
-
-
-
-
-
-
-
+  if(currentGesture === 'horizontal'){
+    const endX = (e && e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : fullTouchLastX;
+    const dx = endX - fullTouchStartX;
+    const isFlick = Math.abs(fullTouchVelocity) > 0.20;
+    const shouldSkip = Math.abs(dx) >= 32 || (isFlick && Math.abs(dx) >= 16);
+
+    if(shouldSkip && (dx < 0 || fullTouchVelocity < -0.20)){
+      executeTrackSwipe(true);
+    } else if(shouldSkip && (dx > 0 || fullTouchVelocity > 0.20)){
+      executeTrackSwipe(false);
     } else {
-
-
-
-
-
-
-
-     closeFullPlayer(currentFullDragProgress);
-
-
-
-
-
-
-
+      resetFullSwipe();
     }
-
-
-
-
-
-
-
-   }else{
-
-
-
-
-
-
-
-    if(isLargeScreen()){
-
-
-
-
-
-
-
-     if(desktopFullscreenOpen){
-
-
-
-
-
-
-
-      // Remain in fullscreen
-
-
-
-
-
-
-
-     } else if(desktopPlayerOpen || document.body.classList.contains('sidebar-morphing')){
-
-
-
-
-
-
-
-      openSidebarFromMini(currentFullDragProgress);
-
-
-
-
-
-
-
-     } else {
-
-
-
-
-
-
-
-      openFullPlayer(currentFullDragProgress);
-
-
-
-
-
-
-
-     }
-
-
-
-
-
-
-
-    } else {
-
-
-
-
-
-
-
-     openFullPlayer(currentFullDragProgress);
-
-
-
-
-
-
-
-    }
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-   return;
-
-
-
-
-
-
-
+    return;
   }
 
-
-
-
-
-
-
- };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- fullEl.addEventListener('touchend', finishFullSwipe, {passive:true});
-
-
-
-
-
-
-
- fullEl.addEventListener('touchcancel', finishFullSwipe, {passive:true});
-
-
-
-
-
-
-
- window.addEventListener('touchend', e=>{ if(fullIsDragging) finishFullSwipe(e); }, {passive:true});
-
-
-
-
-
-
-
- window.addEventListener('touchcancel', e=>{ if(fullIsDragging) finishFullSwipe(e); }, {passive:true});
-
-
-
-
-
-
-
- window.addEventListener('blur', resetFullSwipe);
-
-
-
-
-
-
-
- document.addEventListener('visibilitychange', () => {
-
-
-
-
-
-
-
-  if (document.hidden) resetFullSwipe();
-
-
-
-
-
-
-
- });
-
-
-
-
-
-
-
+  if(currentGesture === 'vertical'){
+    const endY = (e && e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : fullTouchLastY;
+    const dy = endY - fullTouchStartY;
+    const isFlick = fullTouchVelocityY > 0.25;
+    const shouldClose = dy > 60 || (isFlick && dy > 18);
+
+    if(shouldClose){
+      hapticFeedback('medium');
+      fullEl.style.transition = 'none';
+      fullEl.style.transform = '';
+      void fullEl.offsetWidth;
+      collapsePlayer();
+    } else {
+      resetFullSwipe();
+    }
+    return;
+  }
+};
+
+fullEl.addEventListener('touchend', finishFullSwipe, { passive: true });
+fullEl.addEventListener('touchcancel', finishFullSwipe, { passive: true });
+window.addEventListener('touchend', e => { if(fullIsDragging) finishFullSwipe(e); }, { passive: true });
+window.addEventListener('touchcancel', e => { if(fullIsDragging) finishFullSwipe(e); }, { passive: true });
+window.addEventListener('blur', resetFullSwipe);
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden) resetFullSwipe();
+});
 }
-
-
-
-
-
-
 
 window.addEventListener('pointerup',()=>{if(seeking)commitSeek()});
 

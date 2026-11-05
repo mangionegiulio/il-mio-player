@@ -1092,3 +1092,20 @@ enderUnifiedMorphFrame:
         - Completamente isolata la barra laterale stazionaria di iPad e computer dai listener touch verticali di `#full`. Nessun tocco o micro-spostamento sul display di iPad può più bloccare l'interfaccia né attivare `pointer-events: none`.
         - Apertura e chiusura istantanee e stabili: la freccia `#fc` chiude immediatamente la barra laterale verso `#mini` senza lag, e il tocco della canzone o di `#mini` la riapre all'istante con tutti i controlli (Play, Skip, Scrub, Repeat) 100% reattivi al primo tocco.
       - **Cache Service Worker**: aggiornata a `gmusic-v150`.
+
+
+---
+
+### Aggiornamento Architettura Unified Living Player (v151)
+1. **Unico Elemento Vivente (#full)**:
+   - Architettura a singolo elemento DOM: eliminato ogni morphing fittizio tra elementi separati (#mini rimosso dal ciclo di visualizzazione tramite `display: none !important`).
+   - `#full` opera come entità fluida continua gestita via hardware-accelerated CSS transitions:
+     - **Modalità Mini Bar (`#full.player-mini`)**: barra flottante in basso a 70px di altezza, raggio 26px, barra di progresso sottile superiore (#mprog), copertina 48x48 a sinistra, titolo/artista, pulsanti Play e Skip a destra.
+     - **Modalità Fullscreen Telefono (`#full.player-full`)**: transizione fluida e continua con bezier `(0.16, 1, 0.3, 1)` in espansione verso l'alto e verso il basso; copertina, metadati e pulsanti sono gli stessi identici nodi DOM che scorrono al centro; controlli secondari e seekbar compaiono in dissolvenza.
+     - **Modalità Barra Laterale iPad / Desktop (`body.desktop-player-open #full`)**: apertura immediata e stazionaria sulla destra con 1/3 di larghezza; pulsante `#fc` per collassare nella barra mini inferiore; pulsante `#f-fullscreen` per passare a schermo intero fisso.
+2. **Gestione Touch & Gesture Fluidi**:
+   - Swipe verso l'alto sulla mini bar espande istantaneamente a schermo intero.
+   - Swipe verso il basso sulla schermata completa trascina l'intero player verso il basso e, oltre la soglia, lo collassa nella mini bar.
+   - Swipe orizzontale sulla copertina/carta canzone esegue lo skip traccia (precedente/successivo) con scorrimento laterale elastico.
+3. **Google Drive Playback**:
+   - Streaming in memoria (`URL.createObjectURL(blob)`), nessun download forzato automatico né riempimento non richiesto del database IndexedDB locale.
