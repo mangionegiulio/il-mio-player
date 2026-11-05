@@ -893,3 +893,26 @@ otate(angleDeg) scale3d(major, minor, 1)).
        - Su `pointerdown` viene calcolato il punto esatto di presa `(grabX, grabY)` della maniglia `#sidebar-dock-handle` rispetto a `#full` e impostato come `transformOrigin`.
        - Alla sola pressione la barra resta a dimensione normale (`scale(1)`); appena si inizia a trascinare (`dist > 5px`), la barra laterale si rimpicciolisce fluidamente fino a `scale(0.46)` attorno a `(grabX, grabY)` seguendo il dito `1:1`, così la versione rimpicciolita della barra laterale ha sempre il tasto di movimento esattamente sotto il dito nel punto in cui è stato afferrato.
      - **Cache Service Worker**: aggiornata a `gmusic-v140`.
+
+   - **Versione 141 (gmusic-v141) - Ricerca Multi-Livello YouTube Music nello Script & Risoluzione Totale Animazioni Player (GPU Translate3d Nativo Senza Schiacciamento)**:
+     - **Miglioramento Radicale della Ricerca nello Script Downloader (`scarica_spotify_drive.py`)**:
+       - Implementata `search_candidates_smart(title, artist, count=5)` con pulizia preventiva regex di titoli sporchi (`(feat. ...)`, `[feat. ...]`, `(with ...)`, `- Remastered ...`, `(Radio Edit)`, ecc.) ed estrazione dell'artista principale.
+       - Ricerca a cascata intelligente multi-livello:
+         1. **YouTube Music Diretto**: `https://music.youtube.com/search?q={clean_title}+{clean_artist}` (trova immediatamente le tracce master studio ufficiali di YouTube Music).
+         2. **YouTube Topic Ufficiale**: `ytsearch5:{clean_title} {clean_artist} Topic`.
+         3. **YouTube Music solo Titolo**: `https://music.youtube.com/search?q={clean_title}` (come richiesto, per trovare subito le tracce cercando solo il titolo).
+         4. **Standard YouTube**: `ytsearch5:{clean_title} {clean_artist}` e `ytsearch5:{clean_title}`.
+       - `evaluate_candidates`: se il candidato proviene da YouTube Music (`is_yt_music = True`), riceve un bonus affidabilità di `+25` e l'artista viene convalidato senza penalità anche se il canale nella scheda rapida è generico, portando il punteggio a $\ge 85\%$ e consentendo il download automatico immediato senza falsi allarmi o accodamenti incerti.
+       - Comando di ricerca manuale `[C]`: integrato con `search_candidates_smart`, così anche inserendo solo il titolo trova all'istante la versione YouTube Music.
+     - **Risoluzione Definitiva e Stabile dell'Animazione Player (`index.html`)**:
+       - Eliminata la compressione `scale3d(sx, sy, 1)` con divisioni matematiche critiche per `sy = 0.08` che schiacciavano il player a fisarmonica provocando artefatti, jitter e blocchi.
+       - **Nuovo Motore di Transizione Fluida GPU a 120 FPS (`renderFrameProgress` / `runFluidTransition`)**:
+         - `#full` trasla rigidamente su asse Y lungo `translate3d(0, curY, 0)` da `miniRect.top` a `0` (e viceversa), con angoli superiori che si raccordano morbidamente (`borderRadius: 26px * p`).
+         - La copertina (`#full-cov-wrap`) e il blocco titolo/artista (`.meta-wrap`) viaggiano con precisione sub-pixel direttamente dal centro del player fino agli slot esatti della barra in basso `#mini`, con counter-scale proporzionale senza alcuna distorsione.
+         - I controlli interni (`.main-ctl`, `.seek-wrap`, `.player-sub-bar`, `.full-top`) sfumano via con dissolvenza morbida nella prima metà del gesto.
+       - **iPad / Desktop Fix**:
+         - Rimosso `#mini { display: none !important; }` incondizionato da `@media (min-width: 768px)`, che causava il collasso e la scomparsa delle coordinate della barra mini su iPad. Ora `#mini` è visibile quando la barra laterale è chiusa e durante le animazioni di transizione (`.sidebar-morphing`).
+         - Supportato lo scorrimento verso l'alto e verso il basso con apertura/chiusura fluida e aggancio garantito a `p = 0` o `p = 1` tramite `morphSafetyTimer`.
+       - **Maniglia Barra Laterale iPad (`#sidebar-dock-handle`)**:
+         - Presa millimetrica con `transformOrigin = (grabX, grabY)`: la barra si rimpicciolisce a `scale(0.48)` appena mossa rimanendo bloccata al 100% sotto il dito dell'utente nel punto esatto afferrato.
+     - **Cache Service Worker**: aggiornata a `gmusic-v141`.
