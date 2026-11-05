@@ -4975,6 +4975,93 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
     width: min(96%, 350px) !important;
     max-height: min(46vh, 330px) !important;
   }
+
+  /* ==========================================================================
+     SIDEBAR MODE LYRICS & TYPOGRAPHY ADAPTATIONS (IPAD / DESKTOP):
+     Garantisce che sia i testi delle canzoni sia i titoli/sottotitoli
+     si adattino perfettamente alla larghezza della barra laterale.
+     ========================================================================== */
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .lyrics-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: min(40vh, 320px) !important;
+    max-height: min(40vh, 320px) !important;
+    padding: 16px 8px !important;
+    margin: 4px auto !important;
+    box-sizing: border-box !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .lyrics-line {
+    font-size: 14px !important;
+    padding: 6px 10px !important;
+    margin: 3px 0 !important;
+    line-height: 1.4 !important;
+    max-width: 100% !important;
+    word-wrap: break-word !important;
+    white-space: normal !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .lyrics-line.active {
+    font-size: 17px !important;
+    line-height: 1.35 !important;
+    padding: 8px 12px !important;
+    max-width: 100% !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .lyrics-toolbar {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 2px 4px !important;
+    margin: 2px auto !important;
+    gap: 4px !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .lyr-tool-btn {
+    font-size: 11px !important;
+    padding: 3px 7px !important;
+    height: 26px !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .meta-wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 6px auto 2px !important;
+    padding: 0 4px !important;
+    box-sizing: border-box !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .full-title {
+    font-size: clamp(15px, 1.8vw, 19px) !important;
+    max-width: 100% !important;
+    line-height: 1.25 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    margin: 0 auto 3px !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .full-subtitle {
+    font-size: clamp(12px, 1.3vw, 14px) !important;
+    max-width: 100% !important;
+    line-height: 1.2 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    margin: 0 auto !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .seek-wrap.ios-scrubber {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 4px auto 6px !important;
+    padding: 4px 6px !important;
+    box-sizing: border-box !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .main-ctl {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 4px auto !important;
+    justify-content: center !important;
+    gap: 12px !important;
+  }
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full .player-sub-bar {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 4px 6px !important;
+    margin: 2px auto !important;
+  }
 }
 
 
@@ -5230,203 +5317,155 @@ body.light .tabs button.on {
   color: #334155 !important;
 }
 
-/* 5. Scorrimento canzoni (Coda / Elimina):
-      - All'inizio sono di colore NEUTRO GRIGIO Liquid Glass
-      - Quando si scorre abbastanza da attivare l'azione (.threshold-active), i colori appaiono e riempiono tutto non troppo velocemente in stile Liquid Glass */
+/* 5. Scorrimento canzoni (Coda / Elimina / Playlist):
+      - NESSUN RETTANGOLINO EXTRA: contenitore .row-actions trasparente senza bordi!
+      - SULLO SWIPE DI PEEK (anteprima): i bottoni sono pillole solide e ben visibili (Verde Smeraldo Coda, Azzurro Playlist, Cremisi Raffinato Elimina)
+      - SULL'ATTIVAZIONE SOGLIA (.threshold-active): il colore di riempimento si espande a z-index 1,
+        mentre il bottone dell'azione si posiziona a z-index 99 IN PRIMO PIANO con badge solido ad altissimo contrasto sopra al colore!
+      - Tasto Elimina meno saturato (raffinato rubino/cremisi) */
 .row-actions-left,
-.row-actions-right {
-  background: linear-gradient(135deg, rgba(148, 163, 184, 0.16) 0%, rgba(71, 85, 105, 0.14) 100%) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.34) !important;
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.20) !important;
-}
+.row-actions-right,
 :root[data-theme=light] .row-actions-left,
 :root[data-theme=light] .row-actions-right {
-  background: linear-gradient(135deg, rgba(148, 163, 184, 0.22) 0%, rgba(100, 116, 139, 0.16) 100%) !important;
-  border: 1px solid rgba(148, 163, 184, 0.32) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.90) !important;
-}
-
-/* Bottoni azione inizialmente di colore neutro grigio Liquid Glass */
-.row-act-btn.act-queue,
-.row-act-btn.act-playlist,
-.row-act-btn.act-delete {
-  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.25) 0%, transparent 70%),
-              linear-gradient(135deg, rgba(148, 163, 184, 0.28) 0%, rgba(100, 116, 139, 0.22) 100%) !important;
-  backdrop-filter: blur(22px) saturate(175%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.26) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.50) !important;
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.32),
-              0 4px 14px rgba(0, 0, 0, 0.22) !important;
-  color: rgba(255, 255, 255, 0.92) !important;
-  transition: background 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-:root[data-theme=light] .row-act-btn.act-queue,
-:root[data-theme=light] .row-act-btn.act-playlist,
-:root[data-theme=light] .row-act-btn.act-delete {
-  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.75) 0%, transparent 70%),
-              linear-gradient(135deg, rgba(100, 116, 139, 0.45) 0%, rgba(71, 85, 105, 0.40) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.65) !important;
-}
-
-/* Layer di riempimento Liquid Glass: espansione fluida e non troppo veloce (0.56s) */
-.row-action-fill {
-  backdrop-filter: blur(26px) saturate(195%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(195%) !important;
-  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-.row-actions-left .row-action-fill {
-  background: linear-gradient(135deg, #00ff87 0%, #00e676 50%, #00c853 100%) !important;
-  border: 1px solid rgba(0, 255, 135, 0.65) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.8) !important;
-  box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.6),
-              0 0 35px #00ff87 !important;
-  z-index: 1 !important;
-}
-.row-actions-right .row-action-fill {
-  background: linear-gradient(135deg, #ff1744 0%, #f50057 50%, #d50000 100%) !important;
-  border: 1px solid rgba(255, 23, 68, 0.65) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.8) !important;
-  box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.6),
-              0 0 35px #ff1744 !important;
-  z-index: 1 !important;
-}
-
-/* All'attivazione della soglia (.threshold-active) anche il bottone si accende in Liquid Glass */
-.row-actions-left.threshold-active .act-queue {
-  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.42) 0%, transparent 65%),
-              linear-gradient(135deg, rgba(16, 185, 129, 0.58) 0%, rgba(5, 150, 105, 0.48) 100%) !important;
-  border-color: rgba(255, 255, 255, 0.68) !important;
-  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.55),
-              0 4px 18px rgba(16, 185, 129, 0.38) !important;
-  transform: scale(1.06) !important;
-}
-.row-actions-right.threshold-active .act-delete {
-  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.42) 0%, transparent 65%),
-              linear-gradient(135deg, rgba(239, 68, 68, 0.58) 0%, rgba(220, 38, 38, 0.48) 100%) !important;
-  border-color: rgba(255, 255, 255, 0.68) !important;
-  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.55),
-              0 4px 18px rgba(239, 68, 68, 0.38) !important;
-  transform: scale(1.06) !important;
-}
-
-
-/* ========================================================
-   v118 INTERACTIVE DEFORMABLE LIQUID GLASS & BOXLESS SWIPE ACTIONS:
-   1. Opzioni Coda, Playlist ed Elimina SENZA box, che si illuminano del colore del comando quando premute/attivate
-   2. Transizione Liquid Glass tra schermata canzone (#full) e schermata brani (#main / #mini)
-   3. Barra inferiore (.tabs & .tabs-indicator) Liquid Glass interattiva che si deforma al movimento/cursore
-   4. Tre puntini (.more) e tutti i pulsanti della schermata principale con deformazione elastica Liquid Glass
-   ======================================================== */
-
-/* 1. Opzioni Coda, Playlist ed Elimina NON dentro dei box; si illuminano del colore del comando quando premute o attivate */
-.row-act-btn,
-.row-act-btn.act-queue,
-.row-act-btn.act-playlist,
-.row-act-btn.act-delete,
-:root[data-theme=light] .row-act-btn,
-:root[data-theme=light] .row-act-btn.act-queue,
-:root[data-theme=light] .row-act-btn.act-playlist,
-:root[data-theme=light] .row-act-btn.act-delete {
   background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border-radius: 0 !important;
-  color: #ffffff !important;
-  opacity: 1 !important;
-  position: relative !important;
-  z-index: 10 !important;
-  transition: filter 0.24s ease,
-              transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  border: none !important;
+  box-shadow: none !important;
 }
+
+/* Bottoni azione: solide pillole distinte visibili fin da subito allo swipe */
+.row-act-btn {
+  position: relative !important;
+  z-index: 20 !important;
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  width: 58px !important;
+  height: calc(100% - 10px) !important;
+  margin: auto 4px !important;
+  border-radius: 12px !important;
+  cursor: pointer !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, opacity 0.24s ease !important;
+}
+.row-act-btn.act-queue {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+  border: 1px solid rgba(52, 211, 153, 0.45) !important;
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.45) !important;
+  color: #ffffff !important;
+}
+.row-act-btn.act-playlist {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.45) !important;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45) !important;
+  color: #ffffff !important;
+}
+.row-act-btn.act-delete {
+  background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
+  border: 1px solid rgba(251, 113, 133, 0.45) !important;
+  box-shadow: 0 4px 14px rgba(225, 29, 72, 0.42) !important;
+  color: #ffffff !important;
+}
+
 .row-act-btn span,
 :root[data-theme=light] .row-act-btn span {
   position: relative !important;
-  z-index: 11 !important;
+  z-index: 21 !important;
   opacity: 1 !important;
   color: #ffffff !important;
   font-weight: 800 !important;
   font-size: 11px !important;
   letter-spacing: 0.25px !important;
-  text-shadow: 0 1.5px 3.5px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.8) !important;
-  transition: transform 0.24s ease !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65) !important;
 }
 .row-act-btn svg,
 :root[data-theme=light] .row-act-btn svg {
   position: relative !important;
-  z-index: 11 !important;
+  z-index: 21 !important;
   opacity: 1 !important;
   color: #ffffff !important;
   stroke: #ffffff !important;
-  fill: #ffffff !important;
-  filter: drop-shadow(0 1.5px 3px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 2px rgba(0, 0, 0, 0.95)) !important;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  fill: currentColor !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55)) !important;
 }
 
-/* Illuminazione verde smeraldo per CODA quando premuto o attivato */
-.row-act-btn.act-queue:active,
-.row-act-btn.act-queue.act-illuminated,
-.row-actions-left.threshold-active .row-act-btn.act-queue {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: #ffffff !important;
-  transform: scale(1.02) !important;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9)) !important;
+/* Layer di riempimento: espansione fluida a z-index 1 */
+.row-action-fill {
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  border-radius: 16px !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+  transform: scaleX(0);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease !important;
 }
-.row-act-btn.act-queue:active span,
-.row-act-btn.act-queue.act-illuminated span,
-.row-actions-left.threshold-active .row-act-btn.act-queue span {
+.row-actions-left .row-action-fill {
+  background: linear-gradient(135deg, #00f59b 0%, #10b981 50%, #059669 100%) !important;
+  box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.5), 0 0 28px rgba(0, 245, 155, 0.6) !important;
+  transform-origin: 45px center !important;
+}
+.row-actions-right .row-action-fill {
+  background: linear-gradient(135deg, #f43f5e 0%, #e11d48 50%, #be123c 100%) !important;
+  box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.5), 0 0 24px rgba(225, 29, 72, 0.45) !important;
+  border: 1px solid rgba(244, 63, 94, 0.35) !important;
+  transform-origin: calc(100% - 45px) center !important;
+}
+.row-actions-left.threshold-active .row-action-fill,
+.row-actions-right.threshold-active .row-action-fill {
+  transform: scaleX(1) !important;
   opacity: 1 !important;
-  color: #ffffff !important;
-  text-shadow: 0 0 8px rgba(16, 185, 129, 0.95), 0 1.5px 3px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.95) !important;
 }
 
-/* Illuminazione azzurro/ciano per PLAYLIST quando premuto */
-.row-act-btn.act-playlist:active,
-.row-act-btn.act-playlist.act-illuminated {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: #38bdf8 !important;
-  transform: scale3d(1.18, 0.90, 1) !important;
-  filter: drop-shadow(0 0 8px rgba(14, 165, 233, 0.95))
-          drop-shadow(0 0 18px rgba(56, 189, 248, 0.85)) !important;
+/* SOGLIA ATTIVATA: I BOTTONI RESTANO RIGOROSAMENTE IN PRIMISSIMO PIANO SOPRA AL COLORE */
+.row-actions-left.threshold-active .act-queue {
+  position: relative !important;
+  z-index: 99 !important;
+  background: #022c22 !important;
+  border: 2px solid #34d399 !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 16px rgba(52, 211, 153, 0.75) !important;
+  transform: scale(1.08) !important;
 }
-.row-act-btn.act-playlist:active span,
-.row-act-btn.act-playlist.act-illuminated span {
-  color: #bae6fd !important;
-  text-shadow: 0 0 10px rgba(14, 165, 233, 0.95), 0 0 20px rgba(56, 189, 248, 0.85) !important;
+.row-actions-left.threshold-active .act-queue span {
+  color: #ffffff !important;
+  font-weight: 900 !important;
+  text-shadow: 0 0 6px #34d399 !important;
+}
+.row-actions-left.threshold-active .act-queue svg {
+  stroke: #ffffff !important;
+  color: #ffffff !important;
+  filter: drop-shadow(0 0 4px #34d399) !important;
+}
+.row-actions-left.threshold-active .act-playlist {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: scale(0.85) !important;
 }
 
-/* Illuminazione rosso cremisi per ELIMINA quando premuto o attivato */
-.row-act-btn.act-delete:active,
-.row-act-btn.act-delete.act-illuminated,
-.row-actions-right.threshold-active .row-act-btn.act-delete {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: #ffffff !important;
-  transform: scale(1.02) !important;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9)) !important;
+.row-actions-right.threshold-active .act-delete {
+  position: relative !important;
+  z-index: 99 !important;
+  background: #4c0519 !important;
+  border: 2px solid #fb7185 !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 16px rgba(251, 113, 133, 0.75) !important;
+  transform: scale(1.08) !important;
 }
-.row-act-btn.act-delete:active span,
-.row-act-btn.act-delete.act-illuminated span,
-.row-actions-right.threshold-active .row-act-btn.act-delete span {
-  opacity: 1 !important;
+.row-actions-right.threshold-active .act-delete span {
   color: #ffffff !important;
-  text-shadow: 0 0 8px rgba(239, 68, 68, 0.95), 0 1.5px 3px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.95) !important;
+  font-weight: 900 !important;
+  text-shadow: 0 0 6px #fb7185 !important;
 }
-
+.row-actions-right.threshold-active .act-delete svg {
+  stroke: #ffffff !important;
+  color: #ffffff !important;
+  filter: drop-shadow(0 0 4px #fb7185) !important;
+}
 /* 2. Transizione Liquid Glass tra schermata canzone (#full) e schermata brani (#main / #mini) */
 #full.morphing-liquid-glass {
   background: radial-gradient(circle at 50% 15%, rgba(255, 255, 255, 0.20) 0%, transparent 60%),
@@ -8623,12 +8662,23 @@ function setupTabsDrag(){
   return { totalWidth, pillWidth, left: cachedTabsRect.left + 5 };
  }
 
- function setIndicatorToClientX(clientX, animate = false){
+ let tabsLastDragX = 0, tabsLastDragTime = 0, tabsCurrentSpeed = 0, tabsCurrentDir = 0;
+
+ function setIndicatorToClientX(clientX, animate = false, speed = 0, dir = 0){
   const { totalWidth, pillWidth, left } = getTabMetrics();
   const rawLeft = (clientX - left) - pillWidth * 0.5;
   const clampedLeft = Math.max(0, Math.min(totalWidth - pillWidth, rawLeft));
-  indicator.style.transition = animate ? 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
-  indicator.style.transform = `translate3d(${clampedLeft.toFixed(1)}px, 0, 0)`;
+  indicator.style.transition = animate ? 'transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1)' : 'none';
+
+  if(!animate && speed > 0.05){
+    // Deformazione fluidica basata sulla velocita di trascinamento: stretch e skew
+    const stretchX = 1 + Math.min(0.38, speed * 0.16);
+    const compressY = 1 - Math.min(0.18, speed * 0.08);
+    const skewX = -dir * Math.min(7.5, speed * 3.2);
+    indicator.style.transform = `translate3d(${clampedLeft.toFixed(1)}px, 0, 0) scale3d(${stretchX.toFixed(3)}, ${compressY.toFixed(3)}, 1) skewX(${skewX.toFixed(1)}deg)`;
+  } else {
+    indicator.style.transform = `translate3d(${clampedLeft.toFixed(1)}px, 0, 0)`;
+  }
 
   currentHoverIdx = Math.max(0, Math.min(3, Math.floor((clampedLeft + pillWidth * 0.5) / pillWidth)));
   tabsEl.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === currentHoverIdx));
@@ -8642,6 +8692,10 @@ function setupTabsDrag(){
   hasMovedBeyondThreshold = false;
   dragStartX = clientX;
   dragStartY = clientY;
+  tabsLastDragX = clientX;
+  tabsLastDragTime = performance.now();
+  tabsCurrentSpeed = 0;
+  tabsCurrentDir = 0;
   const { pillWidth, left } = getTabMetrics();
   currentHoverIdx = Math.max(0, Math.min(3, Math.floor((clientX - left) / pillWidth)));
  }
@@ -8660,7 +8714,14 @@ function setupTabsDrag(){
 
   if(isDragging){
    if(e && e.cancelable) e.preventDefault();
-   setIndicatorToClientX(clientX, false);
+   const now = performance.now();
+   const dt = Math.max(8, now - tabsLastDragTime);
+   const vx = (clientX - tabsLastDragX) / dt;
+   tabsLastDragX = clientX;
+   tabsLastDragTime = now;
+   tabsCurrentSpeed = Math.min(2.5, Math.abs(vx));
+   tabsCurrentDir = Math.sign(vx) || tabsCurrentDir;
+   setIndicatorToClientX(clientX, false, tabsCurrentSpeed, tabsCurrentDir);
   }
  }
 
@@ -8679,9 +8740,16 @@ function setupTabsDrag(){
   if(dropIdx < 0 || dropIdx > 3) dropIdx = Math.max(0, TABS_ORDER.indexOf(tab));
   const targetTab = TABS_ORDER[dropIdx] || tab;
 
-  // Anima dolcemente la pillola nella posizione finale corretta
-  indicator.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+  // Anima dolcemente la pillola nella posizione finale con rimbalzo elastico jelly
+  indicator.style.transition = 'transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1)';
   indicator.style.transform = '';
+  indicator.animate([
+    { transform: 'scale(1.14, 0.88)' },
+    { transform: 'scale(0.94, 1.06)' },
+    { transform: 'scale(1.03, 0.98)' },
+    { transform: 'scale(1, 1)' }
+  ], { duration: 320, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' });
+
   tabsEl.dataset.active = targetTab;
   tabsEl.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === dropIdx));
 
@@ -8968,22 +9036,37 @@ if(mainEl){
    if(e.cancelable) e.preventDefault();
    curActiveTrack.style.transition = 'none';
     const currentDelta = curX - rowTouchStartX;
-    const STICKY_RANGE = 55;
+    const STICKY_RANGE = 75;
     let effectiveDelta = currentDelta;
     let stretchX = 1.0;
     let compressY = 1.0;
     let origin = 'center center';
 
     if(rowInitialOffset === 0 && Math.abs(currentDelta) <= STICKY_RANGE){
-      // Effetto "Incollata alla parete": forte resistenza ed allungamento elastico
-      effectiveDelta = Math.sign(currentDelta) * Math.pow(Math.abs(currentDelta), 0.65) * 0.35;
-      const progress = Math.abs(currentDelta) / STICKY_RANGE;
-      stretchX = 1 + progress * 0.095;
-      compressY = 1 - progress * 0.035;
+      // Effetto gomma / sticker incollato alla parete: forte resistenza e deformazione semicircolare
+      const sign = Math.sign(currentDelta);
+      const absD = Math.abs(currentDelta);
+      effectiveDelta = sign * Math.pow(absD, 0.52) * 0.26;
+      const peelProgress = absD / STICKY_RANGE;
+      stretchX = 1 + peelProgress * 0.12;
+      compressY = 1 - peelProgress * 0.04;
       origin = currentDelta > 0 ? 'left center' : 'right center';
       curActiveRow._isStuckToWall = true;
+
+      // Semicircolare meniscus peeling: i bordi a contatto con la parete si staccano per primi verso il centro
+      const cornerRadius = Math.round(peelProgress * 34);
+      if(currentDelta > 0){
+        curActiveTrack.style.borderTopLeftRadius = cornerRadius + 'px';
+        curActiveTrack.style.borderBottomLeftRadius = cornerRadius + 'px';
+        curActiveTrack.style.borderTopRightRadius = '16px';
+        curActiveTrack.style.borderBottomRightRadius = '16px';
+      } else {
+        curActiveTrack.style.borderTopRightRadius = cornerRadius + 'px';
+        curActiveTrack.style.borderBottomRightRadius = cornerRadius + 'px';
+        curActiveTrack.style.borderTopLeftRadius = '16px';
+        curActiveTrack.style.borderBottomLeftRadius = '16px';
+      }
     } else if(curActiveRow._isStuckToWall && Math.abs(currentDelta) > STICKY_RANGE){
-      // Si stacca dalla parete ("pop" tattile)
       curActiveRow._isStuckToWall = false;
       try { if(navigator.vibrate) navigator.vibrate(22); } catch(x){}
       const sign = currentDelta > 0 ? 1 : -1;
@@ -8991,10 +9074,12 @@ if(mainEl){
       origin = 'center center';
       stretchX = 1.0;
       compressY = 1.0;
+      curActiveTrack.style.borderRadius = '16px';
     } else {
       origin = 'center center';
       stretchX = 1.0;
       compressY = 1.0;
+      curActiveTrack.style.borderRadius = '16px';
     }
 
     const rawTranslate = rowInitialOffset + effectiveDelta;
@@ -9224,7 +9309,51 @@ if(mainEl){
   if(isMouseRowDragging && curActiveTrack && curActiveRow){
    curActiveTrack.style.transition = 'none';
    const currentDelta = curX - mouseRowStartX;
-   const rawTranslate = rowInitialOffset + currentDelta;
+   const STICKY_RANGE = 75;
+   let effectiveDelta = currentDelta;
+   let stretchX = 1.0;
+   let compressY = 1.0;
+   let origin = 'center center';
+
+   if(rowInitialOffset === 0 && Math.abs(currentDelta) <= STICKY_RANGE){
+     const sign = Math.sign(currentDelta);
+     const absD = Math.abs(currentDelta);
+     effectiveDelta = sign * Math.pow(absD, 0.52) * 0.26;
+     const peelProgress = absD / STICKY_RANGE;
+     stretchX = 1 + peelProgress * 0.12;
+     compressY = 1 - peelProgress * 0.04;
+     origin = currentDelta > 0 ? 'left center' : 'right center';
+     curActiveRow._isStuckToWall = true;
+
+     const cornerRadius = Math.round(peelProgress * 34);
+     if(currentDelta > 0){
+       curActiveTrack.style.borderTopLeftRadius = cornerRadius + 'px';
+       curActiveTrack.style.borderBottomLeftRadius = cornerRadius + 'px';
+       curActiveTrack.style.borderTopRightRadius = '16px';
+       curActiveTrack.style.borderBottomRightRadius = '16px';
+     } else {
+       curActiveTrack.style.borderTopRightRadius = cornerRadius + 'px';
+       curActiveTrack.style.borderBottomRightRadius = cornerRadius + 'px';
+       curActiveTrack.style.borderTopLeftRadius = '16px';
+       curActiveTrack.style.borderBottomLeftRadius = '16px';
+     }
+   } else if(curActiveRow._isStuckToWall && Math.abs(currentDelta) > STICKY_RANGE){
+     curActiveRow._isStuckToWall = false;
+     try { if(navigator.vibrate) navigator.vibrate(22); } catch(x){}
+     const sign = currentDelta > 0 ? 1 : -1;
+     effectiveDelta = currentDelta - sign * (STICKY_RANGE * 0.65);
+     origin = 'center center';
+     stretchX = 1.0;
+     compressY = 1.0;
+     curActiveTrack.style.borderRadius = '16px';
+   } else {
+     origin = 'center center';
+     stretchX = 1.0;
+     compressY = 1.0;
+     curActiveTrack.style.borderRadius = '16px';
+   }
+
+   const rawTranslate = rowInitialOffset + effectiveDelta;
    const LIMIT_RIGHT = 132;
    const LIMIT_LEFT = -72;
    let targetTranslate = rawTranslate;
@@ -9268,6 +9397,7 @@ if(mainEl){
   if(isMouseRowDragging && curActiveTrack && curActiveRow){
    isMouseRowDragging = false;
    isRowSwiping = false;
+   if(curActiveTrack){ curActiveTrack.style.borderRadius = ''; curActiveTrack.style.borderTopLeftRadius = ''; curActiveTrack.style.borderBottomLeftRadius = ''; curActiveTrack.style.borderTopRightRadius = ''; curActiveTrack.style.borderBottomRightRadius = ''; }
    curActiveRow.classList.remove('row-swiping', 'row-swiping-right', 'row-swiping-left');
    const endX = e.clientX;
    const currentDelta = endX - mouseRowStartX;
@@ -10829,7 +10959,7 @@ function drawMini(){
  $('#mn').onclick=()=>next();
  setupMiniSwipeUp();
 }
-let isMiniTracking=false, miniStartY=0, currentMiniProgress=1;
+let isMiniTracking=false, miniStartY=0, miniStartX=0, currentMiniProgress=1, miniTouchVelocityY=0, miniLastTouchTime=0, miniLastTouchY=0;
 function setupMiniSwipeUp(){
  const miniEl=$('#mini');
  if(!miniEl||miniEl._swipeSetup)return;
@@ -10839,6 +10969,10 @@ function setupMiniSwipeUp(){
   e.stopPropagation();
   if(e.target.closest('#mp')||e.target.closest('#mn'))return;
   miniStartY=e.touches[0].clientY;
+  miniStartX=e.touches[0].clientX;
+  miniLastTouchY=miniStartY;
+  miniLastTouchTime=performance.now();
+  miniTouchVelocityY=0;
   isMiniTracking=false;
   currentMiniProgress=1;
  },{passive:true});
@@ -10847,19 +10981,27 @@ function setupMiniSwipeUp(){
   e.stopPropagation();
   const curY=e.touches[0].clientY;
   const dy=miniStartY-curY; // Pixel verso l'alto
+  const now=performance.now();
+  const dt=Math.max(10, now-miniLastTouchTime);
+  miniTouchVelocityY=(miniLastTouchY-curY)/dt;
+  miniLastTouchY=curY;
+  miniLastTouchTime=now;
+
   if(isLargeScreen()){
-   // Su schermo grande / iPad non applichiamo la distorsione slime mobile su #full
-   if(dy > 18){
+   // iPad / Schermo Grande: mini bar si solleva elasticamente
+   if(dy > 8){
     if(e.cancelable) e.preventDefault();
     isMiniTracking = true;
-    miniEl.style.transform = `translate3d(0, ${(-Math.min(20, dy * 0.25)).toFixed(1)}px, 0)`;
+    miniEl.style.transform = `translate3d(0, ${(-Math.min(28, dy * 0.32)).toFixed(1)}px, 0)`;
    }
    return;
   }
-  if(dy>4){
-   if(e.cancelable)e.preventDefault();
+
+  // Telefono / Schermo Piccolo: scorrimento fluido verso l'alto
+  if(dy > 4){
+   if(e.cancelable) e.preventDefault();
    const f=$('#full');
-   if(!f)return;
+   if(!f) return;
    if(!isMiniTracking){
     isMiniTracking=true;
     cancelMorphAnimation();
@@ -10871,7 +11013,6 @@ function setupMiniSwipeUp(){
     syncCoverOrientation();
    }
    const winH = window.innerHeight;
-   // Morphing fluido verso l'alto senza spigoli
    const progress = Math.max(0.02, Math.min(1, 1 - (dy / (winH * 0.55))));
    currentMiniProgress = progress;
    applySlimeMorph(progress);
@@ -10879,23 +11020,34 @@ function setupMiniSwipeUp(){
  },{passive:false});
 
  miniEl.addEventListener('touchend',e=>{
-  if(!isMiniTracking)return;
+  if(!isMiniTracking) return;
   isMiniTracking=false;
   const endY=e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : miniStartY;
   const dy=miniStartY-endY;
   miniEl.style.transform = '';
+
   if(isLargeScreen()){
-   if(dy > 30){
+   // iPad: oltre la soglia va nella barra laterale, altrimenti torna giu
+   const shouldOpenSidebar = dy > 32 || (miniTouchVelocityY > 0.25 && dy > 12);
+   if(shouldOpenSidebar){
     resetInternalElements();
     handleLargeScreenPlayerOnTrackLoad(cur());
+   } else {
+    miniEl.animate([
+      { transform: 'translate3d(0, -10px, 0)' },
+      { transform: 'translate3d(0, 0, 0)' }
+    ], { duration: 220, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' });
    }
    return;
   }
+
+  // Telefono: oltre la soglia schermata canzone al 100%, sotto torna giu al 100%
   const f=$('#full');
-  if(!f)return;
-  if(dy>55){
+  if(!f) return;
+  const shouldOpenFull = dy > 45 || (miniTouchVelocityY > 0.28 && dy > 16) || currentMiniProgress <= 0.82;
+  if(shouldOpenFull){
    openFullPlayer(currentMiniProgress);
-  }else{
+  } else {
    closeFullPlayer(currentMiniProgress);
   }
  });
@@ -11799,6 +11951,16 @@ function animateSidebarToMiniBar(fullEl, onDone){
     } else {
       lavaDetachRaf = null;
       fullEl.style.display = 'none';
+      fullEl.style.position = '';
+      fullEl.style.top = '';
+      fullEl.style.left = '';
+      fullEl.style.width = '';
+      fullEl.style.height = '';
+      fullEl.style.right = '';
+      fullEl.style.bottom = '';
+      fullEl.style.transform = '';
+      fullEl.style.borderRadius = '';
+      fullEl.style.opacity = '1';
       fullEl.classList.remove('sidebar-animating');
       resetInternalElements();
       if(miniContent) miniContent.style.opacity = '1';
@@ -11838,10 +12000,16 @@ function resetInternalElements(){
 }
 
 let morphRafId = null;
+let morphSafetyTimer = null;
+
 function cancelMorphAnimation(){
   if(morphRafId){
     cancelAnimationFrame(morphRafId);
     morphRafId = null;
+  }
+  if(morphSafetyTimer){
+    clearTimeout(morphSafetyTimer);
+    morphSafetyTimer = null;
   }
 }
 
@@ -11853,12 +12021,22 @@ function runMorphAnimation(fromP, toP, duration, onComplete){
   const startTime = performance.now();
   const isOpening = toP < fromP;
 
-  // Fluid Apple-like curves: snappy cubic ease-out for bloom, smooth ease-in-out for descent
+  // Curve snelle ed elastiche stile Apple iOS
   const easeFn = isOpening 
     ? (t => 1 - Math.pow(1 - t, 3.2)) 
     : (t => t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t);
 
+  let finished = false;
+  function finish(){
+    if(finished) return;
+    finished = true;
+    cancelMorphAnimation();
+    applySlimeMorph(toP);
+    if(onComplete) onComplete();
+  }
+
   function step(now){
+    if(finished) return;
     const elapsed = now - startTime;
     const rawT = Math.min(1, elapsed / duration);
     const easedT = easeFn(rawT);
@@ -11869,13 +12047,13 @@ function runMorphAnimation(fromP, toP, duration, onComplete){
     if(rawT < 1){
       morphRafId = requestAnimationFrame(step);
     } else {
-      morphRafId = null;
-      applySlimeMorph(toP);
-      if(onComplete) onComplete();
+      finish();
     }
   }
 
   morphRafId = requestAnimationFrame(step);
+  // Garanzia assoluta: nessun blocco a metà, il timer di sicurezza garantisce la chiusura o apertura al 100%!
+  morphSafetyTimer = setTimeout(finish, duration + 60);
 }
 
 function applySlimeMorph(progress){
@@ -11885,15 +12063,20 @@ function applySlimeMorph(progress){
   const winW = window.innerWidth;
   const winH = window.innerHeight;
 
+  const p = Math.max(0, Math.min(1, progress));
+  const miniRect = (miniEl && miniEl.offsetWidth > 0)
+    ? miniEl.getBoundingClientRect()
+    : { left: Math.max(16, (winW - 680) * 0.5), top: winH - 138, width: Math.min(680, winW - 32), height: 64 };
+
   // 100% Opacità SOLIDA: mai trasparenza durante la chiusura / scorrimento
   f.style.opacity = '1';
   f.style.transition = 'none';
 
-  if(progress <= 0.001){
+  if(p <= 0.001){
+    f.style.transform = '';
+    f.style.borderRadius = '0px';
     f.style.clipPath = '';
     f.style.webkitClipPath = '';
-    f.style.borderRadius = '0px';
-    f.style.transform = '';
     resetInternalElements();
     const miniContent = miniEl ? miniEl.querySelector('.mini-content') : null;
     const miniArtEl = miniEl ? (miniEl.querySelector('.mini-art') || miniEl.querySelector('.mini-cov')) : null;
@@ -11902,21 +12085,13 @@ function applySlimeMorph(progress){
     return;
   }
 
-  const p = Math.max(0, Math.min(1, progress));
-  const miniRect = (miniEl && miniEl.offsetWidth > 0)
-    ? miniEl.getBoundingClientRect()
-    : { left: Math.max(16, (winW - 680) * 0.5), top: winH - 138, width: Math.min(680, winW - 32), height: 64 };
-
-  // Taglio fluido con clip-path inset() e bordi arrotondati che si adatta esattamente alla barra mini
-  const insetTop = miniRect.top * p;
-  const insetRight = (winW - (miniRect.left + miniRect.width)) * p;
-  const insetBottom = (winH - (miniRect.top + miniRect.height)) * p;
-  const insetLeft = miniRect.left * p;
-  const curRadius = 24 * p;
-
-  const clipStr = `inset(${insetTop.toFixed(1)}px ${insetRight.toFixed(1)}px ${insetBottom.toFixed(1)}px ${insetLeft.toFixed(1)}px round ${curRadius.toFixed(1)}px)`;
-  f.style.clipPath = clipStr;
-  f.style.webkitClipPath = clipStr;
+  // Traslazione fisica dal basso all'alto senza ritagli anomali
+  const curY = miniRect.top * p;
+  const curRadius = 28 * p;
+  f.style.transform = `translate3d(0, ${curY.toFixed(1)}px, 0)`;
+  f.style.borderRadius = `${curRadius.toFixed(1)}px ${curRadius.toFixed(1)}px 0 0`;
+  f.style.clipPath = '';
+  f.style.webkitClipPath = '';
 
   // Riferimenti agli slot target della barra mini
   const miniArt = miniEl ? (miniEl.querySelector('.mini-art') || miniEl.querySelector('.mini-cov')) : null;
@@ -11929,7 +12104,7 @@ function applySlimeMorph(progress){
     ? miniText.getBoundingClientRect()
     : { left: miniArtRect.left + miniArtRect.width + 12, top: miniRect.top + (miniRect.height - 36) * 0.5, width: miniRect.width - 150, height: 36 };
 
-  // Copertina: scivola e si ridimensiona con precisione millimetrica nel riquadro della copertina mini
+  // Copertina: scivola e si ridimensiona con precisione millimetrica nello slot della copertina mini
   const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
   if(covWrap){
     const targetArtCx = miniArtRect.left + miniArtRect.width * 0.5;
@@ -11939,7 +12114,7 @@ function applySlimeMorph(progress){
     const baseArtW = Math.max(1, covWrap.offsetWidth || 280);
 
     const covTx = (targetArtCx - baseArtCx) * p;
-    const covTy = (targetArtCy - baseArtCy) * p;
+    const covTy = (targetArtCy - (baseArtCy + curY)) * p;
     const covScale = Math.max(0.12, 1 + ((miniArtRect.width / baseArtW) - 1) * p);
 
     covWrap.style.transition = 'none';
@@ -11955,10 +12130,9 @@ function applySlimeMorph(progress){
     const targetTextY = miniTextRect.top + miniTextRect.height * 0.5;
     const baseTextY = winH * 0.56;
 
-    // Dal centro schermo dello schermo intero all'allineamento a sinistra dello slot mini
     const metaTx = (targetTextX - (winW * 0.12)) * p;
-    const metaTy = (targetTextY - baseTextY) * p;
-    const metaScale = Math.max(0.45, 1 + (0.52 - 1) * p);
+    const metaTy = (targetTextY - (baseTextY + curY)) * p;
+    const metaScale = Math.max(0.48, 1 + (0.52 - 1) * p);
 
     metaWrap.style.transition = 'none';
     metaWrap.style.transformOrigin = 'left center';
@@ -11966,7 +12140,7 @@ function applySlimeMorph(progress){
     metaWrap.style.opacity = '1';
   }
 
-  // I controlli e header interni svaniscono con dissolvenza progressiva
+  // Controlli e header interni svaniscono proporzionalmente
   const ctlFade = Math.max(0, 1 - p * 2.2).toFixed(2);
   const ctlWrap = f.querySelector('.main-ctl');
   const seekWrap = f.querySelector('.seek-wrap');
@@ -11985,13 +12159,13 @@ function applySlimeMorph(progress){
 }
 
 function openFullPlayer(fromProgress = 1){
-  if(typeof fromProgress !== 'number') fromProgress = 1;
+  if(typeof fromProgress !== 'number' || isNaN(fromProgress)) fromProgress = 1;
   const f = $('#full');
   const s = cur();
   if(!f || !s) return;
   cancelMorphAnimation();
 
-  // Se c'è abbastanza spazio per la barra laterale (iPad / PC >= 768x480), apre la barra laterale (Step 2)
+  // Se c'è abbastanza spazio per la barra laterale (iPad / PC >= 768x480), apre la barra laterale
   if(isLargeScreen()){
     handleLargeScreenPlayerOnTrackLoad(s);
     return;
@@ -12015,37 +12189,43 @@ function openFullPlayer(fromProgress = 1){
       f.classList.remove('morphing-liquid-glass');
       f.style.transform = '';
       f.style.borderRadius = '0px';
+      f.style.clipPath = '';
+      f.style.webkitClipPath = '';
       f.style.pointerEvents = '';
+      f.style.opacity = '1';
+      document.body.classList.add('full-active');
       resetInternalElements();
       updateLavaRhythm();
     });
   } else {
     f.style.transform = '';
     f.style.borderRadius = '0px';
+    f.style.clipPath = '';
+    f.style.webkitClipPath = '';
     f.style.pointerEvents = '';
+    f.style.opacity = '1';
+    document.body.classList.add('full-active');
     resetInternalElements();
     updateLavaRhythm();
   }
 }
 
 function closeFullPlayer(fromProgress = 0){
-  if(typeof fromProgress !== 'number') fromProgress = 0;
+  if(typeof fromProgress !== 'number' || isNaN(fromProgress)) fromProgress = 0;
   const f = $('#full');
   if(!f) return;
   cancelMorphAnimation();
   toggleZenMode(false);
 
-  // Su iPad / schermi grandi con barra laterale attiva: chiude fluidamente la barra laterale verso la barra mini di sotto!
+  // Su iPad / schermi grandi con barra laterale attiva: chiude fluidamente la barra laterale verso la barra mini di sotto
   if(isLargeScreen() && desktopPlayerOpen){
     animateSidebarToMiniBar(f);
     return;
   }
 
-  // Su mobile: se non è visibile, esce
   if(f.style.display !== 'flex' && getComputedStyle(f).display === 'none') return;
 
   f.style.pointerEvents = 'none';
-  document.body.classList.remove('full-active');
   runMorphAnimation(fromProgress, 1, 280, () => {
     f.classList.remove('morphing-liquid-glass');
     f.style.display = 'none';
@@ -12055,10 +12235,15 @@ function closeFullPlayer(fromProgress = 0){
     f.style.borderRadius = '';
     f.style.pointerEvents = '';
     f.style.opacity = '1';
+    document.body.classList.remove('full-active');
     resetInternalElements();
     drawMini();
     const miniEl = $('#mini');
     if(miniEl){
+      const miniContent = miniEl.querySelector('.mini-content');
+      const miniArtEl = miniEl.querySelector('.mini-art') || miniEl.querySelector('.mini-cov');
+      if(miniContent) miniContent.style.opacity = '1';
+      if(miniArtEl) miniArtEl.style.opacity = '1';
       miniEl.animate([
         { transform: 'scale(0.97)' },
         { transform: 'scale(1.02)' },

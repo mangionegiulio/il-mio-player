@@ -868,3 +868,29 @@ otate(angleDeg) scale3d(major, minor, 1)).
        - html, body, #app fissati con overflow-x: hidden !important; max-width: 100vw !important;.
        - .bar.bar-toolbar riorganizzata con proporzioni compatte: Importa brani, Drive, Ordina, Shuffle e Preferiti entrano tutti e 5 su una singola riga senza sforare e senza provocare lo scorrimento laterale della finestra.
      - **Cache Service Worker**: aggiornata a gmusic-v138.
+
+   - **Versione 139 (gmusic-v139) - Zero Blocchi a Metà Player, Adattamento Testi Barra Laterale iPad, Opzioni Sopra al Colore e Peeling Sticker**:
+     - **Risoluzione Definitiva Blocchi a Metà delle Animazioni (Apertura e Chiusura Song Screen)**:
+       - Eliminato il fragile ritaglio per-frame con `clip-path: inset(...)` che tagliava il player a metà e rischiava di rimanere bloccato se interrotto.
+       - Implementata una transizione hardware GPU-accelerated affidabile con `transform: translate3d(0, Y, 0)` e `border-radius`, supportata da un timer di sicurezza deterministico (`morphSafetyTimer`) che forza la conclusione al 100% (aperto o chiuso) anche in caso di interruzioni o frame persi.
+       - Modalità Telefono: se lo scorrimento verso l'alto supera la soglia (`dy > 45px` o velocità), il player si apre completamente al 100% nello stato Schermata Canzone; se non la supera, torna con uno scatto elastico a Barra Mini; stessa logica simmetrica per la chiusura verso il basso.
+       - Modalità iPad / Barra Laterale: lo scorrimento della mini barra verso l'alto trasferisce fluidamente copertina, titolo e autore direttamente nella barra laterale all'atterraggio (se superata la soglia) o li riporta in basso (se non superata); alla chiusura della barra laterale, gli elementi ridiscendono con precisione verso la barra mini.
+       - Pulizia completa e resetting istantaneo di tutte le proprietà inline (`position`, `top`, `left`, `width`, `height`, `transform`, `borderRadius`, `clipPath`) al completamento di ogni transizione.
+     - **Adattamento Testi e Tipografia alla Barra Laterale iPad**:
+       - Risolto il problema per cui i testi delle canzoni (lyrics) e la tipografia rimanevano grandi quanto l'intero schermo in modalità barra laterale:
+       - `.lyrics-container` limitato a `width: 100% !important; max-width: 100% !important;` all'interno della barra laterale (anziché `84vw` / `680px`).
+       - Dimensione font delle righe del testo (`.lyrics-line`) calibrata proporzionalmente alla barra (`14px` standard, `17px` attiva), con `word-wrap: break-word` e toolbar compattata.
+       - Titolo (`.full-title`) e artista (`.full-subtitle`) dimensionati proporzionalmente con `clamp(15px, 1.8vw, 19px)` e troncamento pulito `ellipsis`, senza mai debordare dalla barra.
+     - **Pulsanti Azione Swipe Sempre Sopra al Colore (Layering Rigido) & Rimozione Rettangolino Extra**:
+       - Rimosso qualsiasi sfondo o bordo dal contenitore `.row-actions-left` e `.row-actions-right` (`background: transparent !important; border: none !important;`), eliminando il "rettangolino in più" sotto al brano.
+       - Sullo swipe di anteprima (peek swipe): i pulsanti azione compaiono come solide pillole card colorate e chiaramente leggibili (Coda verde smeraldo `#059669`, Playlist azzurro `#0284c7`, Elimina cremisi `#e11d48`), non un riquadro vuoto.
+       - Sull'attivazione soglia (`.threshold-active`): il colore di riempimento si espande a `z-index: 1`, mentre il pulsante Coda o Elimina si eleva in primissimo piano a `z-index: 99 !important;` con badge scuro ad altissimo contrasto e bordo fluorescente galleggiante sopra al colore (`#022c22` con bordo `#34d399` per Coda; `#4c0519` con bordo `#fb7185` per Elimina).
+       - Colore Elimina reso meno saturato (raffinato rubino/cremisi `#e11d48` anziché rosso accecante `#ff1744`).
+     - **Resistenza Gomma Accresciuta ed Effetto Sticker con Menisco Semicircolare**:
+       - Range esteso a 75px con resistenza aumentata (`effectiveDelta = sign * pow(absD, 0.52) * 0.26`).
+       - Deformazione fisica a menisco semicircolare (peeling come uno sticker attaccato al muro): i bordi superiore e inferiore a contatto con la parete si curvano verso l'interno fino a un raggio di `34px`, riducendo progressivamente i punti di contatto con la parete fino allo scatto di stacco.
+     - **Inerzia e Wobbling Deformativo sul Cursore dei Tab Inferiori**:
+       - Tracciamento della velocità istantanea di trascinamento del cursore `.tabs-indicator`: movimento rapido = marcato effetto allungamento elastico / wobbling (`scaleX` fino a 1.38, `skewX` direzionale fino a 7.5°); movimento lento = deformazione minima.
+       - Al rilascio e al cambio scheda: animazione keyframe di assorbimento elastico jelly con rimbalzo fluido.
+     - **Cache Service Worker**: aggiornata a `gmusic-v139`.
+
