@@ -11705,6 +11705,8 @@ function resetInternalElements(){
   const lyrWrap = f.querySelector('#full-lyrics-container');
   const lyrBar = f.querySelector('#full-lyrics-toolbar');
   const header = f.querySelector('.sheet-header');
+  const bgc = f.querySelector('.bgc');
+  const bgcOverlay = f.querySelector('.bgc-overlay');
   [card, covWrap, metaWrap, ctlWrap, seekWrap, subWrap, fullTopWrap, lyrWrap, lyrBar, header].forEach(el => {
     if(el){
       el.style.transform = '';
@@ -11713,6 +11715,20 @@ function resetInternalElements(){
       el.style.transformOrigin = '';
     }
   });
+  if(bgc){
+    bgc.style.filter = '';
+    bgc.style.opacity = '';
+    bgc.style.transition = '';
+  }
+  if(bgcOverlay){
+    bgcOverlay.style.background = '';
+    bgcOverlay.style.opacity = '';
+    bgcOverlay.style.transition = '';
+  }
+  f.style.backdropFilter = '';
+  f.style.webkitBackdropFilter = '';
+  f.style.borderColor = '';
+  f.style.boxShadow = '';
 }
 
 function measureMorphGeometry(isSidebarMode = false){
@@ -11735,51 +11751,29 @@ function measureMorphGeometry(isSidebarMode = false){
     ? miniText.getBoundingClientRect()
     : { left: mArtRect.left + mArtRect.width + 12, top: mRect.top + 16, width: mRect.width - 150, height: 38 };
 
-  let baseCovCx = winW * 0.5;
-  let baseCovCy = winH * 0.32;
-  let baseCovW = 280;
-  let baseMetaCx = winW * 0.5;
-  let baseMetaCy = winH * 0.54;
+  // Posizione target del testo nella barra mini (in coordinate schermo assolute)
+  const targetTextLeft = mTextRect.left;
+  const targetTextCy = mTextRect.top + mTextRect.height * 0.5;
 
-  if(isSidebarMode){
-    const sideW = Math.min(580, Math.max(350, winW / 3.5));
-    const isLeft = document.body.classList.contains('desktop-player-left');
-    const sideLeft = isLeft ? 0 : (winW - sideW);
-    baseCovCx = sideLeft + sideW * 0.5;
-    baseCovCy = winH * 0.28;
-    baseCovW = Math.min(260, sideW * 0.72);
-    baseMetaCx = sideLeft + sideW * 0.5;
-    baseMetaCy = winH * 0.48;
-  }
-
-  const covWrap = f ? (f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap')) : null;
-  if(covWrap && covWrap.offsetWidth > 0){
-    const cr = covWrap.getBoundingClientRect();
-    baseCovCx = cr.left + cr.width * 0.5;
-    baseCovCy = cr.top + cr.height * 0.5;
-    baseCovW = cr.width;
-  }
+  let baseTitleLeft = winW * 0.12;
+  let baseTitleCy = winH * 0.54;
 
   const metaWrap = f ? f.querySelector('.meta-wrap') : null;
   if(metaWrap && metaWrap.offsetWidth > 0){
     const mr = metaWrap.getBoundingClientRect();
-    baseMetaCx = mr.left + mr.width * 0.5;
-    baseMetaCy = mr.top + mr.height * 0.5;
+    const titleEl = metaWrap.querySelector('.full-title');
+    const tr = (titleEl && titleEl.offsetWidth > 0) ? titleEl.getBoundingClientRect() : mr;
+    baseTitleLeft = tr.left;
+    baseTitleCy = mr.top + mr.height * 0.5;
   }
 
   return {
     isSidebarMode,
     targetY: Math.max(100, mRect.top),
-    mArtCx: mArtRect.left + mArtRect.width * 0.5,
-    mArtCy: mArtRect.top + mArtRect.height * 0.5,
-    mArtW: mArtRect.width,
-    mTextCx: mTextRect.left + mTextRect.width * 0.5,
-    mTextCy: mTextRect.top + mTextRect.height * 0.5,
-    baseCovCx,
-    baseCovCy,
-    baseCovW,
-    baseMetaCx,
-    baseMetaCy
+    targetTextLeft,
+    targetTextCy,
+    baseTitleLeft,
+    baseTitleCy
   };
 }
 
@@ -11831,6 +11825,10 @@ function prepareSidebarMorphFromSidebar(){
   activeMorphGeo = measureMorphGeometry(true);
 }
 
+/* TRANSIZIONE FLUIDA GPU:
+   1. Nessuna deformazione della copertina o della copertina blurrata: scivola semplicemente verso il basso scomparendo oltre il riquadro.
+   2. Lo sfondo sfuma e incrementa il blur fino a diventare la composizione dei colori della gamma della copertina blurrati della barra mini.
+   3. Titolo e autore viaggiano e atterrano con precisione assoluta nello slot testo della barra mini. */
 function renderFrameProgress(progress, geo){
   const f = $('#full');
   if(!f) return;
@@ -11854,49 +11852,78 @@ function renderFrameProgress(progress, geo){
   const curY = targetY * p;
   const radius = Math.round(26 * p);
 
-  // #full trasla fluidamente sull'asse Y senza schiacciamento
+  // 1. #full trasla fluidamente sull'asse Y verso il basso
   f.style.transformOrigin = 'center top';
   f.style.transform = `translate3d(0, ${curY.toFixed(1)}px, 0)`;
   f.style.borderRadius = `${radius}px ${radius}px 0 0`;
   f.style.clipPath = '';
   f.style.webkitClipPath = '';
 
-  const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
-  if(covWrap && (!showLyrics || covWrap.style.display !== 'none')){
-    const mArtCx = (g && typeof g.mArtCx === 'number') ? g.mArtCx : (window.innerWidth * 0.5);
-    const mArtCy = (g && typeof g.mArtCy === 'number') ? g.mArtCy : (window.innerHeight - 100);
-    const baseCovCx = (g && typeof g.baseCovCx === 'number') ? g.baseCovCx : (window.innerWidth * 0.5);
-    const baseCovCy = (g && typeof g.baseCovCy === 'number') ? g.baseCovCy : (window.innerHeight * 0.32);
-    const baseCovW = (g && typeof g.baseCovW === 'number') ? g.baseCovW : 280;
-    const mArtW = (g && typeof g.mArtW === 'number') ? g.mArtW : 48;
-
-    const tx = (mArtCx - baseCovCx) * p;
-    const ty = (mArtCy - (baseCovCy + curY)) * p;
-    const scale = Math.max(0.12, 1 + ((mArtW / Math.max(1, baseCovW)) - 1) * p);
-
-    covWrap.style.transition = 'none';
-    covWrap.style.transformOrigin = 'center center';
-    covWrap.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-    covWrap.style.opacity = '1';
+  // 2. SFONDO: BLUR PROGRESSIVO E FUSIONE CON LA GAMMA COLORI DELLA BARRA DI RIPRODUZIONE
+  const bgc = f.querySelector('.bgc');
+  if(bgc){
+    bgc.style.transition = 'none';
+    const blurAmount = 7 + p * 28; // Da 7px a 35px di blur satinato
+    const sat = 135 + p * 80;      // Gamma colori copertina viva e saturata al 215%
+    const bright = (0.68 + p * 0.16).toFixed(2);
+    bgc.style.filter = `blur(${blurAmount.toFixed(1)}px) saturate(${sat.toFixed(0)}%) brightness(${bright})`;
+    bgc.style.opacity = (0.60 + p * 0.35).toFixed(2);
+  }
+  const bgcOverlay = f.querySelector('.bgc-overlay');
+  if(bgcOverlay){
+    bgcOverlay.style.transition = 'none';
+    if(p > 0.04){
+      bgcOverlay.style.background = 'linear-gradient(115deg, var(--mini-c1, rgba(14, 165, 233, 0.44)) 0%, var(--mini-c3, rgba(99, 102, 241, 0.38)) 35%, var(--mini-c2, rgba(6, 182, 212, 0.42)) 70%, var(--mini-c4, rgba(56, 189, 248, 0.36)) 100%)';
+      bgcOverlay.style.opacity = Math.min(1, p * 1.15).toFixed(2);
+    } else {
+      bgcOverlay.style.background = '';
+      bgcOverlay.style.opacity = '';
+    }
+  }
+  if(p > 0.05){
+    f.style.backdropFilter = `blur(${(p * 32).toFixed(1)}px) saturate(${100 + p * 110}%)`;
+    f.style.webkitBackdropFilter = `blur(${(p * 32).toFixed(1)}px) saturate(${100 + p * 110}%)`;
+    f.style.boxShadow = `0 4px ${(p * 30).toFixed(0)}px var(--mini-cover-glow, rgba(0, 240, 255, 0.35))`;
+    f.style.borderColor = `rgba(0, 240, 255, ${(p * 0.38).toFixed(2)})`;
+  } else {
+    f.style.backdropFilter = '';
+    f.style.webkitBackdropFilter = '';
+    f.style.boxShadow = '';
+    f.style.borderColor = '';
   }
 
+  // 3. COPERTINA (E AMBIENT GLOW): NESSUNA DEFORMAZIONE! Scivola verso il basso scomparendo oltre il riquadro
+  const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
+  if(covWrap && (!showLyrics || covWrap.style.display !== 'none')){
+    covWrap.style.transition = 'none';
+    covWrap.style.transformOrigin = 'center center';
+    // Scivola naturalmente verso il basso senza alcuna distorsione o scale deformativo
+    const covTy = curY * 0.55;
+    covWrap.style.transform = `translate3d(0, ${covTy.toFixed(1)}px, 0)`;
+    // Svanisce gradualmente mentre scorre oltre il riquadro
+    covWrap.style.opacity = Math.max(0, 1 - p * 1.6).toFixed(2);
+  }
+
+  // 4. TITOLO E ARTISTA: SISTEMAZIONE ESATTA NELLO SLOT TESTO DELLA BARRA MINI
   const metaWrap = f.querySelector('.meta-wrap');
   if(metaWrap){
-    const mTextCx = (g && typeof g.mTextCx === 'number') ? g.mTextCx : (window.innerWidth * 0.5);
-    const mTextCy = (g && typeof g.mTextCy === 'number') ? g.mTextCy : (window.innerHeight - 100);
-    const baseMetaCx = (g && typeof g.baseMetaCx === 'number') ? g.baseMetaCx : (window.innerWidth * 0.5);
-    const baseMetaCy = (g && typeof g.baseMetaCy === 'number') ? g.baseMetaCy : (window.innerHeight * 0.54);
+    const targetTextLeft = (g && typeof g.targetTextLeft === 'number') ? g.targetTextLeft : (window.innerWidth * 0.22);
+    const targetTextCy = (g && typeof g.targetTextCy === 'number') ? g.targetTextCy : (window.innerHeight - 110);
+    const baseTitleLeft = (g && typeof g.baseTitleLeft === 'number') ? g.baseTitleLeft : (window.innerWidth * 0.12);
+    const baseTitleCy = (g && typeof g.baseTitleCy === 'number') ? g.baseTitleCy : (window.innerHeight * 0.54);
 
-    const tx = (mTextCx - baseMetaCx) * p;
-    const ty = (mTextCy - (baseMetaCy + curY)) * p;
-    const scale = Math.max(0.48, 1 + (0.58 - 1) * p);
+    const tx = (targetTextLeft - baseTitleLeft) * p;
+    const ty = (targetTextCy - (baseTitleCy + curY)) * p;
+    // Raccordo della dimensione testo verso quella della barra mini (14.5px)
+    const scale = Math.max(0.58, 1 - p * 0.35);
 
     metaWrap.style.transition = 'none';
-    metaWrap.style.transformOrigin = 'center center';
+    metaWrap.style.transformOrigin = 'left center';
     metaWrap.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
     metaWrap.style.opacity = '1';
   }
 
+  // 5. Controlli secondari sfumano dolcemente
   const ctlFade = Math.max(0, 1 - p * 2.2).toFixed(2);
   const ctlWrap = f.querySelector('.main-ctl');
   const seekWrap = f.querySelector('.seek-wrap');

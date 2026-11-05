@@ -941,3 +941,15 @@ otate(angleDeg) scale3d(major, minor, 1)).
        - Alla conclusione di ogni transizione (`openFullPlayer` e `closeFullPlayer`), `f.style.pointerEvents = 'auto'` e rimozione di `.morph-active`, garantendo reattività immediata a qualsiasi tocco o swipe successivo.
        - Aggiunti fallback geometrici solidi in `renderFrameProgress`: se le coordinate non sono ancora calcolate, vengono usate coordinate di sicurezza viewport senza mai generare eccezioni o interruzioni di frame.
      - **Cache Service Worker**: aggiornata a `gmusic-v142`.
+
+    - **Versione 143 (gmusic-v143) - Raffinamento Visivo Animazione Telefono: Copertina Senza Deformazioni, Posizione Titolo/Artista Esatta & Sfondo Sfumato Gamma Mini Player**:
+      - **Zero Deformazione della Copertina e del suo Background Sfocato**:
+        - Eliminata qualsiasi alterazione di scala o deformazione asimmetrica su #full-cov-wrap e sull'alone ambient.
+        - La copertina scorre verso il basso in modo puro e naturale (	ranslate3d(0, curY * 0.55, 0)), venendo tagliata/mascherata gradualmente e in modo invisibile oltre i bordi della schermata grazie all'overflow del contenitore.
+      - **Allineamento Esatto di Titolo e Artista**:
+        - Calcolo geometrico calibrato (mTextRect.left, mTextRect.top + height/2) con ancoraggio 	ransformOrigin: left center.
+        - Il blocco testo transita morbidamente dal centro dello schermo del telefono fino a combaciare esattamente con lo slot sinistro della barra di riproduzione in basso, senza scatti o disallineamenti.
+      - **Fusione Cromatica Sfocata della Gamma Colori Mini Player**:
+        - Durante la discesa verso la barra mini (p -> 1), il filtro della copertina sfocata di sfondo passa progressivamente da 7px a 35px di blur e aumenta di saturazione.
+        - Contestualmente si attiva e sfuma in entrata l'overlay a gradiente con la gamma esatta della barra mini (--mini-c1, --mini-c2, --mini-c3, --mini-c4) e ackdrop-filter: blur(32px), trasformando morbidamente l'intero sfondo della schermata nella stessa combinazione cromatica liquida della barra di riproduzione.
+      - **Cache Service Worker**: aggiornata a gmusic-v143.
