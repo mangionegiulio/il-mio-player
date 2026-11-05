@@ -702,3 +702,23 @@ otate(angleDeg) scale3d(major, minor, 1)).
 5. **Risoluzione Spostamento e Clic Brani nella Scheda Coda**:
    - Isolato il drag & drop della coda: ora solo i brani presenti in "In coda" manuale (`uq` dentro `#song-rows`) mostrano la maniglia `≡` e vengono calcolati per il riordino, senza toccare né il brano in riproduzione né i brani a seguire.
    - Corretto l'handler di click nella scheda Coda: toccare il brano "In riproduzione" apre il player completo, toccare un brano manuale "In coda" riproduce quel brano specifico (`playOne(songId)`), e toccare un brano "A seguire" salta direttamente a quel brano nel catalogo contestuale.
+
+### Aggiornamento Versione v131 (Dissolvenza Smooth Tasti Liquid Glass, Feedback Aptico Completo & Dropzone Docking Barra Laterale Ripristinata)
+1. **Dissolvenza Morbida Effetto Halo / Riquadro Pulsanti ("Fondendosi con il Background")**:
+   - Rimodulata l'animazione di bloom e rilascio dei pulsanti (`.liquid-finger-halo` e `.halo-tap-bloom`): estesa la durata da 0.36s a 0.58s con curva `cubic-bezier(0.22, 1, 0.36, 1)`, espansione progressiva e sfocatura `filter: blur(8px)`.
+   - Nel rilascio dopo hold-drag (`releaseActiveHalo()`), sostituito il collasso immediato con una dissolvenza fluida che si diffonde morbidamente nel background con blur a 6px e trasparenza graduata.
+   - Aggiunta transizione smooth su `.ctl-btn:not(.play-btn)` per dissolvere sfondo e ombre senza scatti al rilascio del tocco.
+2. **Feedback Aptico Centralizzato (`navigator.vibrate`) per Dispositivi Supportati**:
+   - Creato helper globale `hapticFeedback(pattern)` ('tick' a 6ms, 'light' a 10ms, 'medium' a 18ms, 'heavy' a 26ms).
+   - **Scorrimento lista brani**: vibrazione leggera e discreta ('tick') ogni 50px di delta verticale (throttling 65ms).
+   - **Pulsanti Play e Skip**: feedback su Play/Pausa (`togglePlay`), Brano successivo (`next`) e Brano precedente (`prev`).
+   - **Trova brano ("trov brano")**: impulso tattile medio alla pressione di `#btn-locate`, `#fc-locate` o `#btn-locate-float`, e vibrazione leggera quando la riga bersaglio pulsa evidenziata.
+   - **Barra di sotto nella schermata canzone**: vibrazione all'avvio e rilascio dello scrubbing (`#seek`), tick discreti al movimento continuo sul seek bar, e feedback al tocco su tutti i comandi della sotto-barra (`.player-sub-bar`: `#ff`, `#fq`, `#fl`, `#fsp`, `#fz`, `#feq`, `#flyr`, `#fr`).
+   - **Scorrimento per chiudere la schermata canzone**: vibrazione media al superamento della soglia di dismiss (>50px) e impulso tattile al rilascio per confermare la chiusura fluidamente.
+   - **Pulsante G MUSIC grande nella schermata principale**: impulso tattile medio alla pressione dell'header unificato (`#header-unified` / `#logo`) sia quando riporta in cima sia al cambio tema.
+3. **Ripristino Rettangolo Dropzone per Spostamento Barra Laterale (Bordi Smussati & Colori Dual-Theme)**:
+   - Rimossa la regola `@media` che nascondeva la dropzone con `display: none !important`.
+   - Impostato lo stile del rettangolo con bordi smussati arrotondati (`border-radius: 24px`), inset simmetrico di 14px da tutti i bordi (`height: calc(100vh - 28px)`), blur a 16px e saturazione al 180%.
+   - **Tema scuro**: colore tendente all'azzurrino semitrasparente (`rgba(56, 189, 248, 0.16)` sfumato su `rgba(14, 165, 233, 0.08)`) con bordo tratteggiato cyan.
+   - **Tema chiaro**: colore tendente al bianco semitrasparente (`rgba(255, 255, 255, 0.78)` sfumato su `rgba(240, 245, 255, 0.58)`) con bordo morbido e accenti blu navy.
+   - Posizionamento dinamico automatico sul lato opposto (`left: 14px` se la barra è a destra, `right: 14px` se a sinistra) durante il trascinamento dell'handle.

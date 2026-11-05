@@ -5561,22 +5561,23 @@ label.pri {
 /* Rettangolo di anteprima / dropzone sull'altro lato */
 .sidebar-dock-dropzone {
   position: fixed;
-  top: 0;
-  bottom: 0;
-  height: 100dvh;
-  height: 100vh;
-  width: var(--desktop-player-w, 380px);
-  border-radius: 0;
-  background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.10) 0%, rgba(14, 165, 233, 0.04) 100%);
-  border: 2px dashed rgba(56, 189, 248, 0.55);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: inset 0 0 32px rgba(56, 189, 248, 0.14);
+  top: 14px;
+  bottom: 14px;
+  height: calc(100dvh - 28px);
+  height: calc(100vh - 28px);
+  width: calc(var(--desktop-player-w, 380px) - 28px);
+  border-radius: 24px !important;
+  background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.16) 0%, rgba(14, 165, 233, 0.08) 100%) !important;
+  border: 2px dashed rgba(56, 189, 248, 0.45) !important;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.12), 0 8px 32px rgba(0, 0, 0, 0.25);
   z-index: 9998;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.22s cubic-bezier(0.2, 0.9, 0.3, 1), border-color 0.2s ease, background 0.2s ease;
-  display: none;
+  transition: opacity 0.24s cubic-bezier(0.2, 0.9, 0.3, 1), transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1), border-color 0.2s ease, background 0.2s ease;
+  display: flex !important;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
@@ -5602,14 +5603,15 @@ label.pri {
   justify-content: center;
 }
 .sidebar-dock-dropzone.dock-dropzone-active {
-  opacity: 0.95;
+  visibility: visible !important;
+  opacity: 0.92 !important;
 }
 .sidebar-dock-dropzone.dock-dropzone-hover {
-  opacity: 1;
+  opacity: 1 !important;
   border-color: #38e1ff !important;
   border-style: solid !important;
-  background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.25) 0%, rgba(14, 165, 233, 0.12) 100%) !important;
-  box-shadow: 0 0 35px rgba(56, 189, 248, 0.38), inset 0 0 32px rgba(56, 189, 248, 0.25);
+  background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.28) 0%, rgba(14, 165, 233, 0.16) 100%) !important;
+  box-shadow: 0 0 35px rgba(56, 189, 248, 0.35), inset 0 0 32px rgba(56, 189, 248, 0.25) !important;
 }
 
 /* 4. Barra inferiore .tabs calma e senza rimbalzi eccessivi */
@@ -5717,7 +5719,7 @@ label.pri {
 }
 
 /* Il cerchio Liquid Glass (.liquid-finger-halo):
-   Alla pressione rapida fa un bloom ed elegante fade-out morbido; tenendo premuto e trascinando si deforma in ovale */
+   Alla pressione rapida fa un bloom ed elegante dissolvenza che si fonde fluidamente con il background; tenendo premuto e trascinando si deforma in ovale */
 .liquid-finger-halo {
   position: absolute;
   top: 50%;
@@ -5728,34 +5730,42 @@ label.pri {
   pointer-events: none;
   z-index: 1;
   opacity: 0;
-  transform: translate3d(-50%, -50%, 0) rotate(0deg) scale3d(0.85, 0.85, 1);
+  transform: translate3d(-50%, -50%, 0) rotate(0deg) scale3d(0.92, 0.92, 1);
   transform-origin: center center;
-  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.06) 60%, transparent 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.08) !important;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 55%, transparent 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.10) !important;
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
-  will-change: transform, opacity;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  will-change: transform, opacity, filter;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, filter 0.24s ease;
 }
 .liquid-finger-halo.halo-tap-fade {
   opacity: 0 !important;
-  transform: translate3d(-50%, -50%, 0) scale3d(1.18, 1.18, 1) !important;
-  transition: transform 0.38s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.38s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+  transform: translate3d(-50%, -50%, 0) scale3d(1.26, 1.26, 1) !important;
+  filter: blur(8px) !important;
+  transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1), filter 0.58s ease !important;
 }
 @keyframes haloTapBloom {
   0% {
-    opacity: 0.50;
-    transform: translate3d(-50%, -50%, 0) scale3d(0.92, 0.92, 1);
+    opacity: 0.55;
+    transform: translate3d(-50%, -50%, 0) scale3d(0.96, 0.96, 1);
+    filter: blur(0px);
+  }
+  30% {
+    opacity: 0.38;
+    transform: translate3d(-50%, -50%, 0) scale3d(1.10, 1.10, 1);
+    filter: blur(2px);
   }
   100% {
     opacity: 0;
-    transform: translate3d(-50%, -50%, 0) scale3d(1.10, 1.10, 1);
+    transform: translate3d(-50%, -50%, 0) scale3d(1.30, 1.30, 1);
+    filter: blur(8px);
   }
 }
 .liquid-finger-halo.halo-tap-bloom {
   opacity: 1 !important;
-  animation: haloTapBloom 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  animation: haloTapBloom 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
   pointer-events: none !important;
 }
 .btn-tapped-bounce {
@@ -5794,9 +5804,24 @@ label.pri {
   height: 40px;
 }
 :root[data-theme=light] .liquid-finger-halo {
-  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.14) 60%, transparent 100%) !important;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.16) 60%, transparent 100%) !important;
   border: 1px solid rgba(0, 0, 0, 0.06) !important;
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.04) !important;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.05) !important;
+}
+:root[data-theme=light] .sidebar-dock-dropzone {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.78) 0%, rgba(240, 245, 255, 0.58) 100%) !important;
+  border: 2px dashed rgba(148, 163, 184, 0.65) !important;
+  box-shadow: inset 0 0 28px rgba(255, 255, 255, 0.50), 0 8px 32px rgba(10, 25, 60, 0.08) !important;
+}
+:root[data-theme=light] .sidebar-dock-dropzone .dock-dropzone-inner {
+  color: #0284c7 !important;
+  text-shadow: 0 0 8px rgba(2, 132, 199, 0.25) !important;
+}
+:root[data-theme=light] .sidebar-dock-dropzone.dock-dropzone-hover {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.92) 0%, rgba(224, 242, 254, 0.72) 100%) !important;
+  border-color: #0284c7 !important;
+  border-style: solid !important;
+  box-shadow: 0 0 30px rgba(2, 132, 199, 0.25), inset 0 0 24px rgba(255, 255, 255, 0.60) !important;
 }
 
 /* 7. Modalità Barra Laterale (Schermi Grandi >= 768x480) & Docking Sinistra / Destra */
@@ -5902,7 +5927,7 @@ label.pri {
     right: auto !important;
   }
   .sidebar-dock-dropzone {
-    display: none !important;
+    /* Mostrata e posizionata dinamicamente durante il trascinamento della barra laterale */
   }
 
   /* Vero Schermo Intero Fisso */
@@ -6901,6 +6926,18 @@ function hideToast(){
     e.style.transform='';
     e.style.opacity='';
   },180);
+}
+
+function hapticFeedback(pattern = 'light'){
+  try {
+    if(!navigator || !navigator.vibrate) return;
+    if(pattern === 'tick') navigator.vibrate(6);
+    else if(pattern === 'light') navigator.vibrate(10);
+    else if(pattern === 'medium') navigator.vibrate(18);
+    else if(pattern === 'heavy') navigator.vibrate(26);
+    else if(Array.isArray(pattern)) navigator.vibrate(pattern);
+    else if(typeof pattern === 'number') navigator.vibrate(pattern);
+  } catch(e){}
 }
 
 function toast(m,ms=2400){
@@ -9310,6 +9347,7 @@ function playOne(id){
  load(id);
 }
 function next(){
+ hapticFeedback('light');
  clearFade();
  setAudioVol(1);
  if(uq.length)return playOne(uq.shift());
@@ -9318,6 +9356,7 @@ function next(){
  ctx.i++;load(ctx.list[ctx.i]);
 }
 function prev(force=false){
+ hapticFeedback('light');
  clearFade();
  setAudioVol(1);
  if(!force&&au.currentTime>3){
@@ -9990,6 +10029,7 @@ function handleHeaderAction(e){
   e.preventDefault();
   e.stopPropagation();
  }
+ hapticFeedback('medium');
  const curY = window.scrollY || document.documentElement.scrollTop || 0;
  if(curY > 20){
   // Se toccato mentre si trova in modalità fluttuante: riporta tutto all'inizio sopra!
@@ -10156,6 +10196,7 @@ async function togglePlay(e){
   if(e){
     try{ e.preventDefault(); e.stopPropagation(); }catch(x){}
   }
+  hapticFeedback('medium');
   if(isTogglingPlay) return;
   isTogglingPlay = true;
   try{
@@ -10255,6 +10296,7 @@ async function preloadAdjacentTracks(){
 
 function locateCurrentSong(e){
  if(e){try{e.preventDefault();e.stopPropagation()}catch(x){}}
+ hapticFeedback('medium');
  const s=cur();
  if(!s){toast('Nessun brano in riproduzione',1400);return}
  if(!isLargeScreen() && $('#full')&&$('#full').style.display==='flex')closeFullPlayer();
@@ -10809,6 +10851,15 @@ function setupSidebarDockDrag(){
     fullEl.style.transform = 'translate3d(0, 0, 0) scale(0.92)';
 
     if(dropzone){
+      if(!initialIsLeft){
+        // Barra a destra, anteprima dropzone a sinistra
+        dropzone.style.left = '14px';
+        dropzone.style.right = 'auto';
+      } else {
+        // Barra a sinistra, anteprima dropzone a destra
+        dropzone.style.right = '14px';
+        dropzone.style.left = 'auto';
+      }
       dropzone.classList.add('dock-dropzone-active');
       dropzone.classList.remove('dock-dropzone-hover');
     }
@@ -10879,6 +10930,8 @@ function setupSidebarDockDrag(){
 
     if(dropzone){
       dropzone.classList.remove('dock-dropzone-active', 'dock-dropzone-hover');
+      dropzone.style.left = '';
+      dropzone.style.right = '';
     }
 
     if(!moved){
@@ -11898,15 +11951,16 @@ function setupFullPlayerFluidGlassButtons(){
     halo.classList.add('halo-tap-bloom');
     if(btn){
       btn.classList.add('btn-tapped-bounce');
-      setTimeout(() => btn.classList.remove('btn-tapped-bounce'), 160);
+      setTimeout(() => btn.classList.remove('btn-tapped-bounce'), 180);
     }
     setTimeout(() => {
       if(halo && halo.classList.contains('halo-tap-bloom')){
         halo.classList.remove('halo-tap-bloom');
         halo.style.opacity = '0';
-        halo.style.transform = 'translate3d(-50%, -50%, 0) rotate(0deg) scale3d(0.72, 0.72, 1)';
+        halo.style.filter = '';
+        halo.style.transform = 'translate3d(-50%, -50%, 0) rotate(0deg) scale3d(0.92, 0.92, 1)';
       }
-    }, 380);
+    }, 600);
   }
 
   function showPureCircleHalo(){
@@ -11964,13 +12018,20 @@ function setupFullPlayerFluidGlassButtons(){
 
     if(halo){
       if(!wasHoldDrag || heldMs < 200){
-        // PREMO E BASTA (TAP): Bloom pieno e dissolvenza fluida garantita sia su play che su skip
+        // PREMO E BASTA (TAP): Bloom pieno e dissolvenza fluida che si fonde col background
         triggerHaloTapBloom(halo, btn);
       } else {
-        // Rilascio da hold-drag prolungato
-        halo.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease';
-        halo.style.transform = 'translate3d(-50%, -50%, 0) rotate(0deg) scale3d(0.72, 0.72, 1)';
+        // Rilascio da hold-drag prolungato: dissolvenza liquida ad espansione morbida con blur
+        halo.style.transition = 'transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), filter 0.48s ease';
+        halo.style.transform = 'translate3d(-50%, -50%, 0) rotate(0deg) scale3d(1.22, 1.22, 1)';
         halo.style.opacity = '0';
+        halo.style.filter = 'blur(6px)';
+        setTimeout(() => {
+          if(!activeHalo || activeHalo !== halo){
+            halo.style.filter = '';
+            halo.style.transform = 'translate3d(-50%, -50%, 0) rotate(0deg) scale3d(0.92, 0.92, 1)';
+          }
+        }, 500);
       }
     }
   }
@@ -11978,6 +12039,7 @@ function setupFullPlayerFluidGlassButtons(){
   document.addEventListener('pointerdown', e => {
     const btn = e.target.closest ? e.target.closest(BTN_SEL) : null;
     if(!btn) return;
+    hapticFeedback('light');
     const halo = ensureHaloOnButton(btn);
     if(!halo) return;
     startX = e.clientX;
@@ -12009,6 +12071,7 @@ function setupFullPlayerFluidGlassButtons(){
 }
 
 function commitSeek(val){
+ hapticFeedback('light');
  const sk=$('#seek');
  const dur=(Number.isFinite(au.duration)&&au.duration>0)?au.duration:0;
  const seekVal=(val!==undefined&&Number.isFinite(val))?val:(sk?+sk.value:0);
@@ -12067,6 +12130,7 @@ function setupSeekEvents(seekWrap, sk){
   e.stopPropagation();
   if(e.cancelable)e.preventDefault();
   seeking=true;
+  hapticFeedback('light');
   seekWrap.classList.add('is-scrubbing');
   if(e.touches&&e.touches[0]){
    applySeekRatio(getRatioFromClientX(e.touches[0].clientX));
@@ -12077,7 +12141,12 @@ function setupSeekEvents(seekWrap, sk){
   if(e.cancelable)e.preventDefault();
   if(!seeking)seeking=true;
   if(e.touches&&e.touches[0]){
-   applySeekRatio(getRatioFromClientX(e.touches[0].clientX));
+   const curRatio = getRatioFromClientX(e.touches[0].clientX);
+   if(typeof seekWrap._lastScrubRatio !== 'number' || Math.abs(curRatio - seekWrap._lastScrubRatio) >= 0.05){
+    seekWrap._lastScrubRatio = curRatio;
+    hapticFeedback('tick');
+   }
+   applySeekRatio(curRatio);
   }
  };
  seekWrap.ontouchend=e=>{
@@ -12374,6 +12443,12 @@ if(fullEl){
    const winH = window.innerHeight;
    const progress = Math.min(0.92, Math.max(0, dy / (winH * 0.62)));
    currentFullDragProgress = progress;
+   if(dy > 50 && !fullEl._thresholdVibrated){
+    fullEl._thresholdVibrated = true;
+    hapticFeedback('medium');
+   } else if(dy <= 35){
+    fullEl._thresholdVibrated = false;
+   }
    if(isLargeScreen() && desktopPlayerOpen && !desktopFullscreenOpen){
     // Trascinamento fluido verso il basso della barra laterale
     const scale = Math.max(0.76, 1 - progress * 0.24);
@@ -12415,6 +12490,7 @@ if(fullEl){
    const dy=endY-fullTouchStartY;
    const isFlick = fullTouchVelocityY > 0.32 || Math.abs(fullTouchVelocity) > 0.35;
    if(dy>50 || (isFlick && dy>22)){
+    hapticFeedback('medium');
     if(isLargeScreen() && desktopPlayerOpen && !desktopFullscreenOpen){
      closeFullPlayer(0);
     } else {
@@ -13022,9 +13098,24 @@ function handleStandUpScroll(){
     }
   });
 }
+let lastHapticScrollY = 0;
+let lastHapticScrollTime = 0;
+
+function triggerScrollHaptic(){
+  const curY = window.scrollY || document.documentElement.scrollTop || 0;
+  const now = performance.now();
+  const delta = Math.abs(curY - lastHapticScrollY);
+  if(delta >= 50 && (now - lastHapticScrollTime) >= 65){
+    lastHapticScrollY = curY;
+    lastHapticScrollTime = now;
+    hapticFeedback('tick');
+  }
+}
+
 window.addEventListener('scroll', () => {
   updateScrollVelocity();
   handleStandUpScroll();
+  triggerScrollHaptic();
 }, { passive: true });
 
 /* SMART SCROLL HEADER (Rettangolone in cima -> Mini isoletta fluttuante che rimane visibile durante lo scroll) */
