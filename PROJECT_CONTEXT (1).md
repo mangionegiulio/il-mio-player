@@ -894,3 +894,16 @@ otate(angleDeg) scale3d(major, minor, 1)).
        - Al rilascio e al cambio scheda: animazione keyframe di assorbimento elastico jelly con rimbalzo fluido.
      - **Cache Service Worker**: aggiornata a `gmusic-v139`.
 
+   - **Versione 140 (gmusic-v140) - Doppia Animazione Dedicata 120fps (Telefono vs iPad), Fix Blocco a Metà su Touchcancel e Mini-Sidebar Sotto il Dito**:
+     - **Risoluzione Definitiva del Blocco a Metà su Telefono (`touch-action: none` + `finishMiniSwipe` / `finishFullSwipe`)**:
+       - Aggiunto `touch-action: none !important; user-select: none !important;` a `#mini` in CSS: impedisce al browser mobile di intercettare lo swipe verticale come scroll nativo di pagina e di lanciare `touchcancel` a metà gesto.
+       - Aggiunti listener `touchcancel` e fallback su `window` sia per `#mini` (`finishMiniSwipe`) sia per `#full` (`finishFullSwipe` / `resetFullSwipe`): anche se il tocco viene annullato dal sistema o esce dai bordi, la transizione completa sempre al 100% verso lo stato aperto (`0`) o chiuso (`1`), senza mai restare bloccata a metà.
+       - Abilitato l'avvio dello swipe verticale verso il basso su `#full` anche partendo da `.sheet-drag-handle` e dalle aree libere di `.full-top` / `.full-header-center`.
+     - **Due Versioni Dedicate a 120fps senza Layout Thrashing (Telefono vs iPad)**:
+       - **Versione A (Telefono / Schermo Piccolo: `#mini` <-> Schermata Canzone Totale `#full`)**: caching singolo (`measureMorphTargets`) all'inizio del gesto, trasformazione pura GPU `translate3d + scale3d` con compensazione inversa `scale3d(s/sx, s/sy, 1)` su copertina (`#full-cov-wrap`) e titolo/artista (`.meta-wrap`) per mantenere proporzioni 1:1 perfette e angoli circolari (`borderRadius: Rx / Ry`).
+       - **Versione B (iPad / Schermo Grande: `#mini` <-> Barra Laterale `#full`)**: risolto il bug CSS `body:not(.desktop-player-open) #full { display: none !important; }` che nascondeva istantaneamente la barra laterale in chiusura e disabilitate le transizioni CSS concorrenti (`#full.sidebar-animating * { transition: none !important; }` e `body.sidebar-morphing #main { transition: none !important; }`). Supportato anche lo scorrimento interattivo col dito sia in apertura da `#mini` verso la barra laterale sia in chiusura dalla barra laterale verso `#mini`.
+     - **Trasporto Barra Laterale Rimpicciolita con Maniglia Fissa Sotto il Dito (`setupSidebarDockDrag`)**:
+       - Rimosso `transform-origin: center center !important` dal CSS di `#full.sidebar-drag-pickup` che sovrascriveva l'origine inline.
+       - Su `pointerdown` viene calcolato il punto esatto di presa `(grabX, grabY)` della maniglia `#sidebar-dock-handle` rispetto a `#full` e impostato come `transformOrigin`.
+       - Alla sola pressione la barra resta a dimensione normale (`scale(1)`); appena si inizia a trascinare (`dist > 5px`), la barra laterale si rimpicciolisce fluidamente fino a `scale(0.46)` attorno a `(grabX, grabY)` seguendo il dito `1:1`, così la versione rimpicciolita della barra laterale ha sempre il tasto di movimento esattamente sotto il dito nel punto in cui è stato afferrato.
+     - **Cache Service Worker**: aggiornata a `gmusic-v140`.
