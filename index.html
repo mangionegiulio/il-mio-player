@@ -4761,20 +4761,20 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .the
   #song-rows {
     contain: layout style;
   }
-  body.desktop-player-open #main {
+  body.desktop-player-open:not(.desktop-fullscreen-open) #main {
     width: calc(100vw - var(--desktop-player-w)) !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
   }
-  body.desktop-player-open .tabs {
+  body.desktop-player-open:not(.desktop-fullscreen-open) .tabs {
     pointer-events: auto !important;
     transition: right 0.38s cubic-bezier(0.22, 1, 0.36, 1), left 0.38s cubic-bezier(0.22, 1, 0.36, 1), max-width 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
-  body.desktop-player-open #btn-locate-float {
+  body.desktop-player-open:not(.desktop-fullscreen-open) #btn-locate-float {
     display: flex !important;
     bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
   }
-  body.desktop-player-open #full {
+  body.desktop-player-open:not(.desktop-fullscreen-open) #full {
     position: fixed !important;
     top: 0 !important;
     bottom: 0 !important;
@@ -5858,13 +5858,13 @@ label.pri {
     border-radius: 0 !important;
     box-shadow: -10px 0 38px rgba(0, 0, 0, 0.45) !important;
   }
-  body.desktop-player-open:not(.desktop-player-left) header {
+  body.desktop-player-open:not(.desktop-player-left):not(.desktop-fullscreen-open) header {
     width: calc(100vw - var(--desktop-player-w)) !important;
     margin-right: var(--desktop-player-w) !important;
     margin-left: 0 !important;
     left: 0 !important;
   }
-  body.desktop-player-open:not(.desktop-player-left) #main {
+  body.desktop-player-open:not(.desktop-player-left):not(.desktop-fullscreen-open) #main {
     width: calc(100vw - var(--desktop-player-w)) !important;
     max-width: 100% !important;
     margin-right: var(--desktop-player-w) !important;
@@ -5873,12 +5873,12 @@ label.pri {
     padding-right: 0 !important;
     box-sizing: border-box !important;
   }
-  body.desktop-player-open:not(.desktop-player-left) .tabs {
+  body.desktop-player-open:not(.desktop-player-left):not(.desktop-fullscreen-open) .tabs {
     right: calc(var(--desktop-player-w) + 20px) !important;
     left: 20px !important;
     max-width: calc(100vw - var(--desktop-player-w) - 40px) !important;
   }
-  body.desktop-player-open:not(.desktop-player-left) #btn-locate-float {
+  body.desktop-player-open:not(.desktop-player-left):not(.desktop-fullscreen-open) #btn-locate-float {
     right: calc(var(--desktop-player-w) + 32px) !important;
     left: auto !important;
   }
@@ -5899,14 +5899,14 @@ label.pri {
     border-radius: 0 !important;
     box-shadow: 10px 0 38px rgba(0, 0, 0, 0.45) !important;
   }
-  body.desktop-player-open.desktop-player-left header {
+  body.desktop-player-open.desktop-player-left:not(.desktop-fullscreen-open) header {
     width: calc(100vw - var(--desktop-player-w)) !important;
     margin-left: var(--desktop-player-w) !important;
     margin-right: 0 !important;
     right: 0 !important;
     left: auto !important;
   }
-  body.desktop-player-open.desktop-player-left #main {
+  body.desktop-player-open.desktop-player-left:not(.desktop-fullscreen-open) #main {
     width: calc(100vw - var(--desktop-player-w)) !important;
     max-width: 100% !important;
     margin-left: var(--desktop-player-w) !important;
@@ -5915,12 +5915,12 @@ label.pri {
     padding-right: 0 !important;
     box-sizing: border-box !important;
   }
-  body.desktop-player-open.desktop-player-left .tabs {
+  body.desktop-player-open.desktop-player-left:not(.desktop-fullscreen-open) .tabs {
     left: calc(var(--desktop-player-w) + 20px) !important;
     right: 20px !important;
     max-width: calc(100vw - var(--desktop-player-w) - 40px) !important;
   }
-  body.desktop-player-open.desktop-player-left #btn-locate-float {
+  body.desktop-player-open.desktop-player-left:not(.desktop-fullscreen-open) #btn-locate-float {
     left: calc(var(--desktop-player-w) + 32px) !important;
     right: auto !important;
   }
@@ -5928,9 +5928,17 @@ label.pri {
     /* Mostrata e posizionata dinamicamente durante il trascinamento della barra laterale */
   }
 
-  /* Vero Schermo Intero Fisso */
+  /* Vero Schermo Intero Fisso (Opaco al 100%, copre l'intero viewport senza trasparenze anomale) */
   body.desktop-player-open.desktop-fullscreen-open {
     overflow: hidden !important;
+  }
+  body.desktop-player-open.desktop-fullscreen-open header,
+  body.desktop-player-open.desktop-fullscreen-open #main,
+  body.desktop-player-open.desktop-fullscreen-open .tabs,
+  body.desktop-player-open.desktop-fullscreen-open #btn-locate-float {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
   }
   body.desktop-player-open.desktop-fullscreen-open #full {
     position: fixed !important;
@@ -5940,18 +5948,27 @@ label.pri {
     right: 0 !important;
     bottom: 0 !important;
     width: 100vw !important;
+    width: 100dvw !important;
     height: 100vh !important;
     height: 100dvh !important;
     max-width: none !important;
     max-height: none !important;
+    background: #020713 !important;
+    background-color: #020713 !important;
+    opacity: 1 !important;
     border-radius: 0 !important;
     border: none !important;
     box-shadow: none !important;
     padding: calc(12px + env(safe-area-inset-top, 0px)) 28px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
-    z-index: 99999 !important;
+    z-index: 999999 !important;
     overflow: hidden !important;
     justify-content: space-between !important;
     align-items: center !important;
+    pointer-events: auto !important;
+  }
+  :root[data-theme=light] body.desktop-player-open.desktop-fullscreen-open #full {
+    background: #f8fafc !important;
+    background-color: #f8fafc !important;
   }
   body.desktop-player-open.desktop-fullscreen-open #full .sheet-drag-handle {
     display: block !important;
@@ -10885,6 +10902,13 @@ function toggleDesktopFullscreen(e){
   updateFullscreenBtnUI();
   syncCoverOrientation();
 
+  // Reset immediato delle proprietà inline per applicare fluidamente il bounding box target
+  f.style.transform = '';
+  f.style.transition = 'none';
+  f.style.opacity = '1';
+  f.style.transformOrigin = 'center center';
+  void f.offsetWidth;
+
   const lastRect = f.getBoundingClientRect();
   if(firstRect.width > 0 && lastRect.width > 0){
     const dx = (firstRect.left + firstRect.width * 0.5) - (lastRect.left + lastRect.width * 0.5);
@@ -10892,17 +10916,20 @@ function toggleDesktopFullscreen(e){
     const sx = firstRect.width / Math.max(1, lastRect.width);
     const sy = firstRect.height / Math.max(1, lastRect.height);
 
+    f.style.transformOrigin = 'center center';
     f.style.transition = 'none';
     f.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
     void f.offsetWidth;
-    f.style.transition = 'transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.44s cubic-bezier(0.22, 1, 0.36, 1)';
+    f.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
     f.style.transform = 'translate3d(0, 0, 0) scale3d(1, 1, 1)';
     setTimeout(() => {
       if(f){
         f.style.transition = '';
         f.style.transform = '';
+        f.style.transformOrigin = '';
+        f.style.opacity = '1';
       }
-    }, 460);
+    }, 400);
   }
 }
 
@@ -10952,9 +10979,12 @@ function setupSidebarDockDrag(){
     handle.classList.add('dock-dragging');
     fullEl.classList.add('sidebar-drag-pickup', 'sidebar-animating');
 
-    // La finestra si solleva fluidamente sul layer GPU
-    fullEl.style.transition = 'transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1)';
-    fullEl.style.transform = 'translate3d(0, 0, 0) scale(0.92)';
+    // La finestra si rimpicciolisce fluidamente in "formato mini" ancorata sotto al tocco/maniglia
+    fullEl.style.transformOrigin = initialIsLeft ? '20% 32px' : '80% 32px';
+    fullEl.style.transition = 'transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1), border-radius 0.22s ease, box-shadow 0.22s ease';
+    fullEl.style.borderRadius = '32px';
+    fullEl.style.boxShadow = '0 24px 60px rgba(0, 0, 0, 0.60), 0 0 35px var(--glow)';
+    fullEl.style.transform = 'translate3d(0, 0, 0) scale(0.50)';
 
     if(dropzone){
       if(!initialIsLeft){
@@ -11018,7 +11048,7 @@ function setupSidebarDockDrag(){
         }
 
         fullEl.style.transition = 'none';
-        fullEl.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${(targetDy * 0.08).toFixed(1)}px, 0) scale(0.92)`;
+        fullEl.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${(targetDy * 0.12).toFixed(1)}px, 0) scale(0.50)`;
       });
     }
   }, { passive: true });
@@ -11041,26 +11071,33 @@ function setupSidebarDockDrag(){
     }
 
     if(!moved){
-      // Tocco/click rapido sul rettangolino in alto: scivola fluidamente e cambia posizione
-      fullEl.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+      // Tocco/click rapido sul rettangolino in alto: scivola fluidamente e cambia posizione tornando a scala normale
+      fullEl.style.transition = 'transform 0.30s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.30s ease, box-shadow 0.30s ease';
       const targetX = initialIsLeft ? cachedMaxTravel : -cachedMaxTravel;
       fullEl.style.transform = `translate3d(${targetX.toFixed(1)}px, 0, 0) scale(1)`;
+      fullEl.style.borderRadius = '';
+      fullEl.style.boxShadow = '';
       setTimeout(() => {
         fullEl.style.transition = '';
         fullEl.style.transform = '';
+        fullEl.style.transformOrigin = '';
+        fullEl.style.borderRadius = '';
+        fullEl.style.boxShadow = '';
         fullEl.classList.remove('sidebar-drag-pickup', 'sidebar-animating');
         toggleSidebarDockSide();
-      }, 280);
+      }, 300);
       return;
     }
 
-    // Se rilasciato sull'anteprima/oltre metà schermo: cambia posizione della barra
+    // Se rilasciato sull'anteprima/oltre metà schermo: cambia posizione della barra ed espande a dimensione normale
     const shouldDockOpposite = isHovered || (initialIsLeft ? (currentClientX > midX) : (currentClientX < midX));
 
     if(shouldDockOpposite){
-      fullEl.style.transition = 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)';
+      fullEl.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.28s ease, box-shadow 0.28s ease';
       const targetX = initialIsLeft ? cachedMaxTravel : -cachedMaxTravel;
       fullEl.style.transform = `translate3d(${targetX.toFixed(1)}px, 0, 0) scale(1)`;
+      fullEl.style.borderRadius = '';
+      fullEl.style.boxShadow = '';
       setTimeout(() => {
         if(initialIsLeft){
           document.body.classList.remove('desktop-player-left');
@@ -11073,17 +11110,25 @@ function setupSidebarDockDrag(){
         }
         fullEl.style.transition = '';
         fullEl.style.transform = '';
+        fullEl.style.transformOrigin = '';
+        fullEl.style.borderRadius = '';
+        fullEl.style.boxShadow = '';
         fullEl.classList.remove('sidebar-drag-pickup', 'sidebar-animating');
-      }, 260);
+      }, 280);
     } else {
-      // Altrimenti ritorna elasticamente alla sua posizione ed espande
-      fullEl.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+      // Altrimenti ritorna elasticamente alla sua posizione ed espande a dimensione normale
+      fullEl.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.25s ease, box-shadow 0.25s ease';
       fullEl.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      fullEl.style.borderRadius = '';
+      fullEl.style.boxShadow = '';
       setTimeout(() => {
         fullEl.style.transition = '';
         fullEl.style.transform = '';
+        fullEl.style.transformOrigin = '';
+        fullEl.style.borderRadius = '';
+        fullEl.style.boxShadow = '';
         fullEl.classList.remove('sidebar-drag-pickup', 'sidebar-animating');
-      }, 220);
+      }, 250);
     }
   };
 
@@ -11184,13 +11229,17 @@ function animateMiniBarToSidebar(fullEl, initialMiniRect){
     cancelAnimationFrame(lavaDetachRaf);
     lavaDetachRaf = null;
   }
+  const isLeft = document.body.classList.contains('desktop-player-left');
   const targetRect = fullEl.getBoundingClientRect();
   const miniEl = $('#mini');
   const miniRect = initialMiniRect || ((miniEl && miniEl.offsetWidth > 0)
     ? miniEl.getBoundingClientRect()
     : { left: Math.max(16, (window.innerWidth - 680) * 0.5), top: window.innerHeight - 138, width: Math.min(680, window.innerWidth - 32), height: 64 });
 
-  const sCx = miniRect.left + miniRect.width * 0.5;
+  // Punti di ancoraggio rigorosamente direzionali:
+  // Se la barra è a DESTRA, il distacco avviene dal lato DESTRO di #mini e viaggia verso DESTRA (nulla a sinistra!)
+  // Se la barra è a SINISTRA, il distacco avviene dal lato SINISTRO di #mini e viaggia verso SINISTRA (nulla a destra!)
+  const sCx = isLeft ? (miniRect.left + miniRect.width * 0.28) : (miniRect.left + miniRect.width * 0.72);
   const sCy = miniRect.top + miniRect.height * 0.5;
   const eCx = targetRect.left + targetRect.width * 0.5;
   const eCy = targetRect.top + targetRect.height * 0.5;
@@ -11200,23 +11249,25 @@ function animateMiniBarToSidebar(fullEl, initialMiniRect){
 
   const stage = document.getElementById('lava-detach-stage');
   let lavaBridge = null;
-  let lavaLobe = null;
   if(stage){
     stage.innerHTML = '';
     stage.classList.add('active');
 
-    // Filamento viscoso / collo di distacco ancorato alla barra di sotto
+    // Filamento di distacco leggero ad accelerazione GPU (dimensioni fisse per zero reflow su iPad/PC)
     lavaBridge = document.createElement('div');
     lavaBridge.className = 'lava-detach-lobe';
+    lavaBridge.style.position = 'fixed';
+    lavaBridge.style.top = '0';
+    lavaBridge.style.left = '0';
+    lavaBridge.style.width = '140px';
+    lavaBridge.style.height = '64px';
+    lavaBridge.style.borderRadius = '32px';
+    lavaBridge.style.pointerEvents = 'none';
+    lavaBridge.style.transformOrigin = 'center center';
+    lavaBridge.style.willChange = 'transform, opacity';
+    lavaBridge.style.display = 'none';
+    lavaBridge.style.opacity = '0';
     stage.appendChild(lavaBridge);
-
-    // Bolla liquida esterna che avvolge e ammorbidisce l'espansione
-    lavaLobe = document.createElement('div');
-    lavaLobe.className = 'lava-detach-lobe';
-    lavaLobe.style.width = `${targetRect.width}px`;
-    lavaLobe.style.height = `${targetRect.height}px`;
-    lavaLobe.style.borderRadius = '32px';
-    stage.appendChild(lavaLobe);
   }
 
   fullEl.classList.add('sidebar-animating');
@@ -11225,16 +11276,16 @@ function animateMiniBarToSidebar(fullEl, initialMiniRect){
   fullEl.style.borderRadius = '32px';
   fullEl.style.opacity = '0.35';
 
-  const duration = 460;
+  const duration = 440;
   const startTime = performance.now();
 
   function step(now){
     const rawT = Math.min(1, (now - startTime) / duration);
-    // Curva di decelerazione viscosa naturale (nessun rimbalzo gommoso/bouncy)
+    // Curva di decelerazione viscosa naturale (nessun rimbalzo gommoso)
     const easeT = 1 - Math.pow(1 - rawT, 3.2);
     const midWave = Math.sin(rawT * Math.PI);
 
-    // Traiettoria ad arco fluido che sale dalla barra di sotto e si sposta lateralmente nel dock
+    // Traiettoria ad arco fluido che sale dalla barra di sotto e si sposta lateralmente nel dock corretto
     const curCx = sCx + (eCx - sCx) * Math.pow(easeT, 1.22);
     const curCy = sCy + (eCy - sCy) * easeT;
     const dx = curCx - eCx;
@@ -11249,32 +11300,25 @@ function animateMiniBarToSidebar(fullEl, initialMiniRect){
     fullEl.style.borderRadius = `${currentRadius}px`;
     fullEl.style.opacity = Math.min(1, 0.35 + easeT * 0.65).toFixed(3);
 
-    // Animazione del filamento che si stacca dalla lampada a lava
+    // Filamento di distacco dalla lampada a lava (solo GPU: zero reflow su iPad/PC)
     if(lavaBridge){
-      if(rawT < 0.42){
-        const neckProgress = rawT / 0.42;
-        const neckX = miniRect.left + (curCx - sCx) * 0.5;
-        const neckY = miniRect.top + (curCy - sCy) * 0.5;
-        const neckW = Math.max(24, miniRect.width * (1 - neckProgress * 0.74));
-        const neckH = Math.max(30, Math.abs(curCy - sCy) * 1.15);
-        const neckOp = Math.max(0, 0.85 * (1 - Math.pow(neckProgress, 2)));
+      if(rawT < 0.40){
+        const neckProgress = rawT / 0.40;
+        const nX = sCx + (curCx - sCx) * (0.35 + 0.15 * neckProgress);
+        const nY = sCy + (curCy - sCy) * (0.35 + 0.15 * neckProgress);
+
+        const angleDeg = Math.atan2(curCy - sCy, curCx - sCx) * (180 / Math.PI);
+        const stretch = 1 + neckProgress * 0.35;
+        const thickness = Math.max(0.18, 1 - Math.pow(neckProgress, 1.4));
+        const neckOp = Math.max(0, 0.85 * (1 - neckProgress * neckProgress));
 
         lavaBridge.style.display = 'block';
-        lavaBridge.style.width = `${neckW.toFixed(1)}px`;
-        lavaBridge.style.height = `${neckH.toFixed(1)}px`;
-        lavaBridge.style.borderRadius = `${Math.round(neckW * 0.48)}px`;
-        lavaBridge.style.transform = `translate3d(${(neckX - neckW * 0.5).toFixed(1)}px, ${(neckY - neckH * 0.5).toFixed(1)}px, 0)`;
+        lavaBridge.style.transform = `translate3d(${(nX - 70).toFixed(1)}px, ${(nY - 32).toFixed(1)}px, 0) rotate(${angleDeg.toFixed(1)}deg) scale3d(${stretch.toFixed(3)}, ${thickness.toFixed(3)}, 1)`;
         lavaBridge.style.opacity = neckOp.toFixed(3);
       } else {
         lavaBridge.style.display = 'none';
         lavaBridge.style.opacity = '0';
       }
-    }
-
-    if(lavaLobe){
-      lavaLobe.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale3d(${(sx * 1.025).toFixed(3)}, ${(sy * 1.025).toFixed(3)}, 1)`;
-      lavaLobe.style.borderRadius = `${currentRadius}px`;
-      lavaLobe.style.opacity = (midWave * 0.45).toFixed(3);
     }
 
     if(rawT < 1){
@@ -11310,6 +11354,7 @@ function animateSidebarToMiniBar(fullEl, onDone){
     cancelAnimationFrame(lavaDetachRaf);
     lavaDetachRaf = null;
   }
+  const isLeft = document.body.classList.contains('desktop-player-left');
   const startRect = fullEl.getBoundingClientRect();
 
   desktopPlayerOpen = false;
@@ -11329,18 +11374,24 @@ function animateSidebarToMiniBar(fullEl, onDone){
   }
 
   const stage = document.getElementById('lava-detach-stage');
-  let lavaLobe = null;
   let lavaBridge = null;
   if(stage){
     stage.innerHTML = '';
     stage.classList.add('active');
 
-    lavaLobe = document.createElement('div');
-    lavaLobe.className = 'lava-detach-lobe';
-    stage.appendChild(lavaLobe);
-
     lavaBridge = document.createElement('div');
     lavaBridge.className = 'lava-detach-lobe';
+    lavaBridge.style.position = 'fixed';
+    lavaBridge.style.top = '0';
+    lavaBridge.style.left = '0';
+    lavaBridge.style.width = '140px';
+    lavaBridge.style.height = '64px';
+    lavaBridge.style.borderRadius = '32px';
+    lavaBridge.style.pointerEvents = 'none';
+    lavaBridge.style.transformOrigin = 'center center';
+    lavaBridge.style.willChange = 'transform, opacity';
+    lavaBridge.style.display = 'none';
+    lavaBridge.style.opacity = '0';
     stage.appendChild(lavaBridge);
   }
 
@@ -11360,7 +11411,7 @@ function animateSidebarToMiniBar(fullEl, onDone){
 
   const sCx = startRect.left + startRect.width * 0.5;
   const sCy = startRect.top + startRect.height * 0.5;
-  const eCx = miniRect.left + miniRect.width * 0.5;
+  const eCx = isLeft ? (miniRect.left + miniRect.width * 0.28) : (miniRect.left + miniRect.width * 0.72);
   const eCy = miniRect.top + miniRect.height * 0.5;
   const targetSx = miniRect.width / Math.max(1, startRect.width);
   const targetSy = miniRect.height / Math.max(1, startRect.height);
@@ -11391,39 +11442,26 @@ function animateSidebarToMiniBar(fullEl, onDone){
     const fadeOp = rawT < 0.62 ? 1 : Math.max(0, 1 - (rawT - 0.62) / 0.38);
     fullEl.style.opacity = fadeOp.toFixed(3);
 
-    // Confluenza liquida: la goccia si allunga e si unisce a #mini
+    // Confluenza liquida: il collo si estende da #mini per fondersi con la bolla in arrivo
     if(lavaBridge){
-      if(rawT >= 0.38){
-        const bridgeProgress = (rawT - 0.38) / 0.62;
+      if(rawT >= 0.40){
+        const bridgeProgress = (rawT - 0.40) / 0.60;
         const curCenterX = sCx + dx;
         const curCenterY = sCy + dy;
-        const bW = Math.max(32, miniRect.width * (0.35 + 0.65 * bridgeProgress));
-        const bH = Math.max(28, (miniRect.top - curCenterY + 30));
-        const bX = curCenterX - bW * 0.5;
-        const bY = curCenterY;
-        const bOp = Math.sin(bridgeProgress * Math.PI) * 0.65;
+        const nX = curCenterX + (eCx - curCenterX) * (0.50 + 0.30 * bridgeProgress);
+        const nY = curCenterY + (eCy - curCenterY) * (0.50 + 0.30 * bridgeProgress);
+
+        const angleDeg = Math.atan2(eCy - curCenterY, eCx - curCenterX) * (180 / Math.PI);
+        const stretch = 1 + (1 - bridgeProgress) * 0.35;
+        const thickness = Math.max(0.20, Math.sin(bridgeProgress * Math.PI * 0.85));
+        const bOp = Math.max(0, Math.sin(bridgeProgress * Math.PI) * 0.80);
 
         lavaBridge.style.display = 'block';
-        lavaBridge.style.width = `${bW.toFixed(1)}px`;
-        lavaBridge.style.height = `${bH.toFixed(1)}px`;
-        lavaBridge.style.borderRadius = `${Math.round(bW * 0.45)}px`;
-        lavaBridge.style.transform = `translate3d(${bX.toFixed(1)}px, ${bY.toFixed(1)}px, 0)`;
+        lavaBridge.style.transform = `translate3d(${(nX - 70).toFixed(1)}px, ${(nY - 32).toFixed(1)}px, 0) rotate(${angleDeg.toFixed(1)}deg) scale3d(${stretch.toFixed(3)}, ${thickness.toFixed(3)}, 1)`;
         lavaBridge.style.opacity = bOp.toFixed(3);
       } else {
         lavaBridge.style.display = 'none';
       }
-    }
-
-    if(lavaLobe){
-      const curW = startRect.width * sx;
-      const curH = startRect.height * sy;
-      const curX = sCx + dx - curW * 0.5;
-      const curY = sCy + dy - curH * 0.5;
-      lavaLobe.style.width = `${curW.toFixed(1)}px`;
-      lavaLobe.style.height = `${curH.toFixed(1)}px`;
-      lavaLobe.style.borderRadius = `${currentRadius}px`;
-      lavaLobe.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
-      lavaLobe.style.opacity = (midWave * 0.52).toFixed(3);
     }
 
     if(!bounceTriggered && rawT >= 0.74 && miniEl){

@@ -734,3 +734,17 @@ otate(angleDeg) scale3d(major, minor, 1)).
      b) **WebKit Taptic Engine**: attivazione del motore Taptic Engine su iPhone (iOS 17.4+) tramite `<input type="checkbox" switch>`.
      c) **Sintesi Audio-Tattile Ultra-Crisp**: generatore micro-tattile Web Audio (sinusoide decadente in 6-12ms) attivo universalmente su iPad, iPhone, Android e desktop, sbloccato al primo tocco utente.
    - Il feedback tattile ora è chiaramente percepibile e funzionante su qualsiasi dispositivo.
+
+### Aggiornamento Versione v133 (Risoluzione Asimmetria e Zero-Lag Bolla Lampada a Lava, Barra in "Formato Mini" al Trascinamento, Schermo Intero Fisso Opaco al 100% da Barra Laterale)
+1. **Animazione Bolla Lampada a Lava: Rigorosa Direzionalità e Zero-Lag su iPad & PC**:
+   - Risolto il bug per cui l'animazione di distacco appariva sempre sul lato sinistro: calcolati i vettori in modo strettamente direzionale basandosi su `desktop-player-left`. Se la barra laterale è a destra, il distacco ha origine dal lato destro di `#mini` e viaggia verso destra, garantendo che **nulla appaia sul lato sinistro** dello schermo. Se la barra è a sinistra, il distacco parte dal lato sinistro di `#mini` e viaggia verso sinistra.
+   - Eliminato il ghosting causato dal lobo duplicato (`lavaLobe`) a coordinate fisse e rimosse le mutazioni di dimensioni DOM (`width`, `height`, `borderRadius`) all'interno del loop RAF, che causavano reflow e cali di frame su iPad e PC. Il ponte viscoso (`lavaBridge`) è ora gestito con dimensioni fisse e trasformazioni native su GPU (`translate3d`, `rotate`, `scale3d`).
+2. **Trascinamento Barra Laterale con Rimpicciolimento in "Formato Mini" e Ri-espansione al Rilascio**:
+   - In `setupSidebarDockDrag`: al tocco della maniglia (`#sidebar-dock-handle`), la finestra si rimpicciolisce istantaneamente in formato mini (`scale(0.50)` con `border-radius: 32px` e ombra fluttuante potenziata) ancorata sotto il punto di tocco/cursore.
+   - Durante il trascinamento (`pointermove`), la barra viene trasportata comodamente in formato compatto.
+   - Al rilascio (`finishDock`), sia in caso di aggancio sul lato opposto che di ritorno al lato originale, la finestra si ri-espande fluidamente alle sue dimensioni naturali (`scale(1)`).
+3. **Schermo Intero Fisso da Barra Laterale Opaco al 100% senza Trasparenze Anomale**:
+   - Risolto il difetto visivo in cui la schermata a schermo intero da barra laterale sembrava trasparente o non completamente aperta.
+   - Inserita la regola CSS per `body.desktop-player-open.desktop-fullscreen-open #full` con sfondo solido (`background: #020713 !important` in dark mode, `#f8fafc !important` in light mode), `opacity: 1 !important`, dimensioni `100vw x 100vh` e `z-index: 999999 !important`.
+   - Nascosti in modo netto gli elementi sottostanti (`header`, `#main`, `.tabs`, `#btn-locate-float`) con `opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;` durante la visualizzazione a schermo intero fisso.
+   - In `toggleDesktopFullscreen`: reimpostato `transformOrigin = 'center center'` e ripulite le proprietà inline per un'espansione e contrazione FLIP simmetrica e priva di distorsioni.
