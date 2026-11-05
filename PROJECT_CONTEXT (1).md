@@ -1054,3 +1054,22 @@ enderUnifiedMorphFrame:
       - **Cache Service Worker**: aggiornata a `gmusic-v148`.
 
 
+
+
+    - **Versione 149 (gmusic-v149) - Perfezione Geometrica Copertina 1:1 "Come Due Modifiche Fa" (Quadrata, Zero Ritardo, Accoppiata 1:1 allo Swipe), Allineamento Esatto Titolo e Artista a Sinistra, Dissolvenza Fine Corsa su Barra Inferiore, Slide Play/Skip, Risoluzione Definitiva Riproduzione e Copertine Google Drive, Ripristino Controlli iPad**:
+      - **Geometria Copertina Ripristinata alla Versione Perfetta ("Due Modifiche Fa")**:
+        - Eliminato completamente lo squeeze asimmetrico `scale3d(sx, sy, 1)` su `#full` che deformava i figli trasformando la copertina in un rettangolo e causando ritardi rispetto al trascinamento.
+        - Ripristinata la traslazione Y pura su `#full` (`translate3d(0, curY, 0)`) e lo scaling uniforme `scale(scale)` su `.cov-wrap`: la copertina rimane un quadrato perfetto al 100% (rapporto 1:1 invariato), opaca, solida, senza distorsioni e istantaneamente accoppiata al dito dell'utente durante il trascinamento.
+      - **Allineamento Esatto Titolo e Artista**:
+        - Titolo e Artista (`.meta-wrap`) atterrano nello slot esatto di testo della barra di riproduzione `#mini` a destra della copertina con `transformOrigin: 'left center'`, allineandosi a sinistra come nella barra inferiore anziché essere forzati al centro.
+      - **Dissolvenza a Fine Corsa su Barra di Riproduzione**:
+        - A fine corsa (`progress >= 0.70`), tutto lo sfondo (`.bgc`, `.bgc-overlay`, `.lava-lamp`) e il testo di `#full` sfumano gradualmente fino a 0 fondendosi con `#mini` che emerge sotto, mentre la copertina e i pulsanti rimangono perfettamente ancorati nei loro slot.
+      - **Pulsanti Play e Skip in Scivolamento Sub-Pixel**:
+        - I pulsanti Play (`#fy`) e Skip (`#fn`) scivolano e ridimensionano uniformemente fino a coprire con precisione sub-pixel `#mp` e `#mn` nella barra inferiore.
+      - **Risoluzione Definitiva Riproduzione Brani e Copertine Google Drive**:
+        - Risolto il bug critico in `getTrackAudioUrlSync(id)` che restituiva `s.streamUrl` direttamente a `<audio>`, causando blocco CORS/redirect 403 e scavalcando l'acquisizione del token.
+        - Ora `getTrackAudioUrl(id)` viene regolarmente atteso: recupera o aggiorna automaticamente il token tramite `ensureDriveToken()` e Google Identity Services, scarica il blob audio con header `Authorization: Bearer <token>`, memorizza il file in IndexedDB (`txAudio`), ne estrae immediatamente cover art e tag ID3 con `readTagsSmart(audioBlob)` memorizzandoli in `txCover`, e genera il blob URL locale funzionante.
+      - **Risoluzione Controlli iPad e Freccia in Basso**:
+        - Rimosso l'errore `ReferenceError: fFull is not defined` in `drawFull` che interrompeva l'esecuzione degli handler su iPad.
+        - Implementato debouncing sicuro anti-doppio-evento (`safeHdrAction`) su `#fc`, `#f-fullscreen` e `.sheet-drag-handle` per garantire chiusura immediata della sidebar verso `#mini` sia con touch/pointerup sia al click.
+      - **Cache Service Worker**: aggiornata a `gmusic-v149`.
