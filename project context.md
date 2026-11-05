@@ -997,3 +997,23 @@ enderUnifiedMorphFrame:
         - Il colore di attivazione (verde smeraldo per Coda, rosso rubino per Elimina) appare unicamente al raggiungimento della soglia attiva.
         - Aggiunto handler pointerdown/click dedicato per garantire la reattività immediata al tocco su iPad e dispositivi touch.
       - **Cache Service Worker**: aggiornata a gmusic-v146.
+
+    - **Versione 147 (gmusic-v147) - Google Drive Overhaul (Cartelle Multiple & Playback Autorizzato), Correzione Layering e Sfondo Pieno Swipe Canzoni, Animazione Tap Mini Player con Dissolvenza Fine Corsa, Ripristino Slide Fluido Focus Mode e Fix Salto Barra Tabs**:
+      - **Integrazione Google Drive Completa & Playback Audio Senza Errori**:
+        - **Selezione Cartelle e File Multipli**: Google Drive Picker potenziato con `google.picker.DocsView(google.picker.ViewId.FOLDERS).setSelectFolderEnabled(true)` e navigazione cartelle. Supporta l'importazione di intere directory o file multipli in un solo passaggio.
+        - **Scansione Ricorsiva Cartelle**: funzione `fetchFilesInDriveFolder` interroga l'API di Google Drive (`/drive/v3/files?q='{id}' in parents and trashed=false`) scendendo ricorsivamente in tutte le sottocartelle per estrarre tutti i brani audio (.mp3, .m4a, .flac, .wav, ecc.).
+        - **Risoluzione Definitiva Playback Audio Drive**: superato il limite di `<audio>` per file privati (che causava 403 o redirect 302 non riproducibili). Tramite `getTrackAudioUrl`, la traccia viene scaricata con header `Authorization: Bearer <token>`, convertita in Blob con `URL.createObjectURL(blob)` per la riproduzione immediata e salvata automaticamente su IndexedDB per l'ascolto offline permanente.
+      - **Gerarchia Layering Swipe Canzoni & Sfondo Pieno Senza Riquadri Smussati**:
+        - Corretta la gerarchia di profondità z-index:
+          1. Primo piano (top): il corpo della riga del brano (`.row-track`) ha `z-index: 5 !important;` e scivola sopra i pulsanti.
+          2. Secondo piano (intermedio): i pulsanti azione (`.row-act-btn`) con `z-index: 3 !important;` fluttuano nello spazio vuoto sotto il brano senza riquadri.
+          3. Terzo piano (sfondo): il colore di attivazione (`.row-action-fill`) con `z-index: 1 !important;` e larghezza `100% !important; left: 0; right: 0;` riempie l'intera altezza e larghezza della riga da bordo a bordo, senza bordi smussati isolati.
+      - **Attivazione Animazione Morph da Singolo Tap su Mini Player & Fade Finale Dissolvenza**:
+        - Cliccando/toccando ovunque sulla barra di riproduzione `#mini` viene scatenata la medesima animazione fluida unificata Version 140 senza scatti.
+        - Aggiunta dissolvenza progressiva a fine corsa (`progress > 0.85`) durante la chiusura di `#full`, eliminando qualsiasi stacco visivo e fondendosi naturalmente con la barra di riproduzione sottostante.
+      - **Ripristino Animazione Slide Fluida in Modalità Focus (Zen Mode)**:
+        - Eliminati gli scatti istantanei causati da `max-height`. Ripristinata la transizione CSS su `transform: translateY(...)` e `opacity` a 0.42s con easing fluido `cubic-bezier(0.22, 1, 0.36, 1)`.
+      - **Risoluzione Definitiva Scatto / Rimbalzo Indicatore Barra Tabs (Brani, Playlist, Coda, Ascolti)**:
+        - In `onDragEnd` e al click dei tab, eliminato il doppio passaggio in cui l'indicatore tornava prima al tab precedente e poi al nuovo. L'indicatore transita direttamente e senza esitazione verso il tab di destinazione (`translateX(${targetIdx * 100}%)`) con blocco dei click sintetici residui.
+      - **Cache Service Worker**: aggiornata a gmusic-v147.
+
