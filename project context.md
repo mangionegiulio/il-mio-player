@@ -671,3 +671,20 @@ otate(angleDeg) scale3d(major, minor, 1)).
 8. **Animazione di Chiusura Shared-Element (Full Player -> Mini Player)**:
    - Durante lo scorrimento verso il basso dalla schermata canzone alla barra in riproduzione, la copertina dell'album (se i testi non sono attivi) scivola e si rimpicciolisce progressivamente verso la posizione della copertina nella barra mini player (`#mc`).
    - Simultaneamente, il blocco titolo e artista trasla e scala armoniosamente verso la posizione del testo del mini player (`.t`).
+
+
+### Aggiornamento v130:
+1. **Risoluzione Blocco Schermata Canzone e Apertura a Metà su Smartphone**:
+   - Risolto l'errore `ReferenceError: metaWrap is not defined` all'interno di `applySlimeMorph`: la variabile non dichiarata bloccava il ciclo di requestAnimationFrame al frame 1, lasciando il player `#full` congelato in uno stato di scala ridotta e `pointer-events: none`.
+   - Ripristinata l'apertura e chiusura fluida a schermo intero del player con corretta pulizia di scale e transform a fine transizione.
+2. **Animazione Shared-Element di Transizione Schermata Canzone - Barra Mini Player**:
+   - La copertina e il blocco titolo/artista ora scivolano e scalano fluidamente e progressivamente durante la transizione tra `#full` e `#mini` (sia con trascinamento swipe-down sia toccando la freccia di riduzione `#fc`), atterrando esattamente sopra la posizione del mini player senza scatti né salti di layout.
+3. **Soglia di Appiattimento Pop-Up Solo per Scorrimento Veloce Estremo**:
+   - Alzata la soglia di velocità inerziale `isFastScroll` in `handleStandUpScroll` da `0.85 px/ms` a `2.85 px/ms`. Lo scorrimento normale e moderato mantiene sempre attivo e visibile l'effetto 3D di emersione pop-up dei brani dal fondo dello schermo; solo i gesti flick ultra-rapidi disattivano momentaneamente l'inclinazione per evitare righe arretrate.
+4. **Scorrimento a Sinistra Parziale Stabile & Scritte/Icone Più Opache**:
+   - Risolto il problema per cui rilasciando lo scorrimento a sinistra parziale le azioni si nascondevano: la soglia di eliminazione immediata è stata portata a `-120px` (da `-65px`), permettendo allo swipe parziale (tra `-28px` e `-109px`) di rimanere ancorato stabilmente mostrando il tasto Elimina.
+   - Aggiunto `_rowSwipeJustEnded` per bloccare i click sintetici ritardati del browser che chiudevano la riga al rilascio del dito.
+   - Rese le scritte (`.row-act-btn span`) e i simboli SVG (`.row-act-btn svg`) al 100% solidi ed opachi (`opacity: 1 !important; font-weight: 800; text-shadow: 0 1px 4px rgba(0,0,0,0.95)`), con contrasto nitido.
+5. **Risoluzione Spostamento e Clic Brani nella Scheda Coda**:
+   - Isolato il drag & drop della coda: ora solo i brani presenti in "In coda" manuale (`uq` dentro `#song-rows`) mostrano la maniglia `≡` e vengono calcolati per il riordino, senza toccare né il brano in riproduzione né i brani a seguire.
+   - Corretto l'handler di click nella scheda Coda: toccare il brano "In riproduzione" apre il player completo, toccare un brano manuale "In coda" riproduce quel brano specifico (`playOne(songId)`), e toccare un brano "A seguire" salta direttamente a quel brano nel catalogo contestuale.

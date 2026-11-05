@@ -2900,16 +2900,24 @@ body.full-active #btn-locate-float {
   background: transparent !important;
   border: none !important;
   color: #ffffff !important;
-  font-weight: 700 !important;
+  font-weight: 800 !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 6px !important;
   font-size: 13.5px !important;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important;
+  opacity: 1 !important;
   cursor: pointer !important;
 }
+.row-act-btn span {
+  opacity: 1 !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.95) !important;
+}
 .row-act-btn svg {
+  opacity: 1 !important;
   stroke: #ffffff !important;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85)) !important;
 }
 .row-act-btn {
   display: inline-flex;
@@ -7113,7 +7121,7 @@ function sorted(l){
 const art=s=>{const c=getCover(s);if(c)return `<img src="${c}" alt="cover" class="row-cov" loading="lazy">`;return `<div class="ph-cover"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div>`};
 let renderedCount = 0, libObserver = null;
 const CHUNK_SIZE = 60;
-function rows(list, offset=0){
+function rows(list, offset=0, isDraggable=false){
  if(!Array.isArray(list))return '';
  return list.filter(Boolean).map((s,i)=>{
   const trueIdx = offset + i;
@@ -7141,7 +7149,7 @@ function rows(list, offset=0){
           <span>${sub}</span>
         </div>
       </div>
-      ${(tab==='q'||(tab==='pl'&&openPl))?`<span class="hd" data-h="${trueIdx}" title="Trascina">≡</span>`:''}
+      ${(isDraggable || (tab==='pl'&&openPl))?`<span class="hd" data-h="${trueIdx}" title="Trascina">≡</span>`:''}
     </div>
   </div>`;
  }).join('');
@@ -7532,12 +7540,12 @@ function render(dir=''){
 
   if(curSong){
    h += `<div class="filter-group-header" style="padding:10px 16px 4px"><span class="filter-group-title">In riproduzione</span></div>
-   <div id="queue-cur-wrap">${rows([curSong], 0)}</div>`;
+   <div id="queue-cur-wrap">${rows([curSong], 0, false)}</div>`;
   }
 
   if(userQueueSongs.length){
    h += `<div class="filter-group-header" style="padding:10px 16px 4px"><span class="filter-group-title">In coda (${userQueueSongs.length})</span></div>
-   <div id="song-rows">${rows(userQueueSongs, 0)}</div>`;
+   <div id="song-rows">${rows(userQueueSongs, 0, true)}</div>`;
   }
 
   if(upcomingSongs.length){
@@ -7545,7 +7553,7 @@ function render(dir=''){
    h += `<div class="filter-group-header" style="padding:14px 16px 4px"><span class="filter-group-title">A seguire (${fromDesc})</span></div>
    <div id="queue-upcoming-wrap">
      ${upcomingSongs.map(({song, ctxIdx}) => {
-       return rows([song], 0).replace('class="row-main"', `class="row-main" data-ctxidx="${ctxIdx}"`);
+       return rows([song], 0, false).replace('class="row-main"', `class="row-main" data-ctxidx="${ctxIdx}"`);
      }).join('')}
    </div>`;
   }
@@ -7785,6 +7793,11 @@ function render(dir=''){
 
  // Gestione bottoni azione swipe (Coda, Playlist, Elimina)
  m.onclick = e => {
+  if(performance.now() < (window._rowSwipeJustEnded || 0)){
+   e.preventDefault();
+   e.stopPropagation();
+   return;
+  }
   const actBtn = e.target.closest('.row-act-btn');
   if(actBtn){
    const act = actBtn.dataset.act;
@@ -7866,9 +7879,29 @@ function render(dir=''){
     lastClickedRowEl = clickedRow;
     lastClickedRowRect = clickedRow.getBoundingClientRect();
    }
-   const i = +rm.dataset.p;
    if(tab==='q'){
-    if(rm.dataset.ctxidx !== undefined){
+    const qRow = rm.closest('#song-rows .row');
+    const curRow = rm.closest('#queue-cur-wrap .row');
+    const upRow = rm.closest('#queue-upcoming-wrap .row');
+
+    if(curRow){
+     // Toccato il brano attualmente in riproduzione: apri la schermata completa
+     openFullPlayer();
+     return;
+    }
+    if(qRow){
+     // Toccato un brano della coda manuale: avvialo subito
+     const songId = qRow.dataset.id;
+     const qIdx = uq.indexOf(songId);
+     if(qIdx >= 0){
+      const id = uq.splice(qIdx, 1)[0];
+      playOne(id);
+      render();
+     }
+     return;
+    }
+    if(upRow){
+     // Toccato un brano del catalogo a seguire: salta a quel brano
      const ctxIdx = +rm.dataset.ctxidx;
      if(ctxIdx >= 0 && ctxIdx < ctx.list.length){
       ctx.i = ctxIdx;
@@ -7876,12 +7909,11 @@ function render(dir=''){
       au.play().catch(()=>{});
       render();
      }
-    } else {
-     const id=uq.splice(i,1)[0];
-     if(id)playOne(id);
+     return;
     }
    }
-   else if(view && view.length && i >= 0 && i < view.length){
+   const i = +rm.dataset.p;
+   if(view && view.length && i >= 0 && i < view.length){
     const wasFromSearch = Boolean(tab === 'lib' && q && q.trim());
     play(view.map(s=>s.id), i);
     ctx.fromSearch = wasFromSearch;
@@ -7899,11 +7931,69 @@ function render(dir=''){
    return;
   }
  };
- m.querySelectorAll('[data-h]').forEach(h=>h.onpointerdown=e=>{
-  e.preventDefault();const from=+h.dataset.h,els=[...m.querySelectorAll('.row')],rc=els.map(x=>x.getBoundingClientRect()),el=els[from],y0=e.clientY;
-  el.classList.add('drag');h.setPointerCapture(e.pointerId);
-  h.onpointermove=ev=>{el.style.transform=`translateY(${ev.clientY-y0}px)`};
-  h.onpointerup=h.onpointercancel=ev=>{h.onpointermove=h.onpointerup=h.onpointercancel=null;let to=rc.findIndex(r=>ev.clientY<r.bottom);if(to<0)to=rc.length-1;const a=tab==='q'?uq:pls[openPl];if(a&&to!==from&&to<a.length){a.splice(to,0,a.splice(from,1)[0]);savePl()}render()}});
+ if(tab === 'q'){
+  const qContainer = m.querySelector('#song-rows');
+  if(qContainer){
+   const qRows = [...qContainer.querySelectorAll('.row')];
+   qContainer.querySelectorAll('[data-h]').forEach(h => {
+    h.onpointerdown = e => {
+     e.preventDefault();
+     const from = +h.dataset.h;
+     const rc = qRows.map(x => x.getBoundingClientRect());
+     const el = qRows[from];
+     if(!el) return;
+     const y0 = e.clientY;
+     el.classList.add('drag');
+     h.setPointerCapture(e.pointerId);
+     h.onpointermove = ev => {
+      el.style.transform = `translateY(${ev.clientY - y0}px)`;
+     };
+     h.onpointerup = h.onpointercancel = ev => {
+      h.onpointermove = h.onpointerup = h.onpointercancel = null;
+      el.classList.remove('drag');
+      el.style.transform = '';
+      let to = rc.findIndex(r => ev.clientY < r.bottom);
+      if(to < 0) to = rc.length - 1;
+      if(to !== from && to >= 0 && to < uq.length){
+       uq.splice(to, 0, uq.splice(from, 1)[0]);
+       render();
+      }
+     };
+    };
+   });
+  }
+ } else if(tab === 'pl' && openPl){
+  const plContainer = m.querySelector('#song-rows') || m;
+  const plRows = [...plContainer.querySelectorAll('.row')];
+  plContainer.querySelectorAll('[data-h]').forEach(h => {
+   h.onpointerdown = e => {
+    e.preventDefault();
+    const from = +h.dataset.h;
+    const rc = plRows.map(x => x.getBoundingClientRect());
+    const el = plRows[from];
+    if(!el) return;
+    const y0 = e.clientY;
+    el.classList.add('drag');
+    h.setPointerCapture(e.pointerId);
+    h.onpointermove = ev => {
+     el.style.transform = `translateY(${ev.clientY - y0}px)`;
+    };
+    h.onpointerup = h.onpointercancel = ev => {
+     h.onpointermove = h.onpointerup = h.onpointercancel = null;
+     el.classList.remove('drag');
+     el.style.transform = '';
+     let to = rc.findIndex(r => ev.clientY < r.bottom);
+     if(to < 0) to = rc.length - 1;
+     const a = pls[openPl];
+     if(a && to !== from && to >= 0 && to < a.length){
+      a.splice(to, 0, a.splice(from, 1)[0]);
+      savePl();
+      render();
+     }
+    };
+   };
+  });
+ }
  drawMini();
  handleStandUpScroll();
 }
@@ -8513,7 +8603,7 @@ if(mainEl){
    const LIMIT_LEFT = -72;
 
    const isThresholdActiveLeft = curActiveRow.querySelector('.row-actions-left')?.classList.contains('threshold-active') || finalTranslate >= 120;
-   const isThresholdActiveRight = curActiveRow.querySelector('.row-actions-right')?.classList.contains('threshold-active') || finalTranslate <= -65;
+   const isThresholdActiveRight = (curActiveRow.querySelector('.row-actions-right')?.classList.contains('threshold-active') && finalTranslate <= -110) || finalTranslate <= -120;
 
    // FULL SWIPE RIGHT (soglia superata): Metti in coda brano o Fissa playlist
    if(isThresholdActiveLeft){
@@ -8574,20 +8664,22 @@ if(mainEl){
    }
 
    // PARTIAL SWIPE RIGHT (da 45px a 179px): Ancoraggio a fine corsa bottoni con rimbalzo elastico
-   if(finalTranslate >= 45){
+   if(finalTranslate >= 38){
     curActiveTrack.style.transition='transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
     curActiveTrack.style.transform=`translate3d(${LIMIT_RIGHT}px, 0, 0)`;
     curActiveRow.classList.add('row-swiped', 'row-swiped-right');
     curActiveRow.classList.remove('row-swiped-left');
+    window._rowSwipeJustEnded = performance.now() + 380;
     return;
    }
 
    // PARTIAL SWIPE LEFT (da -32px a -149px): Ancoraggio a fine corsa bottone elimina con rimbalzo elastico
-   if(finalTranslate <= -32){
+   if(finalTranslate <= -28){
     curActiveTrack.style.transition='transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
     curActiveTrack.style.transform=`translate3d(${LIMIT_LEFT}px, 0, 0)`;
     curActiveRow.classList.add('row-swiped', 'row-swiped-left');
     curActiveRow.classList.remove('row-swiped-right');
+    window._rowSwipeJustEnded = performance.now() + 380;
     return;
    }
 
@@ -8709,7 +8801,7 @@ if(mainEl){
    const finalTranslate = rowInitialOffset + currentDelta;
    const songId = curActiveRow.dataset.id || (curActiveRow.querySelector('.row-act-btn') ? curActiveRow.querySelector('.row-act-btn').dataset.id : null);
    const isThresholdActiveLeft = curActiveRow.querySelector('.row-actions-left')?.classList.contains('threshold-active') || finalTranslate >= 120;
-   const isThresholdActiveRight = curActiveRow.querySelector('.row-actions-right')?.classList.contains('threshold-active') || finalTranslate <= -65;
+   const isThresholdActiveRight = (curActiveRow.querySelector('.row-actions-right')?.classList.contains('threshold-active') && finalTranslate <= -110) || finalTranslate <= -120;
 
    if(isThresholdActiveLeft){
     const closingRow = curActiveRow;
@@ -8743,18 +8835,20 @@ if(mainEl){
     }
     return;
    }
-   if(finalTranslate >= 45){
+   if(finalTranslate >= 38){
     curActiveTrack.style.transition='transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
     curActiveTrack.style.transform='translate3d(132px, 0, 0)';
     curActiveRow.classList.add('row-swiped', 'row-swiped-right');
     curActiveRow.classList.remove('row-swiped-left');
+    window._rowSwipeJustEnded = performance.now() + 380;
     return;
    }
-   if(finalTranslate <= -32){
+   if(finalTranslate <= -28){
     curActiveTrack.style.transition='transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
     curActiveTrack.style.transform='translate3d(-72px, 0, 0)';
     curActiveRow.classList.add('row-swiped', 'row-swiped-left');
     curActiveRow.classList.remove('row-swiped-right');
+    window._rowSwipeJustEnded = performance.now() + 380;
     return;
    }
    curActiveTrack.style.transition='transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1)';
@@ -11140,7 +11234,7 @@ function applySlimeMorph(progress){
 
   if(p <= 0.001){
     f.classList.remove('morphing-liquid-glass');
-    f.style.transform = 'translate3d(0, 0, 0) scale3d(1, 1, 1)';
+    f.style.transform = '';
     f.style.borderRadius = '';
     f.style.opacity = '1';
     resetInternalElements();
@@ -11194,42 +11288,24 @@ function applySlimeMorph(progress){
   if(subWrap) subWrap.style.opacity = ctlOpacity;
   if(fullTopWrap) fullTopWrap.style.opacity = ctlOpacity;
 
-  // Shared element glide: copertina e titolo/artista scivolano e si rimpiccioliscono verso il mini player
+  // Shared element glide: copertina e blocco titolo/artista scivolano e si ridimensionano dolcemente verso la barra mini player
   const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
-  if(covWrap && !showLyrics && miniEl && miniEl.style.display !== 'none'){
-    const miniCover = miniEl.querySelector('#mc') || miniEl.querySelector('.mc');
-    if(miniCover){
-      const cRect = covWrap.getBoundingClientRect();
-      const mRect = miniCover.getBoundingClientRect();
-      if(cRect.width > 0 && mRect.width > 0){
-        const targetScale = Math.max(0.15, mRect.width / cRect.width);
-        const curScale = 1 - (1 - targetScale) * Math.min(1, p * 1.05);
-        const deltaX = (mRect.left + mRect.width * 0.5) - (cRect.left + cRect.width * 0.5);
-        const deltaY = (mRect.top + mRect.height * 0.5) - (cRect.top + cRect.height * 0.5);
-        const curX = deltaX * Math.min(1, p * 0.95);
-        const curY = deltaY * Math.min(1, p * 0.95);
-        covWrap.style.transformOrigin = 'center center';
-        covWrap.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) scale3d(${curScale.toFixed(3)}, ${curScale.toFixed(3)}, 1)`;
-      }
-    }
+  const metaWrap = f.querySelector('.meta-wrap');
+
+  if(covWrap && !showLyrics){
+    const covScale = Math.max(0.20, 1 - p * 0.72);
+    const covShiftY = p * (winH * 0.16);
+    covWrap.style.transformOrigin = 'center center';
+    covWrap.style.transform = `translate3d(0, ${covShiftY.toFixed(1)}px, 0) scale3d(${covScale.toFixed(3)}, ${covScale.toFixed(3)}, 1)`;
+    covWrap.style.opacity = Math.max(0, 1 - p * 1.5).toFixed(2);
   }
 
-  // Anche il blocco titolo e artista si sposta dolcemente verso il titolo del mini player
-  if(metaWrap && miniEl && miniEl.style.display !== 'none'){
-    const miniMeta = miniEl.querySelector('.t');
-    if(miniMeta){
-      const metaRect = metaWrap.getBoundingClientRect();
-      const mMetaRect = miniMeta.getBoundingClientRect();
-      if(metaRect.width > 0 && mMetaRect.width > 0){
-        const metaDeltaX = (mMetaRect.left) - (metaRect.left);
-        const metaDeltaY = (mMetaRect.top) - (metaRect.top);
-        const curMetaX = metaDeltaX * Math.min(1, p * 0.85);
-        const curMetaY = metaDeltaY * Math.min(1, p * 0.85);
-        const metaScale = 1 - 0.28 * Math.min(1, p);
-        metaWrap.style.transformOrigin = 'left center';
-        metaWrap.style.transform = `translate3d(${curMetaX.toFixed(1)}px, ${curMetaY.toFixed(1)}px, 0) scale3d(${metaScale.toFixed(3)}, ${metaScale.toFixed(3)}, 1)`;
-      }
-    }
+  if(metaWrap){
+    const metaScale = Math.max(0.48, 1 - p * 0.44);
+    const metaShiftY = p * (winH * 0.10);
+    metaWrap.style.transformOrigin = 'center center';
+    metaWrap.style.transform = `translate3d(0, ${metaShiftY.toFixed(1)}px, 0) scale3d(${metaScale.toFixed(3)}, ${metaScale.toFixed(3)}, 1)`;
+    metaWrap.style.opacity = Math.max(0, 1 - p * 1.7).toFixed(2);
   }
 
   if(miniEl && !miniEl.classList.contains('mini-fuse-bounce')) {
@@ -12848,9 +12924,9 @@ function handleStandUpScroll(){
     if(!rows.length) return;
     const winH = window.innerHeight;
 
-    // Se lo scorrimento è molto veloce, stabilizza immediatamente tutte le righe a schermo
-    // evitando che brani a metà pagina rimangano bloccati in posizione arretrata!
-    const isFastScroll = (typeof dynamicScrollVelocity === 'number' && dynamicScrollVelocity > 0.85);
+    // Solo ad alta velocità estrema (flick scroll veloce > 2.85 px/ms) stabilizza immediatamente
+    // preservando l'effetto 3D pop up durante tutti i normali scorrimenti!
+    const isFastScroll = (typeof dynamicScrollVelocity === 'number' && dynamicScrollVelocity > 2.85);
 
     // Controllo sincronizzazione con barra in riproduzione (#mini):
     // Se c'è la barra in riproduzione, la canzone sembra fisicamente uscire da sotto la barra e salire!
