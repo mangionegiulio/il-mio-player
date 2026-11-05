@@ -959,3 +959,19 @@ otate(angleDeg) scale3d(major, minor, 1)).
         - Eliminati tutti i pointerEvents = 'none' impostati via JavaScript sul player che disabilitavano i touch in caso di gesti ripetuti o transizioni concorrenti.
         - Garanzia di reset e fallback istantaneo in ogni condizione.
       - **Cache Service Worker**: aggiornata a gmusic-v144.
+
+    - **Versione 145 (gmusic-v145) - Ripristino e Perfezionamento Totale Skip Canzone Tramite Swipe Orizzontale nel Player**:
+      - **Causa Individuata ed Eliminata**:
+        - Nel rilevamento gesture della schermata full player, la logica di chiusura orizzontale della sidebar su iPad entrava in conflitto con lo swipe orizzontale della canzone, catturando i gesti di swipe e azzerando la gesture prima del completamento.
+        - ullCanHorizontalSkip era limitato da coordinate arbitrarie e 
+esetFullSwipe falliva nel ripristinare le coordinate se chiamato dopo l'azzeramento di ullGesture.
+        - executeTrackSwipe invocava smoothNext() (che inseriva un ritardo di 220ms per crossfade) invece di 
+ext() e prev() diretti, provocando disallineamenti di rendering e blocco del flag isTrackSwipeAnimating.
+      - **Ripristino Completo e Reattivo**:
+        - Priorità assoluta allo skip orizzontale in 	ouchmove: con bsX > 7 && absX > absY * 0.85, la gesture horizontal scivola immediatamente con la copertina e il blocco titolo/artista (	ranslate3d(dx, 0, 0)).
+        - Soglia di skip calibrata e ultra-reattiva: bastano 32px di escursione o un flick leggero a 0.20 per cambiare brano all'istante verso la successiva (dx < 0) o precedente (dx > 0).
+        - Cambio brano immediato e sincronizzato con 
+ext() e prev(true) senza delay di fade, con transizione fluida e timer di sblocco di sicurezza su isTrackSwipeAnimating.
+        - 
+esetFullSwipe infallibile: se la soglia non viene raggiunta, ripristina sempre la copertina e il testo a 	ranslate3d(0, 0, 0) con opacità al 100%.
+      - **Cache Service Worker**: aggiornata a gmusic-v145.

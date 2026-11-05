@@ -13007,8 +13007,7 @@ function getActiveFullCard(){
 }
 
 function resetFullSwipe(){
- if(!fullIsDragging && fullGesture==='none')return;
- const wasVertical = (fullGesture === 'vertical');
+ const wasVertical = (fullGesture === 'vertical' || fullGesture === 'sidebar-horizontal');
  const savedProgress = currentFullDragProgress;
  fullIsDragging=false;
  fullGesture='none';
@@ -13016,7 +13015,6 @@ function resetFullSwipe(){
  fullTouchVelocity=0;
  fullTouchVelocityY=0;
 
- // Se lo swipe verticale viene interrotto (es. touchcancel), torna sempre al 100% aperto senza mai restare a metà!
  if(wasVertical){
   if(isLargeScreen() && (desktopPlayerOpen || document.body.classList.contains('sidebar-morphing')) && !desktopFullscreenOpen){
    openSidebarFromMini(savedProgress);
@@ -13058,30 +13056,30 @@ function resetFullSwipe(){
 }
 
 function executeTrackSwipe(isNext){
- if(!fullEl || isTrackSwipeAnimating) return;
+ if(!fullEl) return;
  isTrackSwipeAnimating = true;
 
  const activeCard = getActiveFullCard();
  const meta = fullEl.querySelector('.meta-wrap');
- const exitX = isNext ? -105 : 105;
- const enterStartX = isNext ? 65 : -65;
+ const exitX = isNext ? -100 : 100;
+ const enterStartX = isNext ? 70 : -70;
 
  if(activeCard){
-  activeCard.style.transition='transform 0.16s cubic-bezier(0.25, 1, 0.4, 1), opacity 0.15s ease-out';
+  activeCard.style.transition='transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease-out';
   activeCard.style.transform=`translate3d(${exitX}%, 0, 0)`;
   activeCard.style.opacity='0';
   activeCard.style.willChange='transform, opacity';
  }
  if(meta){
-  meta.style.transition='transform 0.16s cubic-bezier(0.25, 1, 0.4, 1), opacity 0.15s ease-out';
-  meta.style.transform=`translate3d(${exitX * 0.45}%, 0, 0)`;
+  meta.style.transition='transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease-out';
+  meta.style.transform=`translate3d(${exitX * 0.5}%, 0, 0)`;
   meta.style.opacity='0';
   meta.style.willChange='transform, opacity';
  }
 
  setTimeout(()=>{
-  try{ if(navigator.vibrate) navigator.vibrate(20); }catch(x){}
-  if(isNext) smoothNext(); else smoothPrev(true);
+  try{ if(navigator.vibrate) navigator.vibrate(22); }catch(x){}
+  if(isNext) next(); else prev(true);
   if(typeof drawFull === 'function') drawFull(true);
 
   const newCard = getActiveFullCard();
@@ -13090,14 +13088,14 @@ function executeTrackSwipe(isNext){
   if(newCard){
    newCard.style.transition='none';
    newCard.style.transform=`translate3d(${enterStartX}px, 0, 0)`;
-   newCard.style.opacity='0.15';
+   newCard.style.opacity='0.20';
    newCard.style.willChange='transform, opacity';
    void newCard.offsetWidth;
   }
   if(newMeta){
    newMeta.style.transition='none';
    newMeta.style.transform=`translate3d(${enterStartX * 0.5}px, 0, 0)`;
-   newMeta.style.opacity='0.15';
+   newMeta.style.opacity='0.20';
    newMeta.style.willChange='transform, opacity';
    void newMeta.offsetWidth;
   }
@@ -13110,7 +13108,7 @@ function executeTrackSwipe(isNext){
     newCard.style.opacity='1';
    }
    if(newMeta){
-    newMeta.style.transition=`transform 0.22s ${easeCurve}, opacity 0.20s ease-out`;
+    newMeta.style.transition=`transform 0.24s ${easeCurve}, opacity 0.22s ease-out`;
     newMeta.style.transform='translate3d(0, 0, 0)';
     newMeta.style.opacity='1';
    }
@@ -13130,7 +13128,10 @@ function executeTrackSwipe(isNext){
     isTrackSwipeAnimating = false;
    }, 260);
   });
- }, 160);
+ }, 150);
+
+ // Safety timer: sblocca sempre isTrackSwipeAnimating
+ setTimeout(()=>{ isTrackSwipeAnimating = false; }, 480);
 }
 
 if(fullEl){
@@ -13171,7 +13172,8 @@ if(fullEl){
   currentFullDragProgress=0;
   fullIsDragging=true;
   fullGesture='none';
-  fullCanHorizontalSkip = !e.target.closest('.sheet-drag-handle') && !e.target.closest('.full-top') && (t.clientY < winH - 70);
+  // Skip canzone orizzontale sempre abilitato tranne su handle e controlli audio
+  fullCanHorizontalSkip = !e.target.closest('.sheet-drag-handle') && !e.target.closest('.main-ctl') && !e.target.closest('.seek-wrap') && !e.target.closest('.player-sub-bar');
  },{passive:true});
 
  fullEl.addEventListener('touchmove',e=>{
@@ -13192,41 +13194,40 @@ if(fullEl){
   fullTouchLastTime=now;
 
   if(fullGesture==='none'){
-   const isSidebarMode = isLargeScreen() && desktopPlayerOpen && !desktopFullscreenOpen;
-   const isDockedLeft = document.body.classList.contains('desktop-player-left');
-   const isSidebarHorizontalClose = isSidebarMode && (
-     (isDockedLeft && dx < -8 && absX > absY * 0.8) ||
-     (!isDockedLeft && dx > 8 && absX > absY * 0.8)
-   );
-
-   if(isSidebarHorizontalClose || (dy > 6 && dy > absX * 0.75)){
-    fullGesture = isSidebarHorizontalClose ? 'sidebar-horizontal' : 'vertical';
+   // Priorità 1: Skip canzone orizzontale su swipe sinistra/destra
+   if(fullCanHorizontalSkip && absX > 7 && absX > absY * 0.85){
+    fullGesture='horizontal';
+   }else if(dy > 6 && dy > absX * 0.75){
+    fullGesture='vertical';
     cancelMorphAnimation();
-    if(isSidebarMode){
+    if(isLargeScreen() && desktopPlayerOpen && !desktopFullscreenOpen){
      prepareSidebarMorphFromSidebar();
     } else {
      preparePhoneMorphFromFull();
     }
-   }else if(fullCanHorizontalSkip && absX > absY + 4 && absX > 8){
-    fullGesture='horizontal';
-   }else if(dy < -10 && !fullCanHorizontalSkip && !isSidebarMode){
-    fullIsDragging=false;
-    return;
    }
   }
 
-  if(fullGesture==='vertical' || fullGesture==='sidebar-horizontal'){
+  if(fullGesture==='horizontal'){
    if(e.cancelable)e.preventDefault();
-   let progress = 0;
-   if(fullGesture==='sidebar-horizontal'){
-     const isDockedLeft = document.body.classList.contains('desktop-player-left');
-     const dragDist = isDockedLeft ? -dx : dx;
-     const maxDist = Math.max(180, (fullEl.offsetWidth || 380) * 0.65);
-     progress = Math.min(1, Math.max(0, dragDist / maxDist));
-   } else {
-     const winH = window.innerHeight;
-     progress = Math.min(1, Math.max(0, dy / (winH * 0.52)));
+   const activeCard = getActiveFullCard();
+   const meta = fullEl.querySelector('.meta-wrap');
+   if(activeCard){
+    activeCard.style.transition='none';
+    activeCard.style.transform=`translate3d(${dx}px, 0, 0)`;
+    activeCard.style.opacity=Math.max(0.40, 1 - absX / 420);
+    activeCard.style.willChange='transform, opacity';
    }
+   if(meta){
+    meta.style.transition='none';
+    meta.style.transform=`translate3d(${(dx*0.45).toFixed(1)}px, 0, 0)`;
+    meta.style.opacity=Math.max(0.30, 1 - absX / 280);
+    meta.style.willChange='transform, opacity';
+   }
+  }else if(fullGesture==='vertical'){
+   if(e.cancelable)e.preventDefault();
+   const winH = window.innerHeight;
+   const progress = Math.min(1, Math.max(0, dy / (winH * 0.52)));
    currentFullDragProgress = progress;
    if(progress > 0.22 && !fullEl._thresholdVibrated){
     fullEl._thresholdVibrated = true;
@@ -13239,22 +13240,6 @@ if(fullEl){
    } else {
     applySlimeMorph(progress);
    }
-  }else if(fullGesture==='horizontal' && fullCanHorizontalSkip){
-   if(e.cancelable)e.preventDefault();
-   const activeCard = getActiveFullCard();
-   const meta = fullEl.querySelector('.meta-wrap');
-   if(activeCard){
-    activeCard.style.transition='none';
-    activeCard.style.transform=`translate3d(${dx}px, 0, 0)`;
-    activeCard.style.opacity=Math.max(0.40, 1 - absX / 420);
-    activeCard.style.willChange='transform, opacity';
-   }
-   if(meta){
-    meta.style.transition='none';
-    meta.style.transform=`translate3d(${dx*0.45}px, 0, 0)`;
-    meta.style.opacity=Math.max(0.30, 1 - absX / 280);
-    meta.style.willChange='transform, opacity';
-   }
   }
  },{passive:false});
 
@@ -13265,18 +13250,36 @@ if(fullEl){
    return;
   }
   fullIsDragging=false;
-  if(fullGesture !== 'none'){
+  const currentGesture = fullGesture;
+  fullGesture='none';
+  fullCanHorizontalSkip=false;
+
+  if(currentGesture !== 'none'){
    fullJustDragged = true;
    setTimeout(()=>{ fullJustDragged = false; }, 320);
   }
 
-  if(fullGesture==='vertical' || fullGesture==='sidebar-horizontal'){
+  if(currentGesture==='horizontal'){
+   const endX=(e && e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : fullTouchLastX;
+   const dx=endX-fullTouchStartX;
+   const isFlick = Math.abs(fullTouchVelocity) > 0.20;
+   const shouldSkip = Math.abs(dx) >= 32 || (isFlick && Math.abs(dx) >= 16);
+
+   if(shouldSkip && (dx < 0 || fullTouchVelocity < -0.20)){
+    executeTrackSwipe(true);
+   }else if(shouldSkip && (dx > 0 || fullTouchVelocity > 0.20)){
+    executeTrackSwipe(false);
+   }else{
+    resetFullSwipe();
+   }
+   return;
+  }
+
+  if(currentGesture==='vertical'){
    const endY=(e && e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : fullTouchLastY;
    const dy=endY-fullTouchStartY;
-   const isFlick = fullTouchVelocityY > 0.25 || Math.abs(fullTouchVelocity) > 0.25;
+   const isFlick = fullTouchVelocityY > 0.25;
    const shouldClose = dy > 45 || (isFlick && dy > 16) || currentFullDragProgress >= 0.18;
-   fullGesture='none';
-   fullCanHorizontalSkip=false;
 
    if(shouldClose){
     hapticFeedback('medium');
@@ -13293,25 +13296,7 @@ if(fullEl){
     }
    }
    return;
-  }else if(fullGesture==='horizontal' && fullCanHorizontalSkip){
-   const endX=(e && e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : fullTouchLastX;
-   const dx=endX-fullTouchStartX;
-   const isFlick = Math.abs(fullTouchVelocity) > 0.35;
-   const shouldSkip = Math.abs(dx) >= 60 || (isFlick && Math.abs(dx) >= 30);
-   fullGesture='none';
-   fullCanHorizontalSkip=false;
-
-   if(shouldSkip && (dx < 0 || fullTouchVelocity < -0.35)){
-    executeTrackSwipe(true);
-   }else if(shouldSkip && (dx > 0 || fullTouchVelocity > 0.35)){
-    executeTrackSwipe(false);
-   }else{
-    resetFullSwipe();
-   }
-   return;
   }
-  fullGesture='none';
-  fullCanHorizontalSkip=false;
  };
 
  fullEl.addEventListener('touchend', finishFullSwipe, {passive:true});
