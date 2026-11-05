@@ -748,3 +748,19 @@ otate(angleDeg) scale3d(major, minor, 1)).
    - Inserita la regola CSS per `body.desktop-player-open.desktop-fullscreen-open #full` con sfondo solido (`background: #020713 !important` in dark mode, `#f8fafc !important` in light mode), `opacity: 1 !important`, dimensioni `100vw x 100vh` e `z-index: 999999 !important`.
    - Nascosti in modo netto gli elementi sottostanti (`header`, `#main`, `.tabs`, `#btn-locate-float`) con `opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;` durante la visualizzazione a schermo intero fisso.
    - In `toggleDesktopFullscreen`: reimpostato `transformOrigin = 'center center'` e ripulite le proprietà inline per un'espansione e contrazione FLIP simmetrica e priva di distorsioni.
+
+### Aggiornamento Versione v134 (Pulsante Play Senza Rotazione/Traballamento, Spostamento Barra Laterale 2D con Doppia Dropzone e Riempimento Fluido, Risoluzione Bug Schermata Bloccata allo Swipe Up, Riscrittura Transizione Laterale -> Mini Bar)
+1. **Pulsante Play/Pausa: Eliminata Ogni Rotazione e Traballamento**:
+   - In `playPauseMorphPop`: rimosse completamente le rotazioni (`rotate(-8deg)`, `rotate(3deg)`) e la curva elastica con rimbalzo.
+   - Sostituito con un micro-morph morbido e controllato (`scale3d(0.92, 0.92, 1) -> scale3d(1, 1, 1)` e `opacity: 0.68 -> 1`) regolato da curva fluida `cubic-bezier(0.22, 1, 0.36, 1)` in 200ms.
+2. **Trascinamento Barra Laterale 2D Libero e Doppia Dropzone Senza Vuoti**:
+   - In `setupSidebarDockDrag`: quando si preleva la barra laterale dalla maniglia, la finestra si rimpicciolisce in formato mini (`scale(0.48)`) e può essere mossa liberamente su **entrambi gli assi** (orizzontale e verticale).
+   - Inseriti due slot dropzone distinti nel DOM e nel CSS (`#sidebar-dock-dropzone-left` e `#sidebar-dock-dropzone-right`): appena la barra viene mossa dal suo posto originale, **entrambi i rettangolini sono visibili contemporaneamente** ("Posiziona a sinistra" e "Posiziona a destra"), eliminando il vuoto sul lato di partenza.
+   - Hover reattivo: la dropzone più vicina al cursore/dito si evidenzia con bordo solido e bagliore cyan/azzurro.
+   - **Effetto di riempimento al rilascio**: al momento del rilascio, la carta mini si espande direttamente dalla posizione in cui si trova (`clampedX`, `clampedY`) riempiendo con eleganza lo slot di destinazione (`scale(0.48) -> scale(1)`, `border-radius: 0px` con curva `cubic-bezier(0.16, 1, 0.3, 1)` in 340ms) mentre la dropzone produce un'onda fluida di assorbimento (`dock-dropzone-filling`).
+3. **Risolto Blocco e Schermata Sfondo Sfocato allo Swipe Up**:
+   - In `setupMiniSwipeUp`: su schermi grandi/iPad (`isLargeScreen()`), lo swipe verso l'alto su `#mini` non attiva più il morphing slime mobile che alterava le opacità dei figli di `#full`.
+   - In `handleLargeScreenPlayerOnTrackLoad`: inserita la chiamata obbligatoria a `resetInternalElements()` per garantire il reset totale e l'immediata visibilità di copertina, titoli, controlli e seekbar.
+4. **Riscrittura Totale Transizione Barra Laterale -> Barra di Riproduzione (#mini)**:
+   - In `animateSidebarToMiniBar`: eliminato l'effetto schiacciamento "a fisarmonica" dei comandi.
+   - I controlli interni sfumano gradualmente e con grazia nei primi millisecondi, mentre la barra laterale si contrae dolcemente in una capsula liquida e scende lungo un arco armonico per fondersi in `#mini` con decelerazione naturale e confluenza viscosa (`lavaBridge`).
