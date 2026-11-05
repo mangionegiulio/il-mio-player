@@ -56038,15 +56038,7 @@ async function getTrackAudioUrl(id){
 
 
 
-            txAudio('readwrite', st => st.put({ id: s.id, blob: audioBlob })).then(() => {
-
-              s.isDownloaded = true;
-
-              tx('readwrite', st => st.put(s)).catch(() => {});
-
-              if(typeof updateActiveRow === 'function') updateActiveRow();
-
-            }).catch(() => {});
+            // Streaming in memoria: non salvare automaticamente su IndexedDB
 
 
 
@@ -77673,6 +77665,9 @@ async function deleteSongFromLibrary(id){
 
 
   await txAudio('readwrite',st=>st.delete(id)).catch(()=>{});
+  await txCover('readwrite',st=>st.delete(id)).catch(()=>{});
+  audioUrlCache.delete(id);
+  coverUrls.delete(id);
 
 
 
@@ -94822,10 +94817,8 @@ function measureMorphTargets(f, miniEl, fallbackFullRect){
   const winH = window.innerHeight;
 
   const prevFTransform = f.style.transform;
-  const prevFOrigin = f.style.transformOrigin;
   const prevFClip = f.style.clipPath;
   f.style.transform = 'none';
-  f.style.transformOrigin = 'center center';
   f.style.clipPath = '';
   f.style.webkitClipPath = '';
 
@@ -94851,7 +94844,6 @@ function measureMorphTargets(f, miniEl, fallbackFullRect){
 
   const metaRectRaw = (metaWrap && metaWrap.offsetWidth > 0) ? metaWrap.getBoundingClientRect() : null;
   const sMetaLeft = metaRectRaw ? metaRectRaw.left : (sRect.left + 24);
-  const sMetaCx = metaRectRaw ? (metaRectRaw.left + metaRectRaw.width * 0.5) : (sRect.left + sRect.width * 0.5);
   const sMetaCy = metaRectRaw ? (metaRectRaw.top + metaRectRaw.height * 0.5) : (sRect.top + sRect.height * 0.54);
 
   const fyRect = (fyEl && fyEl.offsetWidth > 0) ? fyEl.getBoundingClientRect() : null;
@@ -94865,10 +94857,12 @@ function measureMorphTargets(f, miniEl, fallbackFullRect){
   const sNextW = fnRect ? fnRect.width : 44;
 
   const mRectRaw = (miniEl && miniEl.offsetWidth > 0) ? miniEl.getBoundingClientRect() : null;
-  const mW = mRectRaw ? mRectRaw.width : Math.min(680, winW - 24);
+  const mW = mRectRaw ? mRectRaw.width : Math.min(680, winW - 32);
   const mH = mRectRaw ? mRectRaw.height : 70;
   const mLeft = mRectRaw ? mRectRaw.left : (winW - mW) * 0.5;
   const mTop = mRectRaw ? mRectRaw.top : (winH - 146);
+  const mRight = mLeft + mW;
+  const mBottom = mTop + mH;
 
   const miniArt = miniEl ? (miniEl.querySelector('.mini-art') || miniEl.querySelector('.mini-cov')) : null;
   const mArtRaw = (miniArt && miniArt.offsetWidth > 0) ? miniArt.getBoundingClientRect() : null;
@@ -94879,7 +94873,6 @@ function measureMorphTargets(f, miniEl, fallbackFullRect){
   const miniText = miniEl ? (miniEl.querySelector('.mini-content .t') || miniEl.querySelector('.t')) : null;
   const mTextRaw = (miniText && miniText.offsetWidth > 0) ? miniText.getBoundingClientRect() : null;
   const mTextLeft = mTextRaw ? mTextRaw.left : (mArtCx + mArtW * 0.5 + 12);
-  const mTextCx = mTextRaw ? (mTextRaw.left + mTextRaw.width * 0.5) : (mLeft + mW * 0.48);
   const mTextCy = mTextRaw ? (mTextRaw.top + mTextRaw.height * 0.5) : (mTop + mH * 0.5);
 
   const mPlay = miniEl ? (miniEl.querySelector('#mp') || miniEl.querySelector('.play-btn')) : null;
@@ -94895,19 +94888,16 @@ function measureMorphTargets(f, miniEl, fallbackFullRect){
   const mNextW = mNextRaw ? mNextRaw.width : 38;
 
   f.style.transform = prevFTransform;
-  f.style.transformOrigin = prevFOrigin;
   f.style.clipPath = prevFClip;
   f.style.webkitClipPath = prevFClip;
 
   return {
-    isSidebarMode: isLargeScreen() && (desktopPlayerOpen || document.body.classList.contains('desktop-player-open')),
-    targetY: Math.max(100, mTop),
-    sCx: sRect.left + sRect.width * 0.5,
-    sCy: sRect.top + sRect.height * 0.5,
-    sW: sRect.width,
-    sH: sRect.height,
-    mCx: mLeft + mW * 0.5,
-    mCy: mTop + mH * 0.5,
+    winW,
+    winH,
+    mLeft,
+    mRight,
+    mTop,
+    mBottom,
     mW,
     mH,
     sCovCx,
@@ -94917,10 +94907,8 @@ function measureMorphTargets(f, miniEl, fallbackFullRect){
     mArtCy,
     mArtW,
     sMetaLeft,
-    sMetaCx,
     sMetaCy,
     mTextLeft,
-    mTextCx,
     mTextCy,
     sPlayCx,
     sPlayCy,
@@ -94943,7 +94931,7 @@ function renderUnifiedMorphFrame(f, g, progress, arcHeight){
   f.style.transition = 'none';
 
   if(p <= 0.001){
-    f.style.transform = '';
+    f.style.transform = 'none';
     f.style.borderRadius = '';
     f.style.clipPath = '';
     f.style.webkitClipPath = '';
@@ -94952,19 +94940,24 @@ function renderUnifiedMorphFrame(f, g, progress, arcHeight){
     return;
   }
 
-  const isSidebar = !!g.isSidebarMode;
-  const curY = g.targetY * p;
-  const curX = isSidebar ? (g.mCx - g.sCx) * p : 0;
+  // MACRO GRUPPO 1: #full si restringe dall'alto verso il basso e dal basso verso l'alto
+  // fino al limite esatto della barra #mini (sopra i tab!)
+  const curTop = g.mTop * p;
+  const curBottom = g.winH - (g.winH - g.mBottom) * p;
+  const curLeft = g.mLeft * p;
+  const curRight = g.winW - (g.winW - g.mRight) * p;
   const radius = Math.round(26 * p);
 
-  // #full scivola rigidamente su Y senza schiacciamento asimmetrico: preserva la geometria naturale al 100%
-  f.style.transformOrigin = 'center top';
-  f.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
-  f.style.borderRadius = `${radius}px ${radius}px 0 0`;
-  f.style.clipPath = '';
-  f.style.webkitClipPath = '';
+  const insetTop = curTop;
+  const insetBottom = g.winH - curBottom;
+  const insetLeft = curLeft;
+  const insetRight = g.winW - curRight;
 
-  // Sfondo: sfumatura satinata e blur che si armonizzano con la barra di riproduzione
+  f.style.transform = 'none';
+  f.style.clipPath = `inset(${insetTop.toFixed(1)}px ${insetRight.toFixed(1)}px ${insetBottom.toFixed(1)}px ${insetLeft.toFixed(1)}px round ${radius}px)`;
+  f.style.webkitClipPath = `inset(${insetTop.toFixed(1)}px ${insetRight.toFixed(1)}px ${insetBottom.toFixed(1)}px ${insetLeft.toFixed(1)}px round ${radius}px)`;
+
+  // Sfondo: blur e saturazione satinata
   const bgc = f.querySelector('.bgc');
   if(bgc){
     bgc.style.transition = 'none';
@@ -94984,12 +94977,12 @@ function renderUnifiedMorphFrame(f, g, progress, arcHeight){
     }
   }
 
-  // Copertina: MANTIENE PROPORZIONE 1:1 QUADRATA PERFETTA, ZERO RITARDO, ZERO DEFORMAZIONE
-  // La copertina rimane solida al 100% e scivola sincronizzata nello slot mArt della barra inferiore
+  // MACRO GRUPPO 2: MOTO RETTILINEO UNIFORME (Zero Parabole, Zero Ritardi)
+  // 1. COPERTINA: linea retta pura verso lo slot mArt, puro quadrato 1:1 costante
   const covWrap = f.querySelector('#full-cov-wrap') || f.querySelector('.cov-wrap');
   if(covWrap && (!showLyrics || covWrap.style.display !== 'none')){
-    const tx = (g.mArtCx - (g.sCovCx + curX)) * p;
-    const ty = (g.mArtCy - (g.sCovCy + curY)) * p;
+    const tx = (g.mArtCx - g.sCovCx) * p;
+    const ty = (g.mArtCy - g.sCovCy) * p;
     const scale = Math.max(0.12, 1 + ((g.mArtW / Math.max(1, g.sCovW)) - 1) * p);
 
     covWrap.style.transition = 'none';
@@ -94998,12 +94991,12 @@ function renderUnifiedMorphFrame(f, g, progress, arcHeight){
     covWrap.style.opacity = '1';
   }
 
-  // Titolo e Artista: scivolano e atterrano con precisione sub-pixel nello slot testo a destra della copertina
+  // 2. TITOLO E ARTISTA: linea retta pura verso lo slot testo a destra della copertina
   const metaWrap = f.querySelector('.meta-wrap');
   if(metaWrap){
-    const tx = (g.mTextLeft - (g.sMetaLeft + curX)) * p;
-    const ty = (g.mTextCy - (g.sMetaCy + curY)) * p;
-    const scale = Math.max(0.48, 1 + (0.58 - 1) * p);
+    const tx = (g.mTextLeft - g.sMetaLeft) * p;
+    const ty = (g.mTextCy - g.sMetaCy) * p;
+    const scale = Math.max(0.48, 1 + (0.55 - 1) * p);
 
     metaWrap.style.transition = 'none';
     metaWrap.style.transformOrigin = 'left center';
@@ -95011,11 +95004,11 @@ function renderUnifiedMorphFrame(f, g, progress, arcHeight){
     metaWrap.style.textAlign = p > 0.05 ? 'left' : '';
   }
 
-  // Pulsante Play (#fy): scivola fluidamente nello slot play (#mp) della barra
+  // 3. PULSANTE PLAY (#fy): linea retta pura scivola sopra #mp
   const fy = f.querySelector('#fy');
   if(fy && g.sPlayCx && g.mPlayCx){
-    const tx = (g.mPlayCx - (g.sPlayCx + curX)) * p;
-    const ty = (g.mPlayCy - (g.sPlayCy + curY)) * p;
+    const tx = (g.mPlayCx - g.sPlayCx) * p;
+    const ty = (g.mPlayCy - g.sPlayCy) * p;
     const scale = Math.max(0.45, 1 + ((g.mPlayW / Math.max(1, g.sPlayW)) - 1) * p);
 
     fy.style.transition = 'none';
@@ -95024,11 +95017,11 @@ function renderUnifiedMorphFrame(f, g, progress, arcHeight){
     fy.style.opacity = '1';
   }
 
-  // Pulsante Skip (#fn): scivola fluidamente nello slot skip (#mn) della barra
+  // 4. PULSANTE SKIP (#fn): linea retta pura scivola sopra #mn
   const fn = f.querySelector('#fn');
   if(fn && g.sNextCx && g.mNextCx){
-    const tx = (g.mNextCx - (g.sNextCx + curX)) * p;
-    const ty = (g.mNextCy - (g.sNextCy + curY)) * p;
+    const tx = (g.mNextCx - g.sNextCx) * p;
+    const ty = (g.mNextCy - g.sNextCy) * p;
     const scale = Math.max(0.45, 1 + ((g.mNextW / Math.max(1, g.sNextW)) - 1) * p);
 
     fn.style.transition = 'none';
@@ -95037,8 +95030,7 @@ function renderUnifiedMorphFrame(f, g, progress, arcHeight){
     fn.style.opacity = '1';
   }
 
-  // DISSOLVENZA A FINE CORSA (FADE OUT A CONCLUSIONE TRANSIZIONE):
-  // A fine corsa (p >= 0.70), tutta la schermata tranne la copertina sfuma morbidamente fondendosi nella barra
+  // DISSOLVENZA A FINE CORSA (p >= 0.70): sfuma delicatamente sulla barra sottostante
   if(p >= 0.70){
     const fadeP = (p - 0.70) / 0.30;
     const fadeAlpha = Math.max(0, 1 - fadeP).toFixed(2);
@@ -95063,7 +95055,7 @@ function renderUnifiedMorphFrame(f, g, progress, arcHeight){
     setMiniVisualEmpty(true);
   }
 
-  // Dissolvenza immediata e pulita dei controlli secondari
+  // Dissolvenza immediata controlli secondari
   const ctlFade = Math.max(0, 1 - p * 2.2).toFixed(2);
   const ctlWrap = f.querySelector('.main-ctl');
   const seekWrap = f.querySelector('.seek-wrap');
@@ -95162,102 +95154,62 @@ function runMorphAnimation(fromP, toP, duration, onComplete){
   morphSafetyTimer = setTimeout(finish, duration + 40);
 }
 
-function getSidebarFallbackRect(){
-  const winW = window.innerWidth;
-  const winH = window.innerHeight;
-  const sideW = Math.min(580, Math.max(350, winW / 3.5));
-  const isLeft = document.body.classList.contains('desktop-player-left');
-  return {
-    left: isLeft ? 0 : (winW - sideW),
-    top: 0,
-    width: sideW,
-    height: winH
-  };
-}
-
-function prepareSidebarMorphFromMini(){
-  const f = $('#full');
-  const miniEl = $('#mini');
-  if(!f) return;
-  document.body.classList.remove('desktop-fullscreen-open');
-  document.body.classList.add('sidebar-morphing', 'desktop-player-open', 'has-mini');
-
-  f.classList.add('sidebar-animating', 'morph-active', 'morphing-liquid-glass');
-  f.style.display = 'flex';
-  f.style.opacity = '1';
-  f.style.pointerEvents = 'auto';
-  drawFull(true);
-  syncCoverOrientation();
-
-  sidebarMorphGeo = measureMorphTargets(f, miniEl, getSidebarFallbackRect());
-}
-
-function prepareSidebarMorphFromSidebar(){
-  const f = $('#full');
-  const miniEl = $('#mini');
-  if(!f) return;
-  document.body.classList.remove('desktop-fullscreen-open', 'full-active');
-  document.body.classList.add('sidebar-morphing', 'desktop-player-open');
-  document.body.classList.remove('has-mini');
-
-  f.classList.add('sidebar-animating', 'morph-active', 'morphing-liquid-glass');
-  f.style.display = 'flex';
-  f.style.opacity = '1';
-  f.style.pointerEvents = 'auto';
-
-  sidebarMorphGeo = measureMorphTargets(f, miniEl, getSidebarFallbackRect());
-}
-
-function applySidebarMorph(progress){
+function openSidebarFromMini(){
   const f = $('#full');
   if(!f) return;
-  if(!sidebarMorphGeo){
-    sidebarMorphGeo = measureMorphTargets(f, $('#mini'), getSidebarFallbackRect());
-  }
-  renderUnifiedMorphFrame(f, sidebarMorphGeo, progress, 24);
-}
-
-function runSidebarMorphAnimation(fromP, toP, duration, onComplete){
   cancelMorphAnimation();
-  const f = $('#full');
-  if(!f) return;
-  if(!sidebarMorphGeo){
-    sidebarMorphGeo = measureMorphTargets(f, $('#mini'), getSidebarFallbackRect());
-  }
-
-  const startTime = performance.now();
-  const easeFn = t => 1 - Math.pow(1 - t, 3.0);
-
-  let finished = false;
-  function finish(){
-    if(finished) return;
-    finished = true;
-    cancelMorphAnimation();
-    try{ applySidebarMorph(toP); }catch(x){}
-    sidebarMorphGeo = null;
-    if(onComplete) onComplete();
-  }
-
-  function step(now){
-    if(finished) return;
-    const elapsed = Math.max(0, now - startTime);
-    const rawT = Math.min(1, elapsed / Math.max(1, duration));
-    const easedT = easeFn(rawT);
-    const currentP = fromP + (toP - fromP) * easedT;
-
-    try{ applySidebarMorph(currentP); }catch(x){}
-
-    if(rawT < 1){
-      morphRafId = requestAnimationFrame(step);
-    } else {
-      finish();
-    }
-  }
-
-  morphRafId = requestAnimationFrame(step);
-  morphSafetyTimer = setTimeout(finish, duration + 40);
+  desktopPlayerOpen = true;
+  desktopFullscreenOpen = false;
+  document.body.classList.remove('sidebar-morphing', 'has-mini', 'full-active');
+  document.body.classList.add('desktop-player-open');
+  f.classList.remove('sidebar-animating', 'morph-active', 'morphing-liquid-glass');
+  f.style.display = 'flex';
+  f.style.transform = 'none';
+  f.style.borderRadius = '';
+  f.style.clipPath = '';
+  f.style.webkitClipPath = '';
+  f.style.pointerEvents = 'auto';
+  f.style.opacity = '1';
+  resetInternalElements();
+  setMiniVisualEmpty(false);
+  const miniEl = $('#mini');
+  if(miniEl) miniEl.style.display = 'none';
+  drawFull(true);
+  updateSidebarSpaceMode();
+  updateLavaRhythm();
+  setupSidebarDockDrag();
 }
 
+function closeSidebarToMini(){
+  const f = $('#full');
+  if(!f) return;
+  cancelMorphAnimation();
+  desktopPlayerOpen = false;
+  desktopFullscreenOpen = false;
+  document.body.classList.remove('desktop-player-open', 'desktop-fullscreen-open', 'sidebar-morphing', 'sidebar-compact', 'sidebar-essential', 'full-active');
+  document.body.classList.add('has-mini');
+  f.classList.remove('sidebar-animating', 'morph-active', 'morphing-liquid-glass');
+  f.style.display = 'none';
+  f.style.transform = 'none';
+  f.style.borderRadius = '';
+  f.style.clipPath = '';
+  f.style.webkitClipPath = '';
+  f.style.pointerEvents = 'auto';
+  f.style.opacity = '1';
+  resetInternalElements();
+  drawMini();
+  setMiniVisualEmpty(false);
+  const miniEl = $('#mini');
+  if(miniEl){
+    miniEl.style.display = 'flex';
+    miniEl.style.transform = '';
+  }
+}
+
+function prepareSidebarMorphFromMini(){ openSidebarFromMini(); }
+function prepareSidebarMorphFromSidebar(){ /* stationary */ }
+function applySidebarMorph(p){ /* stationary */ }
+function runSidebarMorphAnimation(fromP, toP, dur, cb){ if(toP === 0) openSidebarFromMini(); else closeSidebarToMini(); if(cb) cb(); }
 /* APERTURA E CHIUSURA: TELEFONO (Schermo Piccolo) */
 
 
@@ -96541,388 +96493,34 @@ function animateSidebarToMiniBar(fullEl, onDone){
 
 
 function handleLargeScreenPlayerOnTrackLoad(s){
-
-
-
-
-
-
-
   const f = $('#full');
-
-
-
-
-
-
-
   if(!f || !s) return;
-
-
-
-
-
-
-
   resetInternalElements();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   if(!isLargeScreen()){
-
-
-
-
-
-
-
     document.body.classList.remove('desktop-player-open', 'desktop-fullscreen-open', 'sidebar-morphing', 'sidebar-compact', 'sidebar-essential');
-
-
-
-
-
-
-
     desktopPlayerOpen = false;
-
-
-
-
-
-
-
     desktopFullscreenOpen = false;
-
-
-
-
-
-
-
-    if(window.innerWidth >= 768 && lastClickedRowEl){
-
-
-
-
-
-
-
-      lastClickedRowEl = null;
-
-
-
-
-
-
-
-      lastClickedRowRect = null;
-
-
-
-
-
-
-
-      openFullPlayer(1);
-
-
-
-
-
-
-
-    }
-
-
-
-
-
-
-
+    openFullPlayer(1);
     return;
-
-
-
-
-
-
-
   }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   const coverSrc = getCover(s);
-
-
-
-
-
-
-
   if(coverSrc){
-
-
-
-
-
-
-
     applyLavaCoverColors(coverSrc);
-
-
-
-
-
-
-
   } else {
-
-
-
-
-
-
-
     setLavaVars(getSongFallbackColors(s));
-
-
-
-
-
-
-
   }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  if(!desktopPlayerOpen){
-
-
-
-
-
-
-
-    lastClickedRowEl = null;
-
-
-
-
-
-
-
-    lastClickedRowRect = null;
-
-
-
-
-
-
-
-    openSidebarFromMini(1);
-
-
-
-
-
-
-
-  } else {
-
-
-
-
-
-
-
-    f.style.display = 'flex';
-
-
-
-
-
-
-
-    document.body.classList.remove('full-active', 'sidebar-morphing');
-
-
-
-
-
-
-
-    document.body.classList.add('desktop-player-open');
-
-
-
-
-
-
-
-    updateSidebarSpaceMode();
-
-
-
-
-
-
-
-    drawFull(true);
-
-
-
-
-
-
-
-    syncCoverOrientation();
-
-
-
-
-
-
-
-    updateLavaRhythm();
-
-
-
-
-
-
-
-    setupSidebarDockDrag();
-
-
-
-
-
-
-
-    if(lastDesktopTrackId !== s.id){
-
-
-
-
-
-
-
-      lastDesktopTrackId = s.id;
-
-
-
-
-
-
-
-      f.classList.remove('desktop-track-switching');
-
-
-
-
-
-
-
-      void f.offsetWidth;
-
-
-
-
-
-
-
-      f.classList.add('desktop-track-switching');
-
-
-
-
-
-
-
-      setTimeout(() => f.classList.remove('desktop-track-switching'), 300);
-
-
-
-
-
-
-
-    }
-
-
-
-
-
-
-
-    lastClickedRowEl = null;
-
-
-
-
-
-
-
-    lastClickedRowRect = null;
-
-
-
-
-
-
-
+  openSidebarFromMini();
+  if(lastDesktopTrackId !== s.id){
+    lastDesktopTrackId = s.id;
+    f.classList.remove('desktop-track-switching');
+    void f.offsetWidth;
+    f.classList.add('desktop-track-switching');
+    setTimeout(() => f.classList.remove('desktop-track-switching'), 300);
   }
-
-
-
-
-
-
-
 }
-
-
-
-
-
-
 
 function onRepeatClick(){
 
@@ -103599,6 +103197,7 @@ if(fullEl){
 
 
   if(!e.touches || !e.touches[0]) return;
+  if(isLargeScreen() && !desktopFullscreenOpen) return; // Su iPad/Desktop la barra laterale e stazionaria
 
 
 
@@ -103820,6 +103419,7 @@ if(fullEl){
 
 
 
+  if(isLargeScreen() && !desktopFullscreenOpen) return;
   if(!fullIsDragging || !e.touches || !e.touches[0] || isDraggingSidebarDock || seeking) return;
 
 
@@ -104356,6 +103956,7 @@ if(fullEl){
 
 
 
+  if(isLargeScreen() && !desktopFullscreenOpen){ fullIsDragging = false; return; }
   if(!fullIsDragging || isDraggingSidebarDock || seeking){
 
 

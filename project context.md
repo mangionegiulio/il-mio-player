@@ -1059,3 +1059,22 @@ enderUnifiedMorphFrame:
         - Rimosso l'errore `ReferenceError: fFull is not defined` in `drawFull` che interrompeva l'esecuzione degli handler su iPad.
         - Implementato debouncing sicuro anti-doppio-evento (`safeHdrAction`) su `#fc`, `#f-fullscreen` e `.sheet-drag-handle` per garantire chiusura immediata della sidebar verso `#mini` sia con touch/pointerup sia al click.
       - **Cache Service Worker**: aggiornata a `gmusic-v149`.
+
+
+    - **Versione 150 (gmusic-v150) - Perfezione Assoluta Animazione Telefono (Moto Rettilineo Uniforme, Espansione Alto/Basso Inset, Nessun Drop dei Pulsanti), Disattivazione Download Automatico Drive (Solo Streaming in Memoria), Ripristino Totale Barra Laterale iPad & PC (Nessun Blocco Gesture)**:
+      - **Disattivazione Download Automatico Tracce Google Drive**:
+        - Rimosso il salvataggio automatico del file audio su IndexedDB (`txAudio`) e l'impostazione `s.isDownloaded = true` durante la normale riproduzione in streaming.
+        - Le canzoni da Google Drive vengono riprodotte in memoria tramite URL blob temporaneo autenticato senza occupare spazio su disco. Il download offline avviene esclusivamente se richiesto esplicitamente dall'utente con il pulsante dedicato.
+        - La rimozione delle tracce (`del(id)`) elimina istantaneamente e completamente ogni riferimento da `songs`, IndexedDB, `pls`, `uq`, `audioUrlCache` e `coverUrls`.
+      - **Animazione Telefono (iPhone): Moto Rettilineo Uniforme per il Secondo Macro Gruppo & Espansione Inset Alto/Basso per il Primo Macro Gruppo**:
+        - **Primo Macro Gruppo (#full e controlli secondari)**: `#full` non subisce alcuna traslazione Y che spinga i figli fuori schermo né scaling distorcente (`f.style.transform = 'none'`). Il ritaglio si espande o si restringe contemporaneamente dall'alto verso il basso (`top: 0 -> mTop`) e dal basso verso l'alto (`bottom: winH -> mBottom`), fermandosi esattamente sopra la barra tab al limite superiore di `#mini`.
+        - **Secondo Macro Gruppo (Copertina, Titolo, Autore, Play e Skip)**: si muovono con puro **moto rettilineo uniforme** lungo una retta ideale direttamente verso i loro slot nella barra di riproduzione.
+          - La copertina viaggia dritta verso `.mini-art`, restando un quadrato perfetto 1:1, senza alcuna parabola o movimento a fisarmonica ("andare sotto e tornare sopra").
+          - Il pulsante Play (`#fy`) e il pulsante Skip (`#fn`) scivolano diagonalmente direttamente dentro `#mp` e `#mn` senza cadere verso il basso o scomparire fuori schermo.
+          - Titolo e Artista (`.meta-wrap`) atterrano a sinistra nello slot testo di `#mini` con `transformOrigin: 'left center'`.
+        - **Animazione in Apertura e Chiusura al Click/Tap su #mini**: sia al tocco rapido che allo swipe, l'animazione liquida si apre espandendosi dal limite di `#mini` verso l'alto e verso il basso con slide sincronizzato 1:1.
+        - **Dissolvenza a Fine Corsa**: a $p \ge 0.70$, lo sfondo satinato e il testo sfumano a 0 rivelando la barra `#mini` già perfettamente allineata al di sotto.
+      - **Ripristino Totale Barra Laterale iPad & PC (Schermi Grandi >= 768x480)**:
+        - Completamente isolata la barra laterale stazionaria di iPad e computer dai listener touch verticali di `#full`. Nessun tocco o micro-spostamento sul display di iPad può più bloccare l'interfaccia né attivare `pointer-events: none`.
+        - Apertura e chiusura istantanee e stabili: la freccia `#fc` chiude immediatamente la barra laterale verso `#mini` senza lag, e il tocco della canzone o di `#mini` la riapre all'istante con tutti i controlli (Play, Skip, Scrub, Repeat) 100% reattivi al primo tocco.
+      - **Cache Service Worker**: aggiornata a `gmusic-v150`.
