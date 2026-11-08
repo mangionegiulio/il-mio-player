@@ -52655,7 +52655,7 @@ body:not(.desktop-player-open) #main {
   box-shadow: 0 0 32px var(--np-c1, rgba(56, 189, 248, 0.4));
 }
 
-/* Base living player element */
+/* Base living player element: 100% OPACO, non trasparente, blocca tocchi e vista sotto */
 #np-bar {
   position: fixed !important;
   z-index: 99990 !important;
@@ -52665,23 +52665,26 @@ body:not(.desktop-player-open) #main {
   overflow: hidden !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   color: #ffffff !important;
+  background-color: #030712 !important; /* Base 100% opaca */
+  pointer-events: auto !important; /* Blocca tocchi sul sottofondo */
   will-change: transform, width, height, top, left, border-radius, opacity;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), 0 0 24px var(--np-c1, rgba(255, 255, 255, 0.08));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7), 0 0 24px var(--np-c1, rgba(255, 255, 255, 0.1));
 }
 
-/* Sfondo mini bar (gradiente smooth dai colori copertina) */
+/* Sfondo mini bar (100% opaco, gradiente cromatico solido dai colori copertina) */
 .np-mini-bg {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(135deg,
-    var(--np-c1, rgba(30, 41, 59, 0.88)) 0%,
-    var(--np-c2, rgba(15, 23, 42, 0.92)) 38%,
-    var(--np-c3, rgba(2, 6, 23, 0.96)) 72%,
-    var(--np-c4, rgba(30, 27, 75, 0.90)) 100%
+  background-color: #030712 !important;
+  background-image: linear-gradient(135deg,
+    var(--np-c1-opaque, #1e293b) 0%,
+    var(--np-c2-opaque, #0f172a) 38%,
+    var(--np-c3-opaque, #020617) 72%,
+    var(--np-c4-opaque, #1e1b4b) 100%
   ) !important;
-  backdrop-filter: blur(28px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
   transition: opacity 0.3s ease;
 }
 
@@ -53012,9 +53015,9 @@ body:not(.desktop-player-open) #main {
   position: absolute;
   top: 50%;
   left: 0%;
-  width: 12px;
-  height: 22px;
-  border-radius: 6px;
+  width: 26px !important;
+  height: 10px !important;
+  border-radius: 5px !important;
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -53025,10 +53028,10 @@ body:not(.desktop-player-open) #main {
 }
 .np-seek-bar-wrap:hover .np-seek-thumb,
 .np-seek-thumb.is-dragging {
-  width: 20px;
-  height: 28px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.88);
+  width: 36px !important;
+  height: 14px !important;
+  border-radius: 7px !important;
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(14px) saturate(160%);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   box-shadow: 0 0 16px var(--np-c1, #38bdf8), 0 4px 12px rgba(0, 0, 0, 0.5);
@@ -53200,7 +53203,7 @@ body:not(.desktop-player-open) #main {
   border-radius: 15px !important;
 }
 
-/* State 2: Fullscreen Mobile / Tablet */
+/* State 2: Fullscreen Mobile / Tablet - 100% OPACO */
 #np-bar.np-state-full {
   display: block !important;
   position: fixed !important;
@@ -53212,6 +53215,9 @@ body:not(.desktop-player-open) #main {
   margin: 0 !important;
   border-radius: 0 !important;
   border: none !important;
+  background-color: #020611 !important; /* 100% Opaco solido */
+  z-index: 99995 !important;
+  pointer-events: auto !important;
 }
 #np-bar.np-state-full .np-mini-bg { opacity: 0; }
 #np-bar.np-state-full .np-mini-progress { opacity: 0; }
@@ -53280,7 +53286,18 @@ body:not(.desktop-player-open) #main {
   margin: 10px auto 0 !important;
 }
 
-/* State 3: Sidebar (Desktop / Tablet screen width >= 820px) */
+/* State 3: Sidebar (Desktop / Tablet screen width >= 820px) - 1/3 DI SCHERMO IN PROPORZIONE */
+@keyframes npSidebarPopRight {
+  0% { transform: translate3d(80px, 0, 0) scale(0.93); opacity: 0; }
+  60% { transform: translate3d(-5px, 0, 0) scale(1.008); opacity: 1; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+}
+@keyframes npSidebarPopLeft {
+  0% { transform: translate3d(-80px, 0, 0) scale(0.93); opacity: 0; }
+  60% { transform: translate3d(5px, 0, 0) scale(1.008); opacity: 1; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+}
+
 #np-bar.np-state-sidebar {
   display: block !important;
   position: fixed !important;
@@ -53288,18 +53305,47 @@ body:not(.desktop-player-open) #main {
   bottom: 14px !important;
   height: calc(100vh - 28px) !important;
   height: calc(100dvh - 28px) !important;
-  width: 380px !important;
-  max-width: 90vw !important;
+  /* Esattamente 1 terzo dello schermo in proporzione */
+  width: calc((100vw - 36px) / 3) !important;
+  min-width: 330px !important;
+  max-width: 520px !important;
   border-radius: 28px !important;
+  background-color: #040817 !important; /* 100% Opaco solido */
+  z-index: 99990 !important;
+  pointer-events: auto !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, rgba(56, 189, 248, 0.25)) !important;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
 }
 #np-bar.np-state-sidebar.dock-right {
   right: 14px !important;
   left: auto !important;
+  animation: npSidebarPopRight 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 #np-bar.np-state-sidebar.dock-left {
   left: 14px !important;
   right: auto !important;
+  animation: npSidebarPopLeft 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Ridimensionamento schermo proporzionato: la libreria e l'interfaccia occupano i 2 terzi restanti */
+@media (min-width: 820px) and (min-height: 500px) {
+  body.np-sidebar-active #main,
+  body.np-sidebar-active .tabs,
+  body.np-sidebar-active .header-bar,
+  body.np-sidebar-active #search-filter-wrap {
+    width: calc(100vw - ((100vw - 36px) / 3) - 38px) !important;
+    max-width: calc(100vw - ((100vw - 36px) / 3) - 38px) !important;
+    margin-left: 14px !important;
+    margin-right: auto !important;
+    transition: width 0.36s cubic-bezier(0.16, 1, 0.3, 1), margin 0.36s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+  body.np-sidebar-active.np-sidebar-left #main,
+  body.np-sidebar-active.np-sidebar-left .tabs,
+  body.np-sidebar-active.np-sidebar-left .header-bar,
+  body.np-sidebar-active.np-sidebar-left #search-filter-wrap {
+    margin-left: auto !important;
+    margin-right: 14px !important;
+  }
 }
 #np-bar.np-state-sidebar .np-dock-handle {
   display: flex !important;
@@ -53811,7 +53857,7 @@ body:not(.desktop-player-open) #main {
 
 
 
-<input type="file" id="file" accept=".mp3,.m4a,.wav,.flac,.aac,.lrc,audio/*,video/*" multiple style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;z-index:-1;pointer-events:auto;">
+<input type="file" id="file" accept=".mp3,audio/mpeg" multiple style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;z-index:-1;pointer-events:auto;">
 
 
 
@@ -60804,30 +60850,16 @@ function setupToastGestures(){
 
 
 async function handleFiles(e){
-
-
-
-
-
-
-
  const target=e.target||e.currentTarget;
-
-
-
-
-
-
-
- const fs=Array.from(target&&target.files?target.files:(e.dataTransfer?e.dataTransfer.files:[]));
-
-
-
-
-
-
-
- if(!fs.length)return;
+ const rawFiles=Array.from(target&&target.files?target.files:(e.dataTransfer?e.dataTransfer.files:[]));
+ const fs=rawFiles.filter(f => {
+   const name = (f.name||'').toLowerCase();
+   return name.endsWith('.mp3') || f.type === 'audio/mpeg' || f.type === 'audio/mp3';
+ });
+ if(!fs.length){
+   if(rawFiles.length > 0) toast('Puoi importare solo brani in formato .mp3', 2500);
+   return;
+ }
 
 
 
@@ -64347,7 +64379,7 @@ function render(dir=''){
 
 
 
-      <label class="pri imp-wrap" style="position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;"><span>Importa brani</span><input type="file" class="file-picker-overlay" accept="audio/*,.mp3,.m4a,.wav,.flac,.aac,.ogg,.opus,.lrc" multiple title="Seleziona file musicali"></label>
+      <label class="pri imp-wrap" style="position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;"><span>Importa brani</span><input type="file" class="file-picker-overlay" accept=".mp3,audio/mpeg" multiple title="Seleziona file musicali"></label>
 
 
 
@@ -64771,7 +64803,7 @@ function render(dir=''){
 
 
 
-        <label class="pri empty-imp-wrap" style="position:relative;overflow:hidden;cursor:pointer;padding:14px 28px;font-size:15px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;"><span>Scegli file musicali</span><input type="file" class="file-picker-overlay" accept="audio/*,.mp3,.m4a,.wav,.flac,.aac,.ogg,.opus,.lrc" multiple title="Seleziona file musicali"></label>
+        <label class="pri empty-imp-wrap" style="position:relative;overflow:hidden;cursor:pointer;padding:14px 28px;font-size:15px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;"><span>Scegli file musicali</span><input type="file" class="file-picker-overlay" accept=".mp3,audio/mpeg" multiple title="Seleziona file musicali"></label>
 
 
 
@@ -70539,54 +70571,9 @@ function switchTab(newTab, forcedDir){
 
 
 
- clearTimeout(tabSwitchRenderTimer);
-
-
-
-
-
-
-
- renderLoadingPlaceholders(newTab, dir);
-
-
-
-
-
-
-
- tabSwitchRenderTimer = setTimeout(() => {
-
-
-
-
-
-
-
-  tabSwitchRenderTimer = null;
-
-
-
-
-
-
-
-  render('');
-
-
-
-
-
-
-
- }, 140);
-
-
-
-
-
-
-
+  clearTimeout(tabSwitchRenderTimer);
+ tabSwitchRenderTimer = null;
+ render(dir);
 }
 
 
@@ -80586,6 +80573,21 @@ function load(id){
 
 
 
+
+// Sblocco audio immediato su iPhone / iOS per evitare NotAllowedError
+function primeIOSAudio(){
+  if(isIOS && au && au.paused && !au.src){
+    try {
+      au.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+      au.play().catch(()=>{});
+    } catch(e){}
+  }
+}
+if(typeof document !== 'undefined'){
+  document.addEventListener('touchstart', primeIOSAudio, { once: true, passive: true });
+  document.addEventListener('pointerdown', primeIOSAudio, { once: true, passive: true });
+}
+
 function play(list,i){
 
 
@@ -88735,6 +88737,10 @@ function getSongFallbackColors(s){
     c2: `hsla(${h2}, 80%, 40%, 0.45)`,
     c3: `hsla(${h3}, 70%, 35%, 0.40)`,
     c4: `hsla(${h4}, 85%, 25%, 0.92)`,
+    c1_opaque: `hsl(${h1}, 65%, 22%)`,
+    c2_opaque: `hsl(${h2}, 70%, 16%)`,
+    c3_opaque: `hsl(${h3}, 60%, 12%)`,
+    c4_opaque: `hsl(${h4}, 75%, 8%)`,
     avg: `hsl(${h1}, 70%, 50%)`
   };
 }
@@ -88749,6 +88755,12 @@ function setLavaVars(colors){
   target.style.setProperty('--np-c3', colors.c3);
   target.style.setProperty('--np-c4', colors.c4);
   target.style.setProperty('--np-avg', colors.avg || colors.c1);
+  
+  // Variabili 100% opache per garantire che nulla sia visibile sotto
+  target.style.setProperty('--np-c1-opaque', colors.c1_opaque || colors.c1);
+  target.style.setProperty('--np-c2-opaque', colors.c2_opaque || colors.c2);
+  target.style.setProperty('--np-c3-opaque', colors.c3_opaque || colors.c3);
+  target.style.setProperty('--np-c4-opaque', colors.c4_opaque || colors.c4);
 }
 
 // Estrazione intelligente dei colori della gamma cromatica della copertina
@@ -88811,6 +88823,10 @@ function applyLavaCoverColors(coverUrl){
         c2: `rgba(${p2.r}, ${p2.g}, ${p2.b}, 0.45)`,
         c3: `rgba(${p3.r}, ${p3.g}, ${p3.b}, 0.40)`,
         c4: `rgba(${p4.r}, ${p4.g}, ${p4.b}, 0.92)`,
+        c1_opaque: `rgb(${Math.round(p1.r * 0.7)}, ${Math.round(p1.g * 0.7)}, ${Math.round(p1.b * 0.7)})`,
+        c2_opaque: `rgb(${Math.round(p2.r * 0.55)}, ${Math.round(p2.g * 0.55)}, ${Math.round(p2.b * 0.55)})`,
+        c3_opaque: `rgb(${Math.round(p3.r * 0.45)}, ${Math.round(p3.g * 0.45)}, ${Math.round(p3.b * 0.45)})`,
+        c4_opaque: `rgb(${Math.round(p4.r * 0.3)}, ${Math.round(p4.g * 0.3)}, ${Math.round(p4.b * 0.3)})`,
         avg: `rgb(${avgR}, ${avgG}, ${avgB})`
       };
       npCoverColorCache.set(coverUrl, colors);
@@ -88965,6 +88981,8 @@ function renderNpBar(){
 
   document.body.classList.toggle('has-mini', npState === 'mini');
   document.body.classList.toggle('np-locked-scroll', npState === 'full');
+  document.body.classList.toggle('np-sidebar-active', npState === 'sidebar');
+  document.body.classList.toggle('np-sidebar-left', npState === 'sidebar' && npDockSide === 'left');
 
   // Aggiorna copertina
   const coverImg = $('#np-cover');
@@ -89020,7 +89038,6 @@ function renderNpBar(){
 
   updateNpControls();
   updateSubBar(s);
-  renderNpBar();
   updateNpProgress();
 }
 
