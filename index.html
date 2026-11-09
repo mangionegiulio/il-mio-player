@@ -53018,23 +53018,23 @@ body:not(.desktop-player-open) #main {
   width: 26px !important;
   height: 10px !important;
   border-radius: 5px !important;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  /* Semi-trasparente Liquid Glass */
+  background: rgba(255, 255, 255, 0.38) !important;
+  backdrop-filter: blur(12px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
   transform: translate(-50%, -50%);
-  transition: width 0.18s cubic-bezier(0.16, 1, 0.3, 1), height 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.18s ease, box-shadow 0.18s ease;
+  transition: height 0.16s ease, border-radius 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
   cursor: grab;
+  will-change: transform, left;
 }
 .np-seek-bar-wrap:hover .np-seek-thumb,
 .np-seek-thumb.is-dragging {
-  width: 36px !important;
-  height: 14px !important;
-  border-radius: 7px !important;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  box-shadow: 0 0 16px var(--np-c1, #38bdf8), 0 4px 12px rgba(0, 0, 0, 0.5);
+  height: 13px !important;
+  border-radius: 6px !important;
+  background: rgba(255, 255, 255, 0.52) !important;
+  box-shadow: 0 0 16px var(--np-c1, #38bdf8), 0 3px 12px rgba(0, 0, 0, 0.45) !important;
   cursor: grabbing;
 }
 .np-seek-times {
@@ -53059,22 +53059,81 @@ body:not(.desktop-player-open) #main {
   width: 48px;
   height: 48px;
   border-radius: 16px !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
 }
 .np-play-btn {
   width: 58px;
   height: 58px;
   border-radius: 20px !important;
-  background: rgba(255, 255, 255, 0.22) !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 .np-play-btn:hover {
-  background: rgba(255, 255, 255, 0.30) !important;
+  background: transparent !important;
+  transform: scale(1.06);
 }
 .np-play-btn:active {
-  box-shadow: 0 0 24px var(--np-c1, rgba(255, 255, 255, 0.6)) !important;
+  transform: scale(0.92) !important;
+  color: var(--np-c1, #38bdf8) !important;
+  box-shadow: none !important;
 }
 .np-ctl-btn.on {
   color: var(--acc, #38bdf8) !important;
-  background: rgba(56, 189, 248, 0.22) !important;
+  background: transparent !important;
+  text-shadow: 0 0 14px var(--acc, #38bdf8) !important;
+}
+
+/* Rimuovi quadrati di sfondo da tutti i bottoni del player espanso e sub-bar */
+#np-bar.np-state-full #player-sub-bar .sub-btn,
+#np-bar.np-state-sidebar #player-sub-bar .sub-btn,
+#player-sub-bar .sub-btn {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#np-bar.np-state-full #player-sub-bar .sub-btn.on,
+#np-bar.np-state-sidebar #player-sub-bar .sub-btn.on,
+#player-sub-bar .sub-btn.on {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--acc, #38bdf8) !important;
+  text-shadow: 0 0 10px var(--acc, #38bdf8) !important;
+}
+
+body.np-locked-scroll #main,
+body.np-locked-scroll header,
+body.np-locked-scroll .tabs {
+  pointer-events: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+/* Rimuovi quadrati di sfondo da tutti i bottoni del player espanso */
+#np-bar.np-state-full .np-ctl-btn,
+#np-bar.np-state-sidebar .np-ctl-btn,
+#np-bar.np-state-full .np-top-btn,
+#np-bar.np-state-sidebar .np-top-btn {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+#np-bar.np-state-full .np-ctl-btn:active,
+#np-bar.np-state-sidebar .np-ctl-btn:active {
+  transform: scale(0.88) !important;
+  color: var(--np-c1, #38bdf8) !important;
 }
 .np-rep-badge {
   position: absolute;
@@ -53161,46 +53220,65 @@ body:not(.desktop-player-open) #main {
   height: 86px !important;
   border-radius: 26px !important;
   cursor: pointer;
+  z-index: 99990 !important;
+  background-color: #030712 !important;
+  pointer-events: auto !important;
 }
-#np-bar.np-state-mini .np-mini-bg { opacity: 1; }
-#np-bar.np-state-mini .np-exp-bg { opacity: 0; pointer-events: none; }
-#np-bar.np-state-mini .np-top-bar { opacity: 0; pointer-events: none; }
-#np-bar.np-state-mini .np-seek-area { opacity: 0; pointer-events: none; }
+#np-bar.np-state-mini .np-mini-bg { opacity: 1; pointer-events: auto; }
+#np-bar.np-state-mini .np-exp-bg { opacity: 0; pointer-events: none; display: none !important; }
+#np-bar.np-state-mini .np-top-bar { opacity: 0; pointer-events: none; display: none !important; }
+#np-bar.np-state-mini .np-seek-area { opacity: 0; pointer-events: none; display: none !important; }
 #np-bar.np-state-mini #np-shuf,
 #np-bar.np-state-mini #np-prev,
-#np-bar.np-state-mini #np-rep { opacity: 0; pointer-events: none; }
-#np-bar.np-state-mini #player-sub-bar { opacity: 0; pointer-events: none; }
+#np-bar.np-state-mini #np-rep { display: none !important; opacity: 0 !important; pointer-events: none !important; }
+#np-bar.np-state-mini #player-sub-bar { opacity: 0; pointer-events: none; display: none !important; }
 
 #np-bar.np-state-mini .np-cover-box {
-  left: 12px;
-  top: 12px;
-  width: 62px;
-  height: 62px;
-  border-radius: 16px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  position: absolute !important;
+  left: 12px !important;
+  top: 12px !important;
+  width: 62px !important;
+  height: 62px !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4) !important;
 }
 #np-bar.np-state-mini .np-meta {
-  left: 86px;
-  right: 126px;
-  top: 14px;
-  height: 58px;
+  position: absolute !important;
+  left: 86px !important;
+  right: 128px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  height: auto !important;
+  max-width: calc(100% - 220px) !important;
+  pointer-events: none !important;
 }
-#np-bar.np-state-mini .np-title-text { font-size: 16px; }
+#np-bar.np-state-mini .np-title-text { font-size: 16px; font-weight: 700; }
 #np-bar.np-state-mini .np-sub-text { font-size: 13px; }
 #np-bar.np-state-mini .np-controls {
-  right: 12px;
-  top: 16px;
-  gap: 8px;
+  position: absolute !important;
+  right: 14px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: auto !important;
+  z-index: 10 !important;
+  pointer-events: auto !important;
 }
 #np-bar.np-state-mini #np-play {
-  width: 48px;
-  height: 48px;
-  border-radius: 16px !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  backdrop-filter: blur(12px) !important;
 }
 #np-bar.np-state-mini #np-next {
-  width: 44px;
-  height: 44px;
-  border-radius: 15px !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 13px !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  backdrop-filter: blur(12px) !important;
 }
 
 /* State 2: Fullscreen Mobile / Tablet - 100% OPACO */
@@ -53447,6 +53525,93 @@ body:not(.desktop-player-open) #main {
   }
   #np-bar.np-state-mini .np-title-text { font-size: 15px; }
   #np-bar.np-state-mini .np-sub-text { font-size: 12px; }
+}
+
+
+
+/* ZEN / FOCUS MODE: Toccando un punto morto si dissolvono tutti i controlli */
+#np-bar.np-zen-active .np-top-bar,
+#np-bar.np-zen-active .np-meta,
+#np-bar.np-zen-active .np-seek-area,
+#np-bar.np-zen-active .np-controls,
+#np-bar.np-zen-active #player-sub-bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(16px) !important;
+  transition: opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1), transform 0.36s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+#np-bar.np-zen-active .np-cover-box {
+  transform: scale(1.08) !important;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 45px var(--np-c1, rgba(56, 189, 248, 0.4)) !important;
+}
+
+/* ANIMAZIONI APERTURA E CHIUSURA SCHERMATA CANZONE */
+@keyframes npFullOpen {
+  0% { transform: translate3d(0, 100%, 0) scale(0.92); opacity: 0; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+}
+@keyframes npFullClose {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  100% { transform: translate3d(0, 100%, 0) scale(0.92); opacity: 0; }
+}
+#np-bar.np-anim-opening {
+  animation: npFullOpen 0.38s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+#np-bar.np-anim-closing {
+  animation: npFullClose 0.30s cubic-bezier(0.2, 0.9, 0.3, 1) both !important;
+}
+
+/* BLOCCO SCROLL SOTTOSTANTE QUANDO IL PLAYER E APERTO A TUTTO SCHERMO */
+html.np-locked-scroll,
+body.np-locked-scroll {
+  overflow: hidden !important;
+  touch-action: none !important;
+  overscroll-behavior: none !important;
+}
+
+/* LYRICS CONTAINER DENTRO IL PLAYER */
+.np-lyrics-wrap {
+  width: min(88vw, 420px);
+  height: min(42vh, 340px);
+  margin: 0 auto;
+  overflow: hidden;
+  position: relative;
+  border-radius: 24px;
+  background: rgba(0, 0, 0, 0.40);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.6);
+  z-index: 6;
+}
+.full-lyrics-container {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 80px 20px;
+  box-sizing: border-box;
+  text-align: center;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+.full-lyrics-container::-webkit-scrollbar { display: none; }
+.lyrics-line {
+  font-size: 18px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.42);
+  margin: 14px 0;
+  line-height: 1.45;
+  transition: color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+  cursor: pointer;
+}
+.lyrics-line.active {
+  color: #ffffff !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  text-shadow: 0 0 16px var(--np-c1, rgba(56, 189, 248, 0.8));
+  transform: scale(1.05);
+  opacity: 1 !important;
 }
 
 </style></head><body>
@@ -53953,6 +54118,11 @@ body:not(.desktop-player-open) #main {
       <div id="np-cover-fallback" class="np-cover-fallback">
         <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3"/></svg>
       </div>
+    </div>
+
+    <!-- Schermata testi sincronizzati karaoke (attivata dal tasto lyrics) -->
+    <div id="np-lyrics-wrap" class="np-lyrics-wrap" style="display:none;">
+      <div id="full-lyrics-container" class="full-lyrics-container"></div>
     </div>
 
     <!-- Metadati: Titolo e Artista/Album -->
@@ -64396,6 +64566,7 @@ function render(dir=''){
 
 
       <select id="srt" class="sort-select" aria-label="Ordina brani"><option value="title" ${sortBy==='title'?'selected':''}>Per nome</option><option value="artist" ${sortBy==='artist'?'selected':''}>Per artista</option><option value="album" ${sortBy==='album'?'selected':''}>Per album</option></select>
+      <select id="src-filter" class="sort-select" title="Filtra sorgente brani" aria-label="Sorgente brani"><option value="all" ${sourceFilter==='all'?'selected':''}>Tutti</option><option value="local" ${sourceFilter==='local'?'selected':''}>Solo locali</option><option value="drive" ${sourceFilter==='drive'?'selected':''}>Solo Drive</option></select>
 
 
 
@@ -65884,6 +66055,7 @@ function render(dir=''){
 
 
  if(g('srt')){g('srt').value=sortBy;g('srt').onchange=e=>{sortBy=e.target.value;render()}}
+ if(g('src-filter')){g('src-filter').value=sourceFilter;g('src-filter').onchange=e=>{sourceFilter=e.target.value;updateSongRowsLive();}}
 
 
 
@@ -66531,111 +66703,50 @@ function render(dir=''){
 
 
 
- function filterLibraryView(){
-
-
-
-
-
-
-
-  const qLow=q.trim().toLowerCase();
-
-
-
-
-
-
-
-  const genrePred=makeGenrePredicate();
-
-
-
-
-
-
-
-  return sorted(songs.filter(s=>{
-
-
-
-
-
-
-
-   if(favOnly&&!s.fav)return false;
-
-
-
-
-
-
-
-   if(!genrePred(s))return false;
-
-
-
-
-
-
-
-   if(qLow){
-
-
-
-
-
-
-
-    const arts=splitArtists(s.artist);
-
-
-
-
-
-
-
-    const fullText=((s.title||'')+' '+(s.artist||'')+' '+(s.album||'')+' '+arts.join(' ')).toLowerCase();
-
-
-
-
-
-
-
-    if(!fullText.includes(qLow))return false;
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-   return true;
-
-
-
-
-
-
-
+ let sourceFilter = 'all'; // 'all' | 'local' | 'drive'
+
+function filterLibraryView(){
+  const qLow = q.trim().toLowerCase();
+  const genrePred = makeGenrePredicate();
+
+  let pool = songs;
+  if(sourceFilter === 'local'){
+    pool = songs.filter(s => s.source !== 'gdrive' && !s.isDrive);
+  } else if(sourceFilter === 'drive'){
+    pool = songs.filter(s => s.source === 'gdrive' || s.isDrive);
+  } else {
+    // sourceFilter === 'all': deduplica copie identiche tra locale e Drive
+    const seen = new Set();
+    const deduped = [];
+    // Priorità alle tracce locali
+    const localFirst = [...songs].sort((a, b) => {
+      const aIsDrive = (a.source === 'gdrive' || a.isDrive) ? 1 : 0;
+      const bIsDrive = (b.source === 'gdrive' || b.isDrive) ? 1 : 0;
+      return aIsDrive - bIsDrive;
+    });
+    for(const s of localFirst){
+      const key = (s.title && s.artist && s.artist !== 'Artista sconosciuto')
+        ? `${s.title.trim().toLowerCase()}:::${s.artist.trim().toLowerCase()}`
+        : (s.file ? s.file.trim().toLowerCase() : s.id);
+      if(!seen.has(key)){
+        seen.add(key);
+        deduped.push(s);
+      }
+    }
+    pool = deduped;
+  }
+
+  return sorted(pool.filter(s => {
+    if(favOnly && !s.fav) return false;
+    if(!genrePred(s)) return false;
+    if(qLow){
+      const arts = splitArtists(s.artist);
+      const fullText = ((s.title||'')+' '+(s.artist||'')+' '+(s.album||'')+' '+arts.join(' ')).toLowerCase();
+      if(!fullText.includes(qLow)) return false;
+    }
+    return true;
   }));
-
-
-
-
-
-
-
- }
+}
 
 
 
@@ -73762,333 +73873,12 @@ if(mainEl){
 
 
 
-    const STICKY_WALL_RANGE = 100;
-
-
-
-
-
-
-
-    if(rowInitialOffset === 0 && Math.abs(currentDelta) <= STICKY_WALL_RANGE){
-
-
-
-
-
-
-
-      // Effetto gomma / sticker incollato alla parete ultra-potenziato: altissima resistenza e distacco semicircolare
-
-
-
-
-
-
-
-      const sign = Math.sign(currentDelta);
-
-
-
-
-
-
-
-      const absD = Math.abs(currentDelta);
-
-
-
-
-
-
-
-      effectiveDelta = sign * Math.pow(absD, 0.42) * 0.28;
-
-
-
-
-
-
-
-      const peelProgress = absD / STICKY_WALL_RANGE;
-
-
-
-
-
-
-
-      stretchX = 1 + peelProgress * 0.24;
-
-
-
-
-
-
-
-      compressY = 1 - peelProgress * 0.08;
-
-
-
-
-
-
-
-      origin = currentDelta > 0 ? 'left center' : 'right center';
-
-
-
-
-
-
-
-      curActiveRow._isStuckToWall = true;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      // Semicircolare meniscus peeling: i bordi a contatto con la parete si sfaldano per primi verso il centro
-
-
-
-
-
-
-
-      const cornerRadius = Math.round(peelProgress * 48);
-
-
-
-
-
-
-
-      if(currentDelta > 0){
-
-
-
-
-
-
-
-        curActiveTrack.style.borderTopLeftRadius = cornerRadius + 'px';
-
-
-
-
-
-
-
-        curActiveTrack.style.borderBottomLeftRadius = cornerRadius + 'px';
-
-
-
-
-
-
-
-        curActiveTrack.style.borderTopRightRadius = '16px';
-
-
-
-
-
-
-
-        curActiveTrack.style.borderBottomRightRadius = '16px';
-
-
-
-
-
-
-
-      } else {
-
-
-
-
-
-
-
-        curActiveTrack.style.borderTopRightRadius = cornerRadius + 'px';
-
-
-
-
-
-
-
-        curActiveTrack.style.borderBottomRightRadius = cornerRadius + 'px';
-
-
-
-
-
-
-
-        curActiveTrack.style.borderTopLeftRadius = '16px';
-
-
-
-
-
-
-
-        curActiveTrack.style.borderBottomLeftRadius = '16px';
-
-
-
-
-
-
-
-      }
-
-
-
-
-
-
-
-    } else if(curActiveRow._isStuckToWall && Math.abs(currentDelta) > 100){
-
-
-
-
-
-
-
-      curActiveRow._isStuckToWall = false;
-
-
-
-
-
-
-
-      try { if(navigator.vibrate) navigator.vibrate([28, 14, 20]); } catch(x){}
-
-
-
-
-
-
-
-      const sign = currentDelta > 0 ? 1 : -1;
-
-
-
-
-
-
-
-      effectiveDelta = currentDelta - sign * 55;
-
-
-
-
-
-
-
-      origin = 'center center';
-
-
-
-
-
-
-
-      stretchX = 1.0;
-
-
-
-
-
-
-
-      compressY = 1.0;
-
-
-
-
-
-
-
-      curActiveTrack.style.borderRadius = '16px';
-
-
-
-
-
-
-
-    } else {
-
-
-
-
-
-
-
-      origin = 'center center';
-
-
-
-
-
-
-
-      stretchX = 1.0;
-
-
-
-
-
-
-
-      compressY = 1.0;
-
-
-
-
-
-
-
-      curActiveTrack.style.borderRadius = '16px';
-
-
-
-
-
-
-
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // Scorrimento fluido e naturale per mettere in coda (swipe destro) o eliminare (swipe sinistro)
+    effectiveDelta = currentDelta;
+    origin = 'center center';
+    stretchX = 1.0;
+    compressY = 1.0;
+    if(curActiveTrack) curActiveTrack.style.borderRadius = '16px';
 
     const rawTranslate = rowInitialOffset + effectiveDelta;
 
@@ -74706,7 +74496,7 @@ if(mainEl){
 
 
 
-   const isThresholdActiveLeft = curActiveRow.querySelector('.row-actions-left')?.classList.contains('threshold-active') || finalTranslate >= 120;
+   const isThresholdActiveLeft = curActiveRow.querySelector('.row-actions-left')?.classList.contains('threshold-active') || finalTranslate >= 80;
 
 
 
@@ -74714,7 +74504,7 @@ if(mainEl){
 
 
 
-   const isThresholdActiveRight = (curActiveRow.querySelector('.row-actions-right')?.classList.contains('threshold-active') && finalTranslate <= -110) || finalTranslate <= -120;
+   const isThresholdActiveRight = (curActiveRow.querySelector('.row-actions-right')?.classList.contains('threshold-active') && finalTranslate <= -80) || finalTranslate <= -80;
 
 
 
@@ -76666,7 +76456,7 @@ if(mainEl){
 
 
 
-   const isThresholdActiveLeft = curActiveRow.querySelector('.row-actions-left')?.classList.contains('threshold-active') || finalTranslate >= 120;
+   const isThresholdActiveLeft = curActiveRow.querySelector('.row-actions-left')?.classList.contains('threshold-active') || finalTranslate >= 80;
 
 
 
@@ -76674,7 +76464,7 @@ if(mainEl){
 
 
 
-   const isThresholdActiveRight = (curActiveRow.querySelector('.row-actions-right')?.classList.contains('threshold-active') && finalTranslate <= -110) || finalTranslate <= -120;
+   const isThresholdActiveRight = (curActiveRow.querySelector('.row-actions-right')?.classList.contains('threshold-active') && finalTranslate <= -80) || finalTranslate <= -80;
 
 
 
@@ -80741,69 +80531,28 @@ function playOne(id){
 
 
 function next(){
-
-
-
-
-
-
-
- hapticFeedback('light');
-
-
-
-
-
-
-
  clearFade();
-
-
-
-
-
-
-
  setAudioVol(1);
+ if(uq.length) return playOne(uq.shift());
+ if(!ctx.list || !ctx.list.length) return;
 
-
-
-
-
-
-
- if(uq.length)return playOne(uq.shift());
-
-
-
-
-
-
-
- if(!ctx.list.length)return;
-
-
-
-
-
-
-
- if(ctx.i+1>=ctx.list.length){ctx.i=-1}
-
-
-
-
-
-
-
- ctx.i++;load(ctx.list[ctx.i]);
-
-
-
-
-
-
-
+ // Controllo fine coda in base alla modalità di ripetizione
+ if(ctx.i + 1 >= ctx.list.length){
+   if(rep === 1){ // Ripeti tutta la coda
+     ctx.i = 0;
+     load(ctx.list[0]);
+   } else if(rep === 2){ // Ripeti questo singolo brano
+     au.currentTime = 0;
+     au.play().catch(()=>{});
+   } else { // rep === 0 (Ripetizione spenta: fermati)
+     au.pause();
+     au.currentTime = 0;
+     updatePlayState();
+   }
+ } else {
+   ctx.i++;
+   load(ctx.list[ctx.i]);
+ }
 }
 
 
@@ -87332,6 +87081,14 @@ function updatePlayState(){
 
 
 
+ if(typeof updateNpControls === 'function') updateNpControls();
+
+
+
+
+
+
+
  drawMini();drawFull();
 
 
@@ -89036,30 +88793,83 @@ function renderNpBar(){
     }
   }, 100);
 
+  // Aggiorna testi se aperti
+  const coverBox = $('#np-cover-box');
+  const lyrWrap = $('#np-lyrics-wrap');
+  const lyrContainer = $('#full-lyrics-container');
+  if(showLyrics){
+    if(coverBox) coverBox.style.display = 'none';
+    if(lyrWrap) lyrWrap.style.display = 'block';
+    if(lyrContainer && s) lyrContainer.innerHTML = renderLyricsHtml(s);
+  } else {
+    if(coverBox) coverBox.style.display = 'flex';
+    if(lyrWrap) lyrWrap.style.display = 'none';
+  }
+
   updateNpControls();
   updateSubBar(s);
   updateNpProgress();
 }
 
-// Transizione verso schermata aperta (Sidebar su schermi grandi, Fullscreen su mobile)
+let isZenActive = false;
+
+// Attiva / Disattiva modalità Zen / Focus toccando un punto morto
+function toggleZenMode(){
+  if(npState !== 'full') return;
+  isZenActive = !isZenActive;
+  const bar = $('#np-bar');
+  if(bar) bar.classList.toggle('np-zen-active', isZenActive);
+}
+
+// Transizione fluida verso schermata aperta con animazione
 function expandNpBar(){
   const s = cur();
-  if(!s) return;
+  if(!s){
+    if(songs.length){ ctx.list = sorted(songs).map(x=>x.id); ctx.i = 0; load(ctx.list[0]); }
+    else return;
+  }
+  const bar = $('#np-bar');
+  isZenActive = false;
+  if(bar) bar.classList.remove('np-zen-active');
+
   if(isLargeScreen()){
     npState = 'sidebar';
   } else {
     npState = 'full';
+    if(bar){
+      bar.classList.remove('np-anim-closing');
+      bar.classList.add('np-anim-opening');
+      setTimeout(() => bar.classList.remove('np-anim-opening'), 400);
+    }
   }
   renderNpBar();
+  document.documentElement.classList.toggle('np-locked-scroll', npState === 'full');
+  document.body.classList.toggle('np-locked-scroll', npState === 'full');
 }
 
-// Riduci verso la barra inferiore
+// Riduci verso la barra inferiore con animazione di chiusura fluida
 function collapseNpBar(){
-  npState = 'mini';
-  renderNpBar();
+  const bar = $('#np-bar');
+  isZenActive = false;
+  if(bar) bar.classList.remove('np-zen-active');
+
+  document.documentElement.classList.remove('np-locked-scroll');
+  document.body.classList.remove('np-locked-scroll');
+
+  if(bar && npState === 'full'){
+    bar.classList.add('np-anim-closing');
+    setTimeout(() => {
+      bar.classList.remove('np-anim-closing');
+      npState = 'mini';
+      renderNpBar();
+    }, 280);
+  } else {
+    npState = 'mini';
+    renderNpBar();
+  }
 }
 
-// Commuta fullscreen (utile da sidebar per espandere a tutto schermo)
+// Commuta fullscreen
 function toggleNpFullscreen(){
   if(npState === 'full'){
     npState = isLargeScreen() ? 'sidebar' : 'mini';
@@ -89067,19 +88877,81 @@ function toggleNpFullscreen(){
     npState = 'full';
   }
   renderNpBar();
+  document.documentElement.classList.toggle('np-locked-scroll', npState === 'full');
+  document.body.classList.toggle('np-locked-scroll', npState === 'full');
 }
 
-// Setup interazioni e gesture con animazione fluida unificata
+// Commuta shuffle riordinando la coda corrente
+function toggleNpShuffle(e){
+  if(e){ e.preventDefault(); e.stopPropagation(); }
+  shuffle = !shuffle;
+  try { localStorage.setItem('shuf', shuffle ? '1' : '0'); } catch(x){}
+  if(ctx.list && ctx.list.length > 1){
+    const curId = ctx.list[ctx.i];
+    if(shuffle){
+      if(!ctx.origList) ctx.origList = [...ctx.list];
+      const rest = ctx.origList.filter(id => id !== curId);
+      ctx.list = [curId, ...shuffleArray(rest)];
+      ctx.i = 0;
+    } else {
+      if(ctx.origList){
+        ctx.list = [...ctx.origList];
+        ctx.i = Math.max(0, ctx.list.indexOf(curId));
+      }
+    }
+  }
+  updateNpControls();
+  toast(shuffle ? 'Casuale attivato' : 'Casuale disattivato', 1200);
+}
+
+// Commuta loop (Off -> All -> One)
+function toggleNpRepeat(e){
+  if(e){ e.preventDefault(); e.stopPropagation(); }
+  rep = (rep + 1) % 3;
+  try { localStorage.setItem('rep', rep); } catch(x){}
+  updateNpControls();
+  const msgs = ['Ripetizione disattivata', 'Ripeti tutta la coda', 'Ripeti questo brano'];
+  toast(msgs[rep], 1200);
+}
+
+// Commuta visualizzazione testi
+function toggleNpLyrics(e){
+  if(e){ e.preventDefault(); e.stopPropagation(); }
+  showLyrics = !showLyrics;
+  const s = cur();
+  const coverBox = $('#np-cover-box');
+  const lyrWrap = $('#np-lyrics-wrap');
+  const lyrContainer = $('#full-lyrics-container');
+
+  if(showLyrics){
+    if(coverBox) coverBox.style.display = 'none';
+    if(lyrWrap) lyrWrap.style.display = 'block';
+    if(lyrContainer && s) lyrContainer.innerHTML = renderLyricsHtml(s);
+  } else {
+    if(coverBox) coverBox.style.display = 'flex';
+    if(lyrWrap) lyrWrap.style.display = 'none';
+  }
+  updateSubBar(s);
+  toast(showLyrics ? 'Testi attivati' : 'Copertina mostrata', 1200);
+}
+
+// Setup interazioni e gesture del riproduttore
 function initNpPlayerEngine(){
   const bar = $('#np-bar');
   if(!bar) return;
 
   // Click su mini bar: espande
   bar.addEventListener('click', (e) => {
-    if(npState !== 'mini') return;
-    // Ignora click se avvenuto direttamente sui pulsanti di controllo
-    if(e.target.closest('#np-play') || e.target.closest('#np-next')) return;
-    expandNpBar();
+    if(npState === 'mini'){
+      if(e.target.closest('#np-play') || e.target.closest('#np-next')) return;
+      expandNpBar();
+      return;
+    }
+    // In modalità fullscreen: tocco su punto morto (copertina o sfondo) attiva/disattiva modalità Zen/Focus!
+    if(npState === 'full'){
+      if(e.target.closest('#np-seek-area') || e.target.closest('.np-lg-btn') || e.target.closest('#player-sub-bar') || e.target.closest('.lyrics-line')) return;
+      toggleZenMode();
+    }
   });
 
   // Top Bar buttons
@@ -89103,25 +88975,12 @@ function initNpPlayerEngine(){
   if(prevBtn) prevBtn.onclick = (e) => { e.stopPropagation(); prev(); };
 
   const shufBtn = $('#np-shuf');
-  if(shufBtn) shufBtn.onclick = (e) => {
-    e.stopPropagation();
-    shuffle = !shuffle;
-    try { localStorage.setItem('shuf', shuffle ? '1' : '0'); } catch(x){}
-    updateNpControls();
-    toast(shuffle ? 'Casuale attivo' : 'Casuale disattivato', 1200);
-  };
+  if(shufBtn) shufBtn.onclick = toggleNpShuffle;
 
   const repBtn = $('#np-rep');
-  if(repBtn) repBtn.onclick = (e) => {
-    e.stopPropagation();
-    rep = (rep + 1) % 3;
-    try { localStorage.setItem('rep', rep); } catch(x){}
-    updateNpControls();
-    const msgs = ['Ripetizione disattivata', 'Ripeti tutta la coda', 'Ripeti questo brano'];
-    toast(msgs[rep], 1200);
-  };
+  if(repBtn) repBtn.onclick = toggleNpRepeat;
 
-  // Wire Sub-Bar buttons (#player-sub-bar)
+  // Sub-Bar buttons (#player-sub-bar)
   const ff = $('#ff');
   if(ff) ff.onclick = (e) => { e.stopPropagation(); if(cur()) toggleFav(cur().id); };
 
@@ -89161,30 +89020,25 @@ function initNpPlayerEngine(){
   };
 
   const flyr = $('#flyr');
-  if(flyr) flyr.onclick = (e) => {
-    e.stopPropagation();
-    showLyrics = !showLyrics;
-    updateSubBar(cur());
-    toast(showLyrics ? 'Testi attivati' : 'Testi disattivati', 1200);
-  };
+  if(flyr) flyr.onclick = toggleNpLyrics;
 
   const fi = $('#fi');
   if(fi) fi.onclick = (e) => { e.stopPropagation(); if(cur()) menu(cur().id, 'i'); };
 
-  // Setup Seek Bar: Scrubbing fluido visivo, salto traccia SOLO al rilascio!
+  // Setup Seek Bar: Scrubbing fluido interattivo con deformazione elastica
   setupNpSeeker();
 
   // Setup Sidebar Dock Handle dragging & dropzones
   setupNpSidebarDock();
 
-  // Setup Touch Gestures (Swipe up da mini bar, swipe down da full screen)
+  // Setup Touch Gestures (Swipe up da mini bar, swipe down da full screen con isolamento scroll)
   setupNpGestures();
 
   // Setup Lava Lamp Bass Reactivity loop
   setupNpLavaBass();
 }
 
-// Seek bar interattiva: audio salta solo al rilascio (pointerup/touchend)
+// Seek bar interattiva: scrubber orizzontale semi-trasparente, deformazione elastica in direzione di scorrimento, salto audio al rilascio
 function setupNpSeeker(){
   const wrap = $('#np-seek-bar-wrap');
   const thumb = $('#np-seek-thumb');
@@ -89193,6 +89047,9 @@ function setupNpSeeker(){
   const t2 = $('#np-t2');
   if(!wrap) return;
 
+  let lastX = 0;
+  let lastTime = 0;
+
   function updateVisualSeek(clientX){
     const rect = wrap.getBoundingClientRect();
     if(rect.width <= 0) return;
@@ -89200,7 +89057,21 @@ function setupNpSeeker(){
     npSeekTargetPct = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
     const targetTime = npSeekTargetPct * dur;
 
-    if(thumb) thumb.style.left = (npSeekTargetPct * 100) + '%';
+    // Calcolo deformazione elastica orizzontale in direzione dello scorrimento
+    const now = performance.now();
+    const dt = Math.max(16, now - lastTime);
+    const dx = clientX - lastX;
+    const vx = dx / dt;
+    lastX = clientX;
+    lastTime = now;
+
+    const stretch = Math.min(1.5, Math.max(1.0, 1 + Math.abs(vx) * 0.7));
+    const skew = Math.max(-14, Math.min(14, vx * 10));
+
+    if(thumb){
+      thumb.style.left = (npSeekTargetPct * 100) + '%';
+      thumb.style.transform = `translate(-50%, -50%) scaleX(${stretch}) skewX(${-skew}deg)`;
+    }
     if(fill) fill.style.width = (npSeekTargetPct * 100) + '%';
     if(t1) t1.textContent = fmt(targetTime);
     if(t2) t2.textContent = '-' + fmt(Math.max(0, dur - targetTime));
@@ -89209,7 +89080,12 @@ function setupNpSeeker(){
   wrap.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
     isNpSeeking = true;
-    if(thumb) thumb.classList.add('is-dragging');
+    lastX = e.clientX;
+    lastTime = performance.now();
+    if(thumb){
+      thumb.classList.add('is-dragging');
+      thumb.style.transform = 'translate(-50%, -50%) scaleX(1.15)';
+    }
     updateVisualSeek(e.clientX);
 
     const onPointerMove = (ev) => {
@@ -89226,10 +89102,13 @@ function setupNpSeeker(){
       const dur = (Number.isFinite(au.duration) && au.duration > 0) ? au.duration : 0;
       const finalTime = npSeekTargetPct * dur;
 
-      // IL BRANO SALTA ESCLUSIVAMENTE ADESSO AL RILASCIO DEL DITO!
+      // IL BRANO SALTA ESCLUSIVAMENTE AL RILASCIO DEL DITO
       au.currentTime = finalTime;
       isNpSeeking = false;
-      if(thumb) thumb.classList.remove('is-dragging');
+      if(thumb){
+        thumb.classList.remove('is-dragging');
+        thumb.style.transform = 'translate(-50%, -50%) scaleX(1) skewX(0deg)';
+      }
       updateNpProgress();
     };
 
@@ -89301,7 +89180,7 @@ function setupNpSidebarDock(){
   });
 }
 
-// Gesture swipe up / down
+// Gesture swipe up / down con isolamento assoluto dal contenuto sottostante
 function setupNpGestures(){
   const bar = $('#np-bar');
   if(!bar) return;
@@ -89310,29 +89189,38 @@ function setupNpGestures(){
 
   bar.addEventListener('touchstart', (e) => {
     if(e.touches.length !== 1) return;
-    // Non intercettare se tocca la seekbar o i pulsanti di controllo
-    if(e.target.closest('#np-seek-area') || e.target.closest('.np-lg-btn') || e.target.closest('#player-sub-bar')) return;
+    if(e.target.closest('#np-seek-area') || e.target.closest('.np-lg-btn') || e.target.closest('#player-sub-bar') || e.target.closest('.lyrics-line')) return;
     startY = e.touches[0].clientY;
     startX = e.touches[0].clientX;
     isDragging = true;
   }, { passive: true });
 
+  bar.addEventListener('touchstart', (e) => {
+    if(npState === 'full'){
+      e.stopPropagation();
+    }
+  }, { passive: true });
+
   bar.addEventListener('touchmove', (e) => {
+    if(npState === 'full'){
+      if(e.cancelable) e.preventDefault();
+      e.stopPropagation();
+    }
     if(!isDragging || e.touches.length !== 1) return;
     const dy = e.touches[0].clientY - startY;
     const dx = e.touches[0].clientX - startX;
 
-    // Se stiamo in mini bar e l'utente scorre verso l'alto (dy < -30)
+    // Se stiamo in mini bar e l'utente scorre verso l'alto
     if(npState === 'mini' && dy < -45 && Math.abs(dy) > Math.abs(dx)){
       isDragging = false;
       expandNpBar();
     }
-    // Se stiamo in full screen e l'utente scorre verso il basso (dy > 45)
-    else if(npState === 'full' && dy > 45 && Math.abs(dy) > Math.abs(dx)){
+    // Se stiamo in full screen e l'utente scorre verso il basso
+    else if(npState === 'full' && dy > 50 && Math.abs(dy) > Math.abs(dx) * 1.2){
       isDragging = false;
       collapseNpBar();
     }
-  }, { passive: true });
+  }, { passive: false });
 
   bar.addEventListener('touchend', () => { isDragging = false; }, { passive: true });
 }
@@ -89393,7 +89281,7 @@ function resetInternalElements(){}
 function attachFullPlayerHalos(){}
 function setupSidebarDockDrag(){}
 function toggleDesktopFullscreen(){ toggleNpFullscreen(); }
-function toggleZenMode(){}
+/* toggleZenMode stub removed */
 function updateZenMarquee(){}
 function updateFullPlayerMarquee(){}
 function getActiveFullCard(){ return null; }
