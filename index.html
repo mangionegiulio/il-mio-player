@@ -53735,7 +53735,7 @@ body.has-mini #main {
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, #38bdf8) !important;
   overflow: hidden !important;
   z-index: 10 !important;
-  transform: translateY(0) scale(1) !important;
+  transform: translateY(0) scale(1);
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
               width 0.5s cubic-bezier(0.16, 1, 0.3, 1),
               height 0.5s cubic-bezier(0.16, 1, 0.3, 1),
@@ -53763,7 +53763,7 @@ body.has-mini #main {
   box-shadow: none !important;
   overflow: hidden !important;
   z-index: 10 !important;
-  transform: translateY(0) scale(1) !important;
+  transform: translateY(0) scale(1);
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
               width 0.5s cubic-bezier(0.16, 1, 0.3, 1),
               height 0.5s cubic-bezier(0.16, 1, 0.3, 1),
@@ -53946,6 +53946,123 @@ body.has-mini #main {
   font-weight: 800 !important;
   filter: brightness(1.4) !important;
   text-shadow: 0 0 16px var(--np-c1, #38bdf8), 0 0 32px var(--np-c2, #818cf8) !important;
+}
+
+/* ==========================================================================
+   ANIMAZIONI DI SLIDE APERTURA E CHIUSURA DALLA BARRA INFERIORE (#np-bar)
+   ========================================================================== */
+#np-bar.np-anim-opening {
+  animation: npSlideUpIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  will-change: transform, opacity;
+}
+
+#np-bar.np-anim-closing {
+  animation: npSlideDownOut 0.28s cubic-bezier(0.2, 0.8, 0.3, 1) forwards !important;
+  will-change: transform, opacity;
+}
+
+@keyframes npSlideUpIn {
+  0% {
+    transform: translateY(100%);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+}
+
+@keyframes npSlideDownOut {
+  0% {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100%);
+    opacity: 0.5;
+  }
+}
+
+/* ==========================================================================
+   ANIMAZIONI SKIP COPERTINA SCHERMATA CANZONE (Next / Prev)
+   ========================================================================== */
+.np-card-slide-out-left {
+  animation: cardSlideOutLeft 0.16s cubic-bezier(0.2, 0.8, 0.3, 1) forwards !important;
+}
+.np-card-slide-in-right {
+  animation: cardSlideInRight 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+.np-card-slide-out-right {
+  animation: cardSlideOutRight 0.16s cubic-bezier(0.2, 0.8, 0.3, 1) forwards !important;
+}
+.np-card-slide-in-left {
+  animation: cardSlideInLeft 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+@keyframes cardSlideOutLeft {
+  0% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(-90px) scale(0.92); opacity: 0; }
+}
+@keyframes cardSlideInRight {
+  0% { transform: translateX(90px) scale(0.92); opacity: 0; }
+  100% { transform: translateX(0) scale(1); opacity: 1; }
+}
+@keyframes cardSlideOutRight {
+  0% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(90px) scale(0.92); opacity: 0; }
+}
+@keyframes cardSlideInLeft {
+  0% { transform: translateX(-90px) scale(0.92); opacity: 0; }
+  100% { transform: translateX(0) scale(1); opacity: 1; }
+}
+
+/* ==========================================================================
+   LAMPADA A LAVA INTERATTIVA: BLOB AL TOCCO E ILLUMINAZIONE
+   ========================================================================== */
+.np-lava-touch-blob {
+  width: 140px !important;
+  height: 140px !important;
+  position: absolute !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle, #ffffff 0%, var(--np-c1, #38bdf8) 55%, var(--np-c2, #818cf8) 100%) !important;
+  box-shadow: 0 0 50px #ffffff, 0 0 100px var(--np-c1, #38bdf8) !important;
+  opacity: 0 !important;
+  transform: scale(0.4) !important;
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease !important;
+  pointer-events: none !important;
+  z-index: 10 !important;
+}
+.np-lava-touch-blob.active {
+  opacity: 0.95 !important;
+  transform: scale(1.15) !important;
+}
+
+/* Illuminazione blob quando ci si passa vicino */
+.np-lava-blob.np-blob-illuminated {
+  filter: brightness(2.2) drop-shadow(0 0 35px var(--np-c1, #38bdf8)) !important;
+  -webkit-filter: brightness(2.2) drop-shadow(0 0 35px var(--np-c1, #38bdf8)) !important;
+  opacity: 1 !important;
+  transition: filter 0.25s ease, opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* Nascondi rigorosamente eventuale warning sui testi non sincronizzati */
+.lyrics-sync-warning {
+  display: none !important;
+}
+
+/* In mini bar la copertina e SEMPRE forzata visibile e i testi rigorosamente nascosti */
+#np-bar.np-state-mini #np-cover-box,
+#np-bar.np-state-mini .np-cover-box {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+#np-bar.np-state-mini #np-lyrics-wrap,
+#np-bar.np-state-mini .np-lyrics-wrap {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
 }
 </style></head><body>
   <div id="touch-aura" class="touch-aura"></div>
@@ -73758,9 +73875,10 @@ let isRowDirectionDetermined = false;
         if(aR) aR.classList.remove('threshold-active');
       }, 280);
 
-      // Esegui azione se la soglia di 45px e superata
-      if(dx >= 45){
-        // Swipe Destro -> Coda o Fissa playlist
+      // Swipe Destro:
+      // - Swipe medio (da 40px a 95px): aggancia la riga aperta mostrando [Coda] e [Playlist]
+      // - Swipe lungo (> 95px): accoda direttamente e rientra
+      if(dx >= 95){
         if(plName){
           togglePinPlaylist(plName);
         } else if(songId){
@@ -73771,8 +73889,14 @@ let isRowDirectionDetermined = false;
           if(tab === 'q') render();
           try{ if(navigator.vibrate) navigator.vibrate(20); }catch(x){}
         }
-      } else if(dx <= -45){
-        // Swipe Sinistro -> Dialogo eliminazione
+      } else if(dx >= 38){
+        // Mantieni la riga aperta ancorata a 138px cosicche l'utente possa toccare "Playlist" o "Coda"!
+        closingTrack.style.transform = 'translate3d(138px, 0, 0)';
+        closingRow.classList.add('row-swiped', 'row-swiped-right');
+        window._rowSwipeJustEnded = performance.now() + 450;
+        return;
+      } else if(dx <= -90){
+        // Swipe Sinistro lungo -> Dialogo eliminazione diretto
         if(plName){
           deletePlaylist(plName);
         } else if(songId){
@@ -73791,6 +73915,12 @@ let isRowDirectionDetermined = false;
             dlg('Eliminare questo brano dalla libreria?', 'Elimina', () => deleteSongFromLibrary(songId));
           }
         }
+      } else if(dx <= -36){
+        // Mantieni la riga aperta ancorata a -74px mostrando il bottone Elimina!
+        closingTrack.style.transform = 'translate3d(-74px, 0, 0)';
+        closingRow.classList.add('row-swiped', 'row-swiped-left');
+        window._rowSwipeJustEnded = performance.now() + 450;
+        return;
       }
 
       setTimeout(() => {
@@ -73894,7 +74024,7 @@ let isRowDirectionDetermined = false;
       if(aR) aR.classList.remove('threshold-active');
     }, 280);
 
-    if(dx >= 45){
+    if(dx >= 95){
       if(plName){
         togglePinPlaylist(plName);
       } else if(songId){
@@ -73904,7 +74034,12 @@ let isRowDirectionDetermined = false;
         if(typeof animateTitleToQueue === 'function') animateTitleToQueue(songId, closingRow);
         if(tab === 'q') render();
       }
-    } else if(dx <= -45){
+    } else if(dx >= 38){
+      closingTrack.style.transform = 'translate3d(138px, 0, 0)';
+      closingRow.classList.add('row-swiped', 'row-swiped-right');
+      window._rowSwipeJustEnded = performance.now() + 450;
+      return;
+    } else if(dx <= -90){
       if(plName){
         deletePlaylist(plName);
       } else if(songId){
@@ -73922,6 +74057,11 @@ let isRowDirectionDetermined = false;
           dlg('Eliminare questo brano dalla libreria?', 'Elimina', () => deleteSongFromLibrary(songId));
         }
       }
+    } else if(dx <= -36){
+      closingTrack.style.transform = 'translate3d(-74px, 0, 0)';
+      closingRow.classList.add('row-swiped', 'row-swiped-left');
+      window._rowSwipeJustEnded = performance.now() + 450;
+      return;
     }
 
     setTimeout(() => {
@@ -82455,23 +82595,7 @@ function renderLyricsHtml(s){
 
 
 
-  if(s.lyricsSyncDisabled){
-
-
-
-
-
-
-
-    noticeHtml = `<div class="lyrics-sync-warning"><span style="font-size:14px">⚠️</span> Sincronizzazione audio non disponibile (durata non corrispondente)</div>`;
-
-
-
-
-
-
-
-  }
+  // noticeHtml soppresso su richiesta utente
 
 
 
@@ -85388,11 +85512,14 @@ function renderNpBar(){
     }
   }, 100);
 
-  // Aggiorna testi se aperti
+  // Aggiorna testi se aperti (in mini bar la copertina DEVE SEMPRE mostrarsi!)
   const coverBox = $('#np-cover-box');
   const lyrWrap = $('#np-lyrics-wrap');
   const lyrContainer = $('#full-lyrics-container');
-  if(showLyrics){
+  if(npState === 'mini'){
+    if(coverBox) coverBox.style.display = 'flex';
+    if(lyrWrap) lyrWrap.style.display = 'none';
+  } else if(showLyrics){
     if(coverBox) coverBox.style.display = 'none';
     if(lyrWrap) lyrWrap.style.display = 'block';
     if(lyrContainer && s) lyrContainer.innerHTML = renderLyricsHtml(s);
@@ -85518,7 +85645,10 @@ function toggleNpLyrics(e){
   const lyrWrap = $('#np-lyrics-wrap');
   const lyrContainer = $('#full-lyrics-container');
 
-  if(showLyrics){
+  if(npState === 'mini'){
+    if(coverBox) coverBox.style.display = 'flex';
+    if(lyrWrap) lyrWrap.style.display = 'none';
+  } else if(showLyrics){
     if(coverBox) coverBox.style.display = 'none';
     if(lyrWrap) lyrWrap.style.display = 'block';
     if(lyrContainer && s) lyrContainer.innerHTML = renderLyricsHtml(s);
@@ -85531,6 +85661,102 @@ function toggleNpLyrics(e){
 }
 
 // Setup interazioni e gesture del riproduttore
+
+// Lampada a Lava Interattiva: tocco, trascinamento e illuminazione dinamica
+function setupInteractiveLavaLamp(){
+  const bar = document.getElementById('np-bar');
+  const stage = document.querySelector('.np-lava-goo-stage');
+  if(!bar || !stage) return;
+
+  // Crea un blob interattivo supplementare che risponde direttamente al tocco
+  let touchBlob = document.getElementById('np-lava-touch-blob');
+  if(!touchBlob){
+    touchBlob = document.createElement('div');
+    touchBlob.id = 'np-lava-touch-blob';
+    touchBlob.className = 'np-lava-blob np-lava-touch-blob';
+    stage.appendChild(touchBlob);
+  }
+
+  const allBlobs = Array.from(document.querySelectorAll('.np-lava-blob:not(#np-lava-touch-blob)'));
+
+  function handleLavaTouch(clientX, clientY, isDown){
+    if(npState !== 'full') return;
+    const rect = bar.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+
+    if(isDown){
+      touchBlob.style.left = (x - 70) + 'px';
+      touchBlob.style.top = (y - 70) + 'px';
+      touchBlob.classList.add('active');
+
+      // Illumina e sposta elasticamente i blob organici vicini
+      allBlobs.forEach(b => {
+        const bRect = b.getBoundingClientRect();
+        const bx = bRect.left + bRect.width / 2;
+        const by = bRect.top + bRect.height / 2;
+        const dist = Math.hypot(clientX - bx, clientY - by);
+        if(dist < 280){
+          b.classList.add('np-blob-illuminated');
+          const factor = (1 - dist / 280) * 40;
+          const angle = Math.atan2(by - clientY, bx - clientX);
+          b.style.setProperty('transform', `translate3d(${Math.cos(angle) * factor}px, ${Math.sin(angle) * factor}px, 0) scale(1.15)`, 'important');
+        } else {
+          b.classList.remove('np-blob-illuminated');
+        }
+      });
+    } else {
+      touchBlob.classList.remove('active');
+      allBlobs.forEach(b => {
+        b.classList.remove('np-blob-illuminated');
+        b.style.transform = '';
+      });
+    }
+  }
+
+  // Supporto nativo touch per iPhone / iPad
+  bar.addEventListener('touchstart', (e) => {
+    if(npState !== 'full') return;
+    if(e.target.closest('button, .np-ctl-btn, .np-lg-btn, .np-top-btn, #player-sub-bar, #np-seek-area')) return;
+    if(e.touches && e.touches[0]){
+      handleLavaTouch(e.touches[0].clientX, e.touches[0].clientY, true);
+    }
+  }, { passive: true, capture: true });
+
+  window.addEventListener('touchmove', (e) => {
+    if(npState !== 'full') return;
+    if(touchBlob.classList.contains('active') && e.touches && e.touches[0]){
+      handleLavaTouch(e.touches[0].clientX, e.touches[0].clientY, true);
+    }
+  }, { passive: true, capture: true });
+
+  window.addEventListener('touchend', () => {
+    if(touchBlob.classList.contains('active')){
+      handleLavaTouch(0, 0, false);
+    }
+  }, { passive: true });
+
+  // Supporto Mouse / Desktop Pointer
+  bar.addEventListener('pointerdown', (e) => {
+    if(npState !== 'full') return;
+    if(e.target.closest('button, .np-ctl-btn, .np-lg-btn, .np-top-btn, #player-sub-bar, #np-seek-area')) return;
+    handleLavaTouch(e.clientX, e.clientY, true);
+  }, { passive: true });
+
+  window.addEventListener('pointermove', (e) => {
+    if(npState !== 'full') return;
+    if(touchBlob.classList.contains('active')){
+      handleLavaTouch(e.clientX, e.clientY, true);
+    }
+  }, { passive: true });
+
+  window.addEventListener('pointerup', () => {
+    if(touchBlob.classList.contains('active')){
+      handleLavaTouch(0, 0, false);
+    }
+  }, { passive: true });
+  return;
+}
 function initNpPlayerEngine(){
   const bar = $('#np-bar');
   if(!bar) return;
@@ -85670,6 +85896,8 @@ function initNpPlayerEngine(){
 
   // Setup Lava Lamp Bass Reactivity loop
   setupNpLavaBass();
+  // Setup Lava Lamp Interattiva al tocco e trascinamento
+  setupInteractiveLavaLamp();
 }
 
 function setupNpSeeker(){
@@ -85770,9 +85998,9 @@ function setupNpSidebarDock(){
 
     let currentSide = npDockSide;
     const rect = bar.getBoundingClientRect();
-    // Offset di presa proporzionato al ridimensionamento
-    const grabOffsetX = (e.clientX - rect.left) * 0.58;
-    const grabOffsetY = (e.clientY - rect.top) * 0.58;
+    // Offset di presa preciso al 100%: il punto toccato dal dito corrisponde esattamente
+    const grabOffsetX = e.clientX - rect.left;
+    const grabOffsetY = e.clientY - rect.top;
 
     bar.style.setProperty('--np-drag-x', (e.clientX - grabOffsetX) + 'px');
     bar.style.setProperty('--np-drag-y', (e.clientY - grabOffsetY) + 'px');
@@ -85841,15 +86069,20 @@ function scrollToActiveLyricLine(smooth = true){
 function triggerCardSlideAnim(dir){
   const card = showLyrics ? $('#np-lyrics-wrap') : $('#np-cover-box');
   if(!card) return;
-  card.classList.remove('np-swipe-card-anim');
-  card.style.transform = dir === 'next' ? 'translateX(100%)' : 'translateX(-100%)';
-  card.style.opacity = '0';
-  requestAnimationFrame(() => {
-    card.classList.add('np-swipe-card-anim');
-    card.style.transform = '';
-    card.style.opacity = '';
-    setTimeout(() => { card.classList.remove('np-swipe-card-anim'); }, 300);
-  });
+  card.classList.remove('np-card-slide-out-left', 'np-card-slide-out-right', 'np-card-slide-in-right', 'np-card-slide-in-left');
+  
+  // Fase 1: slide out della vecchia traccia
+  const outClass = dir === 'next' ? 'np-card-slide-out-left' : 'np-card-slide-out-right';
+  const inClass = dir === 'next' ? 'np-card-slide-in-right' : 'np-card-slide-in-left';
+  
+  card.classList.add(outClass);
+  setTimeout(() => {
+    card.classList.remove(outClass);
+    card.classList.add(inClass);
+    setTimeout(() => {
+      card.classList.remove(inClass);
+    }, 280);
+  }, 140);
 }
 
 function setupNpGestures(){
@@ -85919,20 +86152,24 @@ function setupNpGestures(){
     if(isHorizontalSwipe && activeCard){
       const dx = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX - startX : 0;
       activeCard.classList.add('np-swipe-card-anim');
-      if(dx < -60){ // Swipe sinistra -> Brano successivo
+      if(dx < -55){ // Swipe sinistra -> Brano successivo
         activeCard.style.transform = 'translateX(-120%)';
         activeCard.style.opacity = '0';
         setTimeout(() => {
+          activeCard.style.transform = '';
+          activeCard.style.opacity = '';
           next();
           triggerCardSlideAnim('next');
-        }, 160);
-      } else if(dx > 60){ // Swipe destra -> Brano precedente
+        }, 140);
+      } else if(dx > 55){ // Swipe destra -> Brano precedente
         activeCard.style.transform = 'translateX(120%)';
         activeCard.style.opacity = '0';
         setTimeout(() => {
+          activeCard.style.transform = '';
+          activeCard.style.opacity = '';
           prev();
           triggerCardSlideAnim('prev');
-        }, 160);
+        }, 140);
       } else {
         activeCard.style.transform = '';
         activeCard.style.opacity = '';
