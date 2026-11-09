@@ -44343,93 +44343,21 @@ html, body, #app {
 
 
 .bar.bar-toolbar {
-
-
-
-
-
-
-
   display: flex !important;
-
-
-
-
-
-
-
   align-items: center !important;
-
-
-
-
-
-
-
-  gap: 6px !important;
-
-
-
-
-
-
-
+  gap: 8px !important;
   padding: 8px 12px !important;
-
-
-
-
-
-
-
   max-width: 100% !important;
-
-
-
-
-
-
-
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: none !important;
   box-sizing: border-box !important;
-
-
-
-
-
-
-
 }
-
-
-
-
-
-
-
+.bar.bar-toolbar::-webkit-scrollbar {
+  display: none !important;
+}
 .bar.bar-toolbar > * {
-
-
-
-
-
-
-
-  min-width: 0 !important;
-
-
-
-
-
-
-
-  padding: 8px 6px !important;
-
-
-
-
-
-
-
+  flex-shrink: 0 !important;
 }
 
 
@@ -52965,15 +52893,15 @@ body:not(.desktop-player-open) #main {
   margin-top: 3px;
 }
 
-/* Slow fluid marquee animation */
+/* Dynamic fluid marquee animation - rapido e fluido */
 @keyframes npMarqueeSlow {
   0% { transform: translateX(0); }
-  15% { transform: translateX(0); }
-  85% { transform: translateX(var(--np-mq-dist, -60px)); }
+  8% { transform: translateX(0); }
+  92% { transform: translateX(var(--np-mq-dist, -60px)); }
   100% { transform: translateX(var(--np-mq-dist, -60px)); }
 }
 .np-marquee-active {
-  animation: npMarqueeSlow 9s cubic-bezier(0.42, 0, 0.58, 1) infinite alternate !important;
+  animation: npMarqueeSlow 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate !important;
 }
 
 /* Seek Bar with Liquid Glass Rounded-Rectangle Thumb */
@@ -53253,9 +53181,11 @@ body.has-mini #main {
 #np-bar.np-state-mini .np-cover-box {
   position: absolute !important;
   left: 12px !important;
-  top: 12px !important;
-  width: 62px !important;
-  height: 62px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  margin: 0 !important;
+  width: 58px !important;
+  height: 58px !important;
   border-radius: 16px !important;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4) !important;
 }
@@ -53526,17 +53456,20 @@ body.has-mini #main {
     border-radius: 22px !important;
   }
   #np-bar.np-state-mini .np-cover-box {
-    width: 56px;
-    height: 56px;
-    left: 10px;
-    top: 13px;
-    border-radius: 14px;
+    width: 54px !important;
+    height: 54px !important;
+    left: 10px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    margin: 0 !important;
+    border-radius: 14px !important;
   }
   #np-bar.np-state-mini .np-meta {
-    left: 76px;
-    right: 114px;
-    top: 13px;
-    height: 56px;
+    left: 76px !important;
+    right: 114px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    height: 54px !important;
   }
   #np-bar.np-state-mini .np-title-text { font-size: 15px; }
   #np-bar.np-state-mini .np-sub-text { font-size: 12px; }
@@ -53595,15 +53528,20 @@ body.has-mini #main {
   opacity: 1;
 }
 
-/* Bottone filtro sorgente interattivo (Locale / Drive / Tutti) */
-.src-toggle-btn {
-  display: inline-flex;
-  align-items: center;
+/* Bottone filtro sorgente interattivo (Locale / Drive / Tutti) - robusto su mobile */
+.src-toggle-btn,
+.bar.bar-toolbar .src-toggle-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  min-width: max-content !important;
   gap: 7px;
-  height: 38px;
-  padding: 0 14px;
+  height: 38px !important;
+  padding: 0 14px !important;
   border-radius: 12px;
-  font-size: 13px;
+  font-size: 13px !important;
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
@@ -54017,32 +53955,13 @@ body.has-mini #main {
 }
 
 /* ==========================================================================
-   LAMPADA A LAVA INTERATTIVA: BLOB AL TOCCO E ILLUMINAZIONE
+   LAMPADA A LAVA INTERATTIVA: ILLUMINAZIONE MORBIDA, ORGANICA E NATURALE
    ========================================================================== */
-.np-lava-touch-blob {
-  width: 140px !important;
-  height: 140px !important;
-  position: absolute !important;
-  border-radius: 50% !important;
-  background: radial-gradient(circle, #ffffff 0%, var(--np-c1, #38bdf8) 55%, var(--np-c2, #818cf8) 100%) !important;
-  box-shadow: 0 0 50px #ffffff, 0 0 100px var(--np-c1, #38bdf8) !important;
-  opacity: 0 !important;
-  transform: scale(0.4) !important;
-  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease !important;
-  pointer-events: none !important;
-  z-index: 10 !important;
-}
-.np-lava-touch-blob.active {
-  opacity: 0.95 !important;
-  transform: scale(1.15) !important;
-}
-
-/* Illuminazione blob quando ci si passa vicino */
 .np-lava-blob.np-blob-illuminated {
-  filter: brightness(2.2) drop-shadow(0 0 35px var(--np-c1, #38bdf8)) !important;
-  -webkit-filter: brightness(2.2) drop-shadow(0 0 35px var(--np-c1, #38bdf8)) !important;
+  filter: brightness(1.28) drop-shadow(0 0 16px var(--np-c1, #38bdf8)) !important;
+  -webkit-filter: brightness(1.28) drop-shadow(0 0 16px var(--np-c1, #38bdf8)) !important;
   opacity: 1 !important;
-  transition: filter 0.25s ease, opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: filter 0.25s ease, opacity 0.25s ease !important;
 }
 
 /* Nascondi rigorosamente eventuale warning sui testi non sincronizzati */
@@ -57672,168 +57591,101 @@ async function getTrackAudioUrl(id){
 
 
 
-  if(!u && s.source==='gdrive'){
-
+  if(!u && (s.source==='gdrive' || s.isDrive)){
+    const fileId = s.gdriveId || s.fileId || (s.id && String(s.id).startsWith('gdrive_') ? String(s.id).replace('gdrive_', '') : s.id);
     try {
-
       const rec = await txAudio('readonly', st => st.get(s.id));
-
       if(rec && rec.blob){
-
         u = URL.createObjectURL(rec.blob);
-
         s.isDownloaded = true;
-
       }
-
     } catch(x){}
-
-
-
-    if(!u){
-
-      let token = await ensureDriveToken();
-
-      if(!token){
-
-        try {
-
-          const cfg = JSON.parse(localStorage.getItem('gmusic_gdrive_config') || '{}');
-
-          if(cfg.clientId && typeof google !== 'undefined' && google.accounts && google.accounts.oauth2){
-
-            await new Promise(resolve => {
-
-              const tc = google.accounts.oauth2.initTokenClient({
-
-                client_id: cfg.clientId,
-
-                scope: 'https://www.googleapis.com/auth/drive.readonly',
-
-                callback: res => {
-
-                  if(res && res.access_token){
-
-                    saveDriveToken(res.access_token, res.expires_in || 3500);
-
-                  }
-
-                  resolve();
-
-                }
-
-              });
-
-              tc.requestAccessToken({ prompt: '' });
-
-            });
-
-            token = getDriveToken();
-
-          }
-
-        } catch(e){}
-
-      }
-
-
-
-      if(token && s.gdriveId){
-
-        try {
-
-          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${s.gdriveId}?alt=media`, {
-
-            headers: { Authorization: `Bearer ${token}` }
-
-          });
-
-          if(res.ok){
-
-            const rawBlob = await res.blob();
-
-            const mime = (s.file && s.file.endsWith('.m4a')) ? 'audio/mp4' : (rawBlob.type || 'audio/mpeg');
-
-            const audioBlob = new Blob([rawBlob], { type: mime });
-
-            u = URL.createObjectURL(audioBlob);
-
-
-
-            // Streaming in memoria: non salvare automaticamente su IndexedDB
-
-
-
-            // Estrazione immediata copertina e tag ID3 dal blob scaricato da Google Drive
-
-            readTagsSmart(audioBlob).then(t => {
-
-              if(!t) return;
-
-              if(t.picture){
-
-                try {
-
-                  const cb = new Blob([new Uint8Array(t.picture.data)], { type: t.picture.format || 'image/jpeg' });
-
-                  txCover('readwrite', st => st.put({ id: s.id, blob: cb })).catch(() => {});
-
-                  const cu = URL.createObjectURL(cb);
-
-                  coverUrls.set(s.id, cu);
-
-                  applyLavaCoverColors(cu);
-
-                  updateMediaSessionMetadata(s, cu);
-
-                  drawMini();
-
-                  drawFull();
-
-                } catch(x){}
-
-              }
-
-              if(t.title && t.title !== s.file) s.title = t.title;
-
-              if(t.artist && t.artist !== 'Artista sconosciuto') s.artist = t.artist;
-
-              if(t.album && t.album !== 'Album sconosciuto') s.album = t.album;
-
-              s.hasReadTags = true;
-
-              tx('readwrite', st => st.put(s)).catch(() => {});
-
-              drawMini();
-
-              drawFull();
-
-            }).catch(() => {});
-
-          } else if(res.status === 401){
-
-            toast('Sessione Google Drive scaduta: ricollega il tuo account Google', 4000);
-
-          }
-
-        } catch(err){
-
-          console.warn('Errore streaming autenticato Drive:', err);
-
+    if(!u && fileId){
+      try {
+        const rec2 = await txAudio('readonly', st => st.get(fileId));
+        if(rec2 && rec2.blob){
+          u = URL.createObjectURL(rec2.blob);
+          s.isDownloaded = true;
         }
-
-      }
-
-
-
-      if(!u && s.streamUrl){
-
-        u = s.streamUrl;
-
-      }
-
+      } catch(x){}
     }
 
+    if(!u && fileId){
+      let token = await ensureDriveToken();
+      const cfg = JSON.parse(localStorage.getItem('gmusic_gdrive_config') || '{}');
+
+      if(token){
+        try {
+          let res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if(res.status === 401){
+            window.gdriveAccessToken = null;
+            try { localStorage.removeItem('gmusic_gdrive_token'); } catch(x){}
+            token = await ensureDriveToken();
+            if(token){
+              res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+                headers: { Authorization: `Bearer ${token}` }
+              });
+            }
+          }
+          if(res && res.ok){
+            const rawBlob = await res.blob();
+            const mime = (s.file && s.file.endsWith('.m4a')) ? 'audio/mp4' : (rawBlob.type && rawBlob.type.startsWith('audio/') ? rawBlob.type : 'audio/mpeg');
+            const audioBlob = new Blob([rawBlob], { type: mime });
+            u = URL.createObjectURL(audioBlob);
+            txAudio('readwrite', st => st.put({ id: s.id, blob: audioBlob })).catch(()=>{});
+            s.isDownloaded = true;
+            s.blob = audioBlob;
+
+            readTagsSmart(audioBlob).then(t => {
+              if(!t) return;
+              if(t.picture){
+                try {
+                  const cb = new Blob([new Uint8Array(t.picture.data)], { type: t.picture.format || 'image/jpeg' });
+                  txCover('readwrite', st => st.put({ id: s.id, blob: cb })).catch(() => {});
+                  const cu = URL.createObjectURL(cb);
+                  coverUrls.set(s.id, cu);
+                  applyLavaCoverColors(cu);
+                  updateMediaSessionMetadata(s, cu);
+                  drawMini();
+                  drawFull();
+                } catch(x){}
+              }
+              if(t.title && t.title !== s.file) s.title = t.title;
+              if(t.artist && t.artist !== 'Artista sconosciuto') s.artist = t.artist;
+              if(t.album && t.album !== 'Album sconosciuto') s.album = t.album;
+              s.hasReadTags = true;
+              tx('readwrite', st => st.put(s)).catch(() => {});
+              drawMini();
+              drawFull();
+            }).catch(() => {});
+          } else if(res && res.status === 401){
+            toast('Sessione Google Drive scaduta: ricollega il tuo account Google', 4000);
+          }
+        } catch(err){
+          console.warn('Errore streaming autenticato Drive:', err);
+        }
+      }
+
+      if(!u && cfg.apiKey){
+        try {
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&key=${cfg.apiKey}`);
+          if(res.ok){
+            const rawBlob = await res.blob();
+            const mime = (s.file && s.file.endsWith('.m4a')) ? 'audio/mp4' : (rawBlob.type && rawBlob.type.startsWith('audio/') ? rawBlob.type : 'audio/mpeg');
+            const audioBlob = new Blob([rawBlob], { type: mime });
+            u = URL.createObjectURL(audioBlob);
+            txAudio('readwrite', st => st.put({ id: s.id, blob: audioBlob })).catch(()=>{});
+            s.isDownloaded = true;
+          }
+        } catch(kErr){}
+      }
+
+      if(!u && s.streamUrl){
+        u = s.streamUrl;
+      }
+    }
   }
 
 
@@ -76858,14 +76710,15 @@ function load(id){
 
 
      console.warn('Riproduzione gestita dal browser:',err);
-
-
-
-
-
-
-
-     updatePlayState();
+     if(err && (err.name === 'AbortError' || String(err).includes('interrupted'))){
+       setTimeout(() => {
+         if(thisToken === currentPlayToken && au.paused && cur()){
+           au.play().then(() => updatePlayState()).catch(() => updatePlayState());
+         }
+       }, 80);
+     } else {
+       updatePlayState();
+     }
 
 
 
@@ -77691,17 +77544,33 @@ function playOne(id){
 
 
 
+let rapidSkipTimer = null;
+function safeSkipLoad(id){
+  clearTimeout(rapidSkipTimer);
+  const s = byId(id);
+  if(s){
+    updateActiveRow();
+    updateMediaSessionMetadata(s);
+    updateSubBar(s);
+    renderNpBar();
+  }
+  // Debounce di 65ms: aggiornamento UI istantaneo, riproduzione stabile senza interruzioni AbortError
+  rapidSkipTimer = setTimeout(() => {
+    load(id);
+  }, 65);
+}
+
 function next(){
  clearFade();
  setAudioVol(1);
  if(uq.length) return playOne(uq.shift());
  if(!ctx.list || !ctx.list.length) return;
 
- // Controllo fine coda in base alla modalità di ripetizione
+ // Controllo fine coda in base alla modalita di ripetizione
  if(ctx.i + 1 >= ctx.list.length){
    if(rep === 1){ // Ripeti tutta la coda
      ctx.i = 0;
-     load(ctx.list[0]);
+     safeSkipLoad(ctx.list[0]);
    } else if(rep === 2){ // Ripeti questo singolo brano
      au.currentTime = 0;
      au.play().catch(()=>{});
@@ -77712,7 +77581,7 @@ function next(){
    }
  } else {
    ctx.i++;
-   load(ctx.list[ctx.i]);
+   safeSkipLoad(ctx.list[ctx.i]);
  }
 }
 
@@ -77787,14 +77656,7 @@ function prev(force=false){
 
 
    ctx.i=(ctx.i-1+ctx.list.length)%ctx.list.length;
-
-
-
-
-
-
-
-   load(ctx.list[ctx.i]);
+   safeSkipLoad(ctx.list[ctx.i]);
 
 
 
@@ -85663,98 +85525,89 @@ function toggleNpLyrics(e){
 // Setup interazioni e gesture del riproduttore
 
 // Lampada a Lava Interattiva: tocco, trascinamento e illuminazione dinamica
+// Lampada a Lava Interattiva: tocco e illuminazione organica delicata senza cerchi estranei (Mobile e Desktop)
 function setupInteractiveLavaLamp(){
   const bar = document.getElementById('np-bar');
   const stage = document.querySelector('.np-lava-goo-stage');
   if(!bar || !stage) return;
 
-  // Crea un blob interattivo supplementare che risponde direttamente al tocco
-  let touchBlob = document.getElementById('np-lava-touch-blob');
-  if(!touchBlob){
-    touchBlob = document.createElement('div');
-    touchBlob.id = 'np-lava-touch-blob';
-    touchBlob.className = 'np-lava-blob np-lava-touch-blob';
-    stage.appendChild(touchBlob);
-  }
-
-  const allBlobs = Array.from(document.querySelectorAll('.np-lava-blob:not(#np-lava-touch-blob)'));
+  const allBlobs = Array.from(document.querySelectorAll('.np-lava-blob'));
+  let isLavaInteracting = false;
 
   function handleLavaTouch(clientX, clientY, isDown){
     if(npState !== 'full') return;
-    const rect = bar.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
+    isLavaInteracting = isDown;
 
     if(isDown){
-      touchBlob.style.left = (x - 70) + 'px';
-      touchBlob.style.top = (y - 70) + 'px';
-      touchBlob.classList.add('active');
-
-      // Illumina e sposta elasticamente i blob organici vicini
+      // Effetto morbido, sottile ed elegante: raggio ridotto a 160px e spostamento massimo di soli 12px
       allBlobs.forEach(b => {
         const bRect = b.getBoundingClientRect();
         const bx = bRect.left + bRect.width / 2;
         const by = bRect.top + bRect.height / 2;
         const dist = Math.hypot(clientX - bx, clientY - by);
-        if(dist < 280){
+        if(dist < 160){
           b.classList.add('np-blob-illuminated');
-          const factor = (1 - dist / 280) * 40;
+          const factor = (1 - dist / 160) * 12;
           const angle = Math.atan2(by - clientY, bx - clientX);
-          b.style.setProperty('transform', `translate3d(${Math.cos(angle) * factor}px, ${Math.sin(angle) * factor}px, 0) scale(1.15)`, 'important');
+          b.style.setProperty('transform', `translate3d(${Math.cos(angle) * factor}px, ${Math.sin(angle) * factor}px, 0) scale(1.04)`, 'important');
         } else {
           b.classList.remove('np-blob-illuminated');
+          b.style.removeProperty('transform');
         }
       });
     } else {
-      touchBlob.classList.remove('active');
       allBlobs.forEach(b => {
         b.classList.remove('np-blob-illuminated');
-        b.style.transform = '';
+        b.style.removeProperty('transform');
       });
     }
   }
 
-  // Supporto nativo touch per iPhone / iPad
+  // Supporto nativo Touch su iPhone / iPad / Android con capture prioritaria
   bar.addEventListener('touchstart', (e) => {
     if(npState !== 'full') return;
-    if(e.target.closest('button, .np-ctl-btn, .np-lg-btn, .np-top-btn, #player-sub-bar, #np-seek-area')) return;
+    if(e.target.closest('button, .np-ctl-btn, .np-lg-btn, .np-top-btn, #player-sub-bar, #np-seek-area, .full-lyrics-container')) return;
     if(e.touches && e.touches[0]){
+      handleLavaTouch(e.touches[0].clientX, e.touches[0].clientY, true);
+    }
+  }, { passive: true, capture: true });
+
+  bar.addEventListener('touchmove', (e) => {
+    if(npState !== 'full') return;
+    if(e.target.closest('button, .np-ctl-btn, .np-lg-btn, .np-top-btn, #player-sub-bar, #np-seek-area, .full-lyrics-container')) return;
+    if(isLavaInteracting && e.touches && e.touches[0]){
       handleLavaTouch(e.touches[0].clientX, e.touches[0].clientY, true);
     }
   }, { passive: true, capture: true });
 
   window.addEventListener('touchmove', (e) => {
     if(npState !== 'full') return;
-    if(touchBlob.classList.contains('active') && e.touches && e.touches[0]){
+    if(isLavaInteracting && e.touches && e.touches[0]){
       handleLavaTouch(e.touches[0].clientX, e.touches[0].clientY, true);
     }
   }, { passive: true, capture: true });
 
-  window.addEventListener('touchend', () => {
-    if(touchBlob.classList.contains('active')){
-      handleLavaTouch(0, 0, false);
-    }
-  }, { passive: true });
+  bar.addEventListener('touchend', () => { if(isLavaInteracting) handleLavaTouch(0, 0, false); }, { passive: true });
+  bar.addEventListener('touchcancel', () => { if(isLavaInteracting) handleLavaTouch(0, 0, false); }, { passive: true });
+  window.addEventListener('touchend', () => { if(isLavaInteracting) handleLavaTouch(0, 0, false); }, { passive: true });
+  window.addEventListener('touchcancel', () => { if(isLavaInteracting) handleLavaTouch(0, 0, false); }, { passive: true });
 
-  // Supporto Mouse / Desktop Pointer
+  // Supporto Desktop Mouse / Pointer
   bar.addEventListener('pointerdown', (e) => {
     if(npState !== 'full') return;
-    if(e.target.closest('button, .np-ctl-btn, .np-lg-btn, .np-top-btn, #player-sub-bar, #np-seek-area')) return;
+    if(e.target.closest('button, .np-ctl-btn, .np-lg-btn, .np-top-btn, #player-sub-bar, #np-seek-area, .full-lyrics-container')) return;
     handleLavaTouch(e.clientX, e.clientY, true);
   }, { passive: true });
 
   window.addEventListener('pointermove', (e) => {
     if(npState !== 'full') return;
-    if(touchBlob.classList.contains('active')){
+    if(isLavaInteracting){
       handleLavaTouch(e.clientX, e.clientY, true);
     }
   }, { passive: true });
 
-  window.addEventListener('pointerup', () => {
-    if(touchBlob.classList.contains('active')){
-      handleLavaTouch(0, 0, false);
-    }
-  }, { passive: true });
+  window.addEventListener('pointerup', () => { if(isLavaInteracting) handleLavaTouch(0, 0, false); }, { passive: true });
+  window.addEventListener('pointercancel', () => { if(isLavaInteracting) handleLavaTouch(0, 0, false); }, { passive: true });
   return;
 }
 function initNpPlayerEngine(){
@@ -85979,7 +85832,7 @@ function setupNpSeeker(){
   });
 }
 
-// Drag & drop per ancorare la barra laterale a sinistra o a destra
+// Drag & drop per ancorare la barra laterale a sinistra o a destra (senza mai partire da sinistra se dock e a destra)
 function setupNpSidebarDock(){
   const handle = $('#np-dock-handle');
   const bar = $('#np-bar');
@@ -85992,9 +85845,7 @@ function setupNpSidebarDock(){
     e.preventDefault();
     e.stopPropagation();
 
-    bar.classList.add('np-dock-dragging');
-    dropL.classList.add('active');
-    dropR.classList.add('active');
+    try { handle.setPointerCapture(e.pointerId); } catch(x){}
 
     let currentSide = npDockSide;
     const rect = bar.getBoundingClientRect();
@@ -86002,8 +85853,22 @@ function setupNpSidebarDock(){
     const grabOffsetX = e.clientX - rect.left;
     const grabOffsetY = e.clientY - rect.top;
 
+    // Imposta le coordinate precise PRIMA di applicare la classe di dragging per evitare qualsiasi salto a sinistra
     bar.style.setProperty('--np-drag-x', (e.clientX - grabOffsetX) + 'px');
     bar.style.setProperty('--np-drag-y', (e.clientY - grabOffsetY) + 'px');
+
+    bar.classList.add('np-dock-dragging');
+    dropL.classList.add('active');
+    dropR.classList.add('active');
+
+    // Pre-evidenzia la dropzone attuale senza saltare a sinistra
+    if(currentSide === 'right'){
+      dropR.classList.add('hover');
+      dropL.classList.remove('hover');
+    } else {
+      dropL.classList.add('hover');
+      dropR.classList.remove('hover');
+    }
 
     const onMove = (ev) => {
       const midX = window.innerWidth / 2;
@@ -86020,7 +85885,8 @@ function setupNpSidebarDock(){
       bar.style.setProperty('--np-drag-y', (ev.clientY - grabOffsetY) + 'px');
     };
 
-    const onUp = () => {
+    const onUp = (ev) => {
+      try { if(ev && ev.pointerId) handle.releasePointerCapture(ev.pointerId); } catch(x){}
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
@@ -88861,214 +88727,37 @@ async function importGoogleDriveTracks(items, playlistName){
 
 
 async function downloadDriveTrackOfflineSilent(s){
-
-
-
-
-
-
-
-  if(!s||s.source!=='gdrive'||s.isDownloaded)return;
-
-
-
-
-
-
-
+  if(!s||(s.source!=='gdrive'&&!s.isDrive)||s.isDownloaded)return;
   try{
-
-
-
-
-
-
-
-    const streamUrl=`https://docs.google.com/uc?export=download&confirm=t&id=${s.gdriveId}`;
-
-
-
-
-
-
-
-    let blob=null;
-
-
-
-
-
-
-
-    try{
-
-
-
-
-
-
-
-      const res=await fetch(streamUrl,{mode:'cors'});
-
-
-
-
-
-
-
-      if(res.ok)blob=await res.blob();
-
-
-
-
-
-
-
-    }catch(err){}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    if(!blob||blob.size<1000){
-
-
-
-
-
-
-
-      const proxies=[
-
-
-
-
-
-
-
-        `https://corsproxy.io/?url=${encodeURIComponent(streamUrl)}`,
-
-
-
-
-
-
-
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(streamUrl)}`
-
-
-
-
-
-
-
-      ];
-
-
-
-
-
-
-
-      for(const p of proxies){
-
-
-
-
-
-
-
-        try{
-
-
-
-
-
-
-
-          const res=await fetch(p);
-
-
-
-
-
-
-
-          if(res.ok){
-
-
-
-
-
-
-
-            blob=await res.blob();
-
-
-
-
-
-
-
-            if(blob&&blob.size>1000)break;
-
-
-
-
-
-
-
-          }
-
-
-
-
-
-
-
-        }catch(e){}
-
-
-
-
-
-
-
+    const fileId = s.gdriveId || s.fileId || (s.id && String(s.id).startsWith('gdrive_') ? String(s.id).replace('gdrive_', '') : s.id);
+    let blob = null;
+    let token = await ensureDriveToken();
+    if(token && fileId){
+      try {
+        let res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if(res.ok) blob = await res.blob();
+      } catch(err){}
+    }
+    if(!blob && fileId){
+      const cfg = JSON.parse(localStorage.getItem('gmusic_gdrive_config') || '{}');
+      if(cfg.apiKey){
+        try {
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&key=${cfg.apiKey}`);
+          if(res.ok) blob = await res.blob();
+        } catch(err){}
       }
-
-
-
-
-
-
-
+    }
+    if(!blob && s.gdriveId){
+      const streamUrl=`https://docs.google.com/uc?export=download&confirm=t&id=${s.gdriveId}`;
+      try{
+        const res=await fetch(streamUrl,{mode:'cors'});
+        if(res.ok)blob=await res.blob();
+      }catch(err){}
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    if(!blob||blob.size<1000)return;
+if(!blob||blob.size<1000)return;
 
 
 
@@ -89412,61 +89101,33 @@ async function downloadDriveTrackOffline(id){
 
 
 
-    const streamUrl=`https://docs.google.com/uc?export=download&confirm=t&id=${s.gdriveId}`;
-
-
-
-
-
-
-
-    let blob=null;
-
-
-
-
-
-
-
-    try{
-
-
-
-
-
-
-
-      const res=await fetch(streamUrl,{mode:'cors'});
-
-
-
-
-
-
-
-      if(res.ok)blob=await res.blob();
-
-
-
-
-
-
-
-    }catch(err){}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    const fileId = s.gdriveId || s.fileId || (s.id && String(s.id).startsWith('gdrive_') ? String(s.id).replace('gdrive_', '') : s.id);
+    let blob = null;
+    let token = await ensureDriveToken();
+    if(token && fileId){
+      try {
+        let res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if(res.ok) blob = await res.blob();
+      } catch(err){}
+    }
+    if(!blob && fileId){
+      const cfg = JSON.parse(localStorage.getItem('gmusic_gdrive_config') || '{}');
+      if(cfg.apiKey){
+        try {
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&key=${cfg.apiKey}`);
+          if(res.ok) blob = await res.blob();
+        } catch(err){}
+      }
+    }
+    if(!blob && s.gdriveId){
+      const streamUrl=`https://docs.google.com/uc?export=download&confirm=t&id=${s.gdriveId}`;
+      try{
+        const res=await fetch(streamUrl,{mode:'cors'});
+        if(res.ok)blob=await res.blob();
+      }catch(err){}
+    }
 
     if(!blob||blob.size<1000){
 
