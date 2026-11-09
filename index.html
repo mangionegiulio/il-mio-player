@@ -53968,21 +53968,22 @@ body.np-locked-scroll {
 /* Touch Aura / Halo luminoso bianco sottile che segue il dito */
 .touch-aura {
   position: fixed;
-  width: 130px;
-  height: 130px;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
   pointer-events: none !important;
   z-index: 99999999;
   opacity: 0;
-  transform: translate(-50%, -50%) scale(0.5);
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.12) 38%, rgba(255, 255, 255, 0.03) 65%, transparent 80%);
-  box-shadow: 0 0 28px rgba(255, 255, 255, 0.2), inset 0 0 16px rgba(255, 255, 255, 0.12);
-  transition: opacity 0.2s ease-out, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translate3d(-50%, -50%, 0);
+  /* Sfumatura bianca pura, soffusa ed eccezionalmente uniforme dal centro all'esterno, zero cerchi concentrici */
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.10) 25%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0) 70%);
+  filter: blur(10px);
+  -webkit-filter: blur(10px);
+  transition: opacity 0.18s ease-out;
   will-change: transform, left, top, opacity;
 }
 .touch-aura.active {
   opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
 }
 
 
@@ -54199,6 +54200,385 @@ body.np-locked-scroll {
   opacity: 0.94 !important;
 }
 
+
+/* ========================================================
+   RESPONSIVE FULLSCREEN PLAYER & COPERTINA/TESTI CONDIVISI
+   Nessun overflow, progress bar ferma in basso, proporzioni armoniose
+   ======================================================== */
+#np-bar.np-state-full {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  width: 100dvw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  background-color: #020611 !important;
+  z-index: 99995 !important;
+  pointer-events: auto !important;
+}
+
+#np-bar.np-state-full .np-inner {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 480px !important;
+  margin: 0 auto !important;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 20px calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+/* Top bar: altezza fissa */
+#np-bar.np-state-full .np-top-bar {
+  flex-shrink: 0 !important;
+  width: 100% !important;
+  height: 44px !important;
+  margin-bottom: 6px !important;
+}
+
+/* Copertina e Testi: condividono ESATTAMENTE lo stesso spazio e la stessa posizione centrale! */
+#np-bar.np-state-full .np-cover-box {
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  width: min(74vw, 34vh, 320px) !important;
+  height: min(74vw, 34vh, 320px) !important;
+  aspect-ratio: 1 / 1 !important;
+  margin: auto auto !important;
+  border-radius: 24px !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 32px var(--np-c1, #38bdf8) !important;
+  flex-shrink: 0 !important;
+  transition: transform 0.3s ease, box-shadow 0.3s ease !important;
+}
+
+#np-bar.np-state-full .np-lyrics-wrap {
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  width: min(90vw, 460px) !important;
+  height: min(74vw, 34vh, 320px) !important;
+  margin: auto auto !important;
+  border-radius: 24px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  flex-shrink: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Controlli inferiori fermi e stabili in basso */
+#np-bar.np-state-full .np-meta {
+  flex-shrink: 0 !important;
+  position: relative !important;
+  width: 100% !important;
+  margin: 6px auto 4px !important;
+  text-align: center !important;
+  z-index: 20 !important;
+}
+#np-bar.np-state-full .np-meta-text {
+  text-align: center !important;
+}
+
+/* Progress bar: RIMANE FERMA IN BASSO, non si sposta mai in alto! */
+#np-bar.np-state-full .np-seek-area {
+  flex-shrink: 0 !important;
+  position: relative !important;
+  width: 100% !important;
+  margin: 4px auto 6px !important;
+  z-index: 20 !important;
+}
+
+#np-bar.np-state-full .np-controls {
+  flex-shrink: 0 !important;
+  position: relative !important;
+  width: 100% !important;
+  margin: 4px auto 6px !important;
+  justify-content: space-between !important;
+  z-index: 20 !important;
+}
+
+#np-bar.np-state-full #player-sub-bar {
+  flex-shrink: 0 !important;
+  position: relative !important;
+  width: 100% !important;
+  margin: 2px auto 0 !important;
+  z-index: 20 !important;
+}
+
+/* ========================================================
+   MODALITA ZEN: COPERTINA/TESTI AL CENTRO DELLO SCHERMO
+   ======================================================== */
+#np-bar.np-state-full.np-zen-active .np-top-bar,
+#np-bar.np-state-full.np-zen-active .np-controls,
+#np-bar.np-state-full.np-zen-active #player-sub-bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  display: none !important;
+}
+
+#np-bar.np-state-full.np-zen-active .np-inner {
+  justify-content: space-between !important;
+  padding: calc(24px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+#np-bar.np-state-full.np-zen-active .np-cover-box {
+  width: min(76vw, 38vh, 340px) !important;
+  height: min(76vw, 38vh, 340px) !important;
+  margin: auto auto !important;
+  border-radius: 28px !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 40px var(--np-c1, #38bdf8) !important;
+}
+
+#np-bar.np-state-full.np-zen-active .np-lyrics-wrap {
+  width: min(92vw, 480px) !important;
+  height: min(80vw, 42vh, 380px) !important;
+  margin: auto auto !important;
+}
+
+#np-bar.np-state-full.np-zen-active .np-meta {
+  margin: 8px auto 10px !important;
+}
+#np-bar.np-state-full.np-zen-active .np-seek-area {
+  margin: 0 auto 8px !important;
+}
+
+/* Colore dei testi: inattivo con tinta della copertina, attivo brillante con colore vivo copertina */
+.lyrics-line {
+  color: var(--np-c1, rgba(255, 255, 255, 0.5)) !important;
+  opacity: 0.60 !important;
+}
+.lyrics-line.active {
+  color: var(--np-c1, #38bdf8) !important;
+  opacity: 1 !important;
+  font-weight: 800 !important;
+  filter: brightness(1.4) !important;
+  text-shadow: 0 0 20px var(--np-c1, #38bdf8), 0 0 40px var(--np-c2, #818cf8) !important;
+}
+
+/* ==========================================================================
+   PERFECT FULLSCREEN LIVING PLAYER: IN-PLACE LYRICS, NO OVERFLOW, STABLE SEEK
+   ========================================================================== */
+#np-bar.np-state-full {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  width: 100dvw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  background-color: #020611 !important;
+  z-index: 99995 !important;
+  pointer-events: auto !important;
+}
+
+#np-bar.np-state-full .np-inner {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 440px !important;
+  margin: 0 auto !important;
+  padding: calc(6px + env(safe-area-inset-top, 0px)) 16px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+/* Top bar: altezza fissa */
+#np-bar.np-state-full .np-top-bar {
+  flex: 0 0 40px !important;
+  width: 100% !important;
+  height: 40px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  z-index: 20 !important;
+}
+
+/* STAGE CENTRALE CONDIVISO: Copertina e Testi occupano la STESSA IDENTICA AREA */
+#np-bar.np-state-full #np-cover-box,
+#np-bar.np-state-full .np-cover-box {
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  width: min(72vw, 32vh, 300px) !important;
+  height: min(72vw, 32vh, 300px) !important;
+  flex: 0 0 min(72vw, 32vh, 300px) !important;
+  aspect-ratio: 1 / 1 !important;
+  margin: auto auto !important;
+  border-radius: 24px !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, #38bdf8) !important;
+  overflow: hidden !important;
+  z-index: 10 !important;
+}
+
+#np-bar.np-state-full #np-lyrics-wrap,
+#np-bar.np-state-full .np-lyrics-wrap {
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  width: min(88vw, 420px) !important;
+  height: min(72vw, 32vh, 300px) !important;
+  flex: 0 0 min(72vw, 32vh, 300px) !important;
+  margin: auto auto !important;
+  border-radius: 24px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  z-index: 10 !important;
+}
+
+#np-bar.np-state-full #full-lyrics-container,
+#np-bar.np-state-full .full-lyrics-container {
+  width: 100% !important;
+  height: 100% !important;
+  padding: 16px 12px 30px !important;
+  box-sizing: border-box !important;
+  overflow-y: auto !important;
+  scroll-behavior: smooth !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+}
+
+/* Titolo e Artista: fermi sotto lo stage centrale */
+#np-bar.np-state-full .np-meta {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  margin: 4px auto !important;
+  text-align: center !important;
+  z-index: 20 !important;
+}
+
+/* Barra di avanzamento: FERMA IN BASSO, non si muove mai quando i testi sono attivi */
+#np-bar.np-state-full .np-seek-area {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  margin: 4px auto !important;
+  z-index: 20 !important;
+}
+
+/* Controlli di riproduzione: stabili */
+#np-bar.np-state-full .np-controls {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  margin: 4px auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  z-index: 20 !important;
+}
+
+/* Sotto-barra pulsanti integrati (#player-sub-bar): stabile */
+#np-bar.np-state-full #player-sub-bar {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  margin: 2px auto 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-around !important;
+  z-index: 20 !important;
+}
+
+/* ==========================================================================
+   MODALITA ZEN / FOCUS: CENTRATA, TESTI COMPATIBILI, ZERO OVERFLOW
+   ========================================================================== */
+#np-bar.np-state-full.np-zen-active .np-top-bar,
+#np-bar.np-state-full.np-zen-active .np-controls,
+#np-bar.np-state-full.np-zen-active #player-sub-bar {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#np-bar.np-state-full.np-zen-active .np-inner {
+  justify-content: space-between !important;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 20px calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+#np-bar.np-state-full.np-zen-active #np-cover-box,
+#np-bar.np-state-full.np-zen-active .np-cover-box {
+  width: min(78vw, 40vh, 340px) !important;
+  height: min(78vw, 40vh, 340px) !important;
+  flex: 0 0 min(78vw, 40vh, 340px) !important;
+  margin: auto auto !important;
+  border-radius: 28px !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 40px var(--np-c1, #38bdf8) !important;
+}
+
+#np-bar.np-state-full.np-zen-active #np-lyrics-wrap,
+#np-bar.np-state-full.np-zen-active .np-lyrics-wrap {
+  width: min(92vw, 460px) !important;
+  height: min(80vw, 44vh, 380px) !important;
+  flex: 0 0 min(80vw, 44vh, 380px) !important;
+  margin: auto auto !important;
+}
+
+#np-bar.np-state-full.np-zen-active .np-meta {
+  margin: 8px auto 6px !important;
+}
+#np-bar.np-state-full.np-zen-active .np-seek-area {
+  margin: 0 auto 10px !important;
+}
+
+/* Colori testi: Inattivo con tinta della copertina, Attivo brillante con colore vivo copertina */
+.lyrics-line {
+  color: var(--np-c1, rgba(255, 255, 255, 0.55)) !important;
+  opacity: 0.55 !important;
+}
+.lyrics-line.active {
+  color: var(--np-c1, #38bdf8) !important;
+  opacity: 1 !important;
+  font-weight: 800 !important;
+  filter: brightness(1.4) !important;
+  text-shadow: 0 0 16px var(--np-c1, #38bdf8), 0 0 32px var(--np-c2, #818cf8) !important;
+}
 </style></head><body>
   <div id="touch-aura" class="touch-aura"></div>
 
@@ -73886,3564 +74266,304 @@ setupInteractiveLiquidGlass();
 
 
 
-let rowTouchStartX=0,rowTouchStartY=0,rowInitialOffset=0,curActiveRow=null,curActiveTrack=null,isRowSwiping=false;
-
-
-
-
-
-
-
-let mainTouchStartX=0,mainTouchStartY=0,isMainTabSwiping=false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-const mainEl=$('#main');
-
-
-
-
-
-
-
-if(mainEl){
-
-
-
-
-
-
-
- mainEl.addEventListener('touchstart',e=>{
-
-
-
-
-
-
-
-  if(!e.touches || !e.touches[0] || isDraggingSidebarDock) return;
-
-
-
-
-
-
-
-  if(e.target.closest('#sidebar-dock-handle') || e.target.closest('.sidebar-dock-handle') || e.target.closest('#full')) return;
-
-
-
-
-
-
-
-  if(e.target.closest('.genre-chips-wrap') || e.target.closest('.mood-bar-wrap') || e.target.closest('.more') || e.target.closest('.row-act-btn')) return;
-
-
-
-
-
-
-
-  const t=e.touches[0];
-
-
-
-
-
-
-
-  mainTouchStartX=t.clientX;
-
-
-
-
-
-
-
-  mainTouchStartY=t.clientY;
-
-
-
-
-
-
-
-  isMainTabSwiping=false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  const row=e.target.closest('.row');
-
-
-
-
-
-
-
-  if(row){
-
-
-
-
-
-
-
-   // Se c'è già una riga aperta diversa da questa, chiudila
-
-
-
-
-
-
-
-   if(curActiveRow && curActiveRow !== row){
-
-
-
-
-
-
-
-    curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left', 'row-swiping', 'row-swiping-right', 'row-swiping-left');
-
-
-
-
-
-
-
-    const aL=curActiveRow.querySelector('.row-actions-left'), aR=curActiveRow.querySelector('.row-actions-right');
-
-
-
-
-
-
-
-    if(aL){aL.classList.remove('threshold-active'); aL.style.background=''; aL.style.boxShadow='';}
-
-
-
-
-
-
-
-    if(aR){aR.classList.remove('threshold-active'); aR.style.background=''; aR.style.boxShadow='';}
-
-
-
-
-
-
-
-    const oldTrack=curActiveRow.querySelector('.row-track');
-
-
-
-
-
-
-
-    if(oldTrack) oldTrack.style.transform='translate3d(0, 0, 0)';
-
-
-
-
-
-
-
-    curActiveRow=null;curActiveTrack=null;rowInitialOffset=0;
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-   curActiveRow=row;
-
-
-
-
-
-
-
-   curActiveTrack=row.querySelector('.row-track');
-
-
-
-
-
-
-
-   if(curActiveTrack) curActiveTrack.style.transition='none';
-
-
-
-
-
-
-
-   rowTouchStartX=t.clientX;
-
-
-
-
-
-
-
-   rowTouchStartY=t.clientY;
-
-
-
-
-
-
-
-   isRowSwiping=false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   // Leggi l'offset reale attuale per non farlo scattare a 0 al tocco!
-
-
-
-
-
-
-
-   if(row.classList.contains('row-swiped') && curActiveTrack){
-
-
-
-
-
-
-
-    const st=window.getComputedStyle(curActiveTrack);
-
-
-
-
-
-
-
-    const m=new DOMMatrixReadOnly(st.transform);
-
-
-
-
-
-
-
-    rowInitialOffset=m.m41||0;
-
-
-
-
-
-
-
-   }else{
-
-
-
-
-
-
-
-    rowInitialOffset=0;
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-  }
-
-
-
-
-
-
-
- },{passive:true});
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- mainEl.addEventListener('touchmove',e=>{
-
-
-
-
-
-
-
-  const curX=e.touches[0].clientX;
-
-
-
-
-
-
-
-  const curY=e.touches[0].clientY;
-
-
-
-
-
-
-
-  const dx=curX-mainTouchStartX;
-
-
-
-
-
-
-
-  const dy=curY-mainTouchStartY;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  // Attiva lo swipe se il movimento orizzontale e prevalente (dopo 10px)
-  const dist = Math.hypot(curX - rowTouchStartX, curY - rowTouchStartY);
-  if(curActiveTrack && !isRowSwiping && dist > 10){
-    const adx = Math.abs(curX - rowTouchStartX);
-    const ady = Math.abs(curY - rowTouchStartY);
-    if(adx > ady * 1.1){
-      isRowSwiping = true;
-      curActiveTrack.style.transition = 'none';
-      curActiveRow.classList.add('row-swiping');
-    } else {
-      curActiveTrack = null;
+let rowTouchStartX = 0, rowTouchStartY = 0;
+let curActiveRow = null, curActiveTrack = null, isRowSwiping = false;
+let isRowDirectionDetermined = false;
+
+// Motore Swipe righe moderno, fluido e compatibile con iPhone e Desktop
+(function setupRowSwipeEngine(){
+  const mainEl = document.getElementById('main');
+  if(!mainEl) return;
+
+  function resetCurRow(){
+    if(curActiveTrack){
+      curActiveTrack.style.transition = 'transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)';
+      curActiveTrack.style.transform = 'translate3d(0, 0, 0)';
+    }
+    if(curActiveRow){
+      curActiveRow.classList.remove('row-swiping', 'row-swiping-right', 'row-swiping-left', 'row-swiped', 'row-swiped-right', 'row-swiped-left');
+      const aL = curActiveRow.querySelector('.row-actions-left'), aR = curActiveRow.querySelector('.row-actions-right');
+      if(aL) aL.classList.remove('threshold-active');
+      if(aR) aR.classList.remove('threshold-active');
     }
   }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  // Tracciamento continuo con limite elastico fine corsa bottoni (effetto molla respingente)
-
-
-
-
-
-
-
-  if(isRowSwiping && curActiveTrack && curActiveRow){
-
-
-
-
-
-
-
-   if(e.cancelable) e.preventDefault();
-
-
-
-
-
-
-
-   curActiveTrack.style.transition = 'none';
-
-
-
-
-
-
-
-    const currentDelta = curX - rowTouchStartX;
-
-
-
-
-
-
-
-    const STICKY_RANGE = 75;
-
-
-
-
-
-
-
-    let effectiveDelta = currentDelta;
-
-
-
-
-
-
-
-    let stretchX = 1.0;
-
-
-
-
-
-
-
-    let compressY = 1.0;
-
-
-
-
-
-
-
-    let origin = 'center center';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    // Scorrimento fluido e naturale per mettere in coda (swipe destro) o eliminare (swipe sinistro)
-    effectiveDelta = currentDelta;
-    origin = 'center center';
-    stretchX = 1.0;
-    compressY = 1.0;
-    if(curActiveTrack) curActiveTrack.style.borderRadius = '16px';
-
-    const rawTranslate = rowInitialOffset + effectiveDelta;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   const LIMIT_RIGHT = 138;
-
-
-
-
-
-
-
-   const LIMIT_LEFT = -72;
-
-
-
-
-
-
-
-   let targetTranslate = rawTranslate;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   if(rawTranslate > 0){
-
-
-
-
-
-
-
-    curActiveRow.classList.add('row-swiping-right');
-
-
-
-
-
-
-
-    curActiveRow.classList.remove('row-swiping-left');
-
-
-
-
-
-
-
-    const actLeft = curActiveRow.querySelector('.row-actions-left');
-
-
-
-
-
-
-
-    if(actLeft){
-
-
-
-
-
-
-
-     actLeft.style.setProperty('opacity', '1', 'important');
-
-
-
-
-
-
-
-     // Finché non si scorre abbastanza da attivare il bottone non succede niente; raggiunta la soglia si riempie il box dal bottone
-
-
-
-
-
-
-
-     if(rawTranslate >= LIMIT_RIGHT){
-
-
-
-
-
-
-
-      if(!actLeft.classList.contains('threshold-active')){
-
-
-
-
-
-
-
-       actLeft.classList.add('threshold-active');
-
-
-
-
-
-
-
-       try{ if(navigator.vibrate) navigator.vibrate(15); }catch(x){}
-
-
-
-
-
-
-
+  // --- TOUCH HANDLERS (iPhone / Touchscreen) ---
+  mainEl.addEventListener('touchstart', (e) => {
+    if(!e.touches || !e.touches[0] || (typeof isDraggingSidebarDock !== 'undefined' && isDraggingSidebarDock)) return;
+    if(e.target.closest('#sidebar-dock-handle') || e.target.closest('.sidebar-dock-handle') || e.target.closest('#full')) return;
+    if(e.target.closest('.genre-chips-wrap') || e.target.closest('.mood-bar-wrap') || e.target.closest('.more') || e.target.closest('.row-act-btn')) return;
+
+    const row = e.target.closest('.row');
+    if(!row) return;
+
+    if(curActiveRow && curActiveRow !== row) resetCurRow();
+
+    curActiveRow = row;
+    curActiveTrack = row.querySelector('.row-track');
+    if(curActiveTrack) curActiveTrack.style.transition = 'none';
+
+    rowTouchStartX = e.touches[0].clientX;
+    rowTouchStartY = e.touches[0].clientY;
+    isRowSwiping = false;
+    isRowDirectionDetermined = false;
+  }, { passive: true });
+
+  mainEl.addEventListener('touchmove', (e) => {
+    if(!curActiveTrack || !curActiveRow || !e.touches || !e.touches[0]) return;
+    const curX = e.touches[0].clientX;
+    const curY = e.touches[0].clientY;
+    const dx = curX - rowTouchStartX;
+    const dy = curY - rowTouchStartY;
+
+    if(!isRowDirectionDetermined){
+      const adx = Math.abs(dx);
+      const ady = Math.abs(dy);
+      if(adx > 8 || ady > 8){
+        isRowDirectionDetermined = true;
+        if(adx > ady){
+          isRowSwiping = true;
+          curActiveTrack.style.transition = 'none';
+          curActiveRow.classList.add('row-swiping');
+        } else {
+          curActiveTrack = null;
+          curActiveRow = null;
+          return;
+        }
+      } else {
+        return;
+      }
+    }
+
+    if(isRowSwiping){
+      if(e.cancelable) e.preventDefault();
+      e.stopPropagation();
+
+      const LIMIT_RIGHT = 120;
+      const LIMIT_LEFT = -80;
+      let targetTranslate = dx;
+
+      if(dx > 0){
+        curActiveRow.classList.add('row-swiping-right');
+        curActiveRow.classList.remove('row-swiping-left');
+        targetTranslate = dx <= LIMIT_RIGHT ? dx : LIMIT_RIGHT + (dx - LIMIT_RIGHT) * 0.22;
+        const actLeft = curActiveRow.querySelector('.row-actions-left');
+        if(actLeft){
+          if(dx >= 45) actLeft.classList.add('threshold-active');
+          else actLeft.classList.remove('threshold-active');
+        }
+      } else {
+        curActiveRow.classList.add('row-swiping-left');
+        curActiveRow.classList.remove('row-swiping-right');
+        targetTranslate = dx >= LIMIT_LEFT ? dx : LIMIT_LEFT + (dx - LIMIT_LEFT) * 0.22;
+        const actRight = curActiveRow.querySelector('.row-actions-right');
+        if(actRight){
+          if(dx <= -45) actRight.classList.add('threshold-active');
+          else actRight.classList.remove('threshold-active');
+        }
       }
 
-
-
-
-
-
-
-     }else{
-
-
-
-
-
-
-
-      actLeft.classList.remove('threshold-active');
-
-
-
-
-
-
-
-     }
-
-
-
-
-
-
-
+      curActiveTrack.style.transform = `translate3d(${targetTranslate.toFixed(1)}px, 0, 0)`;
     }
-
-
-
-
-
-
-
-    if(rawTranslate <= LIMIT_RIGHT){
-
-
-
-
-
-
-
-     targetTranslate = rawTranslate;
-
-
-
-
-
-
-
-    }else{
-
-
-
-
-
-
-
-     const overflow = rawTranslate - LIMIT_RIGHT;
-
-
-
-
-
-
-
-     targetTranslate = LIMIT_RIGHT + overflow * 0.22;
-
-
-
-
-
-
-
-    }
-
-
-
-
-
-
-
-   }else if(rawTranslate < 0){
-
-
-
-
-
-
-
-    curActiveRow.classList.add('row-swiping-left');
-
-
-
-
-
-
-
-    curActiveRow.classList.remove('row-swiping-right');
-
-
-
-
-
-
-
-    const actRight = curActiveRow.querySelector('.row-actions-right');
-
-
-
-
-
-
-
-    if(actRight){
-
-
-
-
-
-
-
-     actRight.style.setProperty('opacity', '1', 'important');
-
-
-
-
-
-
-
-     // Finché non si scorre abbastanza da attivare il bottone non succede niente; raggiunta la soglia si riempie il box dal bottone
-
-
-
-
-
-
-
-     if(rawTranslate <= LIMIT_LEFT){
-
-
-
-
-
-
-
-      if(!actRight.classList.contains('threshold-active')){
-
-
-
-
-
-
-
-       actRight.classList.add('threshold-active');
-
-
-
-
-
-
-
-       try{ if(navigator.vibrate) navigator.vibrate(15); }catch(x){}
-
-
-
-
-
-
-
+  }, { passive: false });
+
+  mainEl.addEventListener('touchend', (e) => {
+    if(!curActiveRow || !curActiveTrack) return;
+    if(isRowSwiping){
+      isRowSwiping = false;
+      window._rowSwipeJustEnded = performance.now() + 650;
+
+      const endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : rowTouchStartX;
+      const dx = endX - rowTouchStartX;
+      const closingRow = curActiveRow;
+      const closingTrack = curActiveTrack;
+      const songId = closingRow.dataset.id || (closingRow.querySelector('.row-act-btn') ? closingRow.querySelector('.row-act-btn').dataset.id : null);
+      const plName = closingRow.dataset.plname || closingRow.dataset.o;
+
+      closingTrack.style.transition = 'transform 0.26s cubic-bezier(0.16, 1, 0.3, 1)';
+      closingTrack.style.transform = 'translate3d(0, 0, 0)';
+      closingRow.classList.remove('row-swiping', 'row-swiping-right', 'row-swiping-left');
+
+      const aL = closingRow.querySelector('.row-actions-left'), aR = closingRow.querySelector('.row-actions-right');
+      setTimeout(() => {
+        if(aL) aL.classList.remove('threshold-active');
+        if(aR) aR.classList.remove('threshold-active');
+      }, 280);
+
+      // Esegui azione se la soglia di 45px e superata
+      if(dx >= 45){
+        // Swipe Destro -> Coda o Fissa playlist
+        if(plName){
+          togglePinPlaylist(plName);
+        } else if(songId){
+          if(!uq.includes(songId)) uq.push(songId);
+          const sItem = byId(songId);
+          toast(`"${sItem ? sItem.title : 'Brano'}" aggiunto in coda`, 1600);
+          if(typeof animateTitleToQueue === 'function') animateTitleToQueue(songId, closingRow);
+          if(tab === 'q') render();
+          try{ if(navigator.vibrate) navigator.vibrate(20); }catch(x){}
+        }
+      } else if(dx <= -45){
+        // Swipe Sinistro -> Dialogo eliminazione
+        if(plName){
+          deletePlaylist(plName);
+        } else if(songId){
+          try{ if(navigator.vibrate) navigator.vibrate(25); }catch(x){}
+          if(tab === 'q'){
+            dlg('Rimuovere questo brano dalla coda?', 'Rimuovi', () => {
+              const k = uq.indexOf(songId);
+              if(k >= 0){ uq.splice(k, 1); render(); toast('Rimosso dalla coda', 1500); }
+            });
+          } else if(tab === 'pl' && openPl && pls[openPl]){
+            dlg('Rimuovere questo brano dalla playlist?', 'Rimuovi', () => {
+              const k = pls[openPl].indexOf(songId);
+              if(k >= 0){ pls[openPl].splice(k, 1); savePl(); render(); toast('Rimosso dalla playlist', 1500); }
+            });
+          } else {
+            dlg('Eliminare questo brano dalla libreria?', 'Elimina', () => deleteSongFromLibrary(songId));
+          }
+        }
       }
 
+      setTimeout(() => {
+        if(curActiveRow === closingRow){
+          curActiveRow = null;
+          curActiveTrack = null;
+        }
+      }, 300);
+    }
+  }, { passive: true });
 
+  // --- MOUSE HANDLERS (Desktop / Trackpad) ---
+  let isMouseRowDragging = false;
+  let mouseStartX = 0, mouseStartY = 0;
 
+  mainEl.addEventListener('mousedown', (e) => {
+    if(e.button !== 0 || (typeof isDraggingSidebarDock !== 'undefined' && isDraggingSidebarDock)) return;
+    if(e.target.closest('#sidebar-dock-handle') || e.target.closest('.sidebar-dock-handle') || e.target.closest('#full')) return;
+    if(e.target.closest('.genre-chips-wrap') || e.target.closest('.mood-bar-wrap') || e.target.closest('.more') || e.target.closest('.row-act-btn')) return;
 
+    const row = e.target.closest('.row');
+    if(!row) return;
 
+    if(curActiveRow && curActiveRow !== row) resetCurRow();
 
+    curActiveRow = row;
+    curActiveTrack = row.querySelector('.row-track');
+    if(curActiveTrack) curActiveTrack.style.transition = 'none';
 
-     }else{
+    mouseStartX = e.clientX;
+    mouseStartY = e.clientY;
+    isMouseRowDragging = false;
+  });
 
+  window.addEventListener('mousemove', (e) => {
+    if(!curActiveTrack || !curActiveRow || e.buttons !== 1) return;
+    const dx = e.clientX - mouseStartX;
+    const dy = e.clientY - mouseStartY;
 
-
-
-
-
-
-      actRight.classList.remove('threshold-active');
-
-
-
-
-
-
-
-     }
-
-
-
-
-
-
-
+    if(!isMouseRowDragging){
+      if(Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)){
+        isMouseRowDragging = true;
+        isRowSwiping = true;
+        curActiveTrack.style.transition = 'none';
+        curActiveRow.classList.add('row-swiping');
+      } else if(Math.abs(dy) > 8){
+        curActiveTrack = null;
+        curActiveRow = null;
+        return;
+      }
     }
 
+    if(isMouseRowDragging){
+      const LIMIT_RIGHT = 120;
+      const LIMIT_LEFT = -80;
+      let targetTranslate = dx;
 
+      if(dx > 0){
+        curActiveRow.classList.add('row-swiping-right');
+        curActiveRow.classList.remove('row-swiping-left');
+        targetTranslate = dx <= LIMIT_RIGHT ? dx : LIMIT_RIGHT + (dx - LIMIT_RIGHT) * 0.22;
+        const actLeft = curActiveRow.querySelector('.row-actions-left');
+        if(actLeft){
+          if(dx >= 45) actLeft.classList.add('threshold-active');
+          else actLeft.classList.remove('threshold-active');
+        }
+      } else {
+        curActiveRow.classList.add('row-swiping-left');
+        curActiveRow.classList.remove('row-swiping-right');
+        targetTranslate = dx >= LIMIT_LEFT ? dx : LIMIT_LEFT + (dx - LIMIT_LEFT) * 0.22;
+        const actRight = curActiveRow.querySelector('.row-actions-right');
+        if(actRight){
+          if(dx <= -45) actRight.classList.add('threshold-active');
+          else actRight.classList.remove('threshold-active');
+        }
+      }
 
-
-
-
-
-    if(rawTranslate >= LIMIT_LEFT){
-
-
-
-
-
-
-
-     targetTranslate = rawTranslate;
-
-
-
-
-
-
-
-    }else{
-
-
-
-
-
-
-
-     const overflow = LIMIT_LEFT - rawTranslate;
-
-
-
-
-
-
-
-     targetTranslate = LIMIT_LEFT - overflow * 0.22;
-
-
-
-
-
-
-
+      curActiveTrack.style.transform = `translate3d(${targetTranslate.toFixed(1)}px, 0, 0)`;
     }
-
-
-
-
-
-
-
-   }else{
-
-
-
-
-
-
-
-    curActiveRow.classList.remove('row-swiping-left', 'row-swiping-right');
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   curActiveTrack.style.transformOrigin = origin;
-
-
-
-
-
-
-
-   curActiveTrack.style.transform = `translate3d(${targetTranslate.toFixed(1)}px, 0, 0) scale3d(${stretchX.toFixed(3)}, ${(compressY || 1).toFixed(3)}, 1)`;
-
-
-
-
-
-
-
-   return;
-
-
-
-
-
-
-
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  // Swipe globale per cambio scheda
-
-
-
-
-
-
-
-  // Swipe orizzontale tra sezioni rimosso su richiesta utente per evitare salti accidentali
-
-
-
-
-
-
-
- },{passive:false});
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- mainEl.addEventListener('touchend',e=>{
-
-
-
-
-
-
-
-  if(curActiveRow){ curActiveRow._isStuckToWall = false; }
-
-
-
-
-
-
-
-  if(curActiveTrack){ curActiveTrack.style.transformOrigin = 'center center'; }
-
-
-
-
-
-
-
-  if(isRowSwiping && curActiveTrack && curActiveRow){
-
-
-
-
-
-
-
-   isRowSwiping=false;
-
-
-
-
-
-
-
-   curActiveRow.classList.remove('row-swiping', 'row-swiping-right', 'row-swiping-left');
-
-
-
-
-
-
-
-   const endX=e.changedTouches[0].clientX;
-
-
-
-
-
-
-
-   const currentDelta=endX-rowTouchStartX;
-
-
-
-
-
-
-
-   const finalTranslate=rowInitialOffset+currentDelta;
-
-
-
-
-
-
-
-   const songId=curActiveRow.dataset.id || (curActiveRow.querySelector('.row-act-btn') ? curActiveRow.querySelector('.row-act-btn').dataset.id : null);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   const LIMIT_RIGHT = 138;
-
-
-
-
-
-
-
-   const LIMIT_LEFT = -72;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   const isThresholdActiveLeft = curActiveRow.querySelector('.row-actions-left')?.classList.contains('threshold-active') || finalTranslate >= 80;
-
-
-
-
-
-
-
-   const isThresholdActiveRight = (curActiveRow.querySelector('.row-actions-right')?.classList.contains('threshold-active') && finalTranslate <= -80) || finalTranslate <= -80;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   // FULL SWIPE RIGHT (soglia superata): Metti in coda brano o Fissa playlist
-
-
-
-
-
-
-
-   if(isThresholdActiveLeft){
-    window._rowSwipeJustEnded = performance.now() + 600;
-    
-
-
-
-
-
-
-
+  });
+
+  window.addEventListener('mouseup', (e) => {
+    if(!curActiveRow || !curActiveTrack || !isMouseRowDragging) return;
+    isMouseRowDragging = false;
+    isRowSwiping = false;
+    window._rowSwipeJustEnded = performance.now() + 650;
+
+    const dx = e.clientX - mouseStartX;
     const closingRow = curActiveRow;
+    const closingTrack = curActiveTrack;
+    const songId = closingRow.dataset.id || (closingRow.querySelector('.row-act-btn') ? closingRow.querySelector('.row-act-btn').dataset.id : null);
+    const plName = closingRow.dataset.plname || closingRow.dataset.o;
 
+    closingTrack.style.transition = 'transform 0.26s cubic-bezier(0.16, 1, 0.3, 1)';
+    closingTrack.style.transform = 'translate3d(0, 0, 0)';
+    closingRow.classList.remove('row-swiping', 'row-swiping-right', 'row-swiping-left');
 
+    const aL = closingRow.querySelector('.row-actions-left'), aR = closingRow.querySelector('.row-actions-right');
+    setTimeout(() => {
+      if(aL) aL.classList.remove('threshold-active');
+      if(aR) aR.classList.remove('threshold-active');
+    }, 280);
 
-
-
-
-
-    curActiveTrack.style.transition='transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
-
-
-
-
-
-
-
-    curActiveTrack.style.transform='translate3d(0, 0, 0)';
-
-
-
-
-
-
-
-    closingRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
-
-
-
-
-
-
-
-    const _aL=closingRow.querySelector('.row-actions-left'), _aR=closingRow.querySelector('.row-actions-right');
-
-
-
-
-
-
+    if(dx >= 45){
+      if(plName){
+        togglePinPlaylist(plName);
+      } else if(songId){
+        if(!uq.includes(songId)) uq.push(songId);
+        const sItem = byId(songId);
+        toast(`"${sItem ? sItem.title : 'Brano'}" aggiunto in coda`, 1600);
+        if(typeof animateTitleToQueue === 'function') animateTitleToQueue(songId, closingRow);
+        if(tab === 'q') render();
+      }
+    } else if(dx <= -45){
+      if(plName){
+        deletePlaylist(plName);
+      } else if(songId){
+        if(tab === 'q'){
+          dlg('Rimuovere questo brano dalla coda?', 'Rimuovi', () => {
+            const k = uq.indexOf(songId);
+            if(k >= 0){ uq.splice(k, 1); render(); toast('Rimosso dalla coda', 1500); }
+          });
+        } else if(tab === 'pl' && openPl && pls[openPl]){
+          dlg('Rimuovere questo brano dalla playlist?', 'Rimuovi', () => {
+            const k = pls[openPl].indexOf(songId);
+            if(k >= 0){ pls[openPl].splice(k, 1); savePl(); render(); toast('Rimosso dalla playlist', 1500); }
+          });
+        } else {
+          dlg('Eliminare questo brano dalla libreria?', 'Elimina', () => deleteSongFromLibrary(songId));
+        }
+      }
+    }
 
     setTimeout(() => {
-
-
-
-
-
-
-
-     if(_aL){ _aL.classList.remove('threshold-active'); const f=_aL.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
-
-
-
-
-
-
-
-     if(_aR){ _aR.classList.remove('threshold-active'); const f=_aR.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
-
-
-
-
-
-
-
+      if(curActiveRow === closingRow){
+        curActiveRow = null;
+        curActiveTrack = null;
+      }
     }, 300);
-
-
-
-
-
-
-
-    if(closingRow.dataset.plname){
-
-
-
-
-
-
-
-     togglePinPlaylist(closingRow.dataset.plname);
-
-
-
-
-
-
-
-     return;
-
-
-
-
-
-
-
-    }
-
-
-
-
-
-
-
-    if(songId){
-
-
-
-
-
-
-
-     if(!uq.includes(songId)) uq.push(songId);
-
-
-
-
-
-
-
-     const sItem = byId(songId);
-
-
-
-
-
-
-
-     toast(`"${sItem ? sItem.title : 'Brano'}" aggiunto in coda`, 1600);
-
-
-
-
-
-
-
-     animateTitleToQueue(songId, closingRow);
-
-
-
-
-
-
-
-     try{if(navigator.vibrate)navigator.vibrate(25)}catch(x){}
-
-
-
-
-
-
-
-    }
-
-
-
-
-
-
-
-    return;
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   // FULL SWIPE LEFT (soglia superata): Elimina brano o Elimina playlist
-
-
-
-
-
-
-
-   if(isThresholdActiveRight){
-    window._rowSwipeJustEnded = performance.now() + 600;
-    
-
-
-
-
-
-
-
-    const closingRow = curActiveRow;
-
-
-
-
-
-
-
-    curActiveTrack.style.transition='transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
-
-
-
-
-
-
-
-    curActiveTrack.style.transform='translate3d(0, 0, 0)';
-
-
-
-
-
-
-
-    closingRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
-
-
-
-
-
-
-
-    const _aL=closingRow.querySelector('.row-actions-left'), _aR=closingRow.querySelector('.row-actions-right');
-
-
-
-
-
-
-
-    setTimeout(() => {
-
-
-
-
-
-
-
-     if(_aL){ _aL.classList.remove('threshold-active'); const f=_aL.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
-
-
-
-
-
-
-
-     if(_aR){ _aR.classList.remove('threshold-active'); const f=_aR.querySelector('.row-action-fill'); if(f){ f.style.transition=''; f.style.transform=''; f.style.opacity=''; } }
-
-
-
-
-
-
-
-    }, 300);
-
-
-
-
-
-
-
-    if(closingRow.dataset.plname){
-
-
-
-
-
-
-
-     deletePlaylist(closingRow.dataset.plname);
-
-
-
-
-
-
-
-     return;
-
-
-
-
-
-
-
-    }
-
-
-
-
-
-
-
-    if(songId){
-
-
-
-
-
-
-
-     try{if(navigator.vibrate)navigator.vibrate(30)}catch(x){}
-
-
-
-
-
-
-
-     if(tab==='q'){
-
-
-
-
-
-
-
-      dlg('Rimuovere questo brano dalla coda?','Rimuovi',()=>{
-
-
-
-
-
-
-
-       const k=uq.indexOf(songId);
-
-
-
-
-
-
-
-       if(k>=0){uq.splice(k,1);render();toast('Rimosso dalla coda',1500)}
-
-
-
-
-
-
-
-      });
-
-
-
-
-
-
-
-     }else if(tab==='pl'&&openPl&&pls[openPl]){
-
-
-
-
-
-
-
-      dlg('Rimuovere questo brano dalla playlist?','Rimuovi',()=>{
-
-
-
-
-
-
-
-       const k=pls[openPl].indexOf(songId);
-
-
-
-
-
-
-
-       if(k>=0){pls[openPl].splice(k,1);savePl();render();toast('Rimosso dalla playlist',1500)}
-
-
-
-
-
-
-
-      });
-
-
-
-
-
-
-
-     }else{
-
-
-
-
-
-
-
-      dlg('Eliminare questo brano dalla libreria?','Elimina',()=>deleteSongFromLibrary(songId));
-
-
-
-
-
-
-
-     }
-
-
-
-
-
-
-
-    }
-
-
-
-
-
-
-
-    return;
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   // PARTIAL SWIPE RIGHT (da 45px a 179px): Ancoraggio a fine corsa bottoni con rimbalzo elastico
-
-
-
-
-
-
-
-   if(finalTranslate >= 38){
-
-
-
-
-
-
-
-    curActiveTrack.style.transition='transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
-
-
-
-
-
-
-
-    curActiveTrack.style.transform=`translate3d(${LIMIT_RIGHT}px, 0, 0)`;
-
-
-
-
-
-
-
-    curActiveRow.classList.add('row-swiped', 'row-swiped-right');
-
-
-
-
-
-
-
-    curActiveRow.classList.remove('row-swiped-left');
-
-
-
-
-
-
-
-    window._rowSwipeJustEnded = performance.now() + 380;
-
-
-
-
-
-
-
-    return;
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   // PARTIAL SWIPE LEFT (da -32px a -149px): Ancoraggio a fine corsa bottone elimina con rimbalzo elastico
-
-
-
-
-
-
-
-   if(finalTranslate <= -28){
-
-
-
-
-
-
-
-    curActiveTrack.style.transition='transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
-
-
-
-
-
-
-
-    curActiveTrack.style.transform=`translate3d(${LIMIT_LEFT}px, 0, 0)`;
-
-
-
-
-
-
-
-    curActiveRow.classList.add('row-swiped', 'row-swiped-left');
-
-
-
-
-
-
-
-    curActiveRow.classList.remove('row-swiped-right');
-
-
-
-
-
-
-
-    window._rowSwipeJustEnded = performance.now() + 380;
-
-
-
-
-
-
-
-    return;
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   // Non ha superato la soglia: rientra a 0
-
-
-
-
-
-
-
-   curActiveTrack.style.transition='transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1)';
-
-
-
-
-
-
-
-   curActiveTrack.style.transform='translate3d(0, 0, 0)';
-
-
-
-
-
-
-
-   curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
-
-
-
-
-
-
-
-    const _aL=curActiveRow.querySelector('.row-actions-left'), _aR=curActiveRow.querySelector('.row-actions-right');
-
-
-
-
-
-
-
-    if(_aL)_aL.classList.remove('threshold-active');
-
-
-
-
-
-
-
-    if(_aR)_aR.classList.remove('threshold-active');
-
-
-
-
-
-
-
-   return;
-
-
-
-
-
-
-
-  }
-
-
-
-
-
-
-
-  isMainTabSwiping=false;
-
-
-
-
-
-
-
- },{passive:true});
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- // Supporto swipe/drag anche con mouse su Desktop/iPad trackpad
-
-
-
-
-
-
-
- let isMouseRowDragging = false;
-
-
-
-
-
-
-
- let mouseRowStartX = 0, mouseRowStartY = 0;
-
-
-
-
-
-
-
- mainEl.addEventListener('mousedown', e => {
-
-
-
-
-
-
-
-  if(e.button !== 0 || isDraggingSidebarDock) return;
-
-
-
-
-
-
-
-  if(e.target.closest('#sidebar-dock-handle') || e.target.closest('.sidebar-dock-handle') || e.target.closest('#full')) return;
-
-
-
-
-
-
-
-  if(e.target.closest('.genre-chips-wrap') || e.target.closest('.mood-bar-wrap') || e.target.closest('.more') || e.target.closest('.row-act-btn')) return;
-
-
-
-
-
-
-
-  const row = e.target.closest('.row');
-
-
-
-
-
-
-
-  if(!row) return;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  if(curActiveRow && curActiveRow !== row){
-
-
-
-
-
-
-
-   curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left', 'row-swiping', 'row-swiping-right', 'row-swiping-left');
-
-
-
-
-
-
-
-   const aL=curActiveRow.querySelector('.row-actions-left'), aR=curActiveRow.querySelector('.row-actions-right');
-
-
-
-
-
-
-
-   if(aL){aL.classList.remove('threshold-active'); aL.style.background=''; aL.style.boxShadow='';}
-
-
-
-
-
-
-
-   if(aR){aR.classList.remove('threshold-active'); aR.style.background=''; aR.style.boxShadow='';}
-
-
-
-
-
-
-
-   const oldTrack=curActiveRow.querySelector('.row-track');
-
-
-
-
-
-
-
-   if(oldTrack){ oldTrack.style.transition='transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1)'; oldTrack.style.transform='translate3d(0, 0, 0)'; }
-
-
-
-
-
-
-
-   curActiveRow=null;curActiveTrack=null;rowInitialOffset=0;
-
-
-
-
-
-
-
-  }
-
-
-
-
-
-
-
-  curActiveRow = row;
-
-
-
-
-
-
-
-  curActiveTrack = row.querySelector('.row-track');
-
-
-
-
-
-
-
-  if(curActiveTrack) curActiveTrack.style.transition='none';
-
-
-
-
-
-
-
-  mouseRowStartX = e.clientX;
-
-
-
-
-
-
-
-  mouseRowStartY = e.clientY;
-
-
-
-
-
-
-
-  isMouseRowDragging = false;
-
-
-
-
-
-
-
-  if(row.classList.contains('row-swiped') && curActiveTrack){
-
-
-
-
-
-
-
-   const st=window.getComputedStyle(curActiveTrack);
-
-
-
-
-
-
-
-   const m=new DOMMatrixReadOnly(st.transform);
-
-
-
-
-
-
-
-   rowInitialOffset=m.m41||0;
-
-
-
-
-
-
-
-  } else {
-
-
-
-
-
-
-
-   rowInitialOffset=0;
-
-
-
-
-
-
-
-  }
-
-
-
-
-
-
-
- });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- window.addEventListener('mousemove', e => {
-
-
-
-
-
-
-
-  if(!curActiveTrack || !curActiveRow || e.buttons !== 1 || isDraggingSidebarDock) return;
-
-
-
-
-
-
-
-  const curX = e.clientX;
-
-
-
-
-
-
-
-  const curY = e.clientY;
-
-
-
-
-
-
-
-  const dx = curX - mouseRowStartX;
-
-
-
-
-
-
-
-  const dy = curY - mouseRowStartY;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  if(!isMouseRowDragging){
-
-
-
-
-
-
-
-   if(Math.abs(dx) > Math.abs(dy) + 4 && Math.abs(dx) > 6){
-
-
-
-
-
-
-
-    isMouseRowDragging = true;
-
-
-
-
-
-
-
-    isRowSwiping = true;
-
-
-
-
-
-
-
-    curActiveTrack.style.transition = 'none';
-
-
-
-
-
-
-
-    curActiveRow.classList.add('row-swiping');
-
-
-
-
-
-
-
-   } else if(Math.abs(dy) > Math.abs(dx) + 4){
-
-
-
-
-
-
-
-    curActiveTrack = null;
-
-
-
-
-
-
-
-    return;
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  if(isMouseRowDragging && curActiveTrack && curActiveRow){
-
-
-
-
-
-
-
-   curActiveTrack.style.transition = 'none';
-
-
-
-
-
-
-
-   const currentDelta = curX - mouseRowStartX;
-
-
-
-
-
-
-
-   const STICKY_RANGE = 75;
-
-
-
-
-
-
-
-   let effectiveDelta = currentDelta;
-
-
-
-
-
-
-
-   let stretchX = 1.0;
-
-
-
-
-
-
-
-   let compressY = 1.0;
-
-
-
-
-
-
-
-   let origin = 'center center';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   const STICKY_WALL_RANGE = 100;
-
-
-
-
-
-
-
-   if(rowInitialOffset === 0 && Math.abs(currentDelta) <= STICKY_WALL_RANGE){
-
-
-
-
-
-
-
-     const sign = Math.sign(currentDelta);
-
-
-
-
-
-
-
-     const absD = Math.abs(currentDelta);
-
-
-
-
-
-
-
-     effectiveDelta = sign * Math.pow(absD, 0.42) * 0.28;
-
-
-
-
-
-
-
-     const peelProgress = absD / STICKY_WALL_RANGE;
-
-
-
-
-
-
-
-     stretchX = 1 + peelProgress * 0.24;
-
-
-
-
-
-
-
-     compressY = 1 - peelProgress * 0.08;
-
-
-
-
-
-
-
-     origin = currentDelta > 0 ? 'left center' : 'right center';
-
-
-
-
-
-
-
-     curActiveRow._isStuckToWall = true;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-     const cornerRadius = Math.round(peelProgress * 48);
-
-
-
-
-
-
-
-     if(currentDelta > 0){
-
-
-
-
-
-
-
-       curActiveTrack.style.borderTopLeftRadius = cornerRadius + 'px';
-
-
-
-
-
-
-
-       curActiveTrack.style.borderBottomLeftRadius = cornerRadius + 'px';
-
-
-
-
-
-
-
-       curActiveTrack.style.borderTopRightRadius = '16px';
-
-
-
-
-
-
-
-       curActiveTrack.style.borderBottomRightRadius = '16px';
-
-
-
-
-
-
-
-     } else {
-
-
-
-
-
-
-
-       curActiveTrack.style.borderTopRightRadius = cornerRadius + 'px';
-
-
-
-
-
-
-
-       curActiveTrack.style.borderBottomRightRadius = cornerRadius + 'px';
-
-
-
-
-
-
-
-       curActiveTrack.style.borderTopLeftRadius = '16px';
-
-
-
-
-
-
-
-       curActiveTrack.style.borderBottomLeftRadius = '16px';
-
-
-
-
-
-
-
-     }
-
-
-
-
-
-
-
-   } else if(curActiveRow._isStuckToWall && Math.abs(currentDelta) > 100){
-
-
-
-
-
-
-
-     curActiveRow._isStuckToWall = false;
-
-
-
-
-
-
-
-     try { if(navigator.vibrate) navigator.vibrate([28, 14, 20]); } catch(x){}
-
-
-
-
-
-
-
-     const sign = currentDelta > 0 ? 1 : -1;
-
-
-
-
-
-
-
-     effectiveDelta = currentDelta - sign * 55;
-
-
-
-
-
-
-
-     origin = 'center center';
-
-
-
-
-
-
-
-     stretchX = 1.0;
-
-
-
-
-
-
-
-     compressY = 1.0;
-
-
-
-
-
-
-
-     curActiveTrack.style.borderRadius = '16px';
-
-
-
-
-
-
-
-   } else {
-
-
-
-
-
-
-
-     origin = 'center center';
-
-
-
-
-
-
-
-     stretchX = 1.0;
-
-
-
-
-
-
-
-     compressY = 1.0;
-
-
-
-
-
-
-
-     curActiveTrack.style.borderRadius = '16px';
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   const rawTranslate = rowInitialOffset + effectiveDelta;
-
-
-
-
-
-
-
-   const LIMIT_RIGHT = 138;
-
-
-
-
-
-
-
-   const LIMIT_LEFT = -72;
-
-
-
-
-
-
-
-   let targetTranslate = rawTranslate;
-
-
-
-
-
-
-
-   if(rawTranslate > 0){
-
-
-
-
-
-
-
-    curActiveRow.classList.add('row-swiping-right');
-
-
-
-
-
-
-
-    curActiveRow.classList.remove('row-swiping-left');
-
-
-
-
-
-
-
-    const actLeft = curActiveRow.querySelector('.row-actions-left');
-
-
-
-
-
-
-
-    if(actLeft){
-
-
-
-
-
-
-
-     actLeft.style.setProperty('opacity', '1', 'important');
-
-
-
-
-
-
-
-     if(rawTranslate >= LIMIT_RIGHT){
-
-
-
-
-
-
-
-      actLeft.classList.add('threshold-active');
-
-
-
-
-
-
-
-     } else {
-
-
-
-
-
-
-
-      actLeft.classList.remove('threshold-active');
-
-
-
-
-
-
-
-     }
-
-
-
-
-
-
-
-    }
-
-
-
-
-
-
-
-    targetTranslate = rawTranslate <= LIMIT_RIGHT ? rawTranslate : LIMIT_RIGHT + (rawTranslate - LIMIT_RIGHT) * 0.22;
-
-
-
-
-
-
-
-   } else if(rawTranslate < 0){
-
-
-
-
-
-
-
-    curActiveRow.classList.add('row-swiping-left');
-
-
-
-
-
-
-
-    curActiveRow.classList.remove('row-swiping-right');
-
-
-
-
-
-
-
-    const actRight = curActiveRow.querySelector('.row-actions-right');
-
-
-
-
-
-
-
-    if(actRight){
-
-
-
-
-
-
-
-     actRight.style.setProperty('opacity', '1', 'important');
-
-
-
-
-
-
-
-     if(rawTranslate <= LIMIT_LEFT){
-
-
-
-
-
-
-
-      actRight.classList.add('threshold-active');
-
-
-
-
-
-
-
-     } else {
-
-
-
-
-
-
-
-      actRight.classList.remove('threshold-active');
-
-
-
-
-
-
-
-     }
-
-
-
-
-
-
-
-    }
-
-
-
-
-
-
-
-    targetTranslate = rawTranslate >= LIMIT_LEFT ? rawTranslate : LIMIT_LEFT - (LIMIT_LEFT - rawTranslate) * 0.22;
-
-
-
-
-
-
-
-   } else {
-
-
-
-
-
-
-
-    curActiveRow.classList.remove('row-swiping-left', 'row-swiping-right');
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-   const pullFactor = Math.min(1, Math.abs(targetTranslate) / 110);
-
-
-
-
-
-
-
-   const bubbleScaleY = Math.max(0.965, 1 - pullFactor * 0.035);
-
-
-
-
-
-
-
-   const bubbleScaleX = Math.min(1.025, 1 + pullFactor * 0.025);
-
-
-
-
-
-
-
-   curActiveTrack.style.transform = `translate3d(${targetTranslate.toFixed(1)}px, 0, 0) scale3d(${bubbleScaleX.toFixed(3)}, ${bubbleScaleY.toFixed(3)}, 1)`;
-
-
-
-
-
-
-
-  }
-
-
-
-
-
-
-
- });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- window.addEventListener('mouseup', e => {
-
-
-
-
-
-
-
-  if(isMouseRowDragging && curActiveTrack && curActiveRow){
-
-
-
-
-
-
-
-   isMouseRowDragging = false;
-
-
-
-
-
-
-
-   isRowSwiping = false;
-
-
-
-
-
-
-
-   if(curActiveTrack){ curActiveTrack.style.borderRadius = ''; curActiveTrack.style.borderTopLeftRadius = ''; curActiveTrack.style.borderBottomLeftRadius = ''; curActiveTrack.style.borderTopRightRadius = ''; curActiveTrack.style.borderBottomRightRadius = ''; }
-
-
-
-
-
-
-
-   curActiveRow.classList.remove('row-swiping', 'row-swiping-right', 'row-swiping-left');
-
-
-
-
-
-
-
-   const endX = e.clientX;
-
-
-
-
-
-
-
-   const currentDelta = endX - mouseRowStartX;
-
-
-
-
-
-
-
-   const finalTranslate = rowInitialOffset + currentDelta;
-
-
-
-
-
-
-
-   const songId = curActiveRow.dataset.id || (curActiveRow.querySelector('.row-act-btn') ? curActiveRow.querySelector('.row-act-btn').dataset.id : null);
-
-
-
-
-
-
-
-   const isThresholdActiveLeft = curActiveRow.querySelector('.row-actions-left')?.classList.contains('threshold-active') || finalTranslate >= 80;
-
-
-
-
-
-
-
-   const isThresholdActiveRight = (curActiveRow.querySelector('.row-actions-right')?.classList.contains('threshold-active') && finalTranslate <= -80) || finalTranslate <= -80;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   if(isThresholdActiveLeft){
-
-
-
-
-
-
-
-    const closingRow = curActiveRow;
-
-
-
-
-
-
-
-    curActiveTrack.style.transition='transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
-
-
-
-
-
-
-
-    curActiveTrack.style.transform='translate3d(0, 0, 0)';
-
-
-
-
-
-
-
-    closingRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
-
-
-
-
-
-
-
-    const _aL=closingRow.querySelector('.row-actions-left');
-
-
-
-
-
-
-
-    setTimeout(() => { if(_aL) _aL.classList.remove('threshold-active'); }, 300);
-
-
-
-
-
-
-
-    if(closingRow.dataset.plname){
-
-
-
-
-
-
-
-      togglePinPlaylist(closingRow.dataset.plname);
-
-
-
-
-
-
-
-      return;
-
-
-
-
-
-
-
-    }
-
-
-
-
-
-
-
-    if(songId){ if(!uq.includes(songId)) uq.push(songId); const sItem=byId(songId); toast(`"${sItem?sItem.title:'Brano'}" aggiunto in coda`, 1600); animateTitleToQueue(songId, closingRow); }
-
-
-
-
-
-
-
-    return;
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-   if(isThresholdActiveRight){
-
-
-
-
-
-
-
-    const closingRow = curActiveRow;
-
-
-
-
-
-
-
-    curActiveTrack.style.transition='transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
-
-
-
-
-
-
-
-    curActiveTrack.style.transform='translate3d(0, 0, 0)';
-
-
-
-
-
-
-
-    closingRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
-
-
-
-
-
-
-
-    const _aR=closingRow.querySelector('.row-actions-right');
-
-
-
-
-
-
-
-    setTimeout(() => { if(_aR) _aR.classList.remove('threshold-active'); }, 300);
-
-
-
-
-
-
-
-    if(closingRow.dataset.plname){
-
-
-
-
-
-
-
-      deletePlaylist(closingRow.dataset.plname);
-
-
-
-
-
-
-
-      return;
-
-
-
-
-
-
-
-    }
-
-
-
-
-
-
-
-    if(songId){
-
-
-
-
-
-
-
-     if(tab==='q'){ dlg('Rimuovere questo brano dalla coda?','Rimuovi',()=>{ const k=uq.indexOf(songId); if(k>=0){uq.splice(k,1);render();toast('Rimosso dalla coda',1500)} }); }
-
-
-
-
-
-
-
-     else if(tab==='pl'&&openPl&&pls[openPl]){ dlg('Rimuovere questo brano dalla playlist?','Rimuovi',()=>{ const k=pls[openPl].indexOf(songId); if(k>=0){pls[openPl].splice(k,1);savePl();render();toast('Rimosso dalla playlist',1500)} }); }
-
-
-
-
-
-
-
-     else { dlg('Eliminare questo brano dalla libreria?','Elimina',()=>deleteSongFromLibrary(songId)); }
-
-
-
-
-
-
-
-    }
-
-
-
-
-
-
-
-    return;
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-   if(finalTranslate >= 38){
-
-
-
-
-
-
-
-    curActiveTrack.style.transition='transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
-
-
-
-
-
-
-
-    curActiveTrack.style.transform='translate3d(132px, 0, 0)';
-
-
-
-
-
-
-
-    curActiveRow.classList.add('row-swiped', 'row-swiped-right');
-
-
-
-
-
-
-
-    curActiveRow.classList.remove('row-swiped-left');
-
-
-
-
-
-
-
-    window._rowSwipeJustEnded = performance.now() + 380;
-
-
-
-
-
-
-
-    return;
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-   if(finalTranslate <= -28){
-
-
-
-
-
-
-
-    curActiveTrack.style.transition='transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
-
-
-
-
-
-
-
-    curActiveTrack.style.transform='translate3d(-72px, 0, 0)';
-
-
-
-
-
-
-
-    curActiveRow.classList.add('row-swiped', 'row-swiped-left');
-
-
-
-
-
-
-
-    curActiveRow.classList.remove('row-swiped-right');
-
-
-
-
-
-
-
-    window._rowSwipeJustEnded = performance.now() + 380;
-
-
-
-
-
-
-
-    return;
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
-   curActiveTrack.style.transition='transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1)';
-
-
-
-
-
-
-
-   curActiveTrack.style.transform='translate3d(0, 0, 0)';
-
-
-
-
-
-
-
-   curActiveRow.classList.remove('row-swiped', 'row-swiped-right', 'row-swiped-left');
-
-
-
-
-
-
-
-  }
-
-
-
-
-
-
-
- });
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
+  });
+})();
 
 function updateActiveRow(){
 
@@ -101487,41 +98607,58 @@ function updateSourceToggleButton(){
 (function initTouchAura(){
   const aura = document.getElementById('touch-aura');
   if(!aura) return;
-  let isDown = false;
 
-  function setAuraPos(x, y){
+  function updateAura(x, y){
     aura.style.left = x + 'px';
     aura.style.top = y + 'px';
   }
 
-  function handleDown(e){
-    const pt = e.touches ? e.touches[0] : e;
-    if(!pt) return;
-    isDown = true;
-    setAuraPos(pt.clientX, pt.clientY);
+  // Supporto ultra-affidabile per iPhone / iOS con cattura attiva
+  const onTouchStart = (e) => {
+    if(e.touches && e.touches[0]){
+      updateAura(e.touches[0].clientX, e.touches[0].clientY);
+      aura.classList.add('active');
+    }
+  };
+
+  const onTouchMove = (e) => {
+    if(e.touches && e.touches[0]){
+      updateAura(e.touches[0].clientX, e.touches[0].clientY);
+      if(!aura.classList.contains('active')) aura.classList.add('active');
+    }
+  };
+
+  const onTouchEnd = (e) => {
+    if(!e.touches || e.touches.length === 0){
+      aura.classList.remove('active');
+    }
+  };
+
+  window.addEventListener('touchstart', onTouchStart, { passive: true, capture: true });
+  window.addEventListener('touchmove', onTouchMove, { passive: true, capture: true });
+  window.addEventListener('touchend', onTouchEnd, { passive: true, capture: true });
+  window.addEventListener('touchcancel', () => aura.classList.remove('active'), { passive: true, capture: true });
+  document.addEventListener('touchmove', onTouchMove, { passive: true, capture: true });
+
+  // Supporto Mouse / Desktop
+  let isMouseDown = false;
+  window.addEventListener('mousedown', (e) => {
+    isMouseDown = true;
+    updateAura(e.clientX, e.clientY);
     aura.classList.add('active');
-  }
+  }, { passive: true, capture: true });
 
-  function handleMove(e){
-    if(!isDown) return;
-    const pt = e.touches ? e.touches[0] : e;
-    if(!pt) return;
-    requestAnimationFrame(() => setAuraPos(pt.clientX, pt.clientY));
-  }
+  window.addEventListener('mousemove', (e) => {
+    if(isMouseDown){
+      updateAura(e.clientX, e.clientY);
+      if(!aura.classList.contains('active')) aura.classList.add('active');
+    }
+  }, { passive: true, capture: true });
 
-  function handleUp(){
-    isDown = false;
+  window.addEventListener('mouseup', () => {
+    isMouseDown = false;
     aura.classList.remove('active');
-  }
-
-  window.addEventListener('pointerdown', handleDown, { passive: true });
-  window.addEventListener('pointermove', handleMove, { passive: true });
-  window.addEventListener('pointerup', handleUp, { passive: true });
-  window.addEventListener('pointercancel', handleUp, { passive: true });
-  window.addEventListener('touchstart', handleDown, { passive: true });
-  window.addEventListener('touchmove', handleMove, { passive: true });
-  window.addEventListener('touchend', handleUp, { passive: true });
-  window.addEventListener('touchcancel', handleUp, { passive: true });
+  }, { passive: true, capture: true });
 })();
 
 </script>
