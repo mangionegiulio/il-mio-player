@@ -53212,17 +53212,34 @@ body.np-locked-scroll .tabs {
 #np-bar.np-state-mini {
   display: block !important;
   position: fixed !important;
-  bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+  /* Posizionato esattamente sopra la barra delle schede senza mai sovrapporsi */
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
   left: 12px !important;
   right: 12px !important;
   max-width: 860px !important;
   margin: 0 auto !important;
-  height: 86px !important;
-  border-radius: 26px !important;
+  height: 84px !important;
+  border-radius: 24px !important;
   cursor: pointer;
-  z-index: 99990 !important;
+  z-index: 99980 !important;
   background-color: #030712 !important;
   pointer-events: auto !important;
+  overflow: hidden !important;
+}
+
+/* Clearance inferiore per la libreria quando la mini bar e attiva */
+body.has-mini #main {
+  padding-bottom: calc(180px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+@media (max-width: 768px) {
+  #np-bar.np-state-mini {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 8px !important;
+    right: 8px !important;
+    height: 80px !important;
+    border-radius: 22px !important;
+  }
 }
 #np-bar.np-state-mini .np-mini-bg { opacity: 1; pointer-events: auto; }
 #np-bar.np-state-mini .np-exp-bg { opacity: 0; pointer-events: none; display: none !important; }
@@ -53612,6 +53629,244 @@ body.np-locked-scroll {
   text-shadow: 0 0 16px var(--np-c1, rgba(56, 189, 248, 0.8));
   transform: scale(1.05);
   opacity: 1 !important;
+}
+
+
+
+/* Barra di riproduzione visiva non interattiva nella mini bar */
+.np-mini-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  pointer-events: none !important;
+  display: none;
+  z-index: 25;
+}
+#np-bar.np-state-mini .np-mini-progress {
+  display: block !important;
+}
+.np-mini-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--np-c1, #38bdf8), #ffffff);
+  box-shadow: 0 0 8px var(--np-c1, #38bdf8);
+  border-radius: 0 2px 2px 0;
+  transition: width 0.12s linear;
+  pointer-events: none !important;
+}
+
+
+/* ========================================================
+   TESTI (LYRICS) FLUIDI: SENZA RIQUADRI, ADATTIVI E COLORATI DALLA COPERTINA
+   ======================================================== */
+.np-lyrics-wrap,
+#np-lyrics-wrap {
+  position: absolute;
+  top: 80px;
+  bottom: 210px;
+  left: 16px;
+  right: 16px;
+  max-width: 680px;
+  margin: 0 auto;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  z-index: 6;
+  overflow: hidden;
+}
+
+/* Quando la barra si trova sotto (mini), i testi sono rigorosamente nascosti */
+#np-bar.np-state-mini .np-lyrics-wrap,
+#np-bar.np-state-mini #np-lyrics-wrap {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.full-lyrics-container {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 80px 16px 120px;
+  box-sizing: border-box;
+  text-align: center;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y !important;
+  /* Maschera di sfumatura naturale in alto e in basso */
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.5) 8%, black 18%, black 82%, rgba(0,0,0,0.5) 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.5) 8%, black 18%, black 82%, rgba(0,0,0,0.5) 92%, transparent 100%);
+}
+.full-lyrics-container::-webkit-scrollbar { display: none !important; }
+
+/* Testi: colore derivato dalla tonalita media della copertina */
+.lyrics-line {
+  font-size: clamp(19px, 2.8vw + 10px, 28px);
+  font-weight: 600;
+  color: var(--np-c1, rgba(255, 255, 255, 0.48));
+  opacity: 0.65;
+  margin: 14px 0;
+  padding: 10px 18px;
+  border-radius: 14px;
+  line-height: 1.55;
+  cursor: pointer;
+  transition: color 0.35s ease, opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.35s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lyrics-line:hover {
+  opacity: 0.88;
+  color: #ffffff;
+  transform: scale(1.02);
+}
+.lyrics-line.active {
+  font-size: clamp(24px, 3.8vw + 12px, 36px);
+  font-weight: 800;
+  color: #ffffff !important;
+  opacity: 1 !important;
+  transform: scale(1.06);
+  text-shadow: 0 0 20px var(--np-c1, #38bdf8), 0 0 40px var(--np-c2, #818cf8);
+}
+
+/* Adattamento testi per la barra laterale (Sidebar) */
+#np-bar.np-state-sidebar .np-lyrics-wrap {
+  top: 72px;
+  bottom: 220px;
+  left: 10px;
+  right: 10px;
+  max-width: 100%;
+}
+#np-bar.np-state-sidebar .full-lyrics-container {
+  padding: 40px 10px 80px;
+}
+#np-bar.np-state-sidebar .lyrics-line {
+  font-size: 15px !important;
+  line-height: 1.45 !important;
+  margin: 8px 0 !important;
+  padding: 6px 10px !important;
+}
+#np-bar.np-state-sidebar .lyrics-line.active {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+}
+
+
+/* Feedback visivo ultra-soddisfacente al tocco/click dei pulsanti */
+.np-ctl-btn, .np-play-btn, .np-top-btn {
+  position: relative;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, filter 0.2s ease !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.np-ctl-btn:active, .np-top-btn:active {
+  transform: scale(0.82) !important;
+  filter: drop-shadow(0 0 12px var(--np-c1, #38bdf8)) brightness(1.25) !important;
+  transition: transform 0.08s ease-out, filter 0.08s ease-out !important;
+}
+.np-play-btn:active {
+  transform: scale(0.80) !important;
+  filter: drop-shadow(0 0 20px var(--np-c1, #38bdf8)) brightness(1.3) !important;
+  transition: transform 0.08s ease-out, filter 0.08s ease-out !important;
+}
+.np-btn-pop {
+  animation: npBtnPopAnim 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+@keyframes npBtnPopAnim {
+  0% { transform: scale(0.80); }
+  50% { transform: scale(1.14); filter: drop-shadow(0 0 18px var(--np-c1, #38bdf8)); }
+  100% { transform: scale(1.0); }
+}
+
+
+/* Stile miniatura durante il trascinamento barra laterale */
+#np-bar.np-dock-dragging {
+  position: fixed !important;
+  left: var(--np-drag-x, 0px) !important;
+  top: var(--np-drag-y, 0px) !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform-origin: 0 0 !important;
+  transform: scale(0.58) !important;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 40px var(--np-c1, #38bdf8) !important;
+  cursor: grabbing !important;
+  pointer-events: none !important;
+  transition: transform 0.12s ease !important;
+  z-index: 999999 !important;
+  opacity: 0.95 !important;
+}
+
+
+/* Modalita Zen / Focus: Copertina al centro con Titolo, Autore e Barra di progresso sotto */
+#np-bar.np-zen-active .np-top-bar,
+#np-bar.np-zen-active .np-controls,
+#np-bar.np-zen-active #player-sub-bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(24px) scale(0.94) !important;
+  transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+#np-bar.np-state-full.np-zen-active .np-inner {
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 40px 24px !important;
+}
+
+#np-bar.np-state-full.np-zen-active .np-cover-box {
+  margin: 0 auto !important;
+  width: min(72vw, 380px) !important;
+  height: min(72vw, 380px) !important;
+  transform: scale(1.06) !important;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75), 0 0 44px var(--np-c1, #38bdf8) !important;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease !important;
+}
+
+#np-bar.np-state-full.np-zen-active .np-lyrics-wrap {
+  top: 60px !important;
+  bottom: 160px !important;
+}
+
+#np-bar.np-state-full.np-zen-active .np-meta {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  max-width: 440px !important;
+  margin: 24px auto 0 !important;
+  text-align: center !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: none !important;
+  transition: opacity 0.35s ease, margin 0.35s ease !important;
+}
+#np-bar.np-state-full.np-zen-active .np-meta-text {
+  text-align: center !important;
+}
+
+#np-bar.np-state-full.np-zen-active .np-seek-area {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  width: min(88vw, 440px) !important;
+  margin: 12px auto 0 !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: none !important;
+  transition: opacity 0.35s ease, margin 0.35s ease !important;
+}
+
+/* Animazione di scorrimento laterale orizzontale della copertina per skip brano */
+.np-swipe-card-anim {
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease !important;
 }
 
 </style></head><body>
@@ -54509,7 +54764,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 
 
 
-let db,songs=[],pls={},plsCovers={},pinnedPls=[],tab='lib',openPl=null,sortBy='title',q='',favOnly=false,spd=1,genreF='',ctx={list:[],i:-1},uq=[],shuffle=false,rep=0,curUrl=null,curCoverUrl=null,showAutoQueue=false;
+let db,songs=[],pls={},plsCovers={},pinnedPls=[],tab='lib',openPl=null,sortBy='title',q='',favOnly=false,sourceFilter='all',spd=1,genreF='',ctx={list:[],i:-1},uq=[],shuffle=false,rep=0,curUrl=null,curCoverUrl=null,showAutoQueue=false;
 
 
 
@@ -66703,7 +66958,7 @@ function render(dir=''){
 
 
 
- let sourceFilter = 'all'; // 'all' | 'local' | 'drive'
+ // sourceFilter declared globally
 
 function filterLibraryView(){
   const qLow = q.trim().toLowerCase();
@@ -85265,62 +85520,15 @@ function updateLyricsProgress(curTime){
 
 
 
-      if(el){
-
-
-
-
-
-
-
+            if(el){
         el.classList.add('active');
-
-
-
-
-
-
-
-        const targetTop = el.offsetTop - (container.clientHeight / 2) + (el.clientHeight / 2);
-
-
-
-
-
-
-
-        container.scrollTo({
-
-
-
-
-
-
-
-          top: Math.max(0, targetTop),
-
-
-
-
-
-
-
-          behavior: 'smooth'
-
-
-
-
-
-
-
-        });
-
-
-
-
-
-
-
+        if(!isUserScrollingLyrics){
+          const targetTop = el.offsetTop - (container.clientHeight / 2) + (el.clientHeight / 2);
+          container.scrollTo({
+            top: Math.max(0, targetTop),
+            behavior: 'smooth'
+          });
+        }
       }
 
 
@@ -87266,437 +87474,65 @@ let isTogglingPlay = false;
 
 
 async function togglePlay(e){
-
-
-
-
-
-
-
   if(e){
-
-
-
-
-
-
-
     try{ e.preventDefault(); e.stopPropagation(); }catch(x){}
-
-
-
-
-
-
-
   }
-
-
-
-
-
-
-
-  hapticFeedback('medium');
-
-
-
-
-
-
-
+  triggerBtnPop($('#np-play'));
   if(isTogglingPlay) return;
-
-
-
-
-
-
-
   isTogglingPlay = true;
-
-
-
-
-
-
-
   try{
-
-
-
-
-
-
-
-    const s = cur();
-
-
-
-
-
-
-
+    let s = cur();
     if(!s){
-
-
-
-
-
-
-
-      if(ctx.list && ctx.list.length) load(ctx.list[0]);
-
-
-
-
-
-
-
+      if(!ctx.list || !ctx.list.length){
+        if(songs && songs.length){
+          ctx.origList = sorted(songs).map(x=>x.id);
+          ctx.list = [...ctx.origList];
+          ctx.i = 0;
+        }
+      }
+      if(ctx.list && ctx.list.length){
+        load(ctx.list[ctx.i || 0]);
+        s = cur();
+        if(s){
+          primeIOSAudio();
+          await au.play();
+        }
+      }
       return;
-
-
-
-
-
-
-
     }
-
-
-
-
-
-
 
     if(au.paused){
-
-
-
-
-
-
-
+      primeIOSAudio();
       setAudioVol(1);
-
-
-
-
-
-
-
       fadingOut = false;
-
-
-
-
-
-
-
       if(!isIOS && eqCtx && eqCtx.state === 'suspended'){
-
-
-
-
-
-
-
         try{ await eqCtx.resume(); }catch(x){}
-
-
-
-
-
-
-
       }
-
-
-
-
-
-
-
+      if(!au.src || au.src === '' || au.src.startsWith('data:audio/wav')){
+        const u = await getTrackAudioUrl(s.id);
+        if(u) au.src = u;
+      }
       try{
-
-
-
-
-
-
-
         await au.play();
-
-
-
-
-
-
-
       }catch(err){
-
-
-
-
-
-
-
-        console.warn('Riproduzione fallita da dispositivo, avvio procedura recupero iOS:', err);
-
-
-
-
-
-
-
+        console.warn('Play error recovery:', err);
         try{
-
-
-
-
-
-
-
-          const savedTime = au.currentTime || 0;
-
-
-
-
-
-
-
-          let trackUrl = getTrackAudioUrlSync(s.id);
-
-
-
-
-
-
-
-          if(!trackUrl || !au.src || au.error || au.readyState === 0){
-
-
-
-
-
-
-
-            try{ trackUrl = await getTrackAudioUrl(s.id); }catch(x){}
-
-
-
-
-
-
-
-          }
-
-
-
-
-
-
-
+          const trackUrl = await getTrackAudioUrl(s.id);
           if(trackUrl){
-
-
-
-
-
-
-
             au.src = trackUrl;
-
-
-
-
-
-
-
+            await au.play();
           }
-
-
-
-
-
-
-
-          if(savedTime > 0 && Math.abs(au.currentTime - savedTime) > 1){
-
-
-
-
-
-
-
-            try{ au.currentTime = savedTime; }catch(tErr){}
-
-
-
-
-
-
-
-          }
-
-
-
-
-
-
-
-          await au.play();
-
-
-
-
-
-
-
         }catch(e2){
-
-
-
-
-
-
-
-          console.error('Recupero audio non riuscito:', e2);
-
-
-
-
-
-
-
+          console.error('Final audio recovery failed:', e2);
         }
-
-
-
-
-
-
-
       }
-
-
-
-
-
-
-
     }else{
-
-
-
-
-
-
-
-      try{
-
-
-
-
-
-
-
-        au.pause();
-
-
-
-
-
-
-
-      }catch(err){}
-
-
-
-
-
-
-
+      try{ au.pause(); }catch(err){}
     }
-
-
-
-
-
-
-
   }finally{
-
-
-
-
-
-
-
     updatePlayState();
-
-
-
-
-
-
-
-    setTimeout(() => { isTogglingPlay = false; }, 160);
-
-
-
-
-
-
-
+    setTimeout(() => { isTogglingPlay = false; }, 120);
   }
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-if('mediaSession' in navigator){
-
-
-
-
-
-
-
- try{ navigator.mediaSession.playbackState='none'; }catch(x){}
-
-
-
-
-
-
-
- bindMediaSessionActions();
-
-
-
-
-
-
-
 }
 
 
@@ -88698,7 +88534,7 @@ function updateNpProgress(){
 
   const fill = $('#np-seek-fill');
   const thumb = $('#np-seek-thumb');
-  const miniFill = $('#np-mini-progress-fill');
+  const miniFill = $('#np-mini-fill') || $('#np-mini-progress-fill');
   if(fill) fill.style.width = pct + '%';
   if(thumb) thumb.style.left = pct + '%';
   if(miniFill) miniFill.style.width = pct + '%';
@@ -88947,46 +88783,57 @@ function initNpPlayerEngine(){
       expandNpBar();
       return;
     }
-    // In modalità fullscreen: tocco su punto morto (copertina o sfondo) attiva/disattiva modalità Zen/Focus!
+    // In modalita fullscreen: tocco su punto morto attiva/disattiva modalita Zen/Focus!
     if(npState === 'full'){
-      if(e.target.closest('#np-seek-area') || e.target.closest('.np-lg-btn') || e.target.closest('#player-sub-bar') || e.target.closest('.lyrics-line')) return;
+      if(e.target.closest('#np-seek-area') || e.target.closest('.np-lg-btn') || e.target.closest('#player-sub-bar') || e.target.closest('.lyrics-line') || e.target.closest('.full-lyrics-container')) return;
       toggleZenMode();
     }
   });
 
-  // Top Bar buttons
+  // Top Bar buttons con pop visivo
   const closeBtn = $('#np-close');
-  if(closeBtn) closeBtn.onclick = (e) => { e.stopPropagation(); collapseNpBar(); };
+  if(closeBtn) closeBtn.onclick = (e) => { e.stopPropagation(); triggerBtnPop(closeBtn); collapseNpBar(); };
 
   const fsBtn = $('#np-fullscreen');
-  if(fsBtn) fsBtn.onclick = (e) => { e.stopPropagation(); toggleNpFullscreen(); };
+  if(fsBtn) fsBtn.onclick = (e) => { e.stopPropagation(); triggerBtnPop(fsBtn); toggleNpFullscreen(); };
 
   const locBtn = $('#np-locate');
-  if(locBtn) locBtn.onclick = (e) => { e.stopPropagation(); locateCurrentSong(e); };
+  if(locBtn) locBtn.onclick = (e) => { e.stopPropagation(); triggerBtnPop(locBtn); locateCurrentSong(e); };
 
-  // Transport Controls
+  // Transport Controls con animazione visiva ultra-soddisfacente (nessuna vibrazione)
   const playBtn = $('#np-play');
-  if(playBtn) playBtn.onclick = (e) => { e.stopPropagation(); togglePlay(e); };
+  if(playBtn) playBtn.onclick = (e) => { e.stopPropagation(); triggerBtnPop(playBtn); togglePlay(e); };
 
   const nextBtn = $('#np-next');
-  if(nextBtn) nextBtn.onclick = (e) => { e.stopPropagation(); next(); };
+  if(nextBtn) nextBtn.onclick = (e) => {
+    e.stopPropagation();
+    triggerBtnPop(nextBtn);
+    triggerCardSlideAnim('next');
+    next();
+  };
 
   const prevBtn = $('#np-prev');
-  if(prevBtn) prevBtn.onclick = (e) => { e.stopPropagation(); prev(); };
+  if(prevBtn) prevBtn.onclick = (e) => {
+    e.stopPropagation();
+    triggerBtnPop(prevBtn);
+    triggerCardSlideAnim('prev');
+    prev();
+  };
 
   const shufBtn = $('#np-shuf');
-  if(shufBtn) shufBtn.onclick = toggleNpShuffle;
+  if(shufBtn) shufBtn.onclick = (e) => { triggerBtnPop(shufBtn); toggleNpShuffle(e); };
 
   const repBtn = $('#np-rep');
-  if(repBtn) repBtn.onclick = toggleNpRepeat;
+  if(repBtn) repBtn.onclick = (e) => { triggerBtnPop(repBtn); toggleNpRepeat(e); };
 
   // Sub-Bar buttons (#player-sub-bar)
   const ff = $('#ff');
-  if(ff) ff.onclick = (e) => { e.stopPropagation(); if(cur()) toggleFav(cur().id); };
+  if(ff) ff.onclick = (e) => { e.stopPropagation(); triggerBtnPop(ff); if(cur()) toggleFav(cur().id); };
 
   const fq = $('#fq');
   if(fq) fq.onclick = (e) => {
     e.stopPropagation();
+    triggerBtnPop(fq);
     if(cur()){
       animateTitleToQueue(cur().id, fq);
       menu(cur().id, 'q');
@@ -88994,36 +88841,63 @@ function initNpPlayerEngine(){
   };
 
   const fl = $('#fl');
-  if(fl) fl.onclick = (e) => { e.stopPropagation(); if(cur()) menu(cur().id, 'l'); };
+  if(fl) fl.onclick = (e) => { e.stopPropagation(); triggerBtnPop(fl); if(cur()) menu(cur().id, 'l'); };
 
   const fsp = $('#fsp');
   if(fsp) fsp.onclick = (e) => {
     e.stopPropagation();
+    triggerBtnPop(fsp);
     const speeds = [1, 1.25, 1.5, 2, 0.75];
     const idx = speeds.indexOf(spd);
     spd = speeds[(idx + 1) % speeds.length];
     au.playbackRate = au.defaultPlaybackRate = spd;
     updateSubBar(cur());
-    toast(`Velocità: ${spd}x`, 1200);
+    toast(`Velocita: ${spd}x`, 1200);
   };
 
   const fz = $('#fz');
-  if(fz) fz.onclick = (e) => { e.stopPropagation(); sleepMenu(); };
+  if(fz) fz.onclick = (e) => { e.stopPropagation(); triggerBtnPop(fz); sleepMenu(); };
 
   const feq = $('#feq');
-  if(feq) feq.onclick = (e) => { e.stopPropagation(); eqMenu(); };
+  if(feq) feq.onclick = (e) => { e.stopPropagation(); triggerBtnPop(feq); eqMenu(); };
 
   const fdl = $('#fdl');
   if(fdl) fdl.onclick = (e) => {
     e.stopPropagation();
+    triggerBtnPop(fdl);
     if(cur() && (cur().gdriveId || cur().isDrive)) downloadDriveTrackOffline(cur().id);
   };
 
   const flyr = $('#flyr');
-  if(flyr) flyr.onclick = toggleNpLyrics;
+  if(flyr) flyr.onclick = (e) => { triggerBtnPop(flyr); toggleNpLyrics(e); };
 
   const fi = $('#fi');
-  if(fi) fi.onclick = (e) => { e.stopPropagation(); if(cur()) menu(cur().id, 'i'); };
+  if(fi) fi.onclick = (e) => { e.stopPropagation(); triggerBtnPop(fi); if(cur()) menu(cur().id, 'i'); };
+
+  // Testi: click su riga per saltare al timestamp & rilevamento scroll libero
+  const lyrCont = $('#full-lyrics-container');
+  if(lyrCont){
+    lyrCont.addEventListener('click', (e) => {
+      const line = e.target.closest('.lyrics-line');
+      if(line && line.dataset.time !== undefined && line.dataset.time !== ''){
+        const targetSec = parseFloat(line.dataset.time);
+        if(Number.isFinite(targetSec) && targetSec >= 0){
+          au.currentTime = targetSec;
+          updateLyricsProgress(targetSec);
+          updateNpProgress();
+          toast(`Salto a ${fmt(targetSec)}`, 900);
+        }
+      }
+    });
+
+    lyrCont.addEventListener('scroll', () => {
+      isUserScrollingLyrics = true;
+      clearTimeout(userLyricScrollTimeout);
+      userLyricScrollTimeout = setTimeout(() => {
+        isUserScrollingLyrics = false;
+      }, 2600);
+    }, { passive: true });
+  }
 
   // Setup Seek Bar: Scrubbing fluido interattivo con deformazione elastica
   setupNpSeeker();
@@ -89038,7 +88912,6 @@ function initNpPlayerEngine(){
   setupNpLavaBass();
 }
 
-// Seek bar interattiva: scrubber orizzontale semi-trasparente, deformazione elastica in direzione di scorrimento, salto audio al rilascio
 function setupNpSeeker(){
   const wrap = $('#np-seek-bar-wrap');
   const thumb = $('#np-seek-thumb');
@@ -89136,6 +89009,13 @@ function setupNpSidebarDock(){
     dropR.classList.add('active');
 
     let currentSide = npDockSide;
+    const rect = bar.getBoundingClientRect();
+    // Offset di presa proporzionato al ridimensionamento
+    const grabOffsetX = (e.clientX - rect.left) * 0.58;
+    const grabOffsetY = (e.clientY - rect.top) * 0.58;
+
+    bar.style.setProperty('--np-drag-x', (e.clientX - grabOffsetX) + 'px');
+    bar.style.setProperty('--np-drag-y', (e.clientY - grabOffsetY) + 'px');
 
     const onMove = (ev) => {
       const midX = window.innerWidth / 2;
@@ -89148,10 +89028,8 @@ function setupNpSidebarDock(){
         dropL.classList.remove('hover');
         currentSide = 'right';
       }
-      bar.style.left = (ev.clientX - 190) + 'px';
-      bar.style.top = (ev.clientY - 40) + 'px';
-      bar.style.right = 'auto';
-      bar.style.bottom = 'auto';
+      bar.style.setProperty('--np-drag-x', (ev.clientX - grabOffsetX) + 'px');
+      bar.style.setProperty('--np-drag-y', (ev.clientY - grabOffsetY) + 'px');
     };
 
     const onUp = () => {
@@ -89163,10 +89041,8 @@ function setupNpSidebarDock(){
       dropL.classList.remove('active', 'hover');
       dropR.classList.remove('active', 'hover');
 
-      bar.style.left = '';
-      bar.style.top = '';
-      bar.style.right = '';
-      bar.style.bottom = '';
+      bar.style.removeProperty('--np-drag-x');
+      bar.style.removeProperty('--np-drag-y');
 
       npDockSide = currentSide;
       try { localStorage.setItem('np_dock_side', npDockSide); } catch(x){}
@@ -89180,52 +89056,120 @@ function setupNpSidebarDock(){
   });
 }
 
-// Gesture swipe up / down con isolamento assoluto dal contenuto sottostante
+function triggerBtnPop(el){
+  if(!el) return;
+  el.classList.remove('np-btn-pop');
+  void el.offsetWidth;
+  el.classList.add('np-btn-pop');
+}
+
+let isUserScrollingLyrics = false;
+let userLyricScrollTimeout = null;
+
+// Gestione scorrimento orizzontale della copertina per cambiare canzone (Next/Prev)
+function triggerCardSlideAnim(dir){
+  const card = showLyrics ? $('#np-lyrics-wrap') : $('#np-cover-box');
+  if(!card) return;
+  card.classList.remove('np-swipe-card-anim');
+  card.style.transform = dir === 'next' ? 'translateX(100%) scale(0.94)' : 'translateX(-100%) scale(0.94)';
+  card.style.opacity = '0';
+  void card.offsetWidth;
+  card.classList.add('np-swipe-card-anim');
+  card.style.transform = '';
+  card.style.opacity = '';
+  setTimeout(() => { card.classList.remove('np-swipe-card-anim'); }, 350);
+}
+
 function setupNpGestures(){
   const bar = $('#np-bar');
   if(!bar) return;
 
   let startY = 0, startX = 0, isDragging = false;
+  let isHorizontalSwipe = false;
+  let activeCard = null;
 
   bar.addEventListener('touchstart', (e) => {
+    if(npState === 'full'){
+      e.stopPropagation();
+    }
     if(e.touches.length !== 1) return;
-    if(e.target.closest('#np-seek-area') || e.target.closest('.np-lg-btn') || e.target.closest('#player-sub-bar') || e.target.closest('.lyrics-line')) return;
+    if(e.target.closest('#np-seek-area') || e.target.closest('.np-lg-btn') || e.target.closest('#player-sub-bar')) return;
+    
+    // Se tocca all'interno dei testi e sta scorrendo il testo, lascia libero lo scroll del testo
+    if(e.target.closest('.full-lyrics-container')){
+      return;
+    }
+
     startY = e.touches[0].clientY;
     startX = e.touches[0].clientX;
     isDragging = true;
-  }, { passive: true });
-
-  bar.addEventListener('touchstart', (e) => {
-    if(npState === 'full'){
-      e.stopPropagation();
-    }
-  }, { passive: true });
+    isHorizontalSwipe = false;
+    activeCard = showLyrics ? $('#np-lyrics-wrap') : $('#np-cover-box');
+  }, { passive: false });
 
   bar.addEventListener('touchmove', (e) => {
     if(npState === 'full'){
-      if(e.cancelable) e.preventDefault();
-      e.stopPropagation();
+      if(!e.target.closest('.full-lyrics-container')){
+        if(e.cancelable) e.preventDefault();
+        e.stopPropagation();
+      }
     }
     if(!isDragging || e.touches.length !== 1) return;
+
     const dy = e.touches[0].clientY - startY;
     const dx = e.touches[0].clientX - startX;
 
-    // Se stiamo in mini bar e l'utente scorre verso l'alto
+    // Rileva swipe orizzontale sulla canzone in riproduzione (per skippare traccia)
+    if(npState === 'full' && (Math.abs(dx) > Math.abs(dy) * 1.1 || isHorizontalSwipe)){
+      isHorizontalSwipe = true;
+      if(activeCard && Math.abs(dx) > 10){
+        activeCard.style.transform = `translateX(${dx}px) rotate(${dx * 0.03}deg)`;
+        activeCard.style.opacity = Math.max(0.35, 1 - Math.abs(dx) / 360);
+      }
+      return;
+    }
+
+    // Se stiamo in mini bar e l'utente scorre verso l'alto: espande
     if(npState === 'mini' && dy < -45 && Math.abs(dy) > Math.abs(dx)){
       isDragging = false;
       expandNpBar();
     }
-    // Se stiamo in full screen e l'utente scorre verso il basso
-    else if(npState === 'full' && dy > 50 && Math.abs(dy) > Math.abs(dx) * 1.2){
+    // Se stiamo in full screen e l'utente scorre verso il basso: chiude
+    else if(npState === 'full' && dy > 50 && Math.abs(dy) > Math.abs(dx) * 1.2 && !isHorizontalSwipe){
       isDragging = false;
       collapseNpBar();
     }
   }, { passive: false });
 
-  bar.addEventListener('touchend', () => { isDragging = false; }, { passive: true });
+  bar.addEventListener('touchend', (e) => {
+    if(isHorizontalSwipe && activeCard){
+      const dx = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX - startX : 0;
+      activeCard.classList.add('np-swipe-card-anim');
+      if(dx < -60){ // Swipe a sinistra -> Canzone successiva
+        activeCard.style.transform = 'translateX(-120%) rotate(-8deg)';
+        activeCard.style.opacity = '0';
+        setTimeout(() => {
+          next();
+          triggerCardSlideAnim('next');
+        }, 180);
+      } else if(dx > 60){ // Swipe a destra -> Canzone precedente
+        activeCard.style.transform = 'translateX(120%) rotate(8deg)';
+        activeCard.style.opacity = '0';
+        setTimeout(() => {
+          prev();
+          triggerCardSlideAnim('prev');
+        }, 180);
+      } else {
+        activeCard.style.transform = '';
+        activeCard.style.opacity = '';
+        setTimeout(() => { activeCard.classList.remove('np-swipe-card-anim'); }, 300);
+      }
+    }
+    isDragging = false;
+    isHorizontalSwipe = false;
+  }, { passive: true });
 }
 
-// Reattività della lava lamp ai bassi audio
 function setupNpLavaBass(){
   function lavaLoop(){
     requestAnimationFrame(lavaLoop);
