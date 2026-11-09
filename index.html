@@ -53212,13 +53212,13 @@ body.np-locked-scroll .tabs {
 #np-bar.np-state-mini {
   display: block !important;
   position: fixed !important;
-  /* Posizionato con netto stacco sopra la barra delle schede (86px da fondo) */
-  bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
-  left: 12px !important;
-  right: 12px !important;
+  /* Posizionato con netto stacco sopra la barra delle schede senza mai toccarla */
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 10px !important;
+  right: 10px !important;
   max-width: 860px !important;
   margin: 0 auto !important;
-  height: 84px !important;
+  height: 80px !important;
   border-radius: 24px !important;
   cursor: pointer;
   z-index: 99980 !important;
@@ -53234,7 +53234,7 @@ body.has-mini #main {
 
 @media (max-width: 768px) {
   #np-bar.np-state-mini {
-    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
     left: 8px !important;
     right: 8px !important;
     height: 78px !important;
@@ -53517,12 +53517,12 @@ body.has-mini #main {
 }
 
 /* Safe area adaptations */
-@media (max-width: 480px) {
+@media (max-width: 768px) {
   #np-bar.np-state-mini {
-    bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
     left: 8px !important;
     right: 8px !important;
-    height: 82px !important;
+    height: 78px !important;
     border-radius: 22px !important;
   }
   #np-bar.np-state-mini .np-cover-box {
@@ -53963,7 +53963,244 @@ body.np-locked-scroll {
   pointer-events: none !important;
   display: none !important;
 }
+
+
+/* Touch Aura / Halo luminoso bianco sottile che segue il dito */
+.touch-aura {
+  position: fixed;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  pointer-events: none !important;
+  z-index: 99999999;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.5);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.12) 38%, rgba(255, 255, 255, 0.03) 65%, transparent 80%);
+  box-shadow: 0 0 28px rgba(255, 255, 255, 0.2), inset 0 0 16px rgba(255, 255, 255, 0.12);
+  transition: opacity 0.2s ease-out, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, left, top, opacity;
+}
+.touch-aura.active {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+
+/* Bottone filtro sorgente interattivo (Locale / Drive / Tutti) */
+.src-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.src-toggle-btn:active {
+  transform: scale(0.92);
+}
+.src-toggle-btn.mode-local {
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #10b981 !important;
+  border: 1px solid rgba(16, 185, 129, 0.38) !important;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.2) !important;
+}
+.src-toggle-btn.mode-drive {
+  background: rgba(59, 130, 246, 0.14) !important;
+  color: #3b82f6 !important;
+  border: 1px solid rgba(59, 130, 246, 0.38) !important;
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.2) !important;
+}
+.src-toggle-btn.mode-all {
+  background: rgba(168, 85, 247, 0.14) !important;
+  color: #a855f7 !important;
+  border: 1px solid rgba(168, 85, 247, 0.38) !important;
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.2) !important;
+}
+
+
+/* ========================================================
+   STRUTTURA ANCORATA FISSA: PROGRESS BAR E CONTROLLI NON SI SPOSTANO MAI
+   ======================================================== */
+#np-bar.np-state-full .np-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* 1. Comandi inferiori ancorati fermi */
+#np-bar.np-state-full .np-controls {
+  position: absolute !important;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 20px !important;
+  right: 20px !important;
+  max-width: 440px !important;
+  margin: 0 auto !important;
+  z-index: 25 !important;
+}
+#np-bar.np-state-full #player-sub-bar {
+  position: absolute !important;
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 20px !important;
+  right: 20px !important;
+  max-width: 440px !important;
+  margin: 0 auto !important;
+  z-index: 25 !important;
+}
+/* 2. Barra progressi: RIMANE RIGOROSAMENTE FERMA IN BASSO, mai in alto! */
+#np-bar.np-state-full .np-seek-area {
+  position: absolute !important;
+  bottom: calc(146px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 20px !important;
+  right: 20px !important;
+  max-width: 440px !important;
+  margin: 0 auto !important;
+  z-index: 25 !important;
+}
+/* 3. Titolo e autore */
+#np-bar.np-state-full .np-meta {
+  position: absolute !important;
+  bottom: calc(204px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 20px !important;
+  right: 20px !important;
+  max-width: 440px !important;
+  margin: 0 auto !important;
+  text-align: center !important;
+  z-index: 25 !important;
+}
+
+/* 4. Area Centrale per Copertina o Testi (dalla top-bar alla meta) */
+#np-bar.np-state-full .np-cover-box {
+  position: absolute !important;
+  top: calc(72px + env(safe-area-inset-top, 0px)) !important;
+  bottom: calc(270px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 0 !important;
+  right: 0 !important;
+  margin: auto !important;
+  width: min(72vw, 340px) !important;
+  height: min(72vw, 340px) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 36px var(--np-c1, #38bdf8) !important;
+}
+
+#np-bar.np-state-full .np-lyrics-wrap {
+  position: absolute !important;
+  top: calc(72px + env(safe-area-inset-top, 0px)) !important;
+  bottom: calc(260px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 16px !important;
+  right: 16px !important;
+  max-width: 680px !important;
+  margin: 0 auto !important;
+  z-index: 10 !important;
+}
+
+/* ========================================================
+   MODALITA ZEN: COPERTINA PERFETTAMENTE AL CENTRO DELLO SCHERMO
+   ======================================================== */
+#np-bar.np-state-full.np-zen-active .np-top-bar,
+#np-bar.np-state-full.np-zen-active .np-controls,
+#np-bar.np-state-full.np-zen-active #player-sub-bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  display: none !important;
+}
+
+/* Copertina al CENTRO esatto dello schermo */
+#np-bar.np-state-full.np-zen-active .np-cover-box {
+  position: absolute !important;
+  top: calc(45% - 20px) !important;
+  left: 50% !important;
+  bottom: auto !important;
+  right: auto !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(74vw, 350px) !important;
+  height: min(74vw, 350px) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 28px 75px rgba(0, 0, 0, 0.8), 0 0 45px var(--np-c1, #38bdf8) !important;
+}
+
+/* Testi compatibili con modalita Zen: occupano la scena centrale */
+#np-bar.np-state-full.np-zen-active .np-lyrics-wrap {
+  position: absolute !important;
+  top: calc(44px + env(safe-area-inset-top, 0px)) !important;
+  bottom: calc(160px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 16px !important;
+  right: 16px !important;
+  max-width: 680px !important;
+  margin: 0 auto !important;
+  z-index: 10 !important;
+}
+
+/* In modalita Zen: Barra di progresso in basso allo schermo */
+#np-bar.np-state-full.np-zen-active .np-seek-area {
+  position: absolute !important;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 20px !important;
+  right: 20px !important;
+  max-width: 480px !important;
+  margin: 0 auto !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 25 !important;
+}
+
+/* In modalita Zen: Titolo e autore tra copertina e barra progressi */
+#np-bar.np-state-full.np-zen-active .np-meta {
+  position: absolute !important;
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 20px !important;
+  right: 20px !important;
+  max-width: 480px !important;
+  margin: 0 auto !important;
+  text-align: center !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 25 !important;
+}
+
+/* Colore testi: riga attiva con colore della copertina vivido e luminescente */
+.lyrics-line {
+  color: var(--np-c1, rgba(255, 255, 255, 0.48)) !important;
+  opacity: 0.62 !important;
+}
+.lyrics-line.active {
+  color: var(--np-c1, #38bdf8) !important;
+  opacity: 1 !important;
+  font-weight: 800 !important;
+  filter: brightness(1.35) !important;
+  text-shadow: 0 0 18px var(--np-c1, #38bdf8), 0 0 36px var(--np-c2, #818cf8) !important;
+}
+
+
+/* Trascinamento barra laterale in tutti i versi (X e Y) */
+#np-bar.np-state-sidebar.np-dock-dragging,
+#np-bar.np-dock-dragging {
+  position: fixed !important;
+  left: var(--np-drag-x, 0px) !important;
+  top: var(--np-drag-y, 0px) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: min(320px, 34vw) !important;
+  height: min(500px, 65vh) !important;
+  transform: none !important;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 40px var(--np-c1, #38bdf8) !important;
+  cursor: grabbing !important;
+  pointer-events: none !important;
+  z-index: 9999999 !important;
+  opacity: 0.94 !important;
+}
+
 </style></head><body>
+  <div id="touch-aura" class="touch-aura"></div>
 
 
 
@@ -54858,7 +55095,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 
 
 
-let db,songs=[],pls={},plsCovers={},pinnedPls=[],tab='lib',openPl=null,sortBy='title',q='',favOnly=false,sourceFilter='all',spd=1,genreF='',ctx={list:[],i:-1},uq=[],shuffle=false,rep=0,curUrl=null,curCoverUrl=null,showAutoQueue=false;
+let db,songs=[],pls={},plsCovers={},pinnedPls=[],tab='lib',openPl=null,sortBy='title',q='',favOnly=false,sourceFilter='local',spd=1,genreF='',ctx={list:[],i:-1},uq=[],shuffle=false,rep=0,curUrl=null,curCoverUrl=null,showAutoQueue=false;
 
 
 
@@ -64915,7 +65152,7 @@ function render(dir=''){
 
 
       <select id="srt" class="sort-select" aria-label="Ordina brani"><option value="title" ${sortBy==='title'?'selected':''}>Per nome</option><option value="artist" ${sortBy==='artist'?'selected':''}>Per artista</option><option value="album" ${sortBy==='album'?'selected':''}>Per album</option></select>
-      <select id="src-filter" class="sort-select" title="Filtra sorgente brani" aria-label="Sorgente brani"><option value="all" ${sourceFilter==='all'?'selected':''}>Tutti</option><option value="local" ${sourceFilter==='local'?'selected':''}>Solo locali</option><option value="drive" ${sourceFilter==='drive'?'selected':''}>Solo Drive</option></select>
+      <button id="src-toggle-btn" class="src-toggle-btn mode-local" title="Cambia sorgente brani (Locale / Cloud / Tutti)"></button>
 
 
 
@@ -66404,7 +66641,18 @@ function render(dir=''){
 
 
  if(g('srt')){g('srt').value=sortBy;g('srt').onchange=e=>{sortBy=e.target.value;render()}}
- if(g('src-filter')){g('src-filter').value=sourceFilter;g('src-filter').onchange=e=>{sourceFilter=e.target.value;updateSongRowsLive();}}
+ if(g('src-toggle-btn')){
+   updateSourceToggleButton();
+   g('src-toggle-btn').onclick = (e) => {
+     e.stopPropagation();
+     if(sourceFilter === 'local') sourceFilter = 'drive';
+     else if(sourceFilter === 'drive') sourceFilter = 'all';
+     else sourceFilter = 'local';
+     updateSourceToggleButton();
+     updateSongRowsLive();
+     toast(sourceFilter === 'local' ? 'Solo brani locali' : (sourceFilter === 'drive' ? 'Solo Cloud Drive' : 'Tutti i brani'), 1200);
+   };
+ }
 
 
 
@@ -74810,6 +75058,8 @@ if(mainEl){
 
 
    if(isThresholdActiveLeft){
+    window._rowSwipeJustEnded = performance.now() + 600;
+    
 
 
 
@@ -75010,6 +75260,8 @@ if(mainEl){
 
 
    if(isThresholdActiveRight){
+    window._rowSwipeJustEnded = performance.now() + 600;
+    
 
 
 
@@ -89136,9 +89388,14 @@ function setupNpGestures(){
   }, { passive: false });
 
   bar.addEventListener('touchmove', (e) => {
-    // Non bloccare eventi dei bottoni o dello scroll testi
+    // Non bloccare eventi dei bottoni o dello scroll dei testi
     if(e.target.closest('button, .np-ctl-btn, .np-lg-btn, .np-top-btn, #player-sub-bar, .full-lyrics-container')) return;
 
+    // Blocca rigorosamente lo scroll del documento quando si trascina la barra o il player
+    if(isDragging){
+      if(e.cancelable) e.preventDefault();
+      e.stopPropagation();
+    }
     if(npState === 'full'){
       if(e.cancelable) e.preventDefault();
       e.stopPropagation();
@@ -89159,12 +89416,12 @@ function setupNpGestures(){
     }
 
     // Se stiamo in mini bar e l'utente scorre verso l'alto: espande
-    if(npState === 'mini' && dy < -40 && Math.abs(dy) > Math.abs(dx)){
+    if(npState === 'mini' && dy < -35 && Math.abs(dy) > Math.abs(dx)){
       isDragging = false;
       expandNpBar();
     }
     // Se stiamo in full screen e l'utente scorre verso il basso: chiude
-    else if(npState === 'full' && dy > 50 && Math.abs(dy) > Math.abs(dx) * 1.2 && !isHorizontalSwipe){
+    else if(npState === 'full' && dy > 45 && Math.abs(dy) > Math.abs(dx) * 1.2 && !isHorizontalSwipe){
       isDragging = false;
       collapseNpBar();
     }
@@ -101209,6 +101466,63 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
 
 
 
+
+
+
+function updateSourceToggleButton(){
+  const btn = document.getElementById('src-toggle-btn');
+  if(!btn) return;
+  btn.className = 'src-toggle-btn mode-' + sourceFilter;
+  if(sourceFilter === 'local'){
+    btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg><span>Locali</span>`;
+  } else if(sourceFilter === 'drive'){
+    btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg><span>Cloud Drive</span>`;
+  } else {
+    btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9.07l-9-7-9 7 1.63 1.2L12 16z"/></svg><span>Tutti i brani</span>`;
+  }
+}
+
+
+// Aura luminosa bianca sottile che segue il dito/cursore
+(function initTouchAura(){
+  const aura = document.getElementById('touch-aura');
+  if(!aura) return;
+  let isDown = false;
+
+  function setAuraPos(x, y){
+    aura.style.left = x + 'px';
+    aura.style.top = y + 'px';
+  }
+
+  function handleDown(e){
+    const pt = e.touches ? e.touches[0] : e;
+    if(!pt) return;
+    isDown = true;
+    setAuraPos(pt.clientX, pt.clientY);
+    aura.classList.add('active');
+  }
+
+  function handleMove(e){
+    if(!isDown) return;
+    const pt = e.touches ? e.touches[0] : e;
+    if(!pt) return;
+    requestAnimationFrame(() => setAuraPos(pt.clientX, pt.clientY));
+  }
+
+  function handleUp(){
+    isDown = false;
+    aura.classList.remove('active');
+  }
+
+  window.addEventListener('pointerdown', handleDown, { passive: true });
+  window.addEventListener('pointermove', handleMove, { passive: true });
+  window.addEventListener('pointerup', handleUp, { passive: true });
+  window.addEventListener('pointercancel', handleUp, { passive: true });
+  window.addEventListener('touchstart', handleDown, { passive: true });
+  window.addEventListener('touchmove', handleMove, { passive: true });
+  window.addEventListener('touchend', handleUp, { passive: true });
+  window.addEventListener('touchcancel', handleUp, { passive: true });
+})();
 
 </script>
 
