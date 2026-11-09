@@ -53212,8 +53212,8 @@ body.np-locked-scroll .tabs {
 #np-bar.np-state-mini {
   display: block !important;
   position: fixed !important;
-  /* Posizionato esattamente sopra la barra delle schede senza mai sovrapporsi */
-  bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  /* Posizionato con netto stacco sopra la barra delle schede (86px da fondo) */
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
   left: 12px !important;
   right: 12px !important;
   max-width: 860px !important;
@@ -53234,10 +53234,10 @@ body.has-mini #main {
 
 @media (max-width: 768px) {
   #np-bar.np-state-mini {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
     left: 8px !important;
     right: 8px !important;
-    height: 80px !important;
+    height: 78px !important;
     border-radius: 22px !important;
   }
 }
@@ -53283,19 +53283,17 @@ body.has-mini #main {
   z-index: 10 !important;
   pointer-events: auto !important;
 }
-#np-bar.np-state-mini #np-play {
+#np-bar.np-state-mini #np-play,
+#np-bar.np-state-mini #np-next,
+#np-bar.np-state-mini .np-ctl-btn {
   width: 44px !important;
   height: 44px !important;
   border-radius: 14px !important;
-  background: rgba(255, 255, 255, 0.16) !important;
-  backdrop-filter: blur(12px) !important;
-}
-#np-bar.np-state-mini #np-next {
-  width: 40px !important;
-  height: 40px !important;
-  border-radius: 13px !important;
-  background: rgba(255, 255, 255, 0.12) !important;
-  backdrop-filter: blur(12px) !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 /* State 2: Fullscreen Mobile / Tablet - 100% OPACO */
@@ -53869,6 +53867,102 @@ body.np-locked-scroll {
   transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease !important;
 }
 
+
+.row {
+  touch-action: pan-y !important;
+}
+.row-track {
+  touch-action: pan-y !important;
+  will-change: transform;
+}
+
+/* ========================================================
+   MODALITA ZEN PERFEZIONATA
+   Copertina al centro-alto, Titolo e Autore tra copertina e barra, Barra di progresso in basso allo schermo
+   ======================================================== */
+#np-bar.np-state-full.np-zen-active .np-inner {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: calc(36px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Copertina al centro/superiore */
+#np-bar.np-state-full.np-zen-active .np-cover-box {
+  position: relative !important;
+  margin: auto auto 12px !important;
+  width: min(68vw, 330px) !important;
+  height: min(68vw, 330px) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 40px var(--np-c1, #38bdf8) !important;
+  transition: transform 0.35s ease, box-shadow 0.35s ease !important;
+}
+
+/* Testi in modalita Zen: posizionati ordinati e visibili sopra il titolo */
+#np-bar.np-state-full.np-zen-active .np-lyrics-wrap {
+  position: absolute !important;
+  top: calc(40px + env(safe-area-inset-top, 0px)) !important;
+  bottom: 140px !important;
+  left: 16px !important;
+  right: 16px !important;
+  max-width: 680px !important;
+  margin: 0 auto !important;
+  z-index: 10 !important;
+}
+
+/* Titolo e autore: posizionati esattamente TRA la copertina e la barra di progresso */
+#np-bar.np-state-full.np-zen-active .np-meta {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  max-width: 480px !important;
+  margin: 0 auto 16px !important;
+  text-align: center !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 15 !important;
+}
+#np-bar.np-state-full.np-zen-active .np-meta-text {
+  text-align: center !important;
+}
+#np-bar.np-state-full.np-zen-active .np-title-text {
+  font-size: clamp(20px, 3.2vw, 24px) !important;
+  font-weight: 700 !important;
+}
+#np-bar.np-state-full.np-zen-active .np-sub-text {
+  font-size: clamp(14px, 2vw, 16px) !important;
+  opacity: 0.8 !important;
+  margin-top: 4px !important;
+}
+
+/* Barra di progresso: posizionata in BASSO allo schermo */
+#np-bar.np-state-full.np-zen-active .np-seek-area {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  width: min(90vw, 480px) !important;
+  margin: 0 auto 0 !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 20 !important;
+}
+
+/* Controlli, top-bar e sub-bar nascosti */
+#np-bar.np-state-full.np-zen-active .np-top-bar,
+#np-bar.np-state-full.np-zen-active .np-controls,
+#np-bar.np-state-full.np-zen-active #player-sub-bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  display: none !important;
+}
 </style></head><body>
 
 
@@ -73944,86 +74038,18 @@ if(mainEl){
 
 
 
-  // Rilascia riga se il movimento iniziale e prevalentemente verticale
-
-
-
-
-
-
-
-  if(curActiveTrack && !isRowSwiping && Math.abs(curY - rowTouchStartY) > Math.abs(curX - rowTouchStartX) + 4){
-
-
-
-
-
-
-
-   curActiveTrack = null;
-
-
-
-
-
-
-
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  // Attiva lo swipe se il movimento orizzontale supera la soglia iniziale
-
-
-
-
-
-
-
-  if(curActiveTrack && !isRowSwiping && Math.abs(curX - rowTouchStartX) > Math.abs(curY - rowTouchStartY) + 4 && Math.abs(curX - rowTouchStartX) > 5){
-
-
-
-
-
-
-
-   isRowSwiping = true;
-
-
-
-
-
-
-
-   curActiveTrack.style.transition = 'none';
-
-
-
-
-
-
-
-   curActiveRow.classList.add('row-swiping');
-
-
-
-
-
-
-
+  // Attiva lo swipe se il movimento orizzontale e prevalente (dopo 10px)
+  const dist = Math.hypot(curX - rowTouchStartX, curY - rowTouchStartY);
+  if(curActiveTrack && !isRowSwiping && dist > 10){
+    const adx = Math.abs(curX - rowTouchStartX);
+    const ady = Math.abs(curY - rowTouchStartY);
+    if(adx > ady * 1.1){
+      isRowSwiping = true;
+      curActiveTrack.style.transition = 'none';
+      curActiveRow.classList.add('row-swiping');
+    } else {
+      curActiveTrack = null;
+    }
   }
 
 
@@ -87477,69 +87503,62 @@ async function togglePlay(e){
   if(e){
     try{ e.preventDefault(); e.stopPropagation(); }catch(x){}
   }
-  triggerBtnPop($('#np-play'));
-  if(isTogglingPlay) return;
-  isTogglingPlay = true;
-  try{
-    let s = cur();
-    if(!s){
-      if(!ctx.list || !ctx.list.length){
-        if(songs && songs.length){
-          ctx.origList = sorted(songs).map(x=>x.id);
-          ctx.list = [...ctx.origList];
-          ctx.i = 0;
-        }
+  // Se l'audio sta suonando, metti in pausa immediatamente in modo sincrono e reattivo
+  if(!au.paused){
+    try{ au.pause(); }catch(err){}
+    updatePlayState();
+    if(typeof updateNpControls === 'function') updateNpControls();
+    return;
+  }
+
+  // Altrimenti, avvia riproduzione
+  let s = cur();
+  if(!s){
+    if(!ctx.list || !ctx.list.length){
+      if(songs && songs.length){
+        ctx.origList = sorted(songs).map(x=>x.id);
+        ctx.list = [...ctx.origList];
+        ctx.i = 0;
       }
-      if(ctx.list && ctx.list.length){
-        load(ctx.list[ctx.i || 0]);
-        s = cur();
-        if(s){
-          primeIOSAudio();
-          await au.play();
-        }
-      }
+    }
+    if(ctx.list && ctx.list.length){
+      load(ctx.list[ctx.i || 0]);
+      s = cur();
+    } else {
       return;
     }
-
-    if(au.paused){
-      primeIOSAudio();
-      setAudioVol(1);
-      fadingOut = false;
-      if(!isIOS && eqCtx && eqCtx.state === 'suspended'){
-        try{ await eqCtx.resume(); }catch(x){}
-      }
-      if(!au.src || au.src === '' || au.src.startsWith('data:audio/wav')){
-        const u = await getTrackAudioUrl(s.id);
-        if(u) au.src = u;
-      }
-      try{
-        await au.play();
-      }catch(err){
-        console.warn('Play error recovery:', err);
-        try{
-          const trackUrl = await getTrackAudioUrl(s.id);
-          if(trackUrl){
-            au.src = trackUrl;
-            await au.play();
-          }
-        }catch(e2){
-          console.error('Final audio recovery failed:', e2);
-        }
-      }
-    }else{
-      try{ au.pause(); }catch(err){}
-    }
-  }finally{
-    updatePlayState();
-    setTimeout(() => { isTogglingPlay = false; }, 120);
   }
+
+  primeIOSAudio();
+  setAudioVol(1);
+  fadingOut = false;
+  if(!isIOS && eqCtx && eqCtx.state === 'suspended'){
+    try{ await eqCtx.resume(); }catch(x){}
+  }
+  if(!au.src || au.src === '' || au.src.startsWith('data:audio/wav')){
+    try{
+      const u = await getTrackAudioUrl(s.id);
+      if(u) au.src = u;
+    }catch(x){}
+  }
+
+  try{
+    await au.play();
+  }catch(err){
+    console.warn('Play retry:', err);
+    try{
+      const trackUrl = await getTrackAudioUrl(s.id);
+      if(trackUrl){
+        au.src = trackUrl;
+        await au.play();
+      }
+    }catch(e2){
+      console.error('Final audio recovery failed:', e2);
+    }
+  }
+  updatePlayState();
+  if(typeof updateNpControls === 'function') updateNpControls();
 }
-
-
-
-
-
-
 
 const cur=()=>byId(ctx.list[ctx.i]);
 
@@ -88895,7 +88914,8 @@ function initNpPlayerEngine(){
       clearTimeout(userLyricScrollTimeout);
       userLyricScrollTimeout = setTimeout(() => {
         isUserScrollingLyrics = false;
-      }, 2600);
+        scrollToActiveLyricLine(true);
+      }, 2000);
     }, { passive: true });
   }
 
@@ -89059,25 +89079,37 @@ function setupNpSidebarDock(){
 function triggerBtnPop(el){
   if(!el) return;
   el.classList.remove('np-btn-pop');
-  void el.offsetWidth;
-  el.classList.add('np-btn-pop');
+  requestAnimationFrame(() => {
+    el.classList.add('np-btn-pop');
+  });
 }
 
 let isUserScrollingLyrics = false;
 let userLyricScrollTimeout = null;
 
-// Gestione scorrimento orizzontale della copertina per cambiare canzone (Next/Prev)
+function scrollToActiveLyricLine(smooth = true){
+  const container = document.getElementById('full-lyrics-container');
+  if(!container) return;
+  const activeLine = container.querySelector('.lyrics-line.active');
+  if(activeLine){
+    const targetTop = activeLine.offsetTop - (container.clientHeight / 2) + (activeLine.clientHeight / 2);
+    container.scrollTo({ top: Math.max(0, targetTop), behavior: smooth ? 'smooth' : 'auto' });
+  }
+}
+
+// Gestione scorrimento orizzontale fluido della copertina per cambiare canzone (Next/Prev)
 function triggerCardSlideAnim(dir){
   const card = showLyrics ? $('#np-lyrics-wrap') : $('#np-cover-box');
   if(!card) return;
   card.classList.remove('np-swipe-card-anim');
-  card.style.transform = dir === 'next' ? 'translateX(100%) scale(0.94)' : 'translateX(-100%) scale(0.94)';
+  card.style.transform = dir === 'next' ? 'translateX(100%)' : 'translateX(-100%)';
   card.style.opacity = '0';
-  void card.offsetWidth;
-  card.classList.add('np-swipe-card-anim');
-  card.style.transform = '';
-  card.style.opacity = '';
-  setTimeout(() => { card.classList.remove('np-swipe-card-anim'); }, 350);
+  requestAnimationFrame(() => {
+    card.classList.add('np-swipe-card-anim');
+    card.style.transform = '';
+    card.style.opacity = '';
+    setTimeout(() => { card.classList.remove('np-swipe-card-anim'); }, 300);
+  });
 }
 
 function setupNpGestures(){
@@ -89092,13 +89124,9 @@ function setupNpGestures(){
     if(npState === 'full'){
       e.stopPropagation();
     }
+    // Non intercettare bottoni, seek bar o scroll dei testi
+    if(e.target.closest('button, .np-ctl-btn, .np-lg-btn, .np-top-btn, #player-sub-bar, #np-seek-area, .full-lyrics-container')) return;
     if(e.touches.length !== 1) return;
-    if(e.target.closest('#np-seek-area') || e.target.closest('.np-lg-btn') || e.target.closest('#player-sub-bar')) return;
-    
-    // Se tocca all'interno dei testi e sta scorrendo il testo, lascia libero lo scroll del testo
-    if(e.target.closest('.full-lyrics-container')){
-      return;
-    }
 
     startY = e.touches[0].clientY;
     startX = e.touches[0].clientX;
@@ -89108,29 +89136,30 @@ function setupNpGestures(){
   }, { passive: false });
 
   bar.addEventListener('touchmove', (e) => {
+    // Non bloccare eventi dei bottoni o dello scroll testi
+    if(e.target.closest('button, .np-ctl-btn, .np-lg-btn, .np-top-btn, #player-sub-bar, .full-lyrics-container')) return;
+
     if(npState === 'full'){
-      if(!e.target.closest('.full-lyrics-container')){
-        if(e.cancelable) e.preventDefault();
-        e.stopPropagation();
-      }
+      if(e.cancelable) e.preventDefault();
+      e.stopPropagation();
     }
     if(!isDragging || e.touches.length !== 1) return;
 
     const dy = e.touches[0].clientY - startY;
     const dx = e.touches[0].clientX - startX;
 
-    // Rileva swipe orizzontale sulla canzone in riproduzione (per skippare traccia)
-    if(npState === 'full' && (Math.abs(dx) > Math.abs(dy) * 1.1 || isHorizontalSwipe)){
+    // Rileva swipe orizzontale sulla copertina/brano per skippare
+    if(npState === 'full' && (Math.abs(dx) > Math.abs(dy) * 1.15 || isHorizontalSwipe)){
       isHorizontalSwipe = true;
       if(activeCard && Math.abs(dx) > 10){
-        activeCard.style.transform = `translateX(${dx}px) rotate(${dx * 0.03}deg)`;
-        activeCard.style.opacity = Math.max(0.35, 1 - Math.abs(dx) / 360);
+        activeCard.style.transform = `translateX(${dx}px)`;
+        activeCard.style.opacity = Math.max(0.4, 1 - Math.abs(dx) / 380);
       }
       return;
     }
 
     // Se stiamo in mini bar e l'utente scorre verso l'alto: espande
-    if(npState === 'mini' && dy < -45 && Math.abs(dy) > Math.abs(dx)){
+    if(npState === 'mini' && dy < -40 && Math.abs(dy) > Math.abs(dx)){
       isDragging = false;
       expandNpBar();
     }
@@ -89145,24 +89174,24 @@ function setupNpGestures(){
     if(isHorizontalSwipe && activeCard){
       const dx = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX - startX : 0;
       activeCard.classList.add('np-swipe-card-anim');
-      if(dx < -60){ // Swipe a sinistra -> Canzone successiva
-        activeCard.style.transform = 'translateX(-120%) rotate(-8deg)';
+      if(dx < -60){ // Swipe sinistra -> Brano successivo
+        activeCard.style.transform = 'translateX(-120%)';
         activeCard.style.opacity = '0';
         setTimeout(() => {
           next();
           triggerCardSlideAnim('next');
-        }, 180);
-      } else if(dx > 60){ // Swipe a destra -> Canzone precedente
-        activeCard.style.transform = 'translateX(120%) rotate(8deg)';
+        }, 160);
+      } else if(dx > 60){ // Swipe destra -> Brano precedente
+        activeCard.style.transform = 'translateX(120%)';
         activeCard.style.opacity = '0';
         setTimeout(() => {
           prev();
           triggerCardSlideAnim('prev');
-        }, 180);
+        }, 160);
       } else {
         activeCard.style.transform = '';
         activeCard.style.opacity = '';
-        setTimeout(() => { activeCard.classList.remove('np-swipe-card-anim'); }, 300);
+        setTimeout(() => { activeCard.classList.remove('np-swipe-card-anim'); }, 260);
       }
     }
     isDragging = false;
