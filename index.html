@@ -53544,243 +53544,6 @@ body.has-mini #main {
 
 
 
-/* ZEN / FOCUS MODE: Toccando un punto morto si dissolvono tutti i controlli */
-#np-bar.np-zen-active .np-top-bar,
-#np-bar.np-zen-active .np-meta,
-#np-bar.np-zen-active .np-seek-area,
-#np-bar.np-zen-active .np-controls,
-#np-bar.np-zen-active #player-sub-bar {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  transform: translateY(16px) !important;
-  transition: opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1), transform 0.36s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-#np-bar.np-zen-active .np-cover-box {
-  transform: scale(1.08) !important;
-  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 45px var(--np-c1, rgba(56, 189, 248, 0.4)) !important;
-}
-
-/* ANIMAZIONI APERTURA E CHIUSURA SCHERMATA CANZONE */
-@keyframes npFullOpen {
-  0% { transform: translate3d(0, 100%, 0) scale(0.92); opacity: 0; }
-  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-}
-@keyframes npFullClose {
-  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-  100% { transform: translate3d(0, 100%, 0) scale(0.92); opacity: 0; }
-}
-#np-bar.np-anim-opening {
-  animation: npFullOpen 0.38s cubic-bezier(0.16, 1, 0.3, 1) both !important;
-}
-#np-bar.np-anim-closing {
-  animation: npFullClose 0.30s cubic-bezier(0.2, 0.9, 0.3, 1) both !important;
-}
-
-/* BLOCCO SCROLL SOTTOSTANTE QUANDO IL PLAYER E APERTO A TUTTO SCHERMO */
-html.np-locked-scroll,
-body.np-locked-scroll {
-  overflow: hidden !important;
-  touch-action: none !important;
-  overscroll-behavior: none !important;
-}
-
-/* LYRICS CONTAINER DENTRO IL PLAYER */
-.np-lyrics-wrap {
-  width: min(88vw, 420px);
-  height: min(42vh, 340px);
-  margin: 0 auto;
-  overflow: hidden;
-  position: relative;
-  border-radius: 24px;
-  background: rgba(0, 0, 0, 0.40);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.6);
-  z-index: 6;
-}
-.full-lyrics-container {
-  width: 100%;
-  height: 100%;
-  overflow-y: auto;
-  padding: 80px 20px;
-  box-sizing: border-box;
-  text-align: center;
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-}
-.full-lyrics-container::-webkit-scrollbar { display: none; }
-.lyrics-line {
-  font-size: 18px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.42);
-  margin: 14px 0;
-  line-height: 1.45;
-  transition: color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
-  cursor: pointer;
-}
-.lyrics-line.active {
-  color: #ffffff !important;
-  font-size: 22px !important;
-  font-weight: 800 !important;
-  text-shadow: 0 0 16px var(--np-c1, rgba(56, 189, 248, 0.8));
-  transform: scale(1.05);
-  opacity: 1 !important;
-}
-
-
-
-/* Barra di riproduzione visiva non interattiva nella mini bar */
-.np-mini-progress {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.12);
-  pointer-events: none !important;
-  display: none;
-  z-index: 25;
-}
-#np-bar.np-state-mini .np-mini-progress {
-  display: block !important;
-}
-.np-mini-progress-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, var(--np-c1, #38bdf8), #ffffff);
-  box-shadow: 0 0 8px var(--np-c1, #38bdf8);
-  border-radius: 0 2px 2px 0;
-  transition: width 0.12s linear;
-  pointer-events: none !important;
-}
-
-
-/* ========================================================
-   TESTI (LYRICS) FLUIDI: SENZA RIQUADRI, ADATTIVI E COLORATI DALLA COPERTINA
-   ======================================================== */
-.np-lyrics-wrap,
-#np-lyrics-wrap {
-  position: absolute;
-  top: 80px;
-  bottom: 210px;
-  left: 16px;
-  right: 16px;
-  max-width: 680px;
-  margin: 0 auto;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  z-index: 6;
-  overflow: hidden;
-}
-
-/* Quando la barra si trova sotto (mini), i testi sono rigorosamente nascosti */
-#np-bar.np-state-mini .np-lyrics-wrap,
-#np-bar.np-state-mini #np-lyrics-wrap {
-  display: none !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
-
-.full-lyrics-container {
-  width: 100%;
-  height: 100%;
-  overflow-y: auto;
-  padding: 80px 16px 120px;
-  box-sizing: border-box;
-  text-align: center;
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y !important;
-  /* Maschera di sfumatura naturale in alto e in basso */
-  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.5) 8%, black 18%, black 82%, rgba(0,0,0,0.5) 92%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.5) 8%, black 18%, black 82%, rgba(0,0,0,0.5) 92%, transparent 100%);
-}
-.full-lyrics-container::-webkit-scrollbar { display: none !important; }
-
-/* Testi: colore derivato dalla tonalita media della copertina */
-.lyrics-line {
-  font-size: clamp(19px, 2.8vw + 10px, 28px);
-  font-weight: 600;
-  color: var(--np-c1, rgba(255, 255, 255, 0.48));
-  opacity: 0.65;
-  margin: 14px 0;
-  padding: 10px 18px;
-  border-radius: 14px;
-  line-height: 1.55;
-  cursor: pointer;
-  transition: color 0.35s ease, opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.35s ease;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.lyrics-line:hover {
-  opacity: 0.88;
-  color: #ffffff;
-  transform: scale(1.02);
-}
-.lyrics-line.active {
-  font-size: clamp(24px, 3.8vw + 12px, 36px);
-  font-weight: 800;
-  color: #ffffff !important;
-  opacity: 1 !important;
-  transform: scale(1.06);
-  text-shadow: 0 0 20px var(--np-c1, #38bdf8), 0 0 40px var(--np-c2, #818cf8);
-}
-
-/* Adattamento testi per la barra laterale (Sidebar) */
-#np-bar.np-state-sidebar .np-lyrics-wrap {
-  top: 72px;
-  bottom: 220px;
-  left: 10px;
-  right: 10px;
-  max-width: 100%;
-}
-#np-bar.np-state-sidebar .full-lyrics-container {
-  padding: 40px 10px 80px;
-}
-#np-bar.np-state-sidebar .lyrics-line {
-  font-size: 15px !important;
-  line-height: 1.45 !important;
-  margin: 8px 0 !important;
-  padding: 6px 10px !important;
-}
-#np-bar.np-state-sidebar .lyrics-line.active {
-  font-size: 18px !important;
-  font-weight: 700 !important;
-}
-
-
-/* Feedback visivo ultra-soddisfacente al tocco/click dei pulsanti */
-.np-ctl-btn, .np-play-btn, .np-top-btn {
-  position: relative;
-  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, filter 0.2s ease !important;
-  -webkit-tap-highlight-color: transparent !important;
-}
-.np-ctl-btn:active, .np-top-btn:active {
-  transform: scale(0.82) !important;
-  filter: drop-shadow(0 0 12px var(--np-c1, #38bdf8)) brightness(1.25) !important;
-  transition: transform 0.08s ease-out, filter 0.08s ease-out !important;
-}
-.np-play-btn:active {
-  transform: scale(0.80) !important;
-  filter: drop-shadow(0 0 20px var(--np-c1, #38bdf8)) brightness(1.3) !important;
-  transition: transform 0.08s ease-out, filter 0.08s ease-out !important;
-}
-.np-btn-pop {
-  animation: npBtnPopAnim 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
-}
-@keyframes npBtnPopAnim {
-  0% { transform: scale(0.80); }
-  50% { transform: scale(1.14); filter: drop-shadow(0 0 18px var(--np-c1, #38bdf8)); }
-  100% { transform: scale(1.0); }
-}
-
-
 /* Stile miniatura durante il trascinamento barra laterale */
 #np-bar.np-dock-dragging {
   position: fixed !important;
@@ -53799,74 +53562,10 @@ body.np-locked-scroll {
 }
 
 
-/* Modalita Zen / Focus: Copertina al centro con Titolo, Autore e Barra di progresso sotto */
-#np-bar.np-zen-active .np-top-bar,
-#np-bar.np-zen-active .np-controls,
-#np-bar.np-zen-active #player-sub-bar {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  transform: translateY(24px) scale(0.94) !important;
-  transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-#np-bar.np-state-full.np-zen-active .np-inner {
-  justify-content: center !important;
-  align-items: center !important;
-  padding: 40px 24px !important;
-}
-
-#np-bar.np-state-full.np-zen-active .np-cover-box {
-  margin: 0 auto !important;
-  width: min(72vw, 380px) !important;
-  height: min(72vw, 380px) !important;
-  transform: scale(1.06) !important;
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75), 0 0 44px var(--np-c1, #38bdf8) !important;
-  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease !important;
-}
-
-#np-bar.np-state-full.np-zen-active .np-lyrics-wrap {
-  top: 60px !important;
-  bottom: 160px !important;
-}
-
-#np-bar.np-state-full.np-zen-active .np-meta {
-  position: relative !important;
-  left: auto !important;
-  right: auto !important;
-  top: auto !important;
-  bottom: auto !important;
-  width: 100% !important;
-  max-width: 440px !important;
-  margin: 24px auto 0 !important;
-  text-align: center !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  transform: none !important;
-  transition: opacity 0.35s ease, margin 0.35s ease !important;
-}
-#np-bar.np-state-full.np-zen-active .np-meta-text {
-  text-align: center !important;
-}
-
-#np-bar.np-state-full.np-zen-active .np-seek-area {
-  position: relative !important;
-  left: auto !important;
-  right: auto !important;
-  top: auto !important;
-  bottom: auto !important;
-  width: min(88vw, 440px) !important;
-  margin: 12px auto 0 !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  transform: none !important;
-  transition: opacity 0.35s ease, margin 0.35s ease !important;
-}
-
 /* Animazione di scorrimento laterale orizzontale della copertina per skip brano */
 .np-swipe-card-anim {
   transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease !important;
 }
-
 
 .row {
   touch-action: pan-y !important;
@@ -53876,96 +53575,7 @@ body.np-locked-scroll {
   will-change: transform;
 }
 
-/* ========================================================
-   MODALITA ZEN PERFEZIONATA
-   Copertina al centro-alto, Titolo e Autore tra copertina e barra, Barra di progresso in basso allo schermo
-   ======================================================== */
-#np-bar.np-state-full.np-zen-active .np-inner {
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-  align-items: center !important;
-  padding: calc(36px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
-  height: 100% !important;
-  box-sizing: border-box !important;
-}
-
-/* Copertina al centro/superiore */
-#np-bar.np-state-full.np-zen-active .np-cover-box {
-  position: relative !important;
-  margin: auto auto 12px !important;
-  width: min(68vw, 330px) !important;
-  height: min(68vw, 330px) !important;
-  border-radius: 26px !important;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 40px var(--np-c1, #38bdf8) !important;
-  transition: transform 0.35s ease, box-shadow 0.35s ease !important;
-}
-
-/* Testi in modalita Zen: posizionati ordinati e visibili sopra il titolo */
-#np-bar.np-state-full.np-zen-active .np-lyrics-wrap {
-  position: absolute !important;
-  top: calc(40px + env(safe-area-inset-top, 0px)) !important;
-  bottom: 140px !important;
-  left: 16px !important;
-  right: 16px !important;
-  max-width: 680px !important;
-  margin: 0 auto !important;
-  z-index: 10 !important;
-}
-
-/* Titolo e autore: posizionati esattamente TRA la copertina e la barra di progresso */
-#np-bar.np-state-full.np-zen-active .np-meta {
-  position: relative !important;
-  left: auto !important;
-  right: auto !important;
-  top: auto !important;
-  bottom: auto !important;
-  width: 100% !important;
-  max-width: 480px !important;
-  margin: 0 auto 16px !important;
-  text-align: center !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  z-index: 15 !important;
-}
-#np-bar.np-state-full.np-zen-active .np-meta-text {
-  text-align: center !important;
-}
-#np-bar.np-state-full.np-zen-active .np-title-text {
-  font-size: clamp(20px, 3.2vw, 24px) !important;
-  font-weight: 700 !important;
-}
-#np-bar.np-state-full.np-zen-active .np-sub-text {
-  font-size: clamp(14px, 2vw, 16px) !important;
-  opacity: 0.8 !important;
-  margin-top: 4px !important;
-}
-
-/* Barra di progresso: posizionata in BASSO allo schermo */
-#np-bar.np-state-full.np-zen-active .np-seek-area {
-  position: relative !important;
-  left: auto !important;
-  right: auto !important;
-  top: auto !important;
-  bottom: auto !important;
-  width: min(90vw, 480px) !important;
-  margin: 0 auto 0 !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  z-index: 20 !important;
-}
-
-/* Controlli, top-bar e sub-bar nascosti */
-#np-bar.np-state-full.np-zen-active .np-top-bar,
-#np-bar.np-state-full.np-zen-active .np-controls,
-#np-bar.np-state-full.np-zen-active #player-sub-bar {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  display: none !important;
-}
-
-
-/* Touch Aura / Halo luminoso bianco sottile che segue il dito */
+/* Touch Aura / Halo luminoso bianco sottile ed uniforme che segue il dito */
 .touch-aura {
   position: fixed;
   width: 120px;
@@ -53975,7 +53585,6 @@ body.np-locked-scroll {
   z-index: 99999999;
   opacity: 0;
   transform: translate3d(-50%, -50%, 0);
-  /* Sfumatura bianca pura, soffusa ed eccezionalmente uniforme dal centro all'esterno, zero cerchi concentrici */
   background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.10) 25%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0) 70%);
   filter: blur(10px);
   -webkit-filter: blur(10px);
@@ -53985,7 +53594,6 @@ body.np-locked-scroll {
 .touch-aura.active {
   opacity: 1;
 }
-
 
 /* Bottone filtro sorgente interattivo (Locale / Drive / Tutti) */
 .src-toggle-btn {
@@ -54025,163 +53633,6 @@ body.np-locked-scroll {
   box-shadow: 0 0 14px rgba(168, 85, 247, 0.2) !important;
 }
 
-
-/* ========================================================
-   STRUTTURA ANCORATA FISSA: PROGRESS BAR E CONTROLLI NON SI SPOSTANO MAI
-   ======================================================== */
-#np-bar.np-state-full .np-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-  padding: 0;
-  overflow: hidden;
-}
-
-/* 1. Comandi inferiori ancorati fermi */
-#np-bar.np-state-full .np-controls {
-  position: absolute !important;
-  bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
-  left: 20px !important;
-  right: 20px !important;
-  max-width: 440px !important;
-  margin: 0 auto !important;
-  z-index: 25 !important;
-}
-#np-bar.np-state-full #player-sub-bar {
-  position: absolute !important;
-  bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
-  left: 20px !important;
-  right: 20px !important;
-  max-width: 440px !important;
-  margin: 0 auto !important;
-  z-index: 25 !important;
-}
-/* 2. Barra progressi: RIMANE RIGOROSAMENTE FERMA IN BASSO, mai in alto! */
-#np-bar.np-state-full .np-seek-area {
-  position: absolute !important;
-  bottom: calc(146px + env(safe-area-inset-bottom, 0px)) !important;
-  left: 20px !important;
-  right: 20px !important;
-  max-width: 440px !important;
-  margin: 0 auto !important;
-  z-index: 25 !important;
-}
-/* 3. Titolo e autore */
-#np-bar.np-state-full .np-meta {
-  position: absolute !important;
-  bottom: calc(204px + env(safe-area-inset-bottom, 0px)) !important;
-  left: 20px !important;
-  right: 20px !important;
-  max-width: 440px !important;
-  margin: 0 auto !important;
-  text-align: center !important;
-  z-index: 25 !important;
-}
-
-/* 4. Area Centrale per Copertina o Testi (dalla top-bar alla meta) */
-#np-bar.np-state-full .np-cover-box {
-  position: absolute !important;
-  top: calc(72px + env(safe-area-inset-top, 0px)) !important;
-  bottom: calc(270px + env(safe-area-inset-bottom, 0px)) !important;
-  left: 0 !important;
-  right: 0 !important;
-  margin: auto !important;
-  width: min(72vw, 340px) !important;
-  height: min(72vw, 340px) !important;
-  border-radius: 26px !important;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 36px var(--np-c1, #38bdf8) !important;
-}
-
-#np-bar.np-state-full .np-lyrics-wrap {
-  position: absolute !important;
-  top: calc(72px + env(safe-area-inset-top, 0px)) !important;
-  bottom: calc(260px + env(safe-area-inset-bottom, 0px)) !important;
-  left: 16px !important;
-  right: 16px !important;
-  max-width: 680px !important;
-  margin: 0 auto !important;
-  z-index: 10 !important;
-}
-
-/* ========================================================
-   MODALITA ZEN: COPERTINA PERFETTAMENTE AL CENTRO DELLO SCHERMO
-   ======================================================== */
-#np-bar.np-state-full.np-zen-active .np-top-bar,
-#np-bar.np-state-full.np-zen-active .np-controls,
-#np-bar.np-state-full.np-zen-active #player-sub-bar {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  display: none !important;
-}
-
-/* Copertina al CENTRO esatto dello schermo */
-#np-bar.np-state-full.np-zen-active .np-cover-box {
-  position: absolute !important;
-  top: calc(45% - 20px) !important;
-  left: 50% !important;
-  bottom: auto !important;
-  right: auto !important;
-  transform: translate(-50%, -50%) !important;
-  width: min(74vw, 350px) !important;
-  height: min(74vw, 350px) !important;
-  border-radius: 28px !important;
-  box-shadow: 0 28px 75px rgba(0, 0, 0, 0.8), 0 0 45px var(--np-c1, #38bdf8) !important;
-}
-
-/* Testi compatibili con modalita Zen: occupano la scena centrale */
-#np-bar.np-state-full.np-zen-active .np-lyrics-wrap {
-  position: absolute !important;
-  top: calc(44px + env(safe-area-inset-top, 0px)) !important;
-  bottom: calc(160px + env(safe-area-inset-bottom, 0px)) !important;
-  left: 16px !important;
-  right: 16px !important;
-  max-width: 680px !important;
-  margin: 0 auto !important;
-  z-index: 10 !important;
-}
-
-/* In modalita Zen: Barra di progresso in basso allo schermo */
-#np-bar.np-state-full.np-zen-active .np-seek-area {
-  position: absolute !important;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important;
-  left: 20px !important;
-  right: 20px !important;
-  max-width: 480px !important;
-  margin: 0 auto !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  z-index: 25 !important;
-}
-
-/* In modalita Zen: Titolo e autore tra copertina e barra progressi */
-#np-bar.np-state-full.np-zen-active .np-meta {
-  position: absolute !important;
-  bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
-  left: 20px !important;
-  right: 20px !important;
-  max-width: 480px !important;
-  margin: 0 auto !important;
-  text-align: center !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  z-index: 25 !important;
-}
-
-/* Colore testi: riga attiva con colore della copertina vivido e luminescente */
-.lyrics-line {
-  color: var(--np-c1, rgba(255, 255, 255, 0.48)) !important;
-  opacity: 0.62 !important;
-}
-.lyrics-line.active {
-  color: var(--np-c1, #38bdf8) !important;
-  opacity: 1 !important;
-  font-weight: 800 !important;
-  filter: brightness(1.35) !important;
-  text-shadow: 0 0 18px var(--np-c1, #38bdf8), 0 0 36px var(--np-c2, #818cf8) !important;
-}
-
-
 /* Trascinamento barra laterale in tutti i versi (X e Y) */
 #np-bar.np-state-sidebar.np-dock-dragging,
 #np-bar.np-dock-dragging {
@@ -54200,174 +53651,10 @@ body.np-locked-scroll {
   opacity: 0.94 !important;
 }
 
-
-/* ========================================================
-   RESPONSIVE FULLSCREEN PLAYER & COPERTINA/TESTI CONDIVISI
-   Nessun overflow, progress bar ferma in basso, proporzioni armoniose
-   ======================================================== */
-#np-bar.np-state-full {
-  display: block !important;
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  width: 100dvw !important;
-  height: 100vh !important;
-  height: 100dvh !important;
-  max-height: 100dvh !important;
-  overflow: hidden !important;
-  box-sizing: border-box !important;
-  background-color: #020611 !important;
-  z-index: 99995 !important;
-  pointer-events: auto !important;
-}
-
-#np-bar.np-state-full .np-inner {
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-  align-items: center !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: 480px !important;
-  margin: 0 auto !important;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 20px calc(14px + env(safe-area-inset-bottom, 0px)) !important;
-  box-sizing: border-box !important;
-  overflow: hidden !important;
-}
-
-/* Top bar: altezza fissa */
-#np-bar.np-state-full .np-top-bar {
-  flex-shrink: 0 !important;
-  width: 100% !important;
-  height: 44px !important;
-  margin-bottom: 6px !important;
-}
-
-/* Copertina e Testi: condividono ESATTAMENTE lo stesso spazio e la stessa posizione centrale! */
-#np-bar.np-state-full .np-cover-box {
-  position: relative !important;
-  top: auto !important;
-  bottom: auto !important;
-  left: auto !important;
-  right: auto !important;
-  width: min(74vw, 34vh, 320px) !important;
-  height: min(74vw, 34vh, 320px) !important;
-  aspect-ratio: 1 / 1 !important;
-  margin: auto auto !important;
-  border-radius: 24px !important;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 32px var(--np-c1, #38bdf8) !important;
-  flex-shrink: 0 !important;
-  transition: transform 0.3s ease, box-shadow 0.3s ease !important;
-}
-
-#np-bar.np-state-full .np-lyrics-wrap {
-  position: relative !important;
-  top: auto !important;
-  bottom: auto !important;
-  left: auto !important;
-  right: auto !important;
-  width: min(90vw, 460px) !important;
-  height: min(74vw, 34vh, 320px) !important;
-  margin: auto auto !important;
-  border-radius: 24px !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  flex-shrink: 0 !important;
-  overflow: hidden !important;
-}
-
-/* Controlli inferiori fermi e stabili in basso */
-#np-bar.np-state-full .np-meta {
-  flex-shrink: 0 !important;
-  position: relative !important;
-  width: 100% !important;
-  margin: 6px auto 4px !important;
-  text-align: center !important;
-  z-index: 20 !important;
-}
-#np-bar.np-state-full .np-meta-text {
-  text-align: center !important;
-}
-
-/* Progress bar: RIMANE FERMA IN BASSO, non si sposta mai in alto! */
-#np-bar.np-state-full .np-seek-area {
-  flex-shrink: 0 !important;
-  position: relative !important;
-  width: 100% !important;
-  margin: 4px auto 6px !important;
-  z-index: 20 !important;
-}
-
-#np-bar.np-state-full .np-controls {
-  flex-shrink: 0 !important;
-  position: relative !important;
-  width: 100% !important;
-  margin: 4px auto 6px !important;
-  justify-content: space-between !important;
-  z-index: 20 !important;
-}
-
-#np-bar.np-state-full #player-sub-bar {
-  flex-shrink: 0 !important;
-  position: relative !important;
-  width: 100% !important;
-  margin: 2px auto 0 !important;
-  z-index: 20 !important;
-}
-
-/* ========================================================
-   MODALITA ZEN: COPERTINA/TESTI AL CENTRO DELLO SCHERMO
-   ======================================================== */
-#np-bar.np-state-full.np-zen-active .np-top-bar,
-#np-bar.np-state-full.np-zen-active .np-controls,
-#np-bar.np-state-full.np-zen-active #player-sub-bar {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  display: none !important;
-}
-
-#np-bar.np-state-full.np-zen-active .np-inner {
-  justify-content: space-between !important;
-  padding: calc(24px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
-}
-
-#np-bar.np-state-full.np-zen-active .np-cover-box {
-  width: min(76vw, 38vh, 340px) !important;
-  height: min(76vw, 38vh, 340px) !important;
-  margin: auto auto !important;
-  border-radius: 28px !important;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 40px var(--np-c1, #38bdf8) !important;
-}
-
-#np-bar.np-state-full.np-zen-active .np-lyrics-wrap {
-  width: min(92vw, 480px) !important;
-  height: min(80vw, 42vh, 380px) !important;
-  margin: auto auto !important;
-}
-
-#np-bar.np-state-full.np-zen-active .np-meta {
-  margin: 8px auto 10px !important;
-}
-#np-bar.np-state-full.np-zen-active .np-seek-area {
-  margin: 0 auto 8px !important;
-}
-
-/* Colore dei testi: inattivo con tinta della copertina, attivo brillante con colore vivo copertina */
-.lyrics-line {
-  color: var(--np-c1, rgba(255, 255, 255, 0.5)) !important;
-  opacity: 0.60 !important;
-}
-.lyrics-line.active {
-  color: var(--np-c1, #38bdf8) !important;
-  opacity: 1 !important;
-  font-weight: 800 !important;
-  filter: brightness(1.4) !important;
-  text-shadow: 0 0 20px var(--np-c1, #38bdf8), 0 0 40px var(--np-c2, #818cf8) !important;
-}
-
 /* ==========================================================================
-   PERFECT FULLSCREEN LIVING PLAYER: IN-PLACE LYRICS, NO OVERFLOW, STABLE SEEK
+   PERFECT FULLSCREEN LIVING PLAYER: ANIMAZIONI DI SLIDING FLUIDE IN MODALITA ZEN
+   Zero scatti: top bar slida in alto, controlli slidano in basso, copertina
+   glida maestosamente al centro dello schermo con titolo e seek bar sotto
    ========================================================================== */
 #np-bar.np-state-full {
   display: block !important;
@@ -54397,21 +53684,41 @@ body.np-locked-scroll {
   padding: calc(6px + env(safe-area-inset-top, 0px)) 16px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
   box-sizing: border-box !important;
   overflow: hidden !important;
+  transition: padding 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
-/* Top bar: altezza fissa */
+/* TOP BAR: Slida morbidamente verso l'alto ed esce di scena in modalita Zen */
 #np-bar.np-state-full .np-top-bar {
-  flex: 0 0 40px !important;
+  flex: 0 0 auto !important;
   width: 100% !important;
   height: 40px !important;
-  margin: 0 auto !important;
+  max-height: 40px !important;
+  margin: 0 auto 4px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
   z-index: 20 !important;
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+  overflow: hidden !important;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.36s ease,
+              max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              margin 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  will-change: transform, opacity, max-height;
 }
 
-/* STAGE CENTRALE CONDIVISO: Copertina e Testi occupano la STESSA IDENTICA AREA */
+#np-bar.np-state-full.np-zen-active .np-top-bar {
+  opacity: 0 !important;
+  max-height: 0 !important;
+  height: 0 !important;
+  margin: 0 auto !important;
+  transform: translateY(-50px) !important;
+  pointer-events: none !important;
+}
+
+/* STAGE CENTRALE CONDIVISO: Copertina e Testi occupano la STESSA IDENTICA AREA
+   In modalita Zen slida dolcemente al centro perfetto dello schermo */
 #np-bar.np-state-full #np-cover-box,
 #np-bar.np-state-full .np-cover-box {
   position: relative !important;
@@ -54419,7 +53726,6 @@ body.np-locked-scroll {
   bottom: auto !important;
   left: auto !important;
   right: auto !important;
-  transform: none !important;
   width: min(72vw, 32vh, 300px) !important;
   height: min(72vw, 32vh, 300px) !important;
   flex: 0 0 min(72vw, 32vh, 300px) !important;
@@ -54429,6 +53735,15 @@ body.np-locked-scroll {
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, #38bdf8) !important;
   overflow: hidden !important;
   z-index: 10 !important;
+  transform: translateY(0) scale(1) !important;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              width 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              height 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              flex 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              margin 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              border-radius 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.5s ease !important;
+  will-change: transform, width, height;
 }
 
 #np-bar.np-state-full #np-lyrics-wrap,
@@ -54438,7 +53753,6 @@ body.np-locked-scroll {
   bottom: auto !important;
   left: auto !important;
   right: auto !important;
-  transform: none !important;
   width: min(88vw, 420px) !important;
   height: min(72vw, 32vh, 300px) !important;
   flex: 0 0 min(72vw, 32vh, 300px) !important;
@@ -54449,6 +53763,13 @@ body.np-locked-scroll {
   box-shadow: none !important;
   overflow: hidden !important;
   z-index: 10 !important;
+  transform: translateY(0) scale(1) !important;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              width 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              height 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              flex 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              margin 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  will-change: transform, width, height;
 }
 
 #np-bar.np-state-full #full-lyrics-container,
@@ -54463,7 +53784,7 @@ body.np-locked-scroll {
   touch-action: pan-y !important;
 }
 
-/* Titolo e Artista: fermi sotto lo stage centrale */
+/* TITOLO E ARTISTA: Slidano morbidamente verso la posizione zen sotto la copertina */
 #np-bar.np-state-full .np-meta {
   flex: 0 0 auto !important;
   position: relative !important;
@@ -54471,14 +53792,19 @@ body.np-locked-scroll {
   bottom: auto !important;
   left: auto !important;
   right: auto !important;
-  transform: none !important;
   width: 100% !important;
   margin: 4px auto !important;
   text-align: center !important;
   z-index: 20 !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: translateY(0) !important;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              margin 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  will-change: transform, margin;
 }
 
-/* Barra di avanzamento: FERMA IN BASSO, non si muove mai quando i testi sono attivi */
+/* BARRA DI AVANZAMENTO: Slida morbidamente verso il bordo inferiore */
 #np-bar.np-state-full .np-seek-area {
   flex: 0 0 auto !important;
   position: relative !important;
@@ -54486,13 +53812,18 @@ body.np-locked-scroll {
   bottom: auto !important;
   left: auto !important;
   right: auto !important;
-  transform: none !important;
   width: 100% !important;
   margin: 4px auto !important;
   z-index: 20 !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: translateY(0) !important;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              margin 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  will-change: transform, margin;
 }
 
-/* Controlli di riproduzione: stabili */
+/* CONTROLLI RIPRODUZIONE: Slidano morbidamente verso il basso ed escono di scena */
 #np-bar.np-state-full .np-controls {
   flex: 0 0 auto !important;
   position: relative !important;
@@ -54500,16 +53831,34 @@ body.np-locked-scroll {
   bottom: auto !important;
   left: auto !important;
   right: auto !important;
-  transform: none !important;
   width: 100% !important;
+  max-height: 60px !important;
+  height: auto !important;
   margin: 4px auto !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
   z-index: 20 !important;
+  opacity: 1 !important;
+  transform: translateY(0) scale(1) !important;
+  overflow: hidden !important;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.36s ease,
+              max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              margin 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  will-change: transform, opacity, max-height;
 }
 
-/* Sotto-barra pulsanti integrati (#player-sub-bar): stabile */
+#np-bar.np-state-full.np-zen-active .np-controls {
+  opacity: 0 !important;
+  max-height: 0 !important;
+  height: 0 !important;
+  margin: 0 auto !important;
+  transform: translateY(50px) scale(0.92) !important;
+  pointer-events: none !important;
+}
+
+/* SUB-BAR (#player-sub-bar): Slida morbidamente verso il basso oltre lo schermo */
 #np-bar.np-state-full #player-sub-bar {
   flex: 0 0 auto !important;
   position: relative !important;
@@ -54517,29 +53866,38 @@ body.np-locked-scroll {
   bottom: auto !important;
   left: auto !important;
   right: auto !important;
-  transform: none !important;
   width: 100% !important;
+  max-height: 48px !important;
+  height: auto !important;
   margin: 2px auto 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-around !important;
   z-index: 20 !important;
+  opacity: 1 !important;
+  transform: translateY(0) scale(1) !important;
+  overflow: hidden !important;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.36s ease,
+              max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              margin 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  will-change: transform, opacity, max-height;
 }
 
-/* ==========================================================================
-   MODALITA ZEN / FOCUS: CENTRATA, TESTI COMPATIBILI, ZERO OVERFLOW
-   ========================================================================== */
-#np-bar.np-state-full.np-zen-active .np-top-bar,
-#np-bar.np-state-full.np-zen-active .np-controls,
 #np-bar.np-state-full.np-zen-active #player-sub-bar {
-  display: none !important;
   opacity: 0 !important;
+  max-height: 0 !important;
+  height: 0 !important;
+  margin: 0 auto !important;
+  transform: translateY(70px) scale(0.90) !important;
   pointer-events: none !important;
 }
 
+/* ==========================================================================
+   STATI ZEN ATTIVI: ARMONIA, CENTRAGGIO, NESSUNO SCATTO
+   ========================================================================== */
 #np-bar.np-state-full.np-zen-active .np-inner {
-  justify-content: space-between !important;
-  padding: calc(18px + env(safe-area-inset-top, 0px)) 20px calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 #np-bar.np-state-full.np-zen-active #np-cover-box,
@@ -54549,7 +53907,8 @@ body.np-locked-scroll {
   flex: 0 0 min(78vw, 40vh, 340px) !important;
   margin: auto auto !important;
   border-radius: 28px !important;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 40px var(--np-c1, #38bdf8) !important;
+  transform: translateY(0) scale(1.05) !important;
+  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.85), 0 0 45px var(--np-c1, #38bdf8) !important;
 }
 
 #np-bar.np-state-full.np-zen-active #np-lyrics-wrap,
@@ -54558,19 +53917,28 @@ body.np-locked-scroll {
   height: min(80vw, 44vh, 380px) !important;
   flex: 0 0 min(80vw, 44vh, 380px) !important;
   margin: auto auto !important;
+  transform: translateY(0) scale(1.02) !important;
 }
 
 #np-bar.np-state-full.np-zen-active .np-meta {
-  margin: 8px auto 6px !important;
-}
-#np-bar.np-state-full.np-zen-active .np-seek-area {
-  margin: 0 auto 10px !important;
+  margin: 8px auto 4px !important;
+  transform: translateY(-2px) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
 }
 
-/* Colori testi: Inattivo con tinta della copertina, Attivo brillante con colore vivo copertina */
+#np-bar.np-state-full.np-zen-active .np-seek-area {
+  margin: 0 auto 12px !important;
+  transform: translateY(0) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* Colori testi sincronizzati con la copertina */
 .lyrics-line {
   color: var(--np-c1, rgba(255, 255, 255, 0.55)) !important;
   opacity: 0.55 !important;
+  transition: color 0.25s ease, opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 .lyrics-line.active {
   color: var(--np-c1, #38bdf8) !important;
