@@ -1293,3 +1293,30 @@ enderUnifiedMorphFrame:
 
 4. **Service Worker & Cache PWA**:
    - Cache aggiornata a `gmusic-v175` in `sw.js` e `index.html`, verificata con `node -c` e test live in Microsoft Edge headless.
+
+
+---
+
+### Aggiornamento v176 (Novembre 2026): Testi Interattivi da PC in Barra Laterale & Rimozione Bottone Importa Cartella con Ottimizzazione Toolbar
+
+1. **Interattività Completa dei Testi (Lyrics) da PC in Barra Laterale (`SETTORE CSS 08` & `SETTORE JS 11`)**:
+   - **Click-to-Seek Reattivo e Istantaneo**: toccando o cliccando con il mouse su qualsiasi riga dei testi sincronizzati (`.lyrics-line`), la riproduzione salta istantaneamente al timestamp corrispondente (`au.currentTime = targetSec`), avvia la riproduzione se il brano era in pausa (`au.play()`), aggiorna immediatamente l'evidenziazione e attiva l'animazione visiva di pop (`triggerBtnPop(line)`).
+   - **Feedback Visivo Hover su PC**: aggiunta regola `:hover` per `.lyrics-line` con schiarimento del testo (`opacity: 0.95`, `color: #ffffff`), sfondo semi-trasparente delicato (`rgba(255, 255, 255, 0.10)`), leggera scala (`1.02`) e cursore `pointer` per una sensazione di reattività immediata al passaggio del mouse.
+   - **Supporto Rotellina del Mouse (Wheel) & Distinzione tra Scroll Utente e Programmatico**:
+     - Introdotto flag `isProgrammaticLyricScroll`: quando l'engine avanza la riga attiva e centra i testi via `container.scrollTo()`, l'evento di scroll automatico non attiva più il blocco utente (`isUserScrollingLyrics`), eliminando i cicli infiniti in cui lo scroll automatico si bloccava da solo.
+     - Quando l'utente scorre liberamente i testi con la rotellina del mouse o trascinamento, compare il pulsante pillola fluttuante `#np-lyrics-sync-back` ("Torna al brano") che permette con un solo click di riallinearsi alla riga in riproduzione.
+     - Timeout di riallineamento aumentato da 2 a 5 secondi di inattività per consentire la lettura comoda dei versi.
+   - **Scrollbar Liquid Glass Elegante**: aggiunta scrollbar sottile dedicata (`scrollbar-width: thin`, `::-webkit-scrollbar` con thumb semi-trasparente arrotondato a pillola), perfettamente integrata nel tema scuro senza ingombrare il testo.
+   - **Selezione del Testo Abilitata**: impostato `user-select: text` su `#np-lyrics-wrap`, `#full-lyrics-container` e `.lyrics-line` per consentire la selezione e copia delle parole da PC.
+   - **Pulsante "Cerca testo online" Funzionante**: collegato il bottone `#btn-search-lyrics` generato quando un brano non ha testi per avviare istantaneamente la ricerca e sincronizzazione da LRCLIB con toast informativo di stato.
+   - **Stabilizzazione Animazione Sidebar**: rimossa la transizione `animation: ... both` con `opacity: 0` a t=0 su `#np-bar.np-state-sidebar`, impostando `opacity: 1 !important` solido per prevenire problemi di hit-testing in cui l'elemento risultava trasparente o disattivato.
+
+2. **Rimozione del Bottone "Importa intera cartella" e Spazio Riorganizzato nella Toolbar (`SETTORE HTML` & `SETTORE CSS 02`)**:
+   - Rimosso il pulsante ridondante `#btn-import-folder` ("Importa intera cartella (PC)") dalla barra strumenti `.bar.bar-toolbar`.
+   - Recuperati oltre 50px di spazio orizzontale:
+     - Allargato il selettore di ordinamento `#srt` (`min-width: 88px; max-width: 140px; padding: 0 22px 0 10px; font-size: 12.5px`) in modo che le voci "Per artista", "Per nome" e "Per album" non vengano mai troncate.
+     - Aumentato il padding e la leggibilità di `#gdl` (Google Drive) a `padding: 0 12px; gap: 6px`.
+     - Standardizzata l'altezza di tutti gli elementi della toolbar a 40px con `gap: 10px`, conferendo un layout arioso, simmetrico e pulito sia su desktop che su smartphone.
+
+3. **Service Worker & Cache PWA**:
+   - Cache aggiornata a `gmusic-v176` in `sw.js` e `index.html`.
