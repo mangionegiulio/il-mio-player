@@ -1236,3 +1236,15 @@ enderUnifiedMorphFrame:
 
 4. **Service Worker & Cache PWA**:
    - Cache aggiornata a `gmusic-v171` in `sw.js` e `index.html`, verificata con `node -c` (0 errori).
+
+
+---
+
+### Aggiornamento v172 (Novembre 2026): Animazione Morph Barra in Basso ↔ Schermata Intera
+
+- Riscritte `expandNpBar()` e `collapseNpBar()` (SETTORE JS 11) con un'animazione "shared element" basata su Web Animations API (non viene cancellata quando `renderNpBar()` resetta `bar.className`):
+  - Il contenitore `#np-bar` si espande dal rettangolo esatto della mini-barra a tutto schermo tramite `clip-path: inset(... round Rpx)` (520ms, `cubic-bezier(0.32, 0.72, 0, 1)`); in chiusura fa il percorso inverso (400ms).
+  - La copertina "vola" dalla posizione mini a quella grande tramite un clone temporaneo (`.np-morph-ghost`), mentre la copertina reale resta nascosta finché il volo non termina.
+  - Sfondo esteso (`#np-exp-bg`) in dissolvenza e contenuti (`#np-inner`) che salgono con leggero ritardo.
+- Protezioni: `npMorphBusy` + `npCleanupMorph()` contro tocchi ripetuti, timeout di sicurezza, fallback semplice se manca il rettangolo mini, rispetto di `prefers-reduced-motion`, nessuna modifica per la modalità sidebar su schermi grandi.
+- Cache aggiornata a `gmusic-v172`.
