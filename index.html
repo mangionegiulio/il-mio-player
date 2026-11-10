@@ -10341,13 +10341,14 @@ function updateRowCoverDom(songId, coverUrl){
 // ==========================================================================
 // MOTORE BUFFER DI ANTEPRIMA IN RAM PER GOOGLE DRIVE (CHUNK RANGE REQUESTS)
 // ==========================================================================
-// Coda LRU dinamica in RAM (max 40 brani, ~12 MB totali):
-// - Brani a schermo o primi 10 risultati di ricerca: chunk da 512 KB (~18-20s + estrazione immediata copertina ID3)
-// - Brani vicini nel catalogo/playlist (fino a 40 brani totali): chunk da 256 KB (~9-10s)
+// Coda LRU dinamica in RAM (max 50 brani, ~17 MB totali, 0 MB su disco):
+// - Coda automatica e manuale (fino a 10 brani prioritari): chunk da 512 KB (~18-20s + copertina ID3)
+// - Brani a schermo o primi 10 risultati di ricerca: chunk da 512 KB (~18-20s + copertina ID3)
+// - Brani vicini nel catalogo/playlist (fino a 30 brani): chunk da 256 KB (~9-10s)
 // - Concurrency limiter: max 2 fetch paralleli per non saturare la rete/WebKit su iPhone
 // - Playback istantaneo a 0ms dal buffer di anteprima, con handoff fluido allo stream completo in background.
 const drivePreviewCache = new Map(); // id -> { blobUrl, blob, byteLength, is512k }
-const MAX_DRIVE_PREVIEWS = 40;
+const MAX_DRIVE_PREVIEWS = 50;
 const _previewInFlight = new Map(); // id -> AbortController
 let _previewQueue = [];
 let _previewActiveCount = 0;
@@ -10456,9 +10457,53 @@ async function fetchDrivePreviewChunk(song, bytesEnd = 524287, signal = null){
   return blobUrl;
 }
 
+function getUpcomingQueueDriveSongIds(maxCount = 10){
+  const queueIds = [];
+  const seen = new Set();
+  const curId = (typeof ctx !== 'undefined' && ctx && ctx.list) ? ctx.list[ctx.i] : null;
+  if(curId) seen.add(curId);
+
+  // 1. Coda manuale (priorità assoluta)
+  if(typeof uq !== 'undefined' && Array.isArray(uq)){
+    for(const id of uq){
+      if(!seen.has(id)){
+        const s = byId(id);
+        if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded){
+          queueIds.push(id);
+          seen.add(id);
+          if(queueIds.length >= maxCount) return queueIds;
+        }
+      }
+    }
+  }
+
+  // 2. Coda automatica dal contesto corrente (prossimi brani nel flusso di riproduzione)
+  if(typeof ctx !== 'undefined' && ctx && Array.isArray(ctx.list) && ctx.list.length){
+    const start = (ctx.i >= 0 ? ctx.i + 1 : 0);
+    for(let i = 0; i < ctx.list.length && queueIds.length < maxCount; i++){
+      const idx = (start + i) % ctx.list.length;
+      const id = ctx.list[idx];
+      if(!seen.has(id)){
+        const s = byId(id);
+        if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded){
+          queueIds.push(id);
+          seen.add(id);
+          if(queueIds.length >= maxCount) break;
+        }
+      }
+    }
+  }
+
+  return queueIds;
+}
+
 function getVisibleDriveSongIds(){
+  // 1. Coda manuale e automatica: fino a 10 brani prioritari con chunk da 512 KB
+  const queue = getUpcomingQueueDriveSongIds(10);
+  const seenQueue = new Set(queue);
+
   const listToCheck = (typeof view !== 'undefined' && view && view.length) ? view : (typeof songs !== 'undefined' ? songs : []);
-  if(!listToCheck || !listToCheck.length) return { visible: [], nearby: [] };
+  if(!listToCheck || !listToCheck.length) return { queue, visible: [], nearby: [] };
 
   const isSearchActive = Boolean(typeof tab !== 'undefined' && tab === 'lib' && typeof q !== 'undefined' && q && q.trim());
   const visibleIds = [];
@@ -10467,10 +10512,10 @@ function getVisibleDriveSongIds(){
   if(isSearchActive){
     for(let i = 0; i < listToCheck.length; i++){
       const s = listToCheck[i];
-      if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded){
+      if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded && !seenQueue.has(s.id)){
         if(visibleIds.length < 10){
           visibleIds.push(s.id);
-        } else if(visibleIds.length + nearbyIds.length < 40){
+        } else if(visibleIds.length + nearbyIds.length < 30){
           nearbyIds.push(s.id);
         }
       }
@@ -10485,7 +10530,7 @@ function getVisibleDriveSongIds(){
       if(rect.bottom >= -80 && rect.top <= vh + 80){
         const id = rows[i].getAttribute('data-id');
         const s = byId(id);
-        if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded){
+        if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded && !seenQueue.has(id)){
           visibleIds.push(id);
           seenVisible.add(id);
         }
@@ -10506,17 +10551,17 @@ function getVisibleDriveSongIds(){
 
     let forward = lastVisIdx + 1;
     let backward = firstVisIdx - 1;
-    while((visibleIds.length + nearbyIds.length < 40) && (forward < listToCheck.length || backward >= 0)){
+    while((visibleIds.length + nearbyIds.length < 30) && (forward < listToCheck.length || backward >= 0)){
       if(forward < listToCheck.length){
         const s = listToCheck[forward++];
-        if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded && !seenVisible.has(s.id)){
+        if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded && !seenVisible.has(s.id) && !seenQueue.has(s.id)){
           nearbyIds.push(s.id);
           seenVisible.add(s.id);
         }
       }
-      if(visibleIds.length + nearbyIds.length < 40 && backward >= 0){
+      if(visibleIds.length + nearbyIds.length < 30 && backward >= 0){
         const s = listToCheck[backward--];
-        if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded && !seenVisible.has(s.id)){
+        if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded && !seenVisible.has(s.id) && !seenQueue.has(s.id)){
           nearbyIds.push(s.id);
           seenVisible.add(s.id);
         }
@@ -10524,13 +10569,13 @@ function getVisibleDriveSongIds(){
     }
   }
 
-  return { visible: visibleIds.slice(0, 10), nearby: nearbyIds.slice(0, 30) };
+  return { queue, visible: visibleIds.slice(0, 10), nearby: nearbyIds.slice(0, 30) };
 }
 
 function updateDrivePreviewBuffer(){
   if(typeof navigator !== 'undefined' && !navigator.onLine) return;
-  const { visible, nearby } = getVisibleDriveSongIds();
-  const targetIds = new Set([...visible, ...nearby]);
+  const { queue, visible, nearby } = getVisibleDriveSongIds();
+  const targetIds = new Set([...queue, ...visible, ...nearby]);
 
   for(const [id, ctrl] of _previewInFlight.entries()){
     if(!targetIds.has(id)){
@@ -10540,6 +10585,17 @@ function updateDrivePreviewBuffer(){
   }
 
   const newQueue = [];
+  // 1. Brani in coda manuale e automatica (PRIORITÀ MASSIMA ASSOLUTA: 512 KB)
+  for(const id of queue){
+    const s = byId(id);
+    if(s && !audioUrlCache.has(id)){
+      const cached = drivePreviewCache.get(id);
+      if(!cached || !cached.is512k){
+        newQueue.push({ id, bytesEnd: 524287, isTop: true, isQueue: true });
+      }
+    }
+  }
+  // 2. Brani visibili a schermo o primi 10 risultati di ricerca (512 KB)
   for(const id of visible){
     const s = byId(id);
     if(s && !audioUrlCache.has(id)){
@@ -10549,6 +10605,7 @@ function updateDrivePreviewBuffer(){
       }
     }
   }
+  // 3. Brani vicini nel catalogo/playlist (256 KB)
   for(const id of nearby){
     const s = byId(id);
     if(s && !audioUrlCache.has(id) && !drivePreviewCache.has(id)){
@@ -12407,6 +12464,7 @@ function filterLibraryView(){
   }, 180);
   if(act === 'queue'){
    if(!uq.includes(id)) uq.push(id);
+   scheduleDrivePreviewBuffer(80);
    const sItem = byId(id);
    toast(`"${sItem ? sItem.title : 'Brano'}" aggiunto in coda`, 1600);
    animateTitleToQueue(id, rowEl || document.querySelector(`.row[data-id="${id}"]`));
@@ -13774,6 +13832,7 @@ function load(id){
  updateMediaSessionMetadata(s);
  updateSubBar(s);
   renderNpBar();
+ scheduleDrivePreviewBuffer(100);
  const thisToken=++currentPlayToken;
  let preloadTimer=null;
  function playUrl(u){
@@ -14931,6 +14990,7 @@ function updateMediaSessionPosition(){
 let _preloadRollingToken = 0;
 
 async function preloadAdjacentTracks(){
+ scheduleDrivePreviewBuffer(80);
  const myToken = ++_preloadRollingToken;
  if(!ctx.list||!ctx.list.length)return;
  const len=ctx.list.length;
@@ -18511,7 +18571,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=176').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=178').then(reg => {
       reg.update();
     }).catch(()=>{});
   });

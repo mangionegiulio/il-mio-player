@@ -1357,3 +1357,26 @@ enderUnifiedMorphFrame:
 
 5. **Service Worker & Cache PWA**:
    - Cache aggiornata a `gmusic-v177` in `sw.js`.
+
+
+---
+
+### Aggiornamento v178 (Novembre 2026): Priorità Coda Automatica/Manuale nel Buffer di Anteprima Drive (50 Brani Max) & Integrazione Code Map
+
+1. **Inclusione Prioritaria della Coda nel Buffer di Anteprima Google Drive (`SETTORE JS 04` & `SETTORE JS 10`)**:
+   - **Capienza Buffer Espansa a 50 Brani (+10 Brani Riservati alla Coda)**:
+     - Incrementata la costante `MAX_DRIVE_PREVIEWS` da 40 a **50 brani in RAM** (ingombro ~17 MB totali, sempre zero scrittura su disco).
+   - **Estrazione Coda Intelligente (`getUpcomingQueueDriveSongIds`)**:
+     - Prende fino a 10 brani audio Google Drive prioritari combinando la **coda manuale** dell'utente (`uq`) e i successivi brani della **coda automatica** dal catalogo in riproduzione (`ctx.list[ctx.i + 1 ... + 10]`).
+   - **Massima Priorità di Download e Chunk da 512 KB**:
+     - I brani della coda vengono inseriti **in cima alla coda di fetch** (`isTop: true`, `isQueue: true`) con chunk da **512 KB** (`bytes=0-524287`, pari a ~18–20 secondi di audio e comprensivo dei tag e della copertina ID3 incorporata).
+     - Quando una canzone termina o l'utente tocca "Avanti" / "Next", il brano successivo in coda è già pronto in RAM e parte a **0 millisecondi** reali senza alcuna attesa.
+   - **Ricalcolo Istantaneo su Eventi Coda**:
+     - Il buffer viene rischedulato immediatamente (`scheduleDrivePreviewBuffer(80)`) all'aggiunta di una canzone in coda (`uq.push()`), al cambio brano (`load()`) e durante il precaricamento delle tracce adiacenti (`preloadAdjacentTracks()`).
+
+2. **Integrazione della Mappa Architetturale (`CODE_MAP.md`)**:
+   - Aggiornato [`CODE_MAP.md`](file:///C:/Users/giuli/Desktop/Player/il-mio-player/CODE_MAP.md) per mappare dettagliatamente il motore di anteprima Drive in **SETTORE JS 04** e le interazioni con le code in **SETTORE JS 10**.
+   - Aggiornati i riferimenti di versione della cache PWA a `v178`.
+
+3. **Service Worker & Cache PWA**:
+   - Cache aggiornata a `gmusic-v178` in `sw.js` e nella query string di registrazione in `index.html`.
