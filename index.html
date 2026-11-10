@@ -10067,28 +10067,51 @@ async function preloadAdjacentLyrics(){
 async function ensureDriveToken(){
   let token = getDriveToken();
   if(token) return token;
+  // Google OAuth 2.0 (GIS) blocca il protocollo file:// per policy di sicurezza (Errore 400: invalid_request)
+  if(typeof window !== 'undefined' && window.location.protocol === 'file:'){
+    return null;
+  }
   try {
     const cfg = JSON.parse(localStorage.getItem('gmusic_gdrive_config') || '{}');
     if(!cfg.clientId) return null;
     if(typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2){
       await new Promise(resolve => {
         loadGoogleDriveApis(() => resolve());
-        setTimeout(resolve, 3000);
+        setTimeout(resolve, 2000);
       });
     }
     if(typeof google !== 'undefined' && google.accounts && google.accounts.oauth2){
       await new Promise(resolve => {
-        const tc = google.accounts.oauth2.initTokenClient({
-          client_id: cfg.clientId,
-          scope: 'https://www.googleapis.com/auth/drive.readonly',
-          callback: res => {
-            if(res && res.access_token){
-              saveDriveToken(res.access_token, res.expires_in || 3500);
+        let done = false;
+        const timer = setTimeout(() => {
+          if(!done){ done = true; resolve(); }
+        }, 2500); // Timeout di sicurezza a 2.5s per evitare stalli infiniti del player se OAuth fallisce
+        try {
+          const tc = google.accounts.oauth2.initTokenClient({
+            client_id: cfg.clientId,
+            scope: 'https://www.googleapis.com/auth/drive.readonly',
+            callback: res => {
+              if(!done){
+                done = true;
+                clearTimeout(timer);
+                if(res && res.access_token){
+                  saveDriveToken(res.access_token, res.expires_in || 3500);
+                }
+                resolve();
+              }
+            },
+            error_callback: () => {
+              if(!done){
+                done = true;
+                clearTimeout(timer);
+                resolve();
+              }
             }
-            resolve();
-          }
-        });
-        tc.requestAccessToken({ prompt: '' });
+          });
+          tc.requestAccessToken({ prompt: '' });
+        } catch(err){
+          if(!done){ done = true; clearTimeout(timer); resolve(); }
+        }
       });
       token = getDriveToken();
     }
@@ -10216,6 +10239,7 @@ async function getTrackAudioUrl(id){
       if(!u){
         const streamEndpoints = [
           `https://lh3.googleusercontent.com/d/${fileId}`,
+          `https://drive.google.com/uc?export=download&id=${fileId}`,
           `https://corsproxy.io/?url=${encodeURIComponent(`https://drive.google.com/uc?export=download&id=${fileId}`)}`,
           `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://drive.google.com/uc?export=download&id=${fileId}`)}`
         ];
@@ -10231,6 +10255,29 @@ async function getTrackAudioUrl(id){
                 txAudio('readwrite', st => st.put({ id: s.id, blob: audioBlob })).catch(()=>{});
                 s.isDownloaded = true;
                 s.blob = audioBlob;
+                // Estrazione automatica tag e copertina dal blob scaricato in fallback
+                readTagsSmart(audioBlob).then(t => {
+                  if(!t) return;
+                  if(t.picture){
+                    try {
+                      const cb = new Blob([new Uint8Array(t.picture.data)], { type: t.picture.format || 'image/jpeg' });
+                      txCover('readwrite', st => st.put({ id: s.id, blob: cb })).catch(() => {});
+                      const cu = URL.createObjectURL(cb);
+                      coverUrls.set(s.id, cu);
+                      if(cur() && cur().id === s.id){
+                        applyLavaCoverColors(cu);
+                        updateMediaSessionMetadata(s, cu);
+                        renderNpBar();
+                      }
+                    } catch(x){}
+                  }
+                  if(t.title && t.title !== s.file) s.title = t.title;
+                  if(t.artist && t.artist !== 'Artista sconosciuto') s.artist = t.artist;
+                  if(t.album && t.album !== 'Album sconosciuto') s.album = t.album;
+                  s.hasReadTags = true;
+                  tx('readwrite', st => st.put(s)).catch(() => {});
+                  if(cur() && cur().id === s.id) renderNpBar();
+                }).catch(() => {});
                 break;
               }
             }
@@ -10249,7 +10296,17 @@ async function getTrackAudioUrl(id){
 
 const coverUrls=new Map();
 
-const getCover=s=>{if(!s)return null;if(coverUrls.has(s.id))return coverUrls.get(s.id);if(s.cover&&!s.cover.startsWith('data:'))return s.cover;return null};
+const getCover=s=>{
+  if(!s) return null;
+  if(coverUrls.has(s.id)) return coverUrls.get(s.id);
+  if(s.cover && !s.cover.startsWith('data:')) return s.cover;
+  // Fallback anteprima copertina Google Drive via CDN thumbnail
+  if((s.source==='gdrive' || s.isDrive) && (s.gdriveId || (s.id && String(s.id).startsWith('gdrive_')))){
+    const fId = s.gdriveId || String(s.id).replace('gdrive_', '');
+    return `https://drive.google.com/thumbnail?id=${fId}&sz=w400`;
+  }
+  return null;
+};
 
 let dirHandle=null;
 
@@ -15723,6 +15780,11 @@ async function fetchDriveFolderRecursively(folderId, token){
 }
 
 function openGoogleDrivePicker(clientId, apiKey, plName){
+  if(typeof window !== 'undefined' && window.location.protocol === 'file:'){
+    alert("⚠️ ACCESSO BLOCCATO DA GOOGLE (Errore 400)\n\nGoogle OAuth non consente l'autenticazione quando apri index.html direttamente dal computer tramite file:///.\n\nCOME RISOLVERE:\n1. Apri il player tramite il tuo indirizzo web online (es. https://...)\nOPPURE\n2. Usa un server locale (es. con VS Code Live Server su http://localhost:5500) e assicurati che http://localhost:5500 sia registrato nelle Origini JavaScript autorizzate su Google Cloud Console.\nOPPURE\n3. Usa la scheda 'Link Cartella / File' per importare cartelle pubbliche/condivise senza login.");
+    toast("Google OAuth non funziona da file locale (file://). Usa web HTTPS o server localhost", 5000);
+    return;
+  }
   if(!clientId){
     toast('Inserisci il tuo Google Client ID per aprire il selettore',3000);
     return;
@@ -15738,6 +15800,11 @@ function openGoogleDrivePicker(clientId, apiKey, plName){
             saveDriveToken(tokenResponse.access_token, tokenResponse.expires_in || 3500);
             createDrivePicker(clientId, apiKey, tokenResponse.access_token, plName);
           }
+        },
+        error_callback: err => {
+          console.warn('Errore GIS OAuth:', err);
+          const msg = (err && (err.message || err.type)) ? (err.message || err.type) : 'invalid_request';
+          toast('Accesso Google negato (' + msg + '). Verifica le origini autorizzate su Cloud Console.', 5000);
         }
       });
       tokenClient.requestAccessToken({prompt:'consent'});
@@ -15860,6 +15927,21 @@ function googleDriveImportModal(){
     </div>
     <!-- Tab 2: Google Account / OAuth / Picker -->
     <div id="gd-pane-oauth" style="display:none">
+      ${(typeof window !== 'undefined' && window.location.protocol === 'file:') ? `
+      <div style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:#fca5a5;line-height:1.45">
+        <b>⚠️ Stai aprendo l'app da file locale (<code>file://</code>)</b><br>
+        Google blocca l'accesso OAuth con <i>Errore 400: invalid_request</i> perché le policy di sicurezza vietano il protocollo file locale.<br>
+        <b>Come accedere a Google Drive da PC:</b>
+        <ul style="margin:4px 0 0;padding-left:16px">
+          <li>Apri il player tramite l'indirizzo web online (HTTPS) dove funziona già su telefono; oppure</li>
+          <li>Avvia un server locale (es. Live Server o <code>npx serve</code> su <code>http://localhost:5500</code>) registrando l'indirizzo su Google Cloud Console; oppure</li>
+          <li>Usa la scheda <b>'Link Cartella / File'</b> per importare link di cartelle condivise senza bisogno di login!</li>
+        </ul>
+      </div>` : `
+      <div style="background:rgba(14,165,233,0.08);border:1px solid rgba(14,165,233,0.25);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:12px;color:var(--fg);display:flex;align-items:center;justify-content:space-between">
+        <span>Origine per Google Cloud Console:</span>
+        <code style="background:rgba(0,0,0,0.3);padding:2px 8px;border-radius:6px;font-size:12px;color:var(--acc);font-weight:700">${typeof window !== 'undefined' ? window.location.origin : ''}</code>
+      </div>`}
       <p style="color:var(--mut);font-size:12.5px;margin:0 0 10px;line-height:1.45">
         Collega il tuo account Google per sfogliare direttamente i tuoi file e cartelle personali tramite il selettore ufficiale Google Drive.
       </p>
@@ -16643,7 +16725,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=167').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=168').then(reg => {
       reg.update();
     }).catch(()=>{});
   });

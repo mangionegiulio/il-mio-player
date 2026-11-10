@@ -1109,3 +1109,46 @@ enderUnifiedMorphFrame:
    - Swipe orizzontale sulla copertina/carta canzone esegue lo skip traccia (precedente/successivo) con scorrimento laterale elastico.
 3. **Google Drive Playback**:
    - Streaming in memoria (`URL.createObjectURL(blob)`), nessun download forzato automatico né riempimento non richiesto del database IndexedDB locale.
+
+
+---
+
+### Aggiornamento v167 (Novembre 2026): Palette Copertine Monocromatiche, Header Safe-Area & Riorganizzazione Modulare
+
+1. **Fix Palette Colori Copertine Monocromatiche / Bianco e Nero (`applyLavaCoverColors`)**:
+   - Risolto il bug per cui le copertine in scala di grigi o desaturate generavano colori arcobaleno casuali (fucsia, verde lime) derivanti dall'hash stringa di fallback.
+   - Implementato algoritmo di analisi della luminanza sull'intero campione di pixel per copertine a bassa saturazione (`pool.length < 4`), estraendo una sofisticata palette neutrale ardesia/carbone/argento sfumata in vetro satinato.
+   - Propagazione delle variabili cromatiche (`--np-c1`, `--np-avg`, ecc.) a `document.documentElement` e colorazione della riga del brano attivo (`.row.cur .row-track`, testo titolo ed equalizer bars) coerente con la gamma cromatica della copertina sia in tema chiaro che scuro.
+
+2. **Fix Sfocatura Barra Superiore (Camera / Notch / Dynamic Island)**:
+   - Nella schermata normale (lista brani), ridotto il padding superiore di `.unified-header` da 14px a 6px (+ safe-area) e ammorbidito il `backdrop-filter` (14px saturazione 160%) per una barra snella che non invade l'area fotocamere.
+   - Quando si attiva la schermata del brano a tutto schermo (`#np-bar.np-state-full` / `body.np-locked-scroll` / `body.np-full-active`), la barra superiore e qualsiasi sfocatura vengono completamente nascoste (`display: none !important; opacity: 0 !important; visibility: hidden !important; backdrop-filter: none !important;`).
+
+3. **Riorganizzazione Architetturale in Settori & Mappa AI (`CODE_MAP.md`)**:
+   - Eliminata l'inflazione di oltre 82.000 righe vuote consecutive createsi in precedenza, normalizzando il file alle sue ~16.500 righe pulite senza modificare la logica del codice ("SENZA MODIFICARE NULLA SUL CODICE SE NON LA POSIZIONE").
+   - Demarcazione formale del codice in **28 Settori Rigorosamente Numerati e Isolati**:
+     - HTML: 5 Settori (`SETTORE HTML 01` a `05`)
+     - CSS: 8 Settori (`SETTORE CSS 01` a `08`)
+     - JS: 15 Settori (`SETTORE JS 01` a `15`)
+   - Creato il file [`CODE_MAP.md`](file:///C:/Users/giuli/Desktop/Player/il-mio-player/CODE_MAP.md) alla radice del repository come mappa di navigazione esaustiva per sviluppatori e modelli AI, garantendo interventi futuri chirurgici e confinati.
+
+4. **Service Worker & Cache PWA**:
+   - Incrementato `CACHE_NAME` in `sw.js` a `gmusic-v167` e aggiornato il registration script in `index.html` con query `sw.js?v=167`.
+
+
+---
+
+### Aggiornamento v168 (Novembre 2026): Fix Google Drive su PC (OAuth Error 400 & Riproduzione/Copertine)
+
+1. **Risoluzione Blocco Riproduzione e Copertine Tracce Google Drive (`ensureDriveToken` & `getTrackAudioUrl`)**:
+   - `ensureDriveToken()` presentava una Promise senza timeout né gestione errori (`error_callback`) durante la chiamata a `tc.requestAccessToken({ prompt: '' })`. Su PC, a causa del blocco OAuth, la Promise restava appesa all'infinito congelando `getTrackAudioUrl()` e impedendo l'avvio del fallback di streaming.
+   - Aggiunto timeout di sicurezza a 2.5s, `error_callback` e controllo preventivo del protocollo `file://` (su cui Google OAuth rifiuta le chiamate).
+   - Nel loop degli endpoint di fallback di `getTrackAudioUrl` (`lh3.googleusercontent.com`, `corsproxy.io`, `allorigins.win`) è stata inserita l'estrazione automatica dei tag e della copertina (`readTagsSmart(audioBlob)`), salvando l'immagine in `txCover` e aggiornando il Living Player `#np-bar` e la MediaSession.
+   - In `getCover(s)` è stato introdotto il fallback diretto all'endpoint thumbnail di Google Drive (`https://drive.google.com/thumbnail?id=${fId}&sz=w400`), garantendo la presenza visiva immediata della copertina sia in lista che nel player anche prima del download completo del blob.
+
+2. **Diagnostica e Risoluzione "Errore 400: invalid_request" su PC**:
+   - Google OAuth 2.0 (GIS) rifiuta per policy di sicurezza (*Secure Response Handling*) le richieste provenienti da `file://` (`origin: null`).
+   - In `openGoogleDrivePicker` e `googleDriveImportModal` è stata inserita la rilevazione automatica dell'origine: se l'utente apre il file dal computer tramite doppio click (`file://`), un avviso chiaro guida l'utente a connettersi tramite la versione web HTTPS (già autorizzata su Google Cloud) o tramite server locale `http://localhost`. Mostrata inoltre l'origine esatta da registrare nelle "Origini JavaScript autorizzate" su Google Cloud Console.
+
+3. **Cache Service Worker & PWA**:
+   - Incrementato `CACHE_NAME` in `sw.js` a `gmusic-v168` e aggiornato il registration script in `index.html` con `sw.js?v=168`.
