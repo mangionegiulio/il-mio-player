@@ -1257,3 +1257,20 @@ enderUnifiedMorphFrame:
 - Ripristinata la dichiarazione `const coverUrls = new Map();` (rimossa accidentalmente durante l'aggiornamento di `getTrackAudioUrl()` in v171), che causava `ReferenceError: coverUrls is not defined` al caricamento quando erano presenti brani salvati e bloccava `init()` prima di `dismissSplash()`.
 - Eseguita verifica completa con `node -c` (0 errori) e test live in Microsoft Edge headless (simulazione libreria con traccia, stato `mini`, espansione `expandNpBar()` a `full` e chiusura `collapseNpBar()` a `mini`).
 - Cache Service Worker aggiornata a `gmusic-v173`.
+
+
+---
+
+### Aggiornamento v174 (Novembre 2026): Morph Veloce e Controllabile col Dito + Pre-Buffer Intelligente Google Drive Zero-Bloat
+
+1. **Velocizzazione & Controllo Interattivo col Dito dell'Animazione `mini` ↔ `full` (SETTORE JS 11)**:
+   - Ridotta la durata del morphing: apertura da `520ms` a `260ms` (`NP_MORPH_DUR_OPEN`, `cubic-bezier(0.22, 1, 0.36, 1)`) senza ritardo iniziale sui contenuti; chiusura da `400ms` a `210ms` (`NP_MORPH_DUR_CLOSE`, `cubic-bezier(0.32, 0, 0.2, 1)`).
+   - Modalità interattiva (`expandNpBar({ interactive: true })` e `collapseNpBar({ interactive: true })`): mette in pausa le Web Animations API (`npMorphAnims`) a `currentTime = 0` e permette a `setupNpGestures()` di controllare frame-by-frame `clip-path`, clone della copertina (`.np-morph-ghost`), opacità dello sfondo e posizione dei controlli in base allo scorrimento verticale del dito (`setProgress(p)`), completando o invertendo fluidamente la transizione al rilascio in base a posizione e velocità (`finish(shouldComplete, velocity)`).
+
+2. **Pre-Buffer Intelligente Google Drive in RAM senza Intasare la Memoria del Telefono (SETTORE JS 03 / 08)**:
+   - **Zero scrittura automatica su disco**: `getTrackAudioUrl()` non salva più automaticamente ogni brano Drive riprodotto dentro `txAudio` (IndexedDB), evitando di riempire la memoria del telefono; il salvataggio permanente avviene solo su richiesta esplicita ("Scarica offline").
+   - **Cache RAM LRU Limitata (`driveRamCacheIds`, max 6 brani)**: i Blob audio Drive vengono mantenuti solo in RAM per una riproduzione istantanea (`0ms` tramite `getTrackAudioUrlSync`) e i più vecchi vengono automaticamente rilasciati con `URL.revokeObjectURL`.
+   - **Finestra di Pre-Caricamento Mobile & Priorità al Tocco (`preloadAdjacentTracks`, `warmVisibleDriveTracks`, `abortBackgroundDrivePreloads`)**: pre-bufferizza in background fino a 3 brani Drive successivi in coda e i primi 2 brani visibili in libreria; se l'utente avvia una canzone diversa, annulla istantaneamente i download di pre-buffer in corso (`AbortController`) per dedicare tutta la banda al brano selezionato.
+
+3. **Service Worker & Cache PWA**:
+   - Cache aggiornata a `gmusic-v174` in `sw.js` e `index.html`, verificata con `node -c` e test runtime in Microsoft Edge headless.
