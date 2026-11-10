@@ -30,7 +30,7 @@
 | **HTML 01** | `SETTORE HTML 01: HEAD, METADATA PWA & RISORSE ESTERNE` | Tag `<head>`, meta tag viewport/PWA, link `manifest.json`, icone iOS/Android e script esterni (`jsmediatags`). |
 | **HTML 02** | `SETTORE HTML 02: HEADER (.unified-header) & TITOLO APPLICAZIONE` | Intestazione principale `<header>`, contenitore `.unified-header`, Dynamic Island pill, titolo libreria e contatore brani. |
 | **HTML 03** | `SETTORE HTML 03: CONTAINER PRINCIPALE (#main) & BARRA UTILITY TABS (.tabs)` | Contenitore dinamico delle viste `<main id="main">` e barra di navigazione inferiore `.tabs` con pulsanti schede. |
-| **HTML 04** | `SETTORE HTML 04: STRUTTURA UNIFIED LIVING PLAYER (#np-bar)` | Nodo DOM unico `#np-bar`: copertina `.np-cover-box`, metadati titolo/artista, seekbar rettangolare, controlli Play/Skip/Shuf/Rep, barra secondaria `#player-sub-bar`, cassetto testi sincronizzati `#np-lyrics-wrap`, canvas lampada a lava `#np-lava-canvas`. |
+| **HTML 04** | `SETTORE HTML 04: STRUTTURA UNIFIED LIVING PLAYER (#np-bar)` | Nodo DOM unico `#np-bar`: copertina `.np-cover-box`, metadati titolo/artista, seekbar rettangolare, controlli Play/Skip/Shuf/Rep, barra secondaria `#player-sub-bar`, cassetto testi sincronizzati `#np-lyrics-wrap`, stage lampada a lava originale `.np-lava-wrap` con blob SVG goo filter `.np-lava-goo-stage`. |
 | **HTML 05** | `SETTORE HTML 05: OVERLAY SHEET, TOAST NOTIFICHE & ELEMENTO AUDIO` | Elementi globali di supporto: overlay bottom-sheet (`#sheet`), contenitore notifiche (`#toast`), elemento audio nativo (`<audio id="au">`). |
 
 ---
@@ -46,7 +46,7 @@
 | **CSS 05** | `SETTORE CSS 05: LISTA BRANI, RIGHE (.row, .row-track), STATO ATTIVO & SWIPE` | Rendering tracce audio: `.row`, `.row-track`, brano attivo `.row.cur` (colorato con le variabili della copertina `--np-c1` e `--np-avg` sia in tema chiaro che scuro), bottoni swipe per accodare (`.act-queue`) o eliminare (`.act-delete`), drag & drop. |
 | **CSS 06** | `SETTORE CSS 06: SCHEDE SPECIALI (PLAYLIST, ALBUM, ARTISTI, GENERI, MIX)` | Layout schede: carosello orizzontale playlist `.pl-card`, copertine a mosaico 2x2 `.pl-mosaic`, card album, chip generi musicali, pillole mood. |
 | **CSS 07** | `SETTORE CSS 07: SCHERMATA TESTI SINCRONIZZATI (LYRICS) & KARAOKE ENGINE` | Visualizzazione testi karaoke: `.lyrics-line`, riga attiva evidenziata, scroll morbido e layout adattivo. |
-| **CSS 08** | `SETTORE CSS 08: UNIFIED LIVING PLAYER (#np-bar) - MINI BARRA, EXPANDED & SCHERMO INTERO` | Stili del Living Player `#np-bar`: modalità collassata (`np-state-mini`), modalità laterale iPad/Desktop (`np-state-sidebar`), modalità estesa a schermo intero (`np-state-full`), controlli Liquid Glass, zen mode, canvas shader lavico `.np-lava-wrap`. |
+| **CSS 08** | `SETTORE CSS 08: UNIFIED LIVING PLAYER (#np-bar) - MINI BARRA, EXPANDED & SCHERMO INTERO` | Stili del Living Player `#np-bar`: modalità collassata (`np-state-mini`), modalità laterale iPad/Desktop (`np-state-sidebar`), modalità estesa a schermo intero (`np-state-full`), controlli Liquid Glass, zen mode, lampada a lava classica `.np-lava-wrap` con keyframe organici `npBlobMorph1..5` e blend mode. |
 
 ---
 
@@ -64,11 +64,11 @@
 | **JS 08** | `SETTORE JS 08: DATA MODEL LIBRERIA, RICERCA, FILTRI & ORDINAMENTI` | Modello dati e ordinamento: `sorted()`, `rows()`, `backgroundScanMissingTags()`, filtri ricerca e deduplicazione copie. |
 | **JS 09** | `SETTORE JS 09: RENDERING DELLA LIBRERIA, FILTRI & VISTE TABS` | Rendering UI: `render()`, gestione schede (Brani, Playlist, Album, Artisti, Generi, Cartelle), gestione gesti swipe su righe. |
 | **JS 10** | `SETTORE JS 10: AUDIO ENGINE, RIPRODUZIONE, DISSOLVENZE & GESTIONE CODE` | Motore audio nativo: `playOne()`, `play()`, `pause()`, `smoothNext()`, `smoothPrev()`, dissolvenze volume `fadeVol()`, `clearFade()`, gestione fine traccia `handleTrackEnd()`. |
-| **JS 11** | `SETTORE JS 11: UNIFIED LIVING PLAYER (#np-bar) - MACCHINA A STATI & GESTURE` | Macchina a stati del player vivente: `npState` (`none` \| `mini` \| `sidebar` \| `full`), `setNpState()`, `expandNpBar()`, `collapseNpBar()`, `setupNpGestures()`, motore fisico slime & lava lamp su canvas 2D `renderLavaSlimeCanvas()`, deformazione e distacco a soglia col tocco `lavaSlimeHandlePointer()`, metaball bezier bridges. |
+| **JS 11** | `SETTORE JS 11: UNIFIED LIVING PLAYER (#np-bar) - MACCHINA A STATI & GESTURE` | Macchina a stati del player vivente: `npState` (`none` \| `mini` \| `sidebar` \| `full`), `setNpState()`, `expandNpBar()`, `collapseNpBar()`, `setupNpGestures()`, motore lampada a lava originale `setupInteractiveLavaLamp()`, reattività alle basse frequenze `setupNpLavaBass()`. |
 | **JS 12** | `SETTORE JS 12: MOTORE ESTRAZIONE COLORI COPERTINA & PALETTE DINAMICA (GRAYSCALE/LAVA)` | Estrazione cromatica copertina: `applyLavaCoverColors()`, `setLavaVars()`, `getSongFallbackColors()`. Include rilevamento automatico copertine monocromatiche/in bianco e nero (palette ardesia/grafite/silver senza colori arcobaleno casuali) e propagazione variabili a `document.documentElement`. |
 | **JS 13** | `SETTORE JS 13: CASSETTI IMPORT (GOOGLE DRIVE & SPOTIFY), BACKUP & MENU CONTESTUALI` | Finestre e cassetti modali: `googleDriveImportModal()`, `spotifyImportModal()`, `backupMenu()`, menu contestuale riga `menu()`. |
 | **JS 14** | `SETTORE JS 14: EQUALIZZATORE 10-BANDE, EFFETTI AUDIO & SLEEP TIMER` | DSP Web Audio: `eqInit()`, `eqApply()`, equalizzatore a 10 bande con filtri biquad, timer spegnimento `setSleep()`, `sleepMenu()`. |
-| **JS 15** | `SETTORE JS 15: GESTURE SCROLL, INERZIA, INTERAZIONI GLOBALI & SERVICE WORKER` | Fisica dello scorrimento e PWA: `handleStandUpScroll()`, `updateScrollVelocity()`, registrazione Service Worker (`sw.js?v=179`), splash screen dismiss. |
+| **JS 15** | `SETTORE JS 15: GESTURE SCROLL, INERZIA, INTERAZIONI GLOBALI & SERVICE WORKER` | Fisica dello scorrimento e PWA: `handleStandUpScroll()`, `updateScrollVelocity()`, registrazione Service Worker (`sw.js?v=180`), splash screen dismiss. |
 
 ---
 
@@ -93,4 +93,4 @@
 
 ## 🚀 Note di Distribuzione e Cache PWA
 - Il file `sw.js` controlla la cache offline tramite la costante `CACHE_NAME`.
-- Ad ogni modifica a `index.html` o agli asset, incrementare la versione sia in `sw.js` (es. `gmusic-v179`) sia nella query string di registrazione in `index.html` (`sw.js?v=179`).
+- Ad ogni modifica a `index.html` o agli asset, incrementare la versione sia in `sw.js` (es. `gmusic-v180`) sia nella query string di registrazione in `index.html` (`sw.js?v=180`).

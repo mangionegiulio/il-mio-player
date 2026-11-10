@@ -1413,3 +1413,30 @@ enderUnifiedMorphFrame:
 
 3. **Service Worker & Cache PWA**:
    - Cache aggiornata a `gmusic-v179` in `sw.js` e nella registrazione in `index.html`.
+
+---
+
+### Aggiornamento v180 (Novembre 2026): Ripristino Lampada a Lava Originale Classica (Estetica Organica CSS/SVG Goo) & Preservazione Motore Drive Buffer
+
+1. **Revert Completo della Lampada a Lava Classica (`SETTORE HTML 04`, `SETTORE CSS 08`, `SETTORE JS 11` & `SETTORE JS 15`)**:
+   - **Ripristino dell'Estetica Organica Originale**:
+     - Eliminato interamente l'esperimento del Canvas 2D/metaball slime su richiesta dell'utente ("non sono palline che si uniscono senza nessun effetto, fai tutto come prima, lascia stare questa implementazione").
+     - Ripristinata la lampada a lava classica G MUSIC con la struttura a blob organici e stadi SVG goo: `.np-lava-wrap`, `.np-lava-goo-stage`, `.np-lava-blob`, `.np-blob-1` ... `.np-blob-5`.
+     - Ripristinate le animazioni CSS originali `@keyframes npBlobMorph1` ... `@keyframes npBlobMorph5` con trasformazioni liquide continue, rotazioni sfumate, gradienti radiali morbidi e `mix-blend-mode: screen`.
+   - **Interazione al Tocco e Reattività ai Bassi Originali**:
+     - In `SETTORE JS 11`, ripristinata la funzione `setupInteractiveLavaLamp()` e la reattività ai bassi `setupNpLavaBass()` che scala e pulsa organicamente il contenitore `.np-lava-goo-stage` a tempo di musica.
+     - In `SETTORE JS 15`, ripristinata l'interazione al tocco originale in `initTouchAura()` (`updateLavaInteraction()`), con raggio di 110px, spostamento dolce di 4px e classe `.np-blob-illuminated`.
+
+2. **Integrità Totale del Buffer di Anteprima Drive (v177–v178)**:
+   - Preservata al 100% l'intera architettura del buffer streaming Google Drive in RAM (zero MB su disco):
+     - Capienza fino a 50 brani (`MAX_DRIVE_PREVIEWS = 50`).
+     - Priorità assoluta ai primi 10 brani della coda automatica/manuale (`uq` + `ctx.list`) scaricati a 512 KB (~18–20s) per avvio istantaneo a 0 millisecondi.
+     - Chunk da 512 KB per i brani a schermo e nei primi 10 risultati di ricerca; chunk da 256 KB per i brani periferici.
+     - Estrazione immediata copertine ID3 con rendering istantaneo nel DOM (`updateRowCoverDom()`).
+     - Fluidità e batching del browser cartelle Google Drive via `DocumentFragment`.
+
+3. **Allineamento Mappa Architetturale (`CODE_MAP.md`)**:
+   - Aggiornato `CODE_MAP.md` per ripristinare le definizioni dei settori HTML 04, CSS 08 e JS 11 relative alla lampada a lava originale e aggiornato il riferimento della cache a `v180`.
+
+4. **Service Worker & Cache PWA**:
+   - Cache aggiornata a `gmusic-v180` in `sw.js` e nella query string di registrazione in `index.html` (`sw.js?v=180`).
