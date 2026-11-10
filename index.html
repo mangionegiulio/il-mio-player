@@ -10135,6 +10135,8 @@ function updateRowCoverDom(songId, coverUrl){
   });
 }
 
+const coverUrls=new Map();
+
 async function fetchDriveApiThumbnailFallback(s, fileId, token){
   if(!s || !fileId || !token || coverUrls.has(s.id)) return null;
   try{
@@ -17639,7 +17641,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=172').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=173').then(reg => {
       reg.update();
     }).catch(()=>{});
   });

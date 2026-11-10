@@ -1248,3 +1248,12 @@ enderUnifiedMorphFrame:
   - Sfondo esteso (`#np-exp-bg`) in dissolvenza e contenuti (`#np-inner`) che salgono con leggero ritardo.
 - Protezioni: `npMorphBusy` + `npCleanupMorph()` contro tocchi ripetuti, timeout di sicurezza, fallback semplice se manca il rettangolo mini, rispetto di `prefers-reduced-motion`, nessuna modifica per la modalità sidebar su schermi grandi.
 - Cache aggiornata a `gmusic-v172`.
+
+
+---
+
+### Aggiornamento v173 (Novembre 2026): Ripristino `coverUrls` & Verifica Live Browser
+
+- Ripristinata la dichiarazione `const coverUrls = new Map();` (rimossa accidentalmente durante l'aggiornamento di `getTrackAudioUrl()` in v171), che causava `ReferenceError: coverUrls is not defined` al caricamento quando erano presenti brani salvati e bloccava `init()` prima di `dismissSplash()`.
+- Eseguita verifica completa con `node -c` (0 errori) e test live in Microsoft Edge headless (simulazione libreria con traccia, stato `mini`, espansione `expandNpBar()` a `full` e chiusura `collapseNpBar()` a `mini`).
+- Cache Service Worker aggiornata a `gmusic-v173`.
