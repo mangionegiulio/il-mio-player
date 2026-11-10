@@ -1186,3 +1186,53 @@ enderUnifiedMorphFrame:
 
 4. **Service Worker & Cache PWA**:
    - Incrementato `CACHE_NAME` in `sw.js` a `gmusic-v169` e aggiornato il registration script in `index.html` con `sw.js?v=169`.
+
+
+---
+
+### Aggiornamento v170 (Novembre 2026): Esplora Drive Nativo (Fix Definitivo Selezione Cartelle su PC) & Auto-Eliminazione Brani Drive Non Funzionanti
+
+1. **Esplora Google Drive Nativo (`openNativeDriveBrowser`)**:
+   - **Problema risolto**: Su PC, l'iframe ufficiale di Google Picker restava spesso bloccato nello spinner dopo la selezione cartella/Invio e lasciava aperta sia la finestra del Picker che la schermata di accesso sottostante.
+   - **Soluzione**: Dopo il login OAuth (`tokenClient`), `openGoogleDrivePicker` ora sostituisce subito la modale con il **browser nativo di Google Drive integrato in G MUSIC**, che interroga direttamente `https://www.googleapis.com/drive/v3/files` via `fetch` autenticato (zero blocchi cookie/iframe).
+   - Funzionalità incluse:
+     - Navigazione tra **Il mio Drive** e **Condivisi con me** con breadcrumbs cliccabili e filtro istantaneo.
+     - Tasto **"Importa"** diretto su ogni singola cartella e **"Importa cartella"** sulla cartella corrente (chiusura immediata della modale ed estrazione ricorsiva in background di tutti i file audio e sottocartelle).
+     - Selezione multipla per singoli brani e pulsante **"Cambia account"** per forzare il cambio profilo.
+     - Se esiste già un token valido (`getDriveToken()`), apre subito l'Esplora Drive senza mostrare di nuovo il popup OAuth.
+
+2. **Fix Selettore Google Classico (`createDrivePicker`)**:
+   - Chiusura preventiva immediata di `#sheet` prima dell'apertura del Picker (non resta mai la schermata Google sotto).
+   - Passaggio del solo Project Number numerico a `.setAppId()` anziché l'intero Client ID `.apps.googleusercontent.com`.
+   - Rimozione di `DocsUploadView` (incompatibile con scope `drive.readonly`) e `.setSelectableMimeTypes(...)` che bloccava la conferma delle cartelle.
+   - Chiusura/smontaggio immediato di `.picker-dialog` e `.picker-dialog-bg` su `PICKED` e `CANCEL`.
+
+3. **Eliminazione Automatica dei Brani Google Drive Non Più Funzionanti (`removeDeadDriveSong`)**:
+   - Esteso `deleteSongFromLibrary(id, opts)` per supportare eliminazioni silenziose e pulizia di `rec` e `ctx.origList`.
+   - Creato `removeDeadDriveSong(song, reason, skipNext)`: quando il dispositivo è online (`navigator.onLine`), rimuove automaticamente dalla libreria, playlist, coda, cronologia e IndexedDB (`s`, `audio`, `covers`) le tracce Google Drive non più riproducibili/cancellate, avvisando con toast e passando automaticamente al brano successivo (con protezione anti-loop fino a 15 skip consecutivi).
+   - Attivazione automatica su: risposta HTTP `404`/`410` da Drive API v3 in `getTrackAudioUrl` e `downloadDriveTrackOfflineSilent`, `au.onerror`, ed errori `NotSupportedError` / `NotFoundError` in `load()` / `togglePlay()`.
+
+4. **Ripristino Diagnostica & Fallback Copertine/Tag (`v168` reintegrati) + Cache `gmusic-v170`**:
+   - Reintegrati timeout e `error_callback` in `ensureDriveToken()`, fallback thumbnail Drive in `getCover()`, estrazione ID3 dai fallback streaming in `getTrackAudioUrl()` e banner di diagnostica `file://` in `googleDriveImportModal()`.
+   - Cache Service Worker aggiornata a `gmusic-v170` in `sw.js` e `index.html`.
+
+
+---
+
+### Aggiornamento v171 (Novembre 2026): Fade Semplice Copertina Mini-Bar, Affidabilità Audio/Copertine Drive & Skip Automatico Audio Assente
+
+1. **Rimozione Animazione Slide sulla Copertina della Barra in Basso (`mini`)**:
+   - In `triggerCardSlideAnim(dir)` (quando `npState === 'mini'`), disabilitate le animazioni di scorrimento laterale (`np-card-slide-*`) su `#np-cover-box` che causavano salti durante gli skip rapidi dalla barra inferiore.
+   - Aggiunta la classe CSS `.np-mini-cover-fade` (`@keyframes miniCoverFadeIn`, 0.2s `ease-out`) applicata esclusivamente all'immagine/placeholder nella barra in basso, con pulizia preventiva dei timer su tap rapidi. L'animazione di scorrimento nella schermata a tutto schermo (`full`) resta invariata.
+
+2. **Risoluzione Caricamento Audio & Copertine su Brani Google Drive**:
+   - Aggiunta validazione binaria `isValidAudioBlob()` (verifica dimensione minima e assenza di intestazioni HTML/JSON/XML) per impedire che pagine HTML di conferma/errore Drive vengano salvate o riprodotte come audio.
+   - Aggiunto mapping MIME completo per estensione file (`getAudioMimeFromFilename`) e parametro `&supportsAllDrives=true` sulle chiamate `files/{id}?alt=media`.
+   - Aggiunti gli endpoint diretti moderni `https://drive.usercontent.google.com/download?id=...&export=download&confirm=t` e `uc?export=download&confirm=t` nei fallback streaming di `getTrackAudioUrl()`.
+   - Aggiunti `applyExtractedSongCoverAndTags()`, `fetchDriveApiThumbnailFallback()` (`fields=thumbnailLink`), `fetchDriveCoverOnDemand()` e `updateRowCoverDom()`, più handler `onerror` su `<img>` in `art()` e `renderNpBar()` così le copertine mancanti vengono recuperate dai tag ID3 o da Drive API senza lasciare icone rotte.
+
+3. **Passaggio Automatico al Brano Successivo se l'Audio è Assente (`skipMissingAudioTrack`)**:
+   - In `load()`, `au.onerror` e `togglePlay()`, se l'audio di un brano risulta assente/non riproducibile (`u == null`, errore sorgente, `NotSupportedError`/`NotFoundError`), il player passa automaticamente al brano successivo in coda con protezione anti-loop fino a `Math.min(ctx.list.length, 25)` tentativi (mantenendo la rimozione automatica per i brani Drive eliminati/irraggiungibili online).
+
+4. **Service Worker & Cache PWA**:
+   - Cache aggiornata a `gmusic-v171` in `sw.js` e `index.html`, verificata con `node -c` (0 errori).
