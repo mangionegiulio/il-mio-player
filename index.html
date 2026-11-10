@@ -1,6 +1,3 @@
-<!-- ==========================================================================
-     SETTORE HTML 01: HEAD, METADATA PWA & RISORSE ESTERNE
-     ========================================================================== -->
 <!DOCTYPE html>
 
 <html lang="it"><head><meta charset="utf-8">
@@ -32,9 +29,6 @@
 <title>G MUSIC</title>
 
 <style>
-/* ==========================================================================
-   SETTORE CSS 01: RESET GLOBALE, BOX-SIZING & TIPOGRAFIA BASE
-   ========================================================================== */
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -241,10 +235,7 @@ body.has-mini {
   padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
-body.full-active /* ==========================================================================
-   SETTORE CSS 03: BARRA DI NAVIGAZIONE INFERIORE (.tabs) & INDICATORE SCORREVOLE
-   ========================================================================== */
-.tabs {
+body.full-active .tabs {
   pointer-events: none !important;
 }
 
@@ -337,7 +328,7 @@ body.full-active /* ============================================================
 /* Header Dinamico: Rettangolo pieno a tutta larghezza in cima, Isoletta liquida fluttuante con animazione di distacco */
 
 /* ==========================================================================
-   SETTORE CSS 04: HEADER UNIFICATO, ISOLA DINAMICA & GESTIONE NOTCH / CAMERE
+   SETTORE CSS 03: HEADER UNIFICATO, ISOLA DINAMICA & GESTIONE NOTCH / CAMERE
    ========================================================================== */
 header {
   position: sticky;
@@ -4864,7 +4855,7 @@ button:active, .bar button:active, .bar select:active, .pri:active {
 }
 
 /* ==========================================================================
-   SETTORE CSS 07: SCHERMATA TESTI SINCRONIZZATI (LYRICS) & KARAOKE ENGINE
+   SETTORE CSS 08: SCHERMATA TESTI SINCRONIZZATI (LYRICS) & KARAOKE ENGINE
    ========================================================================== */
 .lyrics-line {
   padding: 12px 20px;
@@ -7947,7 +7938,7 @@ body:not(.desktop-player-open) #main {
 
 /* Base living player element: 100% OPACO, non trasparente, blocca tocchi e vista sotto */
 /* ==========================================================================
-   SETTORE CSS 08: UNIFIED LIVING PLAYER (#np-bar) - MINI BARRA, EXPANDED & SCHERMO INTERO
+   SETTORE CSS 07: UNIFIED LIVING PLAYER (#np-bar) - MINI BARRA, EXPANDED & SCHERMO INTERO
    ========================================================================== */
 #np-bar {
   position: fixed !important;
@@ -9372,9 +9363,6 @@ body.has-mini #main {
 
 </div>
 
-<!-- ==========================================================================
-     SETTORE HTML 02: HEADER (.unified-header) & TITOLO APPLICAZIONE
-     ========================================================================== -->
 <header>
 
   <div class="unified-header" id="header-unified" role="button" tabindex="0" title="Tocca per cambiare tema (Scuro / Chiaro / Automatico)">
@@ -9460,7 +9448,8 @@ body.has-mini #main {
      ========================================================================== -->
 <main id="main"></main>
 
-<input type="file" id="file" accept=".mp3,audio/mpeg" multiple style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;z-index:-1;pointer-events:auto;">
+<input type="file" id="file" accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.opus,.webm,.wma,.aiff,.alac,.m4b" multiple style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;z-index:-1;pointer-events:auto;">
+<input type="file" id="folder-picker" webkitdirectory directory multiple style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;z-index:-1;pointer-events:none;">
 
 <div class="tabs" data-active="lib">
   <div class="tabs-indicator"></div>
@@ -9494,9 +9483,6 @@ body.has-mini #main {
 </div>
 
 <!-- Living Player: elemento unico a dimensione variabile (#np-bar) -->
-<!-- ==========================================================================
-     SETTORE HTML 04: STRUTTURA UNIFIED LIVING PLAYER (#np-bar)
-     ========================================================================== -->
 <div id="np-bar" class="np-state-none" aria-label="Riproduttore brano">
   <!-- Sfondo espanso: Copertina sfumata moderatamente + Lava Lamp -->
   <div class="np-exp-bg" id="np-exp-bg">
@@ -9610,9 +9596,6 @@ body.has-mini #main {
     </div>
   </div>
 </div>
-<!-- ==========================================================================
-     SETTORE HTML 05: OVERLAY SHEET, TOAST NOTIFICHE & ELEMENTO AUDIO
-     ========================================================================== -->
 <div id="sheet"></div>
 
 <div id="toast"></div>
@@ -9630,9 +9613,6 @@ try {
 if(typeof jsmediatags==="undefined"){document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"><\/script>');}</script>
 
 <script>
-// ==========================================================================
-// SETTORE JS 01: COSTANTI, STATO GLOBALE, ICONE SVG & SELETTORI HELPER
-// ==========================================================================
 
 const $=s=>document.querySelector(s),au=$('#au');
 
@@ -9914,9 +9894,6 @@ const songGenres=s=>{
   return v;
 };
 
-// ==========================================================================
-// SETTORE JS 02: INDEXEDDB ENGINE (DATABASE LOCALE, AUDIO, COVER & HANDLE CACHE)
-// ==========================================================================
 const openDbInstance=()=>new Promise(res=>{
   let done=false;
   const finish=val=>{if(!done){done=true;res(val)}};
@@ -10005,7 +9982,7 @@ const inFlightLyricsRequests = new Map();
 // High-priority lyrics loader for CURRENT song, followed sequentially by next then prev
 
 // ==========================================================================
-// SETTORE JS 03: MOTORE TESTI SINCRONIZZATI (LRCLIB & KARAOKE PRELOAD)
+// SETTORE JS 09: MOTORE TESTI SINCRONIZZATI (LRCLIB & KARAOKE ENGINE)
 // ==========================================================================
 async function prioritizedLyricsLoad(song){
   if(!song) return;
@@ -10062,56 +10039,33 @@ async function preloadAdjacentLyrics(){
 }
 
 // ==========================================================================
-// SETTORE JS 04: MOTORE STREAMING & GESTIONE GOOGLE DRIVE
+// SETTORE JS 03: MOTORE STREAMING & GESTIONE GOOGLE DRIVE
 // ==========================================================================
 async function ensureDriveToken(){
   let token = getDriveToken();
   if(token) return token;
-  // Google OAuth 2.0 (GIS) blocca il protocollo file:// per policy di sicurezza (Errore 400: invalid_request)
-  if(typeof window !== 'undefined' && window.location.protocol === 'file:'){
-    return null;
-  }
   try {
     const cfg = JSON.parse(localStorage.getItem('gmusic_gdrive_config') || '{}');
     if(!cfg.clientId) return null;
     if(typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2){
       await new Promise(resolve => {
         loadGoogleDriveApis(() => resolve());
-        setTimeout(resolve, 2000);
+        setTimeout(resolve, 3000);
       });
     }
     if(typeof google !== 'undefined' && google.accounts && google.accounts.oauth2){
       await new Promise(resolve => {
-        let done = false;
-        const timer = setTimeout(() => {
-          if(!done){ done = true; resolve(); }
-        }, 2500); // Timeout di sicurezza a 2.5s per evitare stalli infiniti del player se OAuth fallisce
-        try {
-          const tc = google.accounts.oauth2.initTokenClient({
-            client_id: cfg.clientId,
-            scope: 'https://www.googleapis.com/auth/drive.readonly',
-            callback: res => {
-              if(!done){
-                done = true;
-                clearTimeout(timer);
-                if(res && res.access_token){
-                  saveDriveToken(res.access_token, res.expires_in || 3500);
-                }
-                resolve();
-              }
-            },
-            error_callback: () => {
-              if(!done){
-                done = true;
-                clearTimeout(timer);
-                resolve();
-              }
+        const tc = google.accounts.oauth2.initTokenClient({
+          client_id: cfg.clientId,
+          scope: 'https://www.googleapis.com/auth/drive.readonly',
+          callback: res => {
+            if(res && res.access_token){
+              saveDriveToken(res.access_token, res.expires_in || 3500);
             }
-          });
-          tc.requestAccessToken({ prompt: '' });
-        } catch(err){
-          if(!done){ done = true; clearTimeout(timer); resolve(); }
-        }
+            resolve();
+          }
+        });
+        tc.requestAccessToken({ prompt: '' });
       });
       token = getDriveToken();
     }
@@ -10239,7 +10193,6 @@ async function getTrackAudioUrl(id){
       if(!u){
         const streamEndpoints = [
           `https://lh3.googleusercontent.com/d/${fileId}`,
-          `https://drive.google.com/uc?export=download&id=${fileId}`,
           `https://corsproxy.io/?url=${encodeURIComponent(`https://drive.google.com/uc?export=download&id=${fileId}`)}`,
           `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://drive.google.com/uc?export=download&id=${fileId}`)}`
         ];
@@ -10255,29 +10208,6 @@ async function getTrackAudioUrl(id){
                 txAudio('readwrite', st => st.put({ id: s.id, blob: audioBlob })).catch(()=>{});
                 s.isDownloaded = true;
                 s.blob = audioBlob;
-                // Estrazione automatica tag e copertina dal blob scaricato in fallback
-                readTagsSmart(audioBlob).then(t => {
-                  if(!t) return;
-                  if(t.picture){
-                    try {
-                      const cb = new Blob([new Uint8Array(t.picture.data)], { type: t.picture.format || 'image/jpeg' });
-                      txCover('readwrite', st => st.put({ id: s.id, blob: cb })).catch(() => {});
-                      const cu = URL.createObjectURL(cb);
-                      coverUrls.set(s.id, cu);
-                      if(cur() && cur().id === s.id){
-                        applyLavaCoverColors(cu);
-                        updateMediaSessionMetadata(s, cu);
-                        renderNpBar();
-                      }
-                    } catch(x){}
-                  }
-                  if(t.title && t.title !== s.file) s.title = t.title;
-                  if(t.artist && t.artist !== 'Artista sconosciuto') s.artist = t.artist;
-                  if(t.album && t.album !== 'Album sconosciuto') s.album = t.album;
-                  s.hasReadTags = true;
-                  tx('readwrite', st => st.put(s)).catch(() => {});
-                  if(cur() && cur().id === s.id) renderNpBar();
-                }).catch(() => {});
                 break;
               }
             }
@@ -10296,17 +10226,7 @@ async function getTrackAudioUrl(id){
 
 const coverUrls=new Map();
 
-const getCover=s=>{
-  if(!s) return null;
-  if(coverUrls.has(s.id)) return coverUrls.get(s.id);
-  if(s.cover && !s.cover.startsWith('data:')) return s.cover;
-  // Fallback anteprima copertina Google Drive via CDN thumbnail
-  if((s.source==='gdrive' || s.isDrive) && (s.gdriveId || (s.id && String(s.id).startsWith('gdrive_')))){
-    const fId = s.gdriveId || String(s.id).replace('gdrive_', '');
-    return `https://drive.google.com/thumbnail?id=${fId}&sz=w400`;
-  }
-  return null;
-};
+const getCover=s=>{if(!s)return null;if(coverUrls.has(s.id))return coverUrls.get(s.id);if(s.cover&&!s.cover.startsWith('data:'))return s.cover;return null};
 
 let dirHandle=null;
 
@@ -10318,7 +10238,7 @@ async function restoreDirHandle(){
 }
 
 // ==========================================================================
-// SETTORE JS 05: INIZIALIZZAZIONE APP (init) & RIPRISTINO HANDLE LIBRERIA
+// SETTORE JS 14: INIZIALIZZAZIONE APP (init), EVENT LISTENERS & SERVICE WORKER
 // ==========================================================================
 async function init(){
  try{
@@ -10438,101 +10358,143 @@ async function init(){
   dismissSplash();
 }
 
-async function pickLocalDirectory(){
- if(!('showDirectoryPicker' in window)){
-  toast('La selezione cartella diretta è supportata su PC (Chrome, Edge, Opera).',4000);return;
- }
- try{
-  dirHandle=await window.showDirectoryPicker({mode:'read'});
-  await txHandles('readwrite',st=>st.put({key:'library',handle:dirHandle}));
-  toast('Collegamento cartella in corso...',2000);
-  let count=0;
-  const normF=x=>String(x||'').replace(/[\xa0\s]+/g,' ').trim().toLowerCase();
-  for await(const entry of dirHandle.values()){
-   if(entry.kind==='file'&&entry.name.match(/\.(mp3|m4a|wav|flac)$/i)){
-    const same=songs.find(s=>normF(s.file)===normF(entry.name));
-    if(!same){
-     const file=await entry.getFile();
-     const N=parseName(entry.name);
-     let tit=cleanT(N.title)||cleanT(entry.name.replace(/\.[^.]+$/,''));
-     let art=cleanA(N.artist)||'Artista sconosciuto';
-     let alb=cleanAl(N.album)||'Album sconosciuto';
-     let yr=yrOf(N.year)||'';
-     let gen=cleanG(N.genre)||'';let gens=genreList(N.genre);
-     let hasReadTags=false;
-     let noCover=false;
-     let coverBlob=null;
-     let songLyrics='';
-     try{
-      const t=await readTagsSmart(file);
-      if(tagsUseful(t)){
-       hasReadTags=true;
-       const I=info({name:entry.name},t);
-       if(I.title&&I.title!==entry.name) tit=I.title;
-       if(I.artist&&I.artist!=='Artista sconosciuto') art=I.artist;
-       if(I.album&&I.album!=='Album sconosciuto') alb=I.album;
-       if(I.genre){gen=I.genre;gens=I.genres;}
-       if(I.year) yr=I.year;
-       if(t.picture&&t.picture.data){
-        coverBlob=new Blob([new Uint8Array(t.picture.data)],{type:t.picture.format||'image/jpeg'});
-       }else{
-        noCover=true;
-       }
-       if(t.lyrics||t.USLT){
-        songLyrics=typeof t.lyrics==='string'?t.lyrics:(t.lyrics?.lyrics||t.USLT?.lyrics||'');
-       }
+const AUDIO_EXT_REGEX = /\.(mp3|m4a|aac|flac|wav|ogg|opus|webm|wma|aiff|alac|m4b)$/i;
+
+function isSupportedAudioFile(fileOrName, mimeType){
+  const name = typeof fileOrName === 'string' ? fileOrName : (fileOrName?.name || '');
+  const type = mimeType || (typeof fileOrName === 'object' ? (fileOrName?.type || '') : '');
+  return AUDIO_EXT_REGEX.test(name) || (type && (type.startsWith('audio/') || type === 'video/mp4'));
+}
+
+async function scanDirectoryHandleRecursively(handle, list = []){
+  for await(const entry of handle.values()){
+    if(entry.kind === 'file'){
+      if(isSupportedAudioFile(entry.name)){
+        list.push(entry);
       }
-     }catch(x){}
-     const sid='dir_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+count;
-     const s={
-      id:sid,
-      file:entry.name,
-      size:file.size,
-      mod:file.lastModified,
-      isHandle:true,
-      title:tit,
-      artist:art,
-      album:alb,
-      year:yr,
-      genre:gen,genres:gens,tagV:TAG_V,fav:false,
-      hasReadTags:hasReadTags,
-      noCover:noCover
-     };
-     if(songLyrics) s.lyrics=songLyrics;
-     if(coverBlob){
-      const u=URL.createObjectURL(coverBlob);
-      coverUrls.set(sid,u);
-      await txCover('readwrite',st=>st.put({id:sid,blob:coverBlob})).catch(()=>{});
-     }
-     await tx('readwrite',st=>st.put(s));
-     songs.push(s);
-     count++;
-    }else{
-     same.isHandle=true;
-     if(!coverUrls.has(same.id)){
-      try{
-       const file=await entry.getFile();
-       const t=await readTagsSmart(file);
-       if(t&&t.picture&&t.picture.data){
-        const cb=new Blob([new Uint8Array(t.picture.data)],{type:t.picture.format||'image/jpeg'});
-        const u=URL.createObjectURL(cb);
-        coverUrls.set(same.id,u);
-        await txCover('readwrite',st=>st.put({id:same.id,blob:cb})).catch(()=>{});
-        same.noCover=false;
-        same.hasReadTags=true;
-        await tx('readwrite',st=>st.put(same)).catch(()=>{});
-       }
-      }catch(err){}
-     }
+    } else if(entry.kind === 'directory'){
+      try {
+        await scanDirectoryHandleRecursively(entry, list);
+      } catch(e){}
     }
-   }
   }
-  toast(`Cartella collegata! ${count} brani aggiunti con copertine`, 3500);
-  render();
-  setTimeout(backgroundScanMissingTags, 300);
- }catch(e){
-  if(e.name!=='AbortError')toast('Operazione annullata o non supportata',3000);
- }
+  return list;
+}
+
+function openFolderPicker(){
+  if('showDirectoryPicker' in window){
+    pickLocalDirectory();
+  } else {
+    const fi = $('#folder-picker');
+    if(fi) fi.click();
+    else toast('Selezione cartella non supportata da questo browser', 3000);
+  }
+}
+
+async function pickLocalDirectory(){
+  if(!('showDirectoryPicker' in window)){
+    const fi = $('#folder-picker');
+    if(fi) { fi.click(); return; }
+    toast('La selezione cartella diretta è supportata su PC (Chrome, Edge, Opera).', 4000);
+    return;
+  }
+  try{
+    dirHandle = await window.showDirectoryPicker({mode:'read'});
+    await txHandles('readwrite', st => st.put({key:'library', handle:dirHandle})).catch(()=>{});
+    toast('Scansione cartella e sottocartelle in corso...', 2500);
+    const entries = await scanDirectoryHandleRecursively(dirHandle);
+    if(!entries.length){
+      toast('Nessun file audio supportato trovato nella cartella', 3500);
+      return;
+    }
+    toast(`Elaborazione di ${entries.length} brani trovati...`, 3000);
+    let count = 0;
+    const normF = x => String(x||'').replace(/[\xa0\s]+/g,' ').trim().toLowerCase();
+    for(const entry of entries){
+      const same = songs.find(s => normF(s.file) === normF(entry.name));
+      if(!same){
+        const file = await entry.getFile();
+        const N = parseName(entry.name);
+        let tit = cleanT(N.title) || cleanT(entry.name.replace(/\.[^.]+$/,''));
+        let art = cleanA(N.artist) || 'Artista sconosciuto';
+        let alb = cleanAl(N.album) || 'Album sconosciuto';
+        let yr = yrOf(N.year) || '';
+        let gen = cleanG(N.genre) || ''; let gens = genreList(N.genre);
+        let hasReadTags = false;
+        let noCover = false;
+        let coverBlob = null;
+        let songLyrics = '';
+        try{
+          const t = await readTagsSmart(file);
+          if(tagsUseful(t)){
+            hasReadTags = true;
+            const I = info({name:entry.name}, t);
+            if(I.title && I.title !== entry.name) tit = I.title;
+            if(I.artist && I.artist !== 'Artista sconosciuto') art = I.artist;
+            if(I.album && I.album !== 'Album sconosciuto') alb = I.album;
+            if(I.genre){ gen = I.genre; gens = I.genres; }
+            if(I.year) yr = I.year;
+            if(t.picture && t.picture.data){
+              coverBlob = new Blob([new Uint8Array(t.picture.data)], {type:t.picture.format || 'image/jpeg'});
+            } else {
+              noCover = true;
+            }
+            if(t.lyrics || t.USLT){
+              songLyrics = typeof t.lyrics === 'string' ? t.lyrics : (t.lyrics?.lyrics || t.USLT?.lyrics || '');
+            }
+          }
+        }catch(x){}
+        const sid = 'dir_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6) + count;
+        const s = {
+          id: sid,
+          file: entry.name,
+          size: file.size,
+          mod: file.lastModified,
+          isHandle: true,
+          title: tit,
+          artist: art,
+          album: alb,
+          year: yr,
+          genre: gen, genres: gens, tagV: TAG_V, fav: false,
+          hasReadTags: hasReadTags,
+          noCover: noCover
+        };
+        if(songLyrics) s.lyrics = songLyrics;
+        if(coverBlob){
+          const u = URL.createObjectURL(coverBlob);
+          coverUrls.set(sid, u);
+          await txCover('readwrite', st => st.put({id:sid, blob:coverBlob})).catch(()=>{});
+        }
+        await txAudio('readwrite', st => st.put({id:sid, blob:file})).catch(()=>{});
+        await tx('readwrite', st => st.put(s));
+        songs.push(s);
+        count++;
+      } else {
+        same.isHandle = true;
+        if(!coverUrls.has(same.id)){
+          try{
+            const file = await entry.getFile();
+            const t = await readTagsSmart(file);
+            if(t && t.picture && t.picture.data){
+              const cb = new Blob([new Uint8Array(t.picture.data)], {type:t.picture.format || 'image/jpeg'});
+              const u = URL.createObjectURL(cb);
+              coverUrls.set(same.id, u);
+              await txCover('readwrite', st => st.put({id:same.id, blob:cb})).catch(()=>{});
+              same.noCover = false;
+              same.hasReadTags = true;
+              await tx('readwrite', st => st.put(same)).catch(()=>{});
+            }
+            await txAudio('readwrite', st => st.put({id:same.id, blob:file})).catch(()=>{});
+          }catch(err){}
+        }
+      }
+    }
+    toast(`Cartella collegata! ${count} brani aggiunti con copertine`, 3500);
+    render();
+    setTimeout(backgroundScanMissingTags, 300);
+  }catch(e){
+    if(e.name !== 'AbortError') toast('Operazione annullata o non supportata', 3000);
+  }
 }
 
 function triggerHeartSparks(btn){
@@ -10610,7 +10572,7 @@ async function readId3Raw(file){
 /* Lettura tag a due livelli: jsmediatags (con 1 retry piu' paziente) + integrazione ID3 grezza */
 
 // ==========================================================================
-// SETTORE JS 06: PARSER TAG ID3, METADATA & TASSONOMIA GENERI/ARTISTI
+// SETTORE JS 04: PARSER TAG ID3, METADATA & TASSONOMIA GENERI/ARTISTI
 // ==========================================================================
 async function readTagsSmart(f){
   let t=await readTags(f);
@@ -10732,7 +10694,7 @@ function playHapticTick(){}
 function hapticFeedback(){}
 
 // ==========================================================================
-// SETTORE JS 07: TOAST NOTIFICHE & MOTORE FEEDBACK APTICO (HAPTICS)
+// SETTORE JS 05: TOAST NOTIFICHE & MOTORE FEEDBACK APTICO (HAPTICS)
 // ==========================================================================
 function toast(m,ms=2400){
   const e=$('#toast');
@@ -10794,12 +10756,9 @@ function setupToastGestures(){
 async function handleFiles(e){
  const target=e.target||e.currentTarget;
  const rawFiles=Array.from(target&&target.files?target.files:(e.dataTransfer?e.dataTransfer.files:[]));
- const fs=rawFiles.filter(f => {
-   const name = (f.name||'').toLowerCase();
-   return name.endsWith('.mp3') || f.type === 'audio/mpeg' || f.type === 'audio/mp3';
- });
+ const fs = rawFiles.filter(f => isSupportedAudioFile(f.name, f.type));
  if(!fs.length){
-   if(rawFiles.length > 0) toast('Puoi importare solo brani in formato .mp3', 2500);
+   if(rawFiles.length > 0) toast('Nessun file audio supportato trovato (formati: MP3, M4A, FLAC, WAV, AAC, OGG, OPUS)', 3500);
    return;
  }
  setTimeout(()=>{try{target.value=''}catch(x){}},300);
@@ -10926,7 +10885,7 @@ function splitArtists(artistStr){
 }
 
 // ==========================================================================
-// SETTORE JS 08: DATA MODEL LIBRERIA, RICERCA, FILTRI & ORDINAMENTI
+// SETTORE JS 06: DATA MODEL LIBRERIA, RICERCA, FILTRI & ORDINAMENTI
 // ==========================================================================
 function sorted(l){
   if(sortBy === 'artist'){
@@ -11271,7 +11230,7 @@ function shuffleArray(arr){
 const TABS_ORDER = ['lib', 'pl', 'q', 'r'];
 
 // ==========================================================================
-// SETTORE JS 09: RENDERING DELLA LIBRERIA, FILTRI & VISTE TABS
+// SETTORE JS 07: RENDERING DELLA LIBRERIA & VISTE TABS
 // ==========================================================================
 function render(dir=''){
  const tabsEl = $('.tabs');
@@ -11281,7 +11240,8 @@ function render(dir=''){
  if(tab==='lib'){
   h=(db?'':'<div class="empty" style="padding:12px">Salvataggio non disponibile: i brani si perdono alla chiusura.</div>')+
     `<div class="bar bar-toolbar">
-      <label class="pri imp-wrap" id="imp-wrap-btn" title="Importa brani MP3" aria-label="Importa brani" style="position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M12 11h6M15 8v6"/></svg><input type="file" class="file-picker-overlay" accept=".mp3,audio/mpeg" multiple title="Seleziona file musicali"></label>
+      <label class="pri imp-wrap" id="imp-wrap-btn" title="Importa brani (MP3, M4A, FLAC, WAV...)" aria-label="Importa brani" style="position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M12 11h6M15 8v6"/></svg><input type="file" class="file-picker-overlay" accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.opus,.webm,.wma,.aiff,.alac,.m4b" multiple title="Seleziona file musicali"></label>
+      <button id="btn-import-folder" class="folder-imp-btn" title="Importa intera cartella (PC)" aria-label="Importa cartella" style="flex:0 0 42px;width:42px;height:40px;border-radius:12px;border:1px solid var(--bd);background:var(--card);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--fg)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></button>
       <button id="gdl" class="gdrive-btn" title="Importa da Google Drive">${SVG_GDRIVE}<span>Drive</span></button>
       <select id="srt" class="sort-select" aria-label="Ordina brani"><option value="title" ${sortBy==='title'?'selected':''}>Per nome</option><option value="artist" ${sortBy==='artist'?'selected':''}>Per artista</option><option value="album" ${sortBy==='album'?'selected':''}>Per album</option></select>
       <button id="src-toggle-btn" class="src-toggle-btn mode-local" title="Cambia sorgente brani (Locale / Cloud / Tutti)"></button>
@@ -11333,8 +11293,9 @@ function render(dir=''){
       <b style="font-size:17px;display:block;margin-bottom:6px">Libreria vuota</b>
       <p style="color:var(--mut);font-size:13px;max-width:320px;margin:0 auto 18px">Seleziona e importa i tuoi brani (MP3/M4A) dalla memoria del tuo dispositivo.</p>
       <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap">
-        <label class="pri empty-imp-wrap" style="position:relative;overflow:hidden;cursor:pointer;padding:14px 28px;font-size:15px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;"><span>Scegli file musicali</span><input type="file" class="file-picker-overlay" accept=".mp3,audio/mpeg" multiple title="Seleziona file musicali"></label>
-        <button id="empty-gd-btn" class="gdrive-btn" style="padding:14px 24px;font-size:15px;border-radius:18px">${SVG_GDRIVE}<span>Google Drive</span></button>
+        <label class="pri empty-imp-wrap" style="position:relative;overflow:hidden;cursor:pointer;padding:13px 22px;font-size:14px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;gap:6px"><span>File musicali</span><input type="file" class="file-picker-overlay" accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.opus,.webm,.wma,.aiff,.alac,.m4b" multiple title="Seleziona file musicali"></label>
+        <button id="empty-folder-btn" class="pri" style="padding:13px 22px;font-size:14px;border-radius:18px;display:inline-flex;align-items:center;gap:6px;cursor:pointer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>Carica Cartella</span></button>
+        <button id="empty-gd-btn" class="gdrive-btn" style="padding:13px 22px;font-size:14px;border-radius:18px">${SVG_GDRIVE}<span>Google Drive</span></button>
       </div>
     </div>`;
   }
@@ -11452,6 +11413,11 @@ function render(dir=''){
   if(globalFi){
    globalFi.onchange=handleFiles;
    globalFi.onclick=()=>{try{globalFi.value=''}catch(x){}};
+  }
+  const folderInp = $('#folder-picker');
+  if(folderInp){
+    folderInp.onchange = handleFiles;
+    folderInp.onclick = ()=>{try{folderInp.value=''}catch(x){}};
   }
  if(dir){
   m.classList.remove('slide-right', 'slide-left');
@@ -13145,7 +13111,7 @@ function play(list,i){
 }
 
 // ==========================================================================
-// SETTORE JS 10: AUDIO ENGINE, RIPRODUZIONE, DISSOLVENZE & GESTIONE CODE
+// SETTORE JS 08: AUDIO ENGINE, RIPRODUZIONE, DISSOLVENZE & GESTIONE CODE
 // ==========================================================================
 function playOne(id){
  if(!ctx.origList)ctx.origList=[...ctx.list];
@@ -14191,7 +14157,7 @@ function isLargeScreen(){
 
 // Generazione palette cromatica fallback se il brano non ha copertina
 // ==========================================================================
-// SETTORE JS 12: MOTORE ESTRAZIONE COLORI COPERTINA & PALETTE DINAMICA (GRAYSCALE/LAVA)
+// SETTORE JS 10: MOTORE ESTRAZIONE COLORI COPERTINA & PALETTE DINAMICA
 // ==========================================================================
 function getSongFallbackColors(s){
   let hash = 0;
@@ -15729,53 +15695,73 @@ function getDriveToken(){
 
 // Scansione ricorsiva di cartelle e sottocartelle Google Drive per estrarre tutti i file audio
 
-async function fetchAllDriveFolderAudio(folderId, token){
-  const audioMimes = "mimeType='audio/mpeg' or mimeType='audio/mp3' or mimeType='audio/mp4' or mimeType='audio/x-m4a' or mimeType='audio/wav' or mimeType='audio/flac' or mimeType='audio/ogg'";
-  let pageToken = '';
-  const result = [];
-  do {
-    const q = `'${folderId}' in parents and trashed = false and (${audioMimes})`;
-    const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name,size,mimeType)&pageSize=1000${pageToken ? '&pageToken=' + pageToken : ''}`;
-    try {
-      const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-      if(!res.ok) break;
-      const data = await res.json();
-      if(data.files && data.files.length){
-        result.push(...data.files);
-      }
-      pageToken = data.nextPageToken;
-    } catch(err) {
-      console.warn('Errore lettura brani cartella Drive:', err);
-      break;
-    }
-  } while(pageToken);
-  return result;
+const DRIVE_AUDIO_EXT = /\.(mp3|m4a|aac|flac|wav|ogg|opus|webm|wma|aiff|alac|m4b)$/i;
+
+function isDriveAudioItem(item){
+  if(!item) return false;
+  const mt = (item.mimeType || '').toLowerCase();
+  if(mt.startsWith('audio/') || mt === 'video/mp4') return true;
+  const nm = (item.name || '').toLowerCase();
+  return DRIVE_AUDIO_EXT.test(nm);
 }
 
-async function fetchDriveFolderRecursively(folderId, token){
+async function fetchDriveFolderRecursively(folderId, token, onProgress){
   const allAudio = [];
   const foldersToScan = [folderId];
   const scanned = new Set();
+  
   while(foldersToScan.length > 0){
     const curFid = foldersToScan.shift();
     if(scanned.has(curFid)) continue;
     scanned.add(curFid);
-    // 1. Prendi tutti i file audio della cartella corrente
-    const audioFiles = await fetchAllDriveFolderAudio(curFid, token);
-    allAudio.push(...audioFiles);
-    // 2. Prendi eventuali sottocartelle per scansionarle a loro volta
-    try {
-      const q = `'${curFid}' in parents and trashed = false and mimeType = 'application/vnd.google-apps.folder'`;
-      const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)&pageSize=100`;
-      const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-      if(res.ok){
-        const data = await res.json();
-        if(data.files && data.files.length){
-          data.files.forEach(f => foldersToScan.push(f.id));
+    
+    let pageToken = '';
+    do {
+      const q = `'${curFid}' in parents and trashed = false`;
+      const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name,size,mimeType)&pageSize=1000${pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''}`;
+      
+      try {
+        const res = await fetch(url, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        
+        if(!res.ok){
+          const errText = await res.text().catch(() => '');
+          console.warn(`Drive API HTTP ${res.status} per cartella ${curFid}:`, errText);
+          if(res.status === 401){
+            toast('Token Google Drive scaduto. Riconnetti il tuo account.', 4000);
+          } else if(res.status === 403){
+            toast('Accesso alla cartella negato da Google Drive (Errore 403).', 4000);
+          }
+          break;
         }
+        
+        const data = await res.json();
+        if(data && data.files && data.files.length){
+          for(const f of data.files){
+            if(f.mimeType === 'application/vnd.google-apps.folder'){
+              if(!scanned.has(f.id) && !foldersToScan.includes(f.id)){
+                foldersToScan.push(f.id);
+              }
+            } else if(isDriveAudioItem(f)){
+              allAudio.push({
+                id: f.id,
+                name: f.name,
+                size: parseInt(f.size, 10) || 0,
+                mimeType: f.mimeType
+              });
+            }
+          }
+          if(onProgress) onProgress(allAudio.length);
+        }
+        pageToken = data.nextPageToken;
+      } catch(err) {
+        console.warn('Errore lettura contenuti cartella Drive:', err);
+        break;
       }
-    } catch(e){}
+    } while(pageToken);
   }
+  
   return allAudio;
 }
 
@@ -15820,67 +15806,105 @@ function createDrivePicker(clientId, apiKey, oauthToken, plName){
     toast('Libreria Google Picker non pronta',3000);
     return;
   }
+  let pickerInstance = null;
   try{
     saveDriveToken(oauthToken);
-    // 1. Vista file audio con supporto selezione multipla e navigazione
-    const audioView = new google.picker.DocsView()
-      .setIncludeFolders(true)
-      .setSelectFolderEnabled(true)
-      .setMimeTypes('audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/wav,audio/flac,audio/ogg,application/vnd.google-apps.folder');
-    // 2. Vista specifica cartelle per consentire la selezione di intere cartelle
+    
+    // 1. Vista specifica cartelle per consentire la selezione di intere cartelle
     const folderView = new google.picker.DocsView(google.picker.ViewId.FOLDERS)
+      .setIncludeFolders(true)
+      .setMimeTypes('application/vnd.google-apps.folder')
       .setSelectFolderEnabled(true);
+
+    // 2. Vista file audio con supporto navigazione dentro cartelle
+    const audioView = new google.picker.DocsView(google.picker.ViewId.DOCS)
+      .setIncludeFolders(true)
+      .setSelectFolderEnabled(true);
+
     const pWidth = Math.min(Math.max(window.innerWidth - 24, 340), 960);
     const pHeight = Math.min(Math.max(window.innerHeight - 36, 380), 660);
+    
+    const curOrigin = (typeof window !== 'undefined' && window.location.origin)
+      ? window.location.origin
+      : (window.location.protocol + '//' + window.location.host);
+
     const pickerBuilder = new google.picker.PickerBuilder()
       .enableFeature(google.picker.Feature.MULTISELECT_ENABLED)
       .enableFeature(google.picker.Feature.SUPPORT_DRIVES)
+      .setOrigin(curOrigin)
       .setAppId(clientId)
       .setOAuthToken(oauthToken)
-      .addView(audioView)
       .addView(folderView)
+      .addView(audioView)
       .addView(new google.picker.DocsUploadView())
+      .setSelectableMimeTypes('application/vnd.google-apps.folder,audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/wav,audio/flac,audio/ogg,audio/aac,audio/webm,audio/opus,audio/x-wav,audio/x-aac,audio/x-flac,application/octet-stream')
       .setSize(pWidth, pHeight)
       .setLocale('it')
-      .setCallback(async(data)=>{
-        if(data[google.picker.Response.ACTION]===google.picker.Action.PICKED){
-          const docs = data[google.picker.Response.DOCUMENTS];
+      .setCallback((data)=>{
+        if(!data) return;
+        const action = data[google.picker.Response.ACTION] || data.action;
+
+        if(action === google.picker.Action.CANCEL){
+          try{ if(pickerInstance) pickerInstance.setVisible(false); }catch(x){}
+          return;
+        }
+
+        if(action === google.picker.Action.PICKED){
+          // Chiudi immediatamente il dialog del picker e il foglio modale per non bloccare mai la schermata
+          try{ if(pickerInstance) pickerInstance.setVisible(false); }catch(x){}
+          try{
+            document.querySelectorAll('.picker-dialog, .picker-dialog-bg').forEach(el => el.remove());
+          }catch(x){}
+          const sheetEl = $('#sheet');
+          if(sheetEl) sheetEl.style.display = 'none';
+
+          const docs = data[google.picker.Response.DOCUMENTS] || data.docs || [];
           if(!docs || !docs.length) return;
-          $('#sheet').style.display='none';
-          toast(`Elaborazione di ${docs.length} elemento/i da Google Drive...`, 3000);
-          const audioItems = [];
-          for(const d of docs){
-            if(d.mimeType === 'application/vnd.google-apps.folder'){
-              toast(`Lettura brani dalla cartella "${d.name}"...`, 2500);
-              const folderAudio = await fetchDriveFolderRecursively(d.id, oauthToken);
-              audioItems.push(...folderAudio);
-            } else {
-              audioItems.push({
-                id: d.id,
-                name: d.name,
-                size: d.sizeBytes || 0,
-                mimeType: d.mimeType
-              });
+
+          // Elaborazione asincrona in background
+          (async () => {
+            try {
+              toast(`Elaborazione di ${docs.length} elemento/i da Google Drive...`, 3000);
+              const audioItems = [];
+              for(const d of docs){
+                const isFolder = d.type === 'folder' || d.mimeType === 'application/vnd.google-apps.folder' || d.isFolder;
+                if(isFolder){
+                  toast(`Lettura brani dalla cartella "${d.name || 'Drive'}"...`, 3000);
+                  const folderAudio = await fetchDriveFolderRecursively(d.id, oauthToken, (count) => {
+                    toast(`Trovati ${count} brani nella cartella "${d.name || 'Drive'}"...`, 2000);
+                  });
+                  audioItems.push(...folderAudio);
+                } else {
+                  audioItems.push({
+                    id: d.id,
+                    name: d.name,
+                    size: d.sizeBytes || d.size || 0,
+                    mimeType: d.mimeType
+                  });
+                }
+              }
+              if(!audioItems.length){
+                toast('Nessun file audio trovato nelle cartelle o elementi selezionati', 4000);
+                return;
+              }
+              await importGoogleDriveTracks(audioItems, plName);
+            } catch(err) {
+              console.error('Errore importazione Drive Picker:', err);
+              toast('Errore durante la lettura da Google Drive: ' + (err.message || err), 4500);
             }
-          }
-          if(!audioItems.length){
-            toast('Nessun file audio trovato nelle cartelle o elementi selezionati', 3500);
-            return;
-          }
-          await importGoogleDriveTracks(audioItems, plName);
+          })();
         }
       });
+
     if(apiKey) pickerBuilder.setDeveloperKey(apiKey);
-    const picker = pickerBuilder.build();
-    picker.setVisible(true);
+    pickerInstance = pickerBuilder.build();
+    pickerInstance.setVisible(true);
   }catch(e){
     console.warn('Errore creazione picker:',e);
     toast('Errore creazione selettore Google Drive',3000);
   }
 }
 
-// ==========================================================================
-// SETTORE JS 13: CASSETTI IMPORT (GOOGLE DRIVE & SPOTIFY), BACKUP & MENU CONTESTUALI
 // ==========================================================================
 function googleDriveImportModal(){
   try{
@@ -15927,21 +15951,6 @@ function googleDriveImportModal(){
     </div>
     <!-- Tab 2: Google Account / OAuth / Picker -->
     <div id="gd-pane-oauth" style="display:none">
-      ${(typeof window !== 'undefined' && window.location.protocol === 'file:') ? `
-      <div style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:#fca5a5;line-height:1.45">
-        <b>⚠️ Stai aprendo l'app da file locale (<code>file://</code>)</b><br>
-        Google blocca l'accesso OAuth con <i>Errore 400: invalid_request</i> perché le policy di sicurezza vietano il protocollo file locale.<br>
-        <b>Come accedere a Google Drive da PC:</b>
-        <ul style="margin:4px 0 0;padding-left:16px">
-          <li>Apri il player tramite l'indirizzo web online (HTTPS) dove funziona già su telefono; oppure</li>
-          <li>Avvia un server locale (es. Live Server o <code>npx serve</code> su <code>http://localhost:5500</code>) registrando l'indirizzo su Google Cloud Console; oppure</li>
-          <li>Usa la scheda <b>'Link Cartella / File'</b> per importare link di cartelle condivise senza bisogno di login!</li>
-        </ul>
-      </div>` : `
-      <div style="background:rgba(14,165,233,0.08);border:1px solid rgba(14,165,233,0.25);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:12px;color:var(--fg);display:flex;align-items:center;justify-content:space-between">
-        <span>Origine per Google Cloud Console:</span>
-        <code style="background:rgba(0,0,0,0.3);padding:2px 8px;border-radius:6px;font-size:12px;color:var(--acc);font-weight:700">${typeof window !== 'undefined' ? window.location.origin : ''}</code>
-      </div>`}
       <p style="color:var(--mut);font-size:12.5px;margin:0 0 10px;line-height:1.45">
         Collega il tuo account Google per sfogliare direttamente i tuoi file e cartelle personali tramite il selettore ufficiale Google Drive.
       </p>
@@ -16180,7 +16189,7 @@ try{
 }catch(e){}
 
 // ==========================================================================
-// SETTORE JS 14: EQUALIZZATORE 10-BANDE, EFFETTI AUDIO & SLEEP TIMER
+// SETTORE JS 13: EQUALIZZATORE 10-BANDE, EFFETTI AUDIO & SLEEP TIMER
 // ==========================================================================
 function eqInit(){
  if(eqCtx){
@@ -16427,9 +16436,6 @@ let dynamicScrollVelocity = 0; // px / ms
 
 let velocityDecayRaf = null;
 
-// ==========================================================================
-// SETTORE JS 15: GESTURE SCROLL, INERZIA, INTERAZIONI GLOBALI & SERVICE WORKER
-// ==========================================================================
 function updateScrollVelocity(){
   const now = performance.now();
   const dt = Math.max(1, now - lastScrollTimestamp);
@@ -16629,16 +16635,58 @@ window.addEventListener('scroll', () => {
  }
 }, { passive: true });
 
-/* DRAG AND DROP AUDIO FILES ANYWHERE ON WINDOW */
+/* DRAG AND DROP AUDIO FILES & FOLDERS ANYWHERE ON WINDOW */
 
 window.addEventListener('dragover', e => e.preventDefault());
 
-window.addEventListener('drop', e => {
- e.preventDefault();
- if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-  const fakeEv = { target: { files: e.dataTransfer.files, value: '' } };
-  if ($('#file').onchange) $('#file').onchange(fakeEv);
- }
+window.addEventListener('drop', async e => {
+  e.preventDefault();
+  const dt = e.dataTransfer;
+  if(!dt) return;
+  
+  if(dt.items && dt.items.length){
+    const fileList = [];
+    const readEntry = async (entry) => {
+      if(entry.isFile){
+        try{
+          const file = await new Promise((res, rej) => entry.file(res, rej));
+          if(isSupportedAudioFile(file.name, file.type)) fileList.push(file);
+        }catch(err){}
+      } else if(entry.isDirectory){
+        const reader = entry.createReader();
+        const readEntries = () => new Promise((res, rej) => reader.readEntries(res, rej));
+        let entries;
+        do {
+          try {
+            entries = await readEntries();
+            for(const child of entries){
+              await readEntry(child);
+            }
+          } catch(x){ break; }
+        } while(entries && entries.length > 0);
+      }
+    };
+    
+    for(let i = 0; i < dt.items.length; i++){
+      const item = dt.items[i];
+      const entry = (item.webkitGetAsEntry ? item.webkitGetAsEntry() : null);
+      if(entry){
+        await readEntry(entry);
+      } else if(item.kind === 'file'){
+        const f = item.getAsFile();
+        if(f && isSupportedAudioFile(f.name, f.type)) fileList.push(f);
+      }
+    }
+    
+    if(fileList.length){
+      handleFiles({ target: { files: fileList, value: '' } });
+      return;
+    }
+  }
+  
+  if(dt.files && dt.files.length){
+    handleFiles({ target: { files: dt.files, value: '' } });
+  }
 });
 
 /* BLOCCO RIMBALZO / OVERSCROLL VERSO IL BASSO OLTRE L'HEADER */
@@ -16725,7 +16773,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=168').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=169').then(reg => {
       reg.update();
     }).catch(()=>{});
   });

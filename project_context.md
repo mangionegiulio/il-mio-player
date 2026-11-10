@@ -1152,3 +1152,37 @@ enderUnifiedMorphFrame:
 
 3. **Cache Service Worker & PWA**:
    - Incrementato `CACHE_NAME` in `sw.js` a `gmusic-v168` e aggiornato il registration script in `index.html` con `sw.js?v=168`.
+
+
+---
+
+### Aggiornamento v169 (Novembre 2026): Fix Selettore Google Drive (Blocco Cartelle & Spinner Infinito) & Supporto Completo Cartelle PC / Formati Audio
+
+1. **Risoluzione Blocco Selezione Cartelle Google Drive (Spinner "Carica..." & Schermata che non si Chiude)**:
+   - **Causa identificata 1 (Mancanza `setOrigin`)**: `createDrivePicker` non invocava `.setOrigin(curOrigin)`. Nei browser moderni, la comunicazione `window.postMessage` dall'iframe Google Picker verso la pagina madre veniva bloccata per criteri di sicurezza cross-origin, facendo rimanere il pulsante "Seleziona/OK" della cartella in caricamento perenne.
+   - **Causa identificata 2 (Conflitto MIME types)**: La vista `DocsView` conteneva contemporaneamente filtri MIME audio restrittivi e `setSelectFolderEnabled(true)`, provocando uno stallo nella validazione interna del Picker di Google.
+   - **Causa identificata 3 (Mancata chiusura sincrona del Picker)**: Il callback del picker era una funzione `async` che eseguiva chiamate di rete prima di chiudere la vista. Il dialog modale `.picker-dialog` restava quindi sullo schermo con lo spinner attivo.
+   - **Causa identificata 4 (Filtro MIME Drive restrittivo)**: `fetchAllDriveFolderAudio` cercava solo file con MIME type rigorosamente `audio/mpeg`, ignorando tutti i brani caricati dagli utenti come `application/octet-stream`, `audio/x-wav`, `audio/aac`, `video/mp4` (.m4a) o con estensioni non MP3.
+   - **Soluzione applicata**:
+     - Impostato `.setOrigin(curOrigin)` su `pickerBuilder`.
+     - Separate le viste: `folderView` (dedicata a cartelle con `setSelectFolderEnabled(true)`) e `audioView` (dedicata ai brani).
+     - Chiusura immediata e sincrona del selettore (`pickerInstance.setVisible(false)` e rimozione dei nodi `.picker-dialog`) e del foglio modale `#sheet` appena l'utente preme OK/Seleziona, tornando subito al player.
+     - Spostata l'elaborazione ricorsiva in background protetta da `try...catch`, con notifiche dinamiche di progresso ("Scansione cartella in corso... Trovati X brani").
+     - Riscritto `fetchDriveFolderRecursively` per interrogare tutti i file della cartella (`'${curFid}' in parents and trashed = false`), riconoscendo sia sottocartelle che tutti i formati audio supportati indipendentemente dal MIME type assegnato da Drive.
+
+2. **Supporto Completo Cartelle Locali PC & Sblocco Formati Audio (Non solo MP3)**:
+   - **Causa identificata**: `handleFiles` e i campi `<input type="file">` avevano filtri rigidi `name.endsWith('.mp3') || f.type === 'audio/mpeg'`, scartando qualsiasi altro file e mostrando il messaggio *"Puoi importare solo brani in formato .mp3"*. Inoltre, non esisteva un pulsante o flusso per caricare intere cartelle da PC con sottocartelle ricorsive.
+   - **Soluzione applicata**:
+     - Esteso il riconoscimento a tutti i formati audio: `.mp3`, `.m4a`, `.aac`, `.flac`, `.wav`, `.ogg`, `.opus`, `.webm`, `.wma`, `.aiff`, `.alac`, `.m4b` e MIME `audio/*`.
+     - Aggiunto supporto a **intere cartelle su PC**:
+       - Introdotto pulsante **"Carica Cartella"** sia nella schermata della libreria vuota (`#empty-folder-btn`) che nella barra strumenti (`#btn-import-folder`).
+       - Creato `<input type="file" id="folder-picker" webkitdirectory directory multiple>`.
+       - Riscritto `pickLocalDirectory` con scanner ricorsivo `scanDirectoryHandleRecursively`, in grado di scendere in tutte le sottocartelle (`Artista/Album/Brani`).
+       - Aggiornato l'event listener globale di drag-and-drop (`drop`) con `webkitGetAsEntry()`: ora trascinando una qualsiasi cartella (anche con sottocartelle multiple) nella finestra del browser, tutti i brani vengono estratti e importati automaticamente.
+
+3. **Integrità Sintassi & Standard di Settore (`CODE_MAP.md`)**:
+   - Risolto il distacco della parola chiave `async` prima dei banner di settore in `init()`, `ensureDriveToken()`, `prioritizedLyricsLoad()`, e `readTagsSmart()`.
+   - Validazione completa con Node.js (`node -c`) su tutti gli script: 0 errori di sintassi.
+
+4. **Service Worker & Cache PWA**:
+   - Incrementato `CACHE_NAME` in `sw.js` a `gmusic-v169` e aggiornato il registration script in `index.html` con `sw.js?v=169`.
