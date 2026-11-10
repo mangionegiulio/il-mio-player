@@ -1274,3 +1274,22 @@ enderUnifiedMorphFrame:
 
 3. **Service Worker & Cache PWA**:
    - Cache aggiornata a `gmusic-v174` in `sw.js` e `index.html`, verificata con `node -c` e test runtime in Microsoft Edge headless.
+
+---
+
+### Aggiornamento v175 (Novembre 2026): Copertina Quadrata in Apertura, Eliminazione Semi-Animazioni su Swipe Rapidi, Testi Proporzionati in Sidebar & Bottoni Coda/Playlist al Semi-Scorrimento
+
+1. **Copertina 1:1 Normale in Apertura (Mai Schiacciata) & Rimozione Semi-Animazione su Apertura/Chiusura Rapida (`SETTORE CSS 08` & `SETTORE JS 11`)**:
+   - **Causa della copertina schiacciata in apertura**: `#np-bar.np-state-full #np-cover-box` aveva una `transition: width 0.5s, height 0.5s, flex 0.5s` pensata per la modalità Zen. Al passaggio da `mini` (`54×54px`) a `full`, `flex-basis` passava subito a `240px` (altezza nel flex-column) mentre `width` restava a `54px` all'istante `t=0` della transizione CSS, facendo misurare `54×240px` a `getBoundingClientRect()`.
+   - **Soluzione**: confinate le transizioni CSS da `0.5s` esclusivamente alla classe `.np-zen-anim` (impostata solo da `toggleZenMode()`), forzando `transition: none !important` durante il cambio stato `mini` ↔ `full`, e aggiunto `npNormalizeSquareRect()` per garantire proporzioni 1:1 perfette del clone `.np-morph-ghost` sia in apertura sia in chiusura.
+   - **Eliminazione semi-animazioni su swipe rapidi**: aggiunto tracciamento dello stato target (`npMorphTargetState`) con finalizzazione immediata in `npCleanupMorph(true)` all'inizio di ogni nuovo `touchstart` in `setupNpGestures()`, rimosse le animazioni di fallback ridondanti e alzata la soglia dello swipe orizzontale cambio brano (`Math.abs(dx) > 18 && Math.abs(dx) > Math.abs(dy) * 1.4`). Sincronizzata inoltre la classe `np-locked-scroll` anche su `document.documentElement` in `renderNpBar()`.
+
+2. **Testi (Lyrics) Proporzionati nella Barra Laterale (`SETTORE CSS 08`)**:
+   - Aggiunte regole dedicate per `#np-bar.np-state-sidebar #np-lyrics-wrap` (`height: min(320px, 34vh) !important; max-height: min(320px, 34vh) !important; flex: 0 0 min(320px, 34vh) !important; overflow: hidden !important`), `#full-lyrics-container` e `.lyrics-line` (`14.5px`, attiva `18px`), mantenendo i testi confinati nello stesso spazio centrale della copertina senza espandersi su tutta la barra laterale.
+
+3. **Pulsanti `[Coda]` e `[Playlist]` Premibili al Semi-Scorrimento della Canzone (`SETTORE CSS 05` & `SETTORE JS 07/09`)**:
+   - **Causa**: `.row-actions-right` (posizionato dopo `.row-actions-left` nel DOM e largo `100%`) diventava `pointer-events: auto` e `visibility: visible` insieme a `.row-actions-left` quando la riga aveva `.row-swiped`, intercettando i tocchi destinati a `[Coda]` e `[Playlist]`. Inoltre `.row-actions-left` aveva una `transition: opacity 0.15s` residua.
+   - **Soluzione**: separata l'attivazione CSS in base alla direzione (`.row.row-swiping-right .row-actions-left, .row.row-swiped-right .row-actions-left` attiva solo il pannello sinistro; `.row.row-swiping-left .row-actions-right, .row.row-swiped-left .row-actions-right` attiva solo il destro) con `transition: none !important`, e aggiunto `findSwipedRowActionBtnAtEvent()` per intercettare con precisione il tocco su `[Coda]` e `[Playlist]` nella zona scoperta (`0–145px`).
+
+4. **Service Worker & Cache PWA**:
+   - Cache aggiornata a `gmusic-v175` in `sw.js` e `index.html`, verificata con `node -c` e test live in Microsoft Edge headless.
