@@ -8025,81 +8025,19 @@ body:not(.desktop-player-open) #main {
   position: absolute;
   inset: 0;
   mix-blend-mode: screen;
-  opacity: 0.75;
+  opacity: 0.85;
+  filter: blur(2.5px);
+  -webkit-filter: blur(2.5px);
   pointer-events: none;
   overflow: hidden;
 }
-.np-lava-goo-stage {
+#np-lava-canvas {
   position: absolute;
-  inset: -10%;
-  width: 120%;
-  height: 120%;
-  filter: url(#np-lava-goo);
-  -webkit-filter: url(#np-lava-goo);
-}
-.np-lava-blob {
-  position: absolute;
-  background: var(--np-avg, #3b82f6);
-  opacity: 0.85;
-  will-change: transform, border-radius;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
   pointer-events: none;
-}
-.np-blob-1 {
-  width: 320px;
-  height: 320px;
-  top: 10%;
-  left: 15%;
-  animation: npBlobMorph1 18s ease-in-out infinite alternate;
-}
-.np-blob-2 {
-  width: 280px;
-  height: 280px;
-  top: 45%;
-  right: 12%;
-  animation: npBlobMorph2 22s ease-in-out infinite alternate;
-}
-.np-blob-3 {
-  width: 250px;
-  height: 250px;
-  bottom: 15%;
-  left: 20%;
-  animation: npBlobMorph3 16s ease-in-out infinite alternate;
-}
-.np-blob-4 {
-  width: 300px;
-  height: 300px;
-  top: 25%;
-  left: 45%;
-  animation: npBlobMorph4 24s ease-in-out infinite alternate;
-}
-.np-blob-5 {
-  width: 240px;
-  height: 240px;
-  bottom: 25%;
-  right: 25%;
-  animation: npBlobMorph5 20s ease-in-out infinite alternate;
-}
-
-@keyframes npBlobMorph1 {
-  0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; transform: translate(0, 0) rotate(0deg); }
-  34% { border-radius: 40% 60% 70% 30% / 50% 60% 30% 60%; transform: translate(35px, -25px) rotate(120deg); }
-  67% { border-radius: 70% 30% 50% 50% / 30% 40% 60% 70%; transform: translate(-25px, 30px) rotate(240deg); }
-}
-@keyframes npBlobMorph2 {
-  0%, 100% { border-radius: 40% 60% 60% 40% / 40% 50% 60% 50%; transform: translate(0, 0) rotate(0deg); }
-  50% { border-radius: 60% 40% 40% 60% / 60% 40% 50% 50%; transform: translate(-40px, 30px) rotate(180deg); }
-}
-@keyframes npBlobMorph3 {
-  0%, 100% { border-radius: 50% 50% 40% 60% / 40% 60% 50% 50%; transform: translate(0, 0) scale(1); }
-  50% { border-radius: 70% 30% 60% 40% / 50% 40% 60% 50%; transform: translate(30px, -35px) scale(1.12); }
-}
-@keyframes npBlobMorph4 {
-  0%, 100% { border-radius: 55% 45% 65% 35% / 45% 55% 35% 65%; transform: translate(0, 0) rotate(0deg); }
-  50% { border-radius: 35% 65% 45% 55% / 65% 35% 55% 45%; transform: translate(-30px, -25px) rotate(-180deg); }
-}
-@keyframes npBlobMorph5 {
-  0%, 100% { border-radius: 45% 55% 35% 65% / 55% 45% 65% 35%; transform: translate(0, 0) scale(1); }
-  50% { border-radius: 65% 35% 55% 45% / 35% 65% 45% 55%; transform: translate(25px, 35px) scale(1.15); }
 }
 
 .np-exp-overlay {
@@ -9646,13 +9584,7 @@ body.has-mini #main {
   <div class="np-exp-bg" id="np-exp-bg">
     <div class="np-bg-cover" id="np-bg-cover"></div>
     <div class="np-lava-wrap" id="np-lava-wrap">
-      <div class="np-lava-goo-stage">
-        <div class="np-lava-blob np-blob-1"></div>
-        <div class="np-lava-blob np-blob-2"></div>
-        <div class="np-lava-blob np-blob-3"></div>
-        <div class="np-lava-blob np-blob-4"></div>
-        <div class="np-lava-blob np-blob-5"></div>
-      </div>
+      <canvas id="np-lava-canvas"></canvas>
     </div>
     <div class="np-exp-overlay"></div>
   </div>
@@ -15904,10 +15836,359 @@ function toggleNpLyrics(e){
 
 // Setup interazioni e gesture del riproduttore
 
-// Lampada a Lava Interattiva: tocco, trascinamento e illuminazione dinamica
-// Lampada a Lava Interattiva: tocco e illuminazione organica delicata senza cerchi estranei (Mobile e Desktop)
+// ==========================================================================
+// LIVING SLIME & LAVA LAMP PHYSICS ENGINE (HTML5 CANVAS 2D)
+// ==========================================================================
+// - Convezione e movimento termico continuo fluido: i blob si spostano e viaggiano per tutto lo schermo
+// - Effetto metaball / slime reale (ponti di Bézier e fusione fluida) identico su PC e iPhone iOS Safari
+// - Deformazione elastica al tocco / mouse con resistenza a molla
+// - Spezzatura a soglia (Snap): se tirato oltre 135px, il collo si spezza e genera un nuovo pezzo autonomo
+// - Fusione automatica alla collisione con conservazione di massa e quantità di moto
+// - Limite minimo (< 3): auto-gemmazione dal pezzo più grande per mantenere lo schermo vivo
+// - Limite massimo (> 7): attrazione gravitazionale reciproca per accelerare la riunificazione
+let _lavaBlobs = [];
+let _lavaCanvas = null;
+let _lavaCtx = null;
+let _lavaAnimId = null;
+let _dragTargetBlob = null;
+let _dragLobe = null;
+let _lastAutoSplitTime = 0;
+let _currentLavaBassEnergy = 0;
+const SLIME_SNAP_THRESHOLD = 135;
+const SLIME_MAX_BLOBS = 7;
+const SLIME_MIN_BLOBS = 3;
+
+function createLavaBlob(x, y, r = 55){
+  return {
+    x, y,
+    vx: (Math.random() - 0.5) * 1.3,
+    vy: (Math.random() - 0.5) * 1.3,
+    r,
+    baseR: r,
+    buoyancy: Math.random() > 0.5 ? 1 : -1,
+    phase: Math.random() * Math.PI * 2,
+    colorIdx: Math.floor(Math.random() * 4)
+  };
+}
+
+function getMetaballBridge(b1, b2, maxDist = 80){
+  const dx = b2.x - b1.x;
+  const dy = b2.y - b1.y;
+  const d = Math.hypot(dx, dy);
+  const r1 = b1.r;
+  const r2 = b2.r;
+  if(d === 0 || d > r1 + r2 + maxDist || d <= Math.abs(r1 - r2)){
+    return null;
+  }
+  const angle1 = Math.atan2(dy, dx);
+  const u = Math.min(1, Math.max(0, (d - Math.abs(r1 - r2)) / (r1 + r2 + maxDist)));
+  const v = Math.acos(Math.min(1, Math.max(-1, (r1 - r2) / d)));
+  const spread = v * (1 - u) + (Math.PI / 2) * u;
+  const p1a = { x: b1.x + r1 * Math.cos(angle1 + spread), y: b1.y + r1 * Math.sin(angle1 + spread) };
+  const p1b = { x: b1.x + r1 * Math.cos(angle1 - spread), y: b1.y + r1 * Math.sin(angle1 - spread) };
+  const angle2 = angle1 + Math.PI;
+  const p2a = { x: b2.x + r2 * Math.cos(angle2 - spread), y: b2.y + r2 * Math.sin(angle2 - spread) };
+  const p2b = { x: b2.x + r2 * Math.cos(angle2 + spread), y: b2.y + r2 * Math.sin(angle2 + spread) };
+  const mx = (b1.x + b2.x) / 2;
+  const my = (b1.y + b2.y) / 2;
+  const waist = Math.min(r1, r2) * (1 - u) * 0.70;
+  const perpX = -Math.sin(angle1) * waist;
+  const perpY = Math.cos(angle1) * waist;
+  return { p1a, p1b, p2a, p2b, c1: { x: mx + perpX, y: my + perpY }, c2: { x: mx - perpX, y: my - perpY } };
+}
+
+function initLavaBlobsIfNeeded(w, h){
+  if(_lavaBlobs.length < SLIME_MIN_BLOBS){
+    _lavaBlobs = [
+      createLavaBlob(w * 0.25, h * 0.22, Math.min(75, w * 0.18)),
+      createLavaBlob(w * 0.72, h * 0.45, Math.min(68, w * 0.16)),
+      createLavaBlob(w * 0.35, h * 0.75, Math.min(72, w * 0.17)),
+      createLavaBlob(w * 0.65, h * 0.18, Math.min(60, w * 0.14))
+    ];
+  }
+}
+
+function resizeLavaCanvas(){
+  if(!_lavaCanvas) _lavaCanvas = document.getElementById('np-lava-canvas');
+  if(!_lavaCanvas) return { w: 300, h: 600 };
+  const wrap = _lavaCanvas.parentElement || document.getElementById('np-bar');
+  const w = wrap ? (wrap.clientWidth || window.innerWidth) : window.innerWidth;
+  const h = wrap ? (wrap.clientHeight || window.innerHeight) : window.innerHeight;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if(_lavaCanvas.width !== Math.round(w * dpr) || _lavaCanvas.height !== Math.round(h * dpr)){
+    _lavaCanvas.width = Math.round(w * dpr);
+    _lavaCanvas.height = Math.round(h * dpr);
+    if(_lavaCtx) _lavaCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  return { w, h };
+}
+
+function updateLavaSlimePhysics(w, h, time){
+  // 1. Spostamento, convezione termica e rimbalzi morbidi
+  for(const b of _lavaBlobs){
+    if(b === _dragTargetBlob && _dragLobe){
+      // Il blob sotto tiro risponde elasticamente al trascinamento
+      b.x += b.vx;
+      b.y += b.vy;
+      b.vx *= 0.90;
+      b.vy *= 0.90;
+    } else {
+      b.x += b.vx;
+      b.y += b.vy;
+
+      // Convezione lavica organica (galleggiamento e risalita/discesa)
+      b.vy -= 0.016 * b.buoyancy;
+      b.vx += Math.sin(time * 0.0012 + b.phase) * 0.025;
+      if(b.y < h * 0.14) b.buoyancy = -1; // raffreddamento e discesa in cima
+      if(b.y > h * 0.86) b.buoyancy = 1;  // riscaldamento e risalita sul fondo
+
+      b.vx *= 0.993;
+      b.vy *= 0.993;
+
+      // Bordi morbidi con repulsione elastica
+      if(b.x - b.r < 0){ b.x = b.r; b.vx = Math.abs(b.vx) * 0.75 + 0.15; }
+      if(b.x + b.r > w){ b.x = w - b.r; b.vx = -Math.abs(b.vx) * 0.75 - 0.15; }
+      if(b.y - b.r < 0){ b.y = b.r; b.vy = Math.abs(b.vy) * 0.75 + 0.15; }
+      if(b.y + b.r > h){ b.y = h - b.r; b.vy = -Math.abs(b.vy) * 0.75 - 0.15; }
+    }
+  }
+
+  // 2. FUSIONE / COALESCENZA & ATTRAZIONE se troppi pezzi (> 7)
+  for(let i = 0; i < _lavaBlobs.length; i++){
+    for(let j = i + 1; j < _lavaBlobs.length; j++){
+      const b1 = _lavaBlobs[i];
+      const b2 = _lavaBlobs[j];
+      const dx = b2.x - b1.x;
+      const dy = b2.y - b1.y;
+      const d = Math.hypot(dx, dy);
+
+      // Se superiamo il limite massimo di pezzi, attrazione gravitazionale per riunirsi
+      if(_lavaBlobs.length > SLIME_MAX_BLOBS && d > 0 && d < 360){
+        const force = 0.50 / (d * 0.07 + 1);
+        b1.vx += (dx / d) * force;
+        b1.vy += (dy / d) * force;
+        b2.vx -= (dx / d) * force;
+        b2.vy -= (dy / d) * force;
+      }
+
+      // Fusione al contatto profondo (conservazione di volume)
+      if(d < (b1.r + b2.r) * 0.58 && b1 !== _dragTargetBlob && b2 !== _dragTargetBlob){
+        const newR = Math.min(95, Math.hypot(b1.r, b2.r));
+        b1.x = (b1.x * b1.r + b2.x * b2.r) / (b1.r + b2.r);
+        b1.y = (b1.y * b1.r + b2.y * b2.r) / (b1.r + b2.r);
+        b1.vx = (b1.vx + b2.vx) * 0.5;
+        b1.vy = (b1.vy + b2.vy) * 0.5;
+        b1.r = newR;
+        _lavaBlobs.splice(j, 1);
+        j--;
+      }
+    }
+  }
+
+  // 3. LIMITE MINIMO (< 3): auto-gemmazione autonoma dal pezzo più grande
+  if(_lavaBlobs.length < SLIME_MIN_BLOBS && (time - _lastAutoSplitTime > 2400)){
+    let largest = _lavaBlobs[0];
+    for(const b of _lavaBlobs){ if(b.r > largest.r) largest = b; }
+    if(largest && largest.r >= 44){
+      _lastAutoSplitTime = time;
+      const angle = Math.random() * Math.PI * 2;
+      const childR = largest.r * 0.46;
+      largest.r = Math.max(32, largest.r * 0.82);
+      const child = createLavaBlob(
+        largest.x + Math.cos(angle) * (largest.r + childR + 10),
+        largest.y + Math.sin(angle) * (largest.r + childR + 10),
+        childR
+      );
+      child.vx = Math.cos(angle) * (0.9 + Math.random() * 0.5);
+      child.vy = Math.sin(angle) * (0.9 + Math.random() * 0.5);
+      _lavaBlobs.push(child);
+    }
+  }
+}
+
+function renderLavaSlimeCanvas(time){
+  if(typeof npState === 'undefined' || (npState !== 'full' && npState !== 'sidebar')){
+    _lavaAnimId = requestAnimationFrame(renderLavaSlimeCanvas);
+    return;
+  }
+  if(!_lavaCanvas) _lavaCanvas = document.getElementById('np-lava-canvas');
+  if(!_lavaCanvas){
+    _lavaAnimId = requestAnimationFrame(renderLavaSlimeCanvas);
+    return;
+  }
+  if(!_lavaCtx) _lavaCtx = _lavaCanvas.getContext('2d');
+  const ctx = _lavaCtx;
+  const { w, h } = resizeLavaCanvas();
+  initLavaBlobsIfNeeded(w, h);
+  updateLavaSlimePhysics(w, h, time);
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Palette dinamica estratta dalla copertina del brano corrente
+  const docStyle = getComputedStyle(document.documentElement);
+  const c1 = docStyle.getPropertyValue('--np-c1').trim() || '#38bdf8';
+  const c2 = docStyle.getPropertyValue('--np-c2').trim() || '#818cf8';
+  const c3 = docStyle.getPropertyValue('--np-c3').trim() || '#c084fc';
+  const cAvg = docStyle.getPropertyValue('--np-avg').trim() || '#0284c7';
+  const palette = [c1, c2, c3, cAvg];
+
+  // A. DISEGNA I PONTI METABALL TRA GLI ELEMENTI CHE SI AVVICINANO (SLIME BLEND)
+  for(let i = 0; i < _lavaBlobs.length; i++){
+    for(let j = i + 1; j < _lavaBlobs.length; j++){
+      const b1 = _lavaBlobs[i];
+      const b2 = _lavaBlobs[j];
+      const bridge = getMetaballBridge(b1, b2, 85);
+      if(bridge){
+        ctx.beginPath();
+        ctx.moveTo(bridge.p1a.x, bridge.p1a.y);
+        ctx.quadraticCurveTo(bridge.c1.x, bridge.c1.y, bridge.p2a.x, bridge.p2a.y);
+        ctx.lineTo(bridge.p2b.x, bridge.p2b.y);
+        ctx.quadraticCurveTo(bridge.c2.x, bridge.c2.y, bridge.p1b.x, bridge.p1b.y);
+        ctx.closePath();
+        const grad = ctx.createLinearGradient(b1.x, b1.y, b2.x, b2.y);
+        grad.addColorStop(0, palette[b1.colorIdx % palette.length]);
+        grad.addColorStop(1, palette[b2.colorIdx % palette.length]);
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+    }
+  }
+
+  // B. DISEGNA IL PONTE DI DEFORMAZIONE SLIME COL DITO/MOUSE (SE ATTIVO)
+  if(_dragTargetBlob && _dragLobe){
+    const bridge = getMetaballBridge(_dragTargetBlob, _dragLobe, 140);
+    if(bridge){
+      ctx.beginPath();
+      ctx.moveTo(bridge.p1a.x, bridge.p1a.y);
+      ctx.quadraticCurveTo(bridge.c1.x, bridge.c1.y, bridge.p2a.x, bridge.p2a.y);
+      ctx.lineTo(bridge.p2b.x, bridge.p2b.y);
+      ctx.quadraticCurveTo(bridge.c2.x, bridge.c2.y, bridge.p1b.x, bridge.p1b.y);
+      ctx.closePath();
+      ctx.fillStyle = palette[_dragTargetBlob.colorIdx % palette.length];
+      ctx.fill();
+    }
+    // Lobo teso agganciato al tocco
+    const lr = _dragLobe.r;
+    const lGrad = ctx.createRadialGradient(
+      _dragLobe.x - lr * 0.25, _dragLobe.y - lr * 0.25, lr * 0.08,
+      _dragLobe.x, _dragLobe.y, lr
+    );
+    lGrad.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
+    lGrad.addColorStop(0.35, palette[_dragTargetBlob.colorIdx % palette.length]);
+    lGrad.addColorStop(1, 'rgba(0, 0, 0, 0.15)');
+    ctx.beginPath();
+    ctx.arc(_dragLobe.x, _dragLobe.y, Math.max(8, lr), 0, Math.PI * 2);
+    ctx.fillStyle = lGrad;
+    ctx.fill();
+  }
+
+  // C. DISEGNA I SINGOLI BLOB SFERICI CON ILLUMINAZIONE E PULSAZIONE BASS
+  for(const b of _lavaBlobs){
+    const bassPulse = _currentLavaBassEnergy * 0.14;
+    const r = b.r * (1 + 0.045 * Math.sin(time * 0.0022 + b.phase) + bassPulse);
+    const grad = ctx.createRadialGradient(
+      b.x - r * 0.25, b.y - r * 0.25, r * 0.08,
+      b.x, b.y, r
+    );
+    const col = palette[b.colorIdx % palette.length];
+    grad.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
+    grad.addColorStop(0.38, col);
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0.18)');
+
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, Math.max(10, r), 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  _lavaAnimId = requestAnimationFrame(renderLavaSlimeCanvas);
+}
+
+// GESTIONE INTERAZIONE TOCCO / MOUSE SLIME (DEFORMAZIONE & DISTACCO)
+let _lavaPointerState = { x: 0, y: 0, prevX: 0, prevY: 0, vx: 0, vy: 0, isDown: false };
+
+function lavaSlimeHandlePointer(clientX, clientY, isDown){
+  if(!_lavaCanvas) _lavaCanvas = document.getElementById('np-lava-canvas');
+  if(!_lavaCanvas) return;
+  const rect = _lavaCanvas.getBoundingClientRect();
+  const x = clientX - rect.left;
+  const y = clientY - rect.top;
+
+  if(isDown){
+    if(!_lavaPointerState.isDown){
+      _lavaPointerState.isDown = true;
+      _lavaPointerState.x = x;
+      _lavaPointerState.y = y;
+      _lavaPointerState.vx = 0;
+      _lavaPointerState.vy = 0;
+
+      // Trova l'elemento lavico più vicino entro il raggio di tocco
+      let nearest = null;
+      let minD = Infinity;
+      for(const b of _lavaBlobs){
+        const d = Math.hypot(x - b.x, y - b.y);
+        if(d < b.r + 90 && d < minD){
+          nearest = b;
+          minD = d;
+        }
+      }
+      if(nearest){
+        _dragTargetBlob = nearest;
+        _dragLobe = { x, y, r: Math.max(22, nearest.r * 0.52) };
+      }
+    } else {
+      _lavaPointerState.vx = x - _lavaPointerState.x;
+      _lavaPointerState.vy = y - _lavaPointerState.y;
+      _lavaPointerState.x = x;
+      _lavaPointerState.y = y;
+
+      if(_dragTargetBlob){
+        const b = _dragTargetBlob;
+        const dx = x - b.x;
+        const dy = y - b.y;
+        const dist = Math.hypot(dx, dy);
+
+        // Trazione elastica sul pezzo originale
+        b.vx += dx * 0.040;
+        b.vy += dy * 0.040;
+
+        if(dist < SLIME_SNAP_THRESHOLD){
+          // Modo Slime: deforma allungando il lobo verso il dito
+          if(!_dragLobe) _dragLobe = { x, y, r: Math.max(22, b.r * 0.52) };
+          _dragLobe.x = x;
+          _dragLobe.y = y;
+          _dragLobe.r = Math.max(16, b.r * 0.52 * (1 - (dist / SLIME_SNAP_THRESHOLD) * 0.40));
+        } else {
+          // SOGLIA SUPERATA: IL COLLO SI SPEZZA! Genera un nuovo pezzo autonomo
+          const childR = Math.max(26, b.r * 0.50);
+          b.r = Math.max(30, b.r * 0.80);
+          const child = createLavaBlob(x, y, childR);
+          child.vx = _lavaPointerState.vx * 0.45;
+          child.vy = _lavaPointerState.vy * 0.45;
+          _lavaBlobs.push(child);
+          // Continua a controllare il nuovo pezzo generato
+          _dragTargetBlob = child;
+          _dragLobe = null;
+        }
+      }
+    }
+  } else {
+    if(_lavaPointerState.isDown){
+      _lavaPointerState.isDown = false;
+      if(_dragTargetBlob){
+        _dragTargetBlob.vx += _lavaPointerState.vx * 0.35;
+        _dragTargetBlob.vy += _lavaPointerState.vy * 0.35;
+      }
+      _dragTargetBlob = null;
+      _dragLobe = null;
+    }
+  }
+}
+
 function setupInteractiveLavaLamp(){
-  // Integrata direttamente nell'aura touch luminosa per un'interazione organica, minimal e unificata
+  if(!_lavaAnimId){
+    _lavaAnimId = requestAnimationFrame(renderLavaSlimeCanvas);
+  }
 }
 function initNpPlayerEngine(){
   const bar = $('#np-bar');
@@ -16493,13 +16774,7 @@ function setupNpLavaBass(){
         bassEnergy = (b0 + b1 + b2 + b3) / (4 * 255);
       } catch(x){}
     }
-    const scale = 1 + bassEnergy * 0.18;
-    const opacity = 0.65 + bassEnergy * 0.30;
-    const stage = document.querySelector('.np-lava-goo-stage');
-    if(stage){
-      stage.style.transform = `scale(${scale})`;
-      stage.style.opacity = opacity;
-    }
+    _currentLavaBassEnergy = bassEnergy;
   }
   requestAnimationFrame(lavaLoop);
 }
@@ -18571,7 +18846,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=178').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=179').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
@@ -18595,31 +18870,9 @@ function updateSourceToggleButton(){
   const aura = document.getElementById('touch-aura');
   if(!aura) return;
   function updateLavaInteraction(x, y, isDown){
-    if(typeof npState === 'undefined' || npState !== 'full') return;
-    const allBlobs = document.querySelectorAll('.np-lava-blob');
-    if(!allBlobs || !allBlobs.length) return;
-    if(isDown){
-      // Interazione ultra-minimal: raggio 110px e spostamento massimo di soli 4px, illuminazione organica delicata
-      allBlobs.forEach(b => {
-        const bRect = b.getBoundingClientRect();
-        const bx = bRect.left + bRect.width / 2;
-        const by = bRect.top + bRect.height / 2;
-        const dist = Math.hypot(x - bx, y - by);
-        if(dist < 110){
-          b.classList.add('np-blob-illuminated');
-          const factor = (1 - dist / 110) * 4;
-          const angle = Math.atan2(by - y, bx - x);
-          b.style.setProperty('transform', `translate3d(${Math.cos(angle) * factor}px, ${Math.sin(angle) * factor}px, 0) scale(1.02)`, 'important');
-        } else {
-          b.classList.remove('np-blob-illuminated');
-          b.style.removeProperty('transform');
-        }
-      });
-    } else {
-      allBlobs.forEach(b => {
-        b.classList.remove('np-blob-illuminated');
-        b.style.removeProperty('transform');
-      });
+    if(typeof npState === 'undefined' || (npState !== 'full' && npState !== 'sidebar')) return;
+    if(typeof lavaSlimeHandlePointer === 'function'){
+      lavaSlimeHandlePointer(x, y, isDown);
     }
   }
   function updateAura(x, y){

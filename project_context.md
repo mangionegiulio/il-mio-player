@@ -1380,3 +1380,36 @@ enderUnifiedMorphFrame:
 
 3. **Service Worker & Cache PWA**:
    - Cache aggiornata a `gmusic-v178` in `sw.js` e nella query string di registrazione in `index.html`.
+
+
+---
+
+### Aggiornamento v179 (Novembre 2026): Living Slime & Lava Lamp Canvas Engine (Blending Fluido PC/iPhone, Deformazione Slime al Tocco, Distacco a Soglia & Fusione)
+
+1. **Motore Fisico Slime & Lava Lamp su Canvas 2D (`SETTORE HTML 04`, `SETTORE CSS 08` & `SETTORE JS 11`)**:
+   - **Spostamento Libero e Convezione Termica Continua**:
+     - Eliminati i div statici vincolati a coordinate percentuali fisse e oscillazioni minime di 30px.
+     - I blob lavici si muovono organicamente per l'intera estensione dello schermo con convezione termica fluida (risalita dal fondo, raffreddamento in cima, rimbalzi elastici morbidi sui bordi).
+   - **Metaball Blending Fluido Identico al Pixel su PC e iPhone iOS Safari**:
+     - Sostituito il vecchio filtro CSS/SVG `feGaussianBlur` + `feColorMatrix` (che su WebKit/iOS Safari falliva regolarmente rendendo i cerchi isolati e slegati) con un renderer matematico Canvas 2D basato su ponti di curve di Bézier tangenti (`getMetaballBridge`).
+     - I blob che si avvicinano generano un collo liquido organico continuo che fonde le superfici in tempo reale a 60/120 FPS sia su desktop che su mobile.
+   - **Controllo Tattile Interattivo con Effetto Slime**:
+     - Toccando o cliccando nei pressi di un elemento lavico e trascinando col dito o mouse, il blob si deforma elasticamente allungando un lobo verso il punto di contatto con resistenza a molla.
+     - Il collo slime si assottiglia progressivamente all'aumentare della distanza di trazione.
+   - **Distacco a Soglia (Snap)**:
+     - Se il trascinamento supera la soglia elastica di **135px**, il collo di slime si spezza con effetto snap.
+     - Sotto il dito/cursore nasce istantaneamente un nuovo pezzo autonomo che eredita velocità e fisica e si comporta esattamente come gli altri blob; il pezzo originario si contrae con un rimbalzo elastico conservando la massa.
+   - **Fusione Naturale alla Collisione (Coalescenza)**:
+     - Quando due elementi lavici collidono o si sovrappongono, la tensione superficiale li unisce in un unico blob più grande con conservazione del volume e della quantità di moto.
+   - **Vincoli Rigorosi di Conteggio (Minimo & Massimo)**:
+     - **Limite Minimo (< 3 pezzi)**: se il numero di pezzi scende sotto 3, il blob più grande avvia un'auto-gemmazione autonoma staccando 1 o 2 nuovi pezzi per mantenere vivo lo sfondo.
+     - **Limite Massimo (> 7 pezzi)**: se i pezzi superano la soglia di 7, scatta un'attrazione gravitazionale reciproca che attira i frammenti in eccesso verso il nucleo più vicino fino alla fusione.
+   - **Reattività Musicale ai Bassi**:
+     - I blob e i loro colli slime pulsano e brillano dinamicamente a ritmo di musica leggendo l'energia delle frequenze basse (`_currentLavaBassEnergy`) direttamente dall'analizzatore FFT Web Audio.
+
+2. **Aggiornamento Mappa Architetturale (`CODE_MAP.md`)**:
+   - Mappato il nuovo motore Canvas in **SETTORE HTML 04**, **SETTORE CSS 08** e **SETTORE JS 11**.
+   - Aggiornati i riferimenti di versione della cache PWA a `v179`.
+
+3. **Service Worker & Cache PWA**:
+   - Cache aggiornata a `gmusic-v179` in `sw.js` e nella registrazione in `index.html`.
