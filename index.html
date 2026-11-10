@@ -18571,9 +18571,12 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=180').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=181').then(reg => {
       reg.update();
     }).catch(()=>{});
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    window.location.reload();
   });
 }
 

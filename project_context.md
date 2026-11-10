@@ -1438,5 +1438,5 @@ enderUnifiedMorphFrame:
 3. **Allineamento Mappa Architetturale (`CODE_MAP.md`)**:
    - Aggiornato `CODE_MAP.md` per ripristinare le definizioni dei settori HTML 04, CSS 08 e JS 11 relative alla lampada a lava originale e aggiornato il riferimento della cache a `v180`.
 
-4. **Service Worker & Cache PWA**:
-   - Cache aggiornata a `gmusic-v180` in `sw.js` e nella query string di registrazione in `index.html` (`sw.js?v=180`).
+4. **Service Worker & Cache PWA (v181)**:
+   - Cache aggiornata a `gmusic-v181` in `sw.js` e nella query string di registrazione in `index.html` (`sw.js?v=181`), con listener `controllerchange` per forzare il refresh immediato ed eliminare ogni residuo della cache precedente su iPhone e PC.
