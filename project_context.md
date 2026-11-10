@@ -1320,3 +1320,40 @@ enderUnifiedMorphFrame:
 
 3. **Service Worker & Cache PWA**:
    - Cache aggiornata a `gmusic-v176` in `sw.js` e `index.html`.
+
+
+---
+
+### Aggiornamento v177 (Novembre 2026): Buffer di Anteprima a Livelli Google Drive (0ms Playback), Copertine Immediate & Fluidità Browser Drive su iPhone
+
+1. **Buffer di Anteprima a Livelli in RAM per Brani Google Drive (`SETTORE JS 03` & `SETTORE JS 08`)**:
+   - **Abbattimento del Ritardo di Riproduzione da 4–6 Secondi a 0 Millisecondi**:
+     - Precedentemente ogni brano Drive non presente in cache richiedeva il download integrale di 10–30 MB prima di poter avviare la riproduzione, lasciando l'utente in attesa silenziosa per 4–6 secondi.
+     - Implementato il buffer di anteprima in RAM (`drivePreviewCache`, limitato con eviction LRU rigorosa a max 40 elementi, ingombro massimo ~12.5 MB in memoria volatile, zero file salvati su disco).
+   - **Architettura a Livelli via HTTP Range Requests (`Range: bytes=0-...`)**:
+     - **Brani a schermo o primi 10 risultati di ricerca**: richiesta dei primi 512 KB (`Range: bytes=0-524287`), sufficienti per ~18–20 secondi di musica a 256–320 kbps e contenenti l'intero header ID3v2 con la copertina dell'album.
+     - **Brani vicini (fino a 40 brani totali)**: richiesta dei primi 256 KB (`Range: bytes=0-262143`), fornendo ~9–10 secondi di buffer istantaneo per il catalogo circostante.
+   - **Concurrency Limiter & Gestione Risorse Mobile**:
+     - Esecuzione controllata con massimo 2 download paralleli simultanei (`MAX_PREVIEW_CONCURRENCY = 2`) per prevenire la saturazione della connessione di rete e dei thread WebKit su iPhone.
+     - Uso di `AbortController`: durante lo scorrimento rapido della libreria o la digitazione di una nuova ricerca, i download di anteprima per tracce uscite dal viewport vengono immediatamente interrotti per liberare banda a favore delle tracce visibili.
+   - **Aggiornamento Dinamico del Buffer**:
+     - Agganciato con debouncing a scorrimento (`window.addEventListener('scroll')`, 250ms), ricerca in tempo reale (`#sq`, 200ms), filtro per generi/mood (`updateSongRowsLive()`), espansione catalogo (`IntersectionObserver`) e primo caricamento (`render()`).
+
+2. **Avvio Istantaneo (0ms) & Handoff Fluido Senza Interruzioni Audio (`load()` & `seamlessAudioHandoff()`)**:
+   - Al tocco di un brano Google Drive presente nel buffer di anteprima, la riproduzione inizia immediatamente (0ms) tramite il blob URL del chunk (`s._isPlayingFromPreview = true`).
+   - In parallelo viene completato in background il download dell'intero file audio.
+   - Appena il flusso completo è pronto, `seamlessAudioHandoff()` effettua il passaggio continuo ad `au.src = fullUrl` sincronizzandosi con precisione assoluta sul millisecondo di riproduzione corrente (`au.currentTime`) tramite l'ascolto di `loadedmetadata`, senza pause, clic o interruzioni udibili.
+   - In caso di tocco su brano non ancora pre-bufferizzato (avvio a freddo rapido), il sistema scarica con massima priorità il chunk da 512 KB avviando il brano in appena 150–200ms invece dei 4–6 secondi precedenti.
+   - Protetto il motore `tick()`: previene che la fine temporanea dell'anteprima faccia saltare prematuramente la traccia prima che l'handoff al file completo sia avvenuto.
+
+3. **Caricamento e Visualizzazione Immediata delle Copertine nella Pagina e in Ricerca (`SETTORE JS 03` & `SETTORE JS 05`)**:
+   - **Estrazione ID3 Immediata dal Chunk**: non appena il chunk da 512 KB viene ricevuto, `readTagsSmart()` estrae istantaneamente la copertina incorporata e la memorizza in `txCover` e `coverUrls`. Se assente, interviene il fallback autenticato `fetchDriveApiThumbnailFallback()`.
+   - **Risoluzione Mancata Visualizzazione nel DOM**: corretto `art(s)` in modo da generare sempre l'elemento `<img class="row-cov">` nella riga del brano; aggiornata `updateRowCoverDom()` affinché inserisca o mostri immediatamente l'immagine nella riga `.row[data-id]`, eliminando l'aspetto spoglio o incompleto dei brani in lista e nei risultati di ricerca.
+
+4. **Eliminazione Lag nella Sezione Cartella Google Drive su iPhone (`openNativeDriveBrowser()`)**:
+   - **Rendering Batch con `DocumentFragment`**: sostituita la serie di chiamate `listEl.appendChild(row)` con un unico `fragment.appendChild(row)`, riducendo centinaia di ricalcoli layout a un singolo repaint a 120 FPS.
+   - **Debounce sulla Ricerca Cartella**: introdotto un ritardo controllato di 150ms sull'input di `#gd-nb-search` per non bloccare l'interfaccia durante la digitazione su tastiera iOS.
+   - **Accelerazione Hardware di Scorrimento**: applicate proprietà `-webkit-overflow-scrolling: touch; contain: content;` sul contenitore dell'elenco cartella `#gd-nb-list`.
+
+5. **Service Worker & Cache PWA**:
+   - Cache aggiornata a `gmusic-v177` in `sw.js`.

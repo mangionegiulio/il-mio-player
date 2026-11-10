@@ -10320,8 +10320,14 @@ async function isValidAudioBlob(blob){
 function updateRowCoverDom(songId, coverUrl){
   if(!songId || !coverUrl) return;
   document.querySelectorAll(`.row[data-id="${songId}"]`).forEach(row => {
-    const img = row.querySelector('.row-cov');
+    let img = row.querySelector('.row-cov');
     const ph = row.querySelector('.ph-cover');
+    if(!img && ph && ph.parentNode){
+      img = document.createElement('img');
+      img.className = 'row-cov';
+      img.alt = 'cover';
+      ph.parentNode.insertBefore(img, ph);
+    }
     if(img){
       img.src = coverUrl;
       img.style.display = 'block';
@@ -10330,6 +10336,293 @@ function updateRowCoverDom(songId, coverUrl){
       ph.style.display = 'none';
     }
   });
+}
+
+// ==========================================================================
+// MOTORE BUFFER DI ANTEPRIMA IN RAM PER GOOGLE DRIVE (CHUNK RANGE REQUESTS)
+// ==========================================================================
+// Coda LRU dinamica in RAM (max 40 brani, ~12 MB totali):
+// - Brani a schermo o primi 10 risultati di ricerca: chunk da 512 KB (~18-20s + estrazione immediata copertina ID3)
+// - Brani vicini nel catalogo/playlist (fino a 40 brani totali): chunk da 256 KB (~9-10s)
+// - Concurrency limiter: max 2 fetch paralleli per non saturare la rete/WebKit su iPhone
+// - Playback istantaneo a 0ms dal buffer di anteprima, con handoff fluido allo stream completo in background.
+const drivePreviewCache = new Map(); // id -> { blobUrl, blob, byteLength, is512k }
+const MAX_DRIVE_PREVIEWS = 40;
+const _previewInFlight = new Map(); // id -> AbortController
+let _previewQueue = [];
+let _previewActiveCount = 0;
+const MAX_PREVIEW_CONCURRENCY = 2; // Massimo 2 download preview paralleli per fluidità assoluta
+
+function addDrivePreviewToCache(id, entry){
+  if(drivePreviewCache.has(id)){
+    const old = drivePreviewCache.get(id);
+    if(old && old.blobUrl && old.blobUrl !== entry.blobUrl && old.blobUrl !== curUrl){
+      try{ URL.revokeObjectURL(old.blobUrl); }catch(x){}
+    }
+    drivePreviewCache.delete(id);
+  }
+  while(drivePreviewCache.size >= MAX_DRIVE_PREVIEWS){
+    const oldestKey = drivePreviewCache.keys().next().value;
+    const oldEntry = drivePreviewCache.get(oldestKey);
+    drivePreviewCache.delete(oldestKey);
+    if(oldEntry && oldEntry.blobUrl && oldEntry.blobUrl !== curUrl){
+      try{ URL.revokeObjectURL(oldEntry.blobUrl); }catch(x){}
+    }
+  }
+  drivePreviewCache.set(id, entry);
+}
+
+async function fetchDrivePreviewChunk(song, bytesEnd = 524287, signal = null){
+  if(!song || !song.id) return null;
+  const fileId = song.gdriveId || song.fileId || (String(song.id).startsWith('gdrive_') ? String(song.id).replace('gdrive_', '') : song.id);
+  if(!fileId) return null;
+
+  const token = getDriveToken();
+  let rawBlob = null;
+
+  // 1. Fetch con token OAuth e header Range: bytes=0-${bytesEnd}
+  if(token){
+    try{
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&supportsAllDrives=true`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Range: `bytes=0-${bytesEnd}`
+        },
+        signal
+      });
+      if(res && (res.status === 200 || res.status === 206)){
+        rawBlob = await res.blob();
+      }
+    }catch(e){
+      if(e && e.name === 'AbortError') return null;
+    }
+  }
+
+  // 2. Fallback con API Key se configurata
+  if(!rawBlob && typeof cfg !== 'undefined' && cfg.apiKey){
+    try{
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&supportsAllDrives=true&key=${cfg.apiKey}`, {
+        headers: { Range: `bytes=0-${bytesEnd}` },
+        signal
+      });
+      if(res && (res.status === 200 || res.status === 206)){
+        rawBlob = await res.blob();
+      }
+    }catch(e){
+      if(e && e.name === 'AbortError') return null;
+    }
+  }
+
+  // 3. Fallback endpoint diretti Google Drive con Range
+  if(!rawBlob){
+    const endpoints = [
+      `https://drive.usercontent.google.com/download?id=${fileId}&export=download&confirm=t`,
+      `https://drive.google.com/uc?export=download&confirm=t&id=${fileId}`
+    ];
+    for(const ep of endpoints){
+      try{
+        const res = await fetch(ep, {
+          headers: { Range: `bytes=0-${bytesEnd}` },
+          signal
+        });
+        if(res && (res.status === 200 || res.status === 206)){
+          rawBlob = await res.blob();
+          if(rawBlob && rawBlob.size > 1000) break;
+        }
+      }catch(e){
+        if(e && e.name === 'AbortError') return null;
+      }
+    }
+  }
+
+  if(!rawBlob || rawBlob.size < 1000) return null;
+
+  const mime = (rawBlob.type && (rawBlob.type.startsWith('audio/') || rawBlob.type.startsWith('video/')))
+    ? rawBlob.type
+    : getAudioMimeFromFilename(song.file || song.title);
+  const previewBlob = new Blob([rawBlob], { type: mime || 'audio/mpeg' });
+  const blobUrl = URL.createObjectURL(previewBlob);
+
+  addDrivePreviewToCache(song.id, {
+    blobUrl,
+    blob: previewBlob,
+    byteLength: previewBlob.size,
+    is512k: bytesEnd >= 500000
+  });
+
+  // Estrai subito copertina ID3 e tag dal chunk di preview in modo da mostrarla subito
+  applyExtractedSongCoverAndTags(song, previewBlob, token).catch(()=>{});
+
+  return blobUrl;
+}
+
+function getVisibleDriveSongIds(){
+  const listToCheck = (typeof view !== 'undefined' && view && view.length) ? view : (typeof songs !== 'undefined' ? songs : []);
+  if(!listToCheck || !listToCheck.length) return { visible: [], nearby: [] };
+
+  const isSearchActive = Boolean(typeof tab !== 'undefined' && tab === 'lib' && typeof q !== 'undefined' && q && q.trim());
+  const visibleIds = [];
+  const nearbyIds = [];
+
+  if(isSearchActive){
+    for(let i = 0; i < listToCheck.length; i++){
+      const s = listToCheck[i];
+      if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded){
+        if(visibleIds.length < 10){
+          visibleIds.push(s.id);
+        } else if(visibleIds.length + nearbyIds.length < 40){
+          nearbyIds.push(s.id);
+        }
+      }
+    }
+  } else {
+    const rows = document.querySelectorAll('#song-rows .row[data-id]');
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const seenVisible = new Set();
+
+    for(let i = 0; i < rows.length; i++){
+      const rect = rows[i].getBoundingClientRect();
+      if(rect.bottom >= -80 && rect.top <= vh + 80){
+        const id = rows[i].getAttribute('data-id');
+        const s = byId(id);
+        if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded){
+          visibleIds.push(id);
+          seenVisible.add(id);
+        }
+      }
+    }
+
+    let firstVisIdx = -1;
+    let lastVisIdx = -1;
+    for(let i = 0; i < listToCheck.length; i++){
+      if(seenVisible.has(listToCheck[i].id)){
+        if(firstVisIdx === -1) firstVisIdx = i;
+        lastVisIdx = i;
+      }
+    }
+
+    if(firstVisIdx === -1) firstVisIdx = 0;
+    if(lastVisIdx === -1) lastVisIdx = Math.min(10, listToCheck.length - 1);
+
+    let forward = lastVisIdx + 1;
+    let backward = firstVisIdx - 1;
+    while((visibleIds.length + nearbyIds.length < 40) && (forward < listToCheck.length || backward >= 0)){
+      if(forward < listToCheck.length){
+        const s = listToCheck[forward++];
+        if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded && !seenVisible.has(s.id)){
+          nearbyIds.push(s.id);
+          seenVisible.add(s.id);
+        }
+      }
+      if(visibleIds.length + nearbyIds.length < 40 && backward >= 0){
+        const s = listToCheck[backward--];
+        if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded && !seenVisible.has(s.id)){
+          nearbyIds.push(s.id);
+          seenVisible.add(s.id);
+        }
+      }
+    }
+  }
+
+  return { visible: visibleIds.slice(0, 10), nearby: nearbyIds.slice(0, 30) };
+}
+
+function updateDrivePreviewBuffer(){
+  if(typeof navigator !== 'undefined' && !navigator.onLine) return;
+  const { visible, nearby } = getVisibleDriveSongIds();
+  const targetIds = new Set([...visible, ...nearby]);
+
+  for(const [id, ctrl] of _previewInFlight.entries()){
+    if(!targetIds.has(id)){
+      try{ ctrl.abort(); }catch(x){}
+      _previewInFlight.delete(id);
+    }
+  }
+
+  const newQueue = [];
+  for(const id of visible){
+    const s = byId(id);
+    if(s && !audioUrlCache.has(id)){
+      const cached = drivePreviewCache.get(id);
+      if(!cached || !cached.is512k){
+        newQueue.push({ id, bytesEnd: 524287, isTop: true });
+      }
+    }
+  }
+  for(const id of nearby){
+    const s = byId(id);
+    if(s && !audioUrlCache.has(id) && !drivePreviewCache.has(id)){
+      newQueue.push({ id, bytesEnd: 262143, isTop: false });
+    }
+  }
+
+  _previewQueue = newQueue;
+  processDrivePreviewQueue();
+}
+
+async function processDrivePreviewQueue(){
+  while(_previewActiveCount < MAX_PREVIEW_CONCURRENCY && _previewQueue.length > 0){
+    const item = _previewQueue.shift();
+    if(!item) break;
+    const { id, bytesEnd } = item;
+    if(audioUrlCache.has(id) || _previewInFlight.has(id)) continue;
+    const cached = drivePreviewCache.get(id);
+    if(cached && (cached.is512k || bytesEnd <= 262143)) continue;
+
+    const s = byId(id);
+    if(!s) continue;
+
+    const ctrl = new AbortController();
+    _previewInFlight.set(id, ctrl);
+    _previewActiveCount++;
+
+    fetchDrivePreviewChunk(s, bytesEnd, ctrl.signal).catch(()=>{}).finally(()=>{
+      _previewInFlight.delete(id);
+      _previewActiveCount--;
+      processDrivePreviewQueue();
+    });
+  }
+}
+
+let _driveBufferDebounce = null;
+function scheduleDrivePreviewBuffer(delay = 200){
+  clearTimeout(_driveBufferDebounce);
+  _driveBufferDebounce = setTimeout(() => {
+    updateDrivePreviewBuffer();
+  }, delay);
+}
+
+function seamlessAudioHandoff(fullUrl, thisToken){
+  if(thisToken !== currentPlayToken || !fullUrl) return;
+  const s = cur();
+  const targetTime = (s && s._pendingSeekTime !== undefined) ? s._pendingSeekTime : (au.currentTime || 0);
+  if(s && s._pendingSeekTime !== undefined) delete s._pendingSeekTime;
+  const shouldPlay = !au.paused;
+  curUrl = fullUrl;
+
+  const onLoadedMetadata = () => {
+    au.removeEventListener('loadedmetadata', onLoadedMetadata);
+    if(thisToken !== currentPlayToken) return;
+    try {
+      if(targetTime > 0 && Math.abs(au.currentTime - targetTime) > 0.25){
+        au.currentTime = targetTime;
+      }
+    }catch(e){}
+    if(shouldPlay && au.paused){
+      au.play().catch(()=>{});
+    }
+    updatePlayState();
+    updateNpProgress();
+  };
+
+  au.addEventListener('loadedmetadata', onLoadedMetadata, { once: true });
+  au.src = fullUrl;
+  try {
+    if(targetTime > 0) au.currentTime = targetTime;
+  }catch(e){}
+  if(shouldPlay){
+    au.play().catch(()=>{});
+  }
 }
 
 const coverUrls=new Map();
@@ -11321,8 +11614,7 @@ const art=s=>{
   const ph=(s&&s.source==='gdrive')
     ? `<div class="ph-cover ph-gdrive" title="Google Drive" ${c?'style="display:none"':''}>${SVG_GDRIVE_MINI}</div>`
     : `<div class="ph-cover" ${c?'style="display:none"':''}><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div>`;
-  if(c) return `<img src="${c}" alt="cover" class="row-cov" loading="lazy" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex'">${ph}`;
-  return ph;
+  return `<img src="${c||''}" alt="cover" class="row-cov" loading="lazy" style="${c?'':'display:none'}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex'">${ph}`;
 };
 
 let renderedCount = 0, libObserver = null;
@@ -11982,6 +12274,7 @@ function filterLibraryView(){
   }else{
    render();
   }
+  scheduleDrivePreviewBuffer(200);
  }
  if(sqClear){
   sqClear.onclick=()=>{
@@ -12077,6 +12370,7 @@ function filterLibraryView(){
      renderedCount += nextChunk.length;
      sentinel.style.display = (renderedCount >= view.length) ? 'none' : 'flex';
      handleStandUpScroll();
+     scheduleDrivePreviewBuffer(150);
     }
    }
   },{rootMargin:'240px'});
@@ -13578,6 +13872,7 @@ function load(id){
  };
  const syncUrl=getTrackAudioUrlSync(id);
  if(syncUrl){
+  s._isPlayingFromPreview = false;
   playUrl(syncUrl);
   if(s && (!s.hasReadTags || !coverUrls.has(s.id))){
    txAudio('readonly',st=>st.get(id)).then(rec=>{
@@ -13590,12 +13885,42 @@ function load(id){
   }
   return;
  }
+
+ // Se la traccia Google Drive ha una preview già in RAM (10-20s), avviala SUBITO in 0ms!
+ const preview = drivePreviewCache.get(id);
+ let startedFromPreview = false;
+ if(preview && preview.blobUrl){
+  s._isPlayingFromPreview = true;
+  startedFromPreview = true;
+  playUrl(preview.blobUrl);
+ }
+
  // Su iOS / blocco schermo: mantieni attiva la traccia precedente fino a sorgente pronta per evitare stalli AVFoundation
  (async()=>{
   try{
+   // Se non avevamo ancora l'anteprima (es. tocco a freddo prima del buffer), scarica con massima priorità il chunk 512KB (~180ms)
+   if(!startedFromPreview && (s.source==='gdrive' || s.isDrive) && !s.isDownloaded){
+    try{
+     const fastChunk = await fetchDrivePreviewChunk(s, 524287);
+     if(fastChunk && thisToken === currentPlayToken && au.paused){
+      s._isPlayingFromPreview = true;
+      startedFromPreview = true;
+      playUrl(fastChunk);
+     }
+    }catch(pErr){}
+   }
+
    const u=await getTrackAudioUrl(id);
    if(thisToken!==currentPlayToken)return;
-   playUrl(u);
+
+   if(startedFromPreview && cur() && cur().id === s.id){
+    s._isPlayingFromPreview = false;
+    seamlessAudioHandoff(u, thisToken);
+   } else {
+    s._isPlayingFromPreview = false;
+    playUrl(u);
+   }
+
    if(s&&(!s.hasReadTags || !coverUrls.has(s.id))){
     let b=null;
     if(s.isHandle&&dirHandle){
@@ -13606,7 +13931,7 @@ function load(id){
     if(b&&thisToken===currentPlayToken)extractCoverAndTagsOnDemand(b);
    }
   }catch(e){
-   if(thisToken===currentPlayToken)playUrl(null);
+   if(thisToken===currentPlayToken && !startedFromPreview)playUrl(null);
   }
  })();
 }
@@ -14645,23 +14970,9 @@ async function preloadAdjacentTracks(){
  }
 }
 
-// Pre-riscaldamento leggero (in RAM) dei primi 2 brani Drive visibili così anche il primo avvio è fluido
-let _warmDriveTimer = null;
+// Pre-riscaldamento intelligente dei brani Google Drive (512KB per i primi 10 visibili/ricerca, 256KB per i restanti 30 vicini)
 function warmVisibleDriveTracks(){
- clearTimeout(_warmDriveTimer);
- _warmDriveTimer = setTimeout(async () => {
-  if(typeof navigator !== 'undefined' && !navigator.onLine) return;
-  const listToCheck = (view && view.length) ? view : songs;
-  if(!listToCheck || !listToCheck.length) return;
-  const curId = ctx.list && ctx.list[ctx.i];
-  // Se un brano non ancora pronto sta già caricando in primo piano, non interferire
-  if(curId && _inFlightTrackLoads.has(curId)) return;
-  const driveCandidates = listToCheck.filter(s => s && (s.source==='gdrive' || s.isDrive) && !s.isDownloaded && !audioUrlCache.has(s.id)).slice(0, 2);
-  for(const s of driveCandidates){
-   if(curId && _inFlightTrackLoads.has(curId)) break;
-   try { await getTrackAudioUrl(s.id, { isPreload: true }); } catch(e){}
-  }
- }, 650);
+ scheduleDrivePreviewBuffer(150);
 }
 
 function locateCurrentSong(e){
@@ -16215,6 +16526,8 @@ function tick(){
  if(dur > 2 && !au.paused && !seeking && !fadingOut){
   if(rep === 2){
    // Ripetizione singolo brano attiva: lascia che continui il loop hardware da zero
+  }else if(cur() && cur()._isPlayingFromPreview){
+   // Brano ancora in riproduzione da anteprima: attendi l'handoff fluido al file completo senza saltare
   }else if(rem <= 0.45){
    lastTickTime = 0;
    next();
@@ -16863,7 +17176,7 @@ async function openNativeDriveBrowser(oauthToken, plName, clientId, apiKey){
         ${curFolder.id !== 'root' ? `<button id="gd-nb-import-cur" class="pri gdrive-btn" type="button" style="height:34px;padding:0 12px;font-size:12px;white-space:nowrap;border-radius:10px">Importa cartella</button>` : ''}
       </div>
 
-      <div id="gd-nb-list" style="flex:1;min-height:220px;max-height:42vh;overflow-y:auto;border:1px solid var(--bd);border-radius:14px;background:var(--input-bg);padding:6px">
+      <div id="gd-nb-list" style="flex:1;min-height:220px;max-height:42vh;overflow-y:auto;-webkit-overflow-scrolling:touch;contain:content;border:1px solid var(--bd);border-radius:14px;background:var(--input-bg);padding:6px">
         <div style="padding:36px 12px;text-align:center;color:var(--mut);font-size:13px">Caricamento Google Drive...</div>
       </div>
 
@@ -16915,9 +17228,13 @@ async function openNativeDriveBrowser(oauthToken, plName, clientId, apiKey){
     };
 
     const searchInp = $('#gd-nb-search');
+    let _nbSearchDebounce = null;
     if(searchInp) searchInp.oninput = (ev) => {
       searchTerm = ev.target.value || '';
-      renderItems();
+      clearTimeout(_nbSearchDebounce);
+      _nbSearchDebounce = setTimeout(() => {
+        renderItems();
+      }, 150);
     };
 
     const importCurBtn = $('#gd-nb-import-cur');
@@ -17008,6 +17325,7 @@ async function openNativeDriveBrowser(oauthToken, plName, clientId, apiKey){
     }
 
     listEl.innerHTML = '';
+    const fragment = document.createDocumentFragment();
     const plInp = $('#gd-nb-pl');
     const getPlName = () => {
       const curFolder = pathStack[pathStack.length - 1];
@@ -17034,7 +17352,7 @@ async function openNativeDriveBrowser(oauthToken, plName, clientId, apiKey){
         updateSelectedBtn();
       };
       topRow.appendChild(selAllBtn);
-      listEl.appendChild(topRow);
+      fragment.appendChild(topRow);
     }
 
     for(const item of filtered){
@@ -17091,8 +17409,9 @@ async function openNativeDriveBrowser(oauthToken, plName, clientId, apiKey){
           if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); toggleCheck(); }
         };
       }
-      listEl.appendChild(row);
+      fragment.appendChild(row);
     }
+    listEl.appendChild(fragment);
     updateSelectedBtn();
   };
 
@@ -17992,6 +18311,7 @@ function triggerScrollHaptic(){}
 window.addEventListener('scroll', () => {
   updateScrollVelocity();
   handleStandUpScroll();
+  scheduleDrivePreviewBuffer(250);
   /* triggerScrollHaptic(); */
 }, { passive: true });
 
