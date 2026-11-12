@@ -1475,3 +1475,25 @@ eleasePointerCapture per mantenere l\'aggancio fluido anche durante movimenti ra
    - Rigenerate `icon-512.png`, `icon-192.png`, `apple-touch-icon.png` e `favicon.png`.
    - Aggiunto un glow morbido e coerente su `.splash-logo-wrap`, `.splash-glow`, `.splash-title`, `.unified-logo-badge` e `.unified-title` in `index.html`.
    - Aggiornati `manifest.json` (`#070b14`), query `?v=185` e Service Worker `sw.js` (`gmusic-v185`).
+
+
+### Aggiornamento v186 - Pulizia Profonda del Progetto & Ottimizzazione Scorrimento e Riproduzione Google Drive su Mobile
+
+1. **Pulizia File Obsoleti e Duplicati nel Repository**:
+   - Eliminati tutti i vecchi file duplicati di contesto/documentazione (`project context.md`, `PROJECT_CONTEXT (1).md`, `project_context.md`, `PROJECT_CORE`, `PROJECT_CORE.txt`), mantenendo esclusivamente `PROJECT_CORE.md` e `CODE_MAP.md`.
+
+2. **Rimozione Codice Morto CSS e JS Legacy in [index.html](index.html)**:
+   - Rimossi **349** blocchi CSS/keyframe obsoleti relativi al vecchio player dual-DOM dismesso (`#mini`, `#full`, `.player-mini`, `.player-full`, `.dock-dropzone*`, `#lava-detach-stage`, `.lava-lamp`, `.ios-scrubber`, `.desktop-player-left`, `.row-loading-placeholder`, duplicati di `@keyframes` e una parentesi graffa corrotta residua).
+   - Rimossi stub, funzioni e listener JS inutilizzati (`preloadAdjacentLyrics`, `renderLoadingPlaceholders`, `getSquareCoverUrl`, `squareCoverCache`, `getEffectiveDuration`, `smoothNext`, `smoothPrev`, `openLyricsChooserModal`, `extractDriveId`, `xfadeMenu`, stub vuoti aptici iOS, stub compatibilità legacy player `#mini`/`#full`).
+   - Collegato `#empty-folder-btn` a `openFolderPicker()` e risolto un crash nullo su `$('#full').style.display='none'` durante l'eliminazione del brano in riproduzione dalle playlist.
+   - Ridotta la dimensione di `index.html` da ~19.014 righe (~692 KB) a ~15.245 righe (~573 KB).
+
+3. **Eliminazione Lag Scorrimento e Riproduzione Google Drive da Telefono**:
+   - **Stop al buffering Drive durante lo scroll**: rimossa la chiamata `scheduleDrivePreviewBuffer()` dal listener `scroll` (e da `libObserver`); limitato il pre-buffering ai soli **3** prossimi brani in coda (`getUpcomingQueueDriveSongIds(3)`), con `MAX_DRIVE_PREVIEWS = 12` e concorrenza `1`.
+   - **Cap rigoroso dei byte letti**: introdotto `readResponseRangeCap()` (stream reader con chiusura anticipata a **256 KB** sui fallback HTTP `200` che ignorano `Range`) così da non scaricare mai interi MP3 multi-MB in background.
+   - **Zero parsing ID3 in background**: rimosso `applyExtractedSongCoverAndTags()` da `fetchDrivePreviewChunk()` e dai preload in background (`isPreload === true`); i tag/copertine ID3 vengono estratti solo all'effettiva riproduzione/scansione.
+   - **`preloadAdjacentTracks()` leggero**: ridotto il precaricamento Drive remoto da 3 a **1** solo brano successivo, sospendendo i preload durante lo scorrimento (`_isUserScrolling`).
+   - **Rendering lista e Stand-Up Scroll 60fps**: thumbnail row Google Drive passate a `sz=w128` con `decoding="async"` (`getCover(s, 'w128')` in `art(s)`), aggiunto `contain: layout style;` su `.row`, rimosso `will-change: transform, opacity;` permanente dalle righe a riposo, corretto `handleStandUpScroll()` su `#np-bar.np-state-mini` con batching a 2 fasi (tutte le letture `getBoundingClientRect()` prima delle scritture di stile), e rimosso il doppio listener `document.touchmove` in `initTouchAura()`.
+
+4. **Versioning PWA**:
+   - Aggiornati query `?v=186` in `index.html` e `CACHE_NAME = 'gmusic-v186'` in [sw.js](sw.js).
