@@ -2221,8 +2221,11 @@ select option {
   border-radius: 16px;
   box-shadow: var(--specular), var(--sh);
   z-index: 2;
-  will-change: transform;
   transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.row.row-swiping .row-track {
+  will-change: transform;
 }
 
 .row.cur .row-track {
@@ -5735,24 +5738,23 @@ body.has-mini #main {
 }
 .row-track {
   touch-action: pan-y !important;
-  will-change: transform;
 }
 
-/* Touch Aura / Halo luminoso bianco sottile ed uniforme che segue il dito */
+/* Touch Aura / Halo luminoso bianco sottile ed uniforme che segue il dito (solo compositore GPU, zero repaint/layout) */
 .touch-aura {
   position: fixed;
+  left: 0;
+  top: 0;
   width: 120px;
   height: 120px;
   border-radius: 50%;
   pointer-events: none !important;
   z-index: 99999999;
   opacity: 0;
-  transform: translate3d(-50%, -50%, 0);
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.10) 25%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0) 70%);
-  filter: blur(10px);
-  -webkit-filter: blur(10px);
+  transform: translate3d(-200px, -200px, 0) translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.09) 28%, rgba(255, 255, 255, 0.025) 55%, rgba(255, 255, 255, 0) 75%);
   transition: opacity 0.18s ease-out;
-  will-change: transform, left, top, opacity;
+  will-change: transform, opacity;
 }
 .touch-aura.active {
   opacity: 1;
@@ -7053,11 +7055,11 @@ function updateRowCoverDom(songId, coverUrl){
 // - Concurrency limiter: max 2 fetch paralleli per non saturare la rete/WebKit su iPhone
 // - Playback istantaneo a 0ms dal buffer di anteprima, con handoff fluido allo stream completo in background.
 const drivePreviewCache = new Map(); // id -> { blobUrl, blob, byteLength, is512k }
-const MAX_DRIVE_PREVIEWS = 12;
+const MAX_DRIVE_PREVIEWS = 50;
 const _previewInFlight = new Map(); // id -> AbortController
 let _previewQueue = [];
 let _previewActiveCount = 0;
-const MAX_PREVIEW_CONCURRENCY = 1; // Singolo download sequenziale leggero per evitare lag e saturazione banda su mobile
+const MAX_PREVIEW_CONCURRENCY = 2; // Massimo 2 download preview paralleli per fluidità assoluta
 let _isUserScrolling = false;
 let _scrollSettleTimer = null;
 
@@ -7114,7 +7116,7 @@ async function readResponseRangeCap(res, maxBytes){
   return await res.blob();
 }
 
-async function fetchDrivePreviewChunk(song, bytesEnd = 262143, signal = null){
+async function fetchDrivePreviewChunk(song, bytesEnd = 524287, signal = null){
   if(!song || !song.id) return null;
   const fileId = song.gdriveId || song.fileId || (String(song.id).startsWith('gdrive_') ? String(song.id).replace('gdrive_', '') : song.id);
   if(!fileId) return null;
@@ -7152,7 +7154,7 @@ async function fetchDrivePreviewChunk(song, bytesEnd = 262143, signal = null){
     }
   }
 
-  // 3. Fallback endpoint diretti Google Drive con cap rigoroso
+  // 3. Fallback endpoint diretti Google Drive con cap rigoroso al chunk richiesto
   if(!rawBlob){
     const endpoints = [
       `https://drive.usercontent.google.com/download?id=${fileId}&export=download&confirm=t`,
@@ -7187,13 +7189,18 @@ async function fetchDrivePreviewChunk(song, bytesEnd = 262143, signal = null){
     blobUrl,
     blob: previewBlob,
     byteLength: previewBlob.size,
-    is512k: true
+    is512k: bytesEnd >= 500000
   });
+
+  // Estrai tag/copertina solo se non già letti, evitando lavoro ripetuto
+  if(!song.hasReadTags || (!coverUrls.has(song.id) && !song.noCover)){
+    applyExtractedSongCoverAndTags(song, previewBlob, token).catch(()=>{});
+  }
 
   return blobUrl;
 }
 
-function getUpcomingQueueDriveSongIds(maxCount = 3){
+function getUpcomingQueueDriveSongIds(maxCount = 10){
   const queueIds = [];
   const seen = new Set();
   const curId = (typeof ctx !== 'undefined' && ctx && ctx.list) ? ctx.list[ctx.i] : null;
@@ -7233,14 +7240,87 @@ function getUpcomingQueueDriveSongIds(maxCount = 3){
   return queueIds;
 }
 
+function getVisibleDriveSongIds(){
+  // 1. Coda manuale e automatica: fino a 10 brani prioritari con chunk da 512 KB
+  const queue = getUpcomingQueueDriveSongIds(10);
+  const seenQueue = new Set(queue);
+
+  const listToCheck = (typeof view !== 'undefined' && view && view.length) ? view : (typeof songs !== 'undefined' ? songs : []);
+  if(!listToCheck || !listToCheck.length) return { queue, visible: [], nearby: [] };
+
+  const isSearchActive = Boolean(typeof tab !== 'undefined' && tab === 'lib' && typeof q !== 'undefined' && q && q.trim());
+  const visibleIds = [];
+  const nearbyIds = [];
+
+  if(isSearchActive){
+    for(let i = 0; i < listToCheck.length; i++){
+      const s = listToCheck[i];
+      if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded && !seenQueue.has(s.id)){
+        if(visibleIds.length < 10){
+          visibleIds.push(s.id);
+        } else if(visibleIds.length + nearbyIds.length < 30){
+          nearbyIds.push(s.id);
+        }
+      }
+    }
+  } else {
+    const rows = document.querySelectorAll('#song-rows .row[data-id]');
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const seenVisible = new Set();
+
+    for(let i = 0; i < rows.length; i++){
+      const rect = rows[i].getBoundingClientRect();
+      if(rect.bottom < -80) continue;
+      if(rect.top > vh + 80) break;
+      const id = rows[i].getAttribute('data-id');
+      const s = byId(id);
+      if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded && !seenQueue.has(id)){
+        visibleIds.push(id);
+        seenVisible.add(id);
+      }
+    }
+
+    let firstVisIdx = -1;
+    let lastVisIdx = -1;
+    if(seenVisible.size){
+      for(let i = 0; i < listToCheck.length; i++){
+        if(seenVisible.has(listToCheck[i].id)){
+          if(firstVisIdx === -1) firstVisIdx = i;
+          lastVisIdx = i;
+        }
+      }
+    }
+
+    if(firstVisIdx === -1) firstVisIdx = 0;
+    if(lastVisIdx === -1) lastVisIdx = Math.min(10, listToCheck.length - 1);
+
+    let forward = lastVisIdx + 1;
+    let backward = firstVisIdx - 1;
+    while((visibleIds.length + nearbyIds.length < 30) && (forward < listToCheck.length || backward >= 0)){
+      if(forward < listToCheck.length){
+        const s = listToCheck[forward++];
+        if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded && !seenVisible.has(s.id) && !seenQueue.has(s.id)){
+          nearbyIds.push(s.id);
+          seenVisible.add(s.id);
+        }
+      }
+      if(visibleIds.length + nearbyIds.length < 30 && backward >= 0){
+        const s = listToCheck[backward--];
+        if(s && (s.source === 'gdrive' || s.isDrive) && !s.isDownloaded && !seenVisible.has(s.id) && !seenQueue.has(s.id)){
+          nearbyIds.push(s.id);
+          seenVisible.add(s.id);
+        }
+      }
+    }
+  }
+
+  return { queue, visible: visibleIds.slice(0, 10), nearby: nearbyIds.slice(0, 30) };
+}
+
 function updateDrivePreviewBuffer(){
   if(typeof navigator !== 'undefined' && !navigator.onLine) return;
-  if(_isUserScrolling || _inFlightTrackLoads.size > 0){
-    scheduleDrivePreviewBuffer(450);
-    return;
-  }
-  const queue = getUpcomingQueueDriveSongIds(3);
-  const targetIds = new Set(queue);
+  const { queue, visible, nearby } = getVisibleDriveSongIds();
+  const targetIds = new Set([...queue, ...visible, ...nearby]);
 
   for(const [id, ctrl] of _previewInFlight.entries()){
     if(!targetIds.has(id)){
@@ -7250,10 +7330,31 @@ function updateDrivePreviewBuffer(){
   }
 
   const newQueue = [];
+  // 1. Brani in coda manuale e automatica (PRIORITÀ MASSIMA ASSOLUTA: 512 KB)
   for(const id of queue){
     const s = byId(id);
+    if(s && !audioUrlCache.has(id)){
+      const cached = drivePreviewCache.get(id);
+      if(!cached || !cached.is512k){
+        newQueue.push({ id, bytesEnd: 524287, isTop: true, isQueue: true });
+      }
+    }
+  }
+  // 2. Brani visibili a schermo o primi 10 risultati di ricerca (512 KB)
+  for(const id of visible){
+    const s = byId(id);
+    if(s && !audioUrlCache.has(id)){
+      const cached = drivePreviewCache.get(id);
+      if(!cached || !cached.is512k){
+        newQueue.push({ id, bytesEnd: 524287, isTop: true });
+      }
+    }
+  }
+  // 3. Brani vicini nel catalogo/playlist (256 KB)
+  for(const id of nearby){
+    const s = byId(id);
     if(s && !audioUrlCache.has(id) && !drivePreviewCache.has(id)){
-      newQueue.push({ id, bytesEnd: 262143 });
+      newQueue.push({ id, bytesEnd: 262143, isTop: false });
     }
   }
 
@@ -7262,12 +7363,13 @@ function updateDrivePreviewBuffer(){
 }
 
 async function processDrivePreviewQueue(){
-  if(_isUserScrolling || _inFlightTrackLoads.size > 0) return;
   while(_previewActiveCount < MAX_PREVIEW_CONCURRENCY && _previewQueue.length > 0){
     const item = _previewQueue.shift();
     if(!item) break;
     const { id, bytesEnd } = item;
-    if(audioUrlCache.has(id) || _previewInFlight.has(id) || drivePreviewCache.has(id)) continue;
+    if(audioUrlCache.has(id) || _previewInFlight.has(id)) continue;
+    const cached = drivePreviewCache.get(id);
+    if(cached && (cached.is512k || bytesEnd <= 262143)) continue;
 
     const s = byId(id);
     if(!s) continue;
@@ -7279,13 +7381,13 @@ async function processDrivePreviewQueue(){
     fetchDrivePreviewChunk(s, bytesEnd, ctrl.signal).catch(()=>{}).finally(()=>{
       _previewInFlight.delete(id);
       _previewActiveCount--;
-      if(!_isUserScrolling) processDrivePreviewQueue();
+      processDrivePreviewQueue();
     });
   }
 }
 
 let _driveBufferDebounce = null;
-function scheduleDrivePreviewBuffer(delay = 450){
+function scheduleDrivePreviewBuffer(delay = 200){
   clearTimeout(_driveBufferDebounce);
   _driveBufferDebounce = setTimeout(() => {
     updateDrivePreviewBuffer();
@@ -7531,7 +7633,7 @@ async function getTrackAudioUrl(id, opts = {}){
                   const audioBlob = new Blob([rawBlob], { type: mime });
                   u = URL.createObjectURL(audioBlob);
                   isTempDriveStream = !s.isDownloaded;
-                  if(!isPreload) applyExtractedSongCoverAndTags(s, audioBlob, token);
+                  if(!s.hasReadTags || (!coverUrls.has(s.id) && !s.noCover)) applyExtractedSongCoverAndTags(s, audioBlob, token);
                 }
               } else if(res && res.status === 401 && !isPreload){
                 toast('Sessione Google Drive scaduta: ricollega il tuo account Google', 4000);
@@ -7553,7 +7655,7 @@ async function getTrackAudioUrl(id, opts = {}){
                   const audioBlob = new Blob([rawBlob], { type: mime });
                   u = URL.createObjectURL(audioBlob);
                   isTempDriveStream = !s.isDownloaded;
-                  if(!isPreload) applyExtractedSongCoverAndTags(s, audioBlob, token);
+                  if(!s.hasReadTags || (!coverUrls.has(s.id) && !s.noCover)) applyExtractedSongCoverAndTags(s, audioBlob, token);
                 }
               }
             } catch(kErr){
@@ -7584,7 +7686,7 @@ async function getTrackAudioUrl(id, opts = {}){
                     const audioBlob = new Blob([rawBlob], { type: mime });
                     u = URL.createObjectURL(audioBlob);
                     isTempDriveStream = !s.isDownloaded;
-                    if(!isPreload) applyExtractedSongCoverAndTags(s, audioBlob, token);
+                    if(!s.hasReadTags || (!coverUrls.has(s.id) && !s.noCover)) applyExtractedSongCoverAndTags(s, audioBlob, token);
                     break;
                   }
                 }
@@ -9064,6 +9166,7 @@ function filterLibraryView(){
      renderedCount += nextChunk.length;
      sentinel.style.display = (renderedCount >= view.length) ? 'none' : 'flex';
      handleStandUpScroll();
+     scheduleDrivePreviewBuffer(150);
     }
    }
   },{rootMargin:'240px'});
@@ -11327,34 +11430,34 @@ function updateMediaSessionPosition(){
 let _preloadRollingToken = 0;
 
 async function preloadAdjacentTracks(){
- scheduleDrivePreviewBuffer(350);
+ scheduleDrivePreviewBuffer(80);
  const myToken = ++_preloadRollingToken;
- if(_isUserScrolling) return;
  if(!ctx.list||!ctx.list.length)return;
  const len=ctx.list.length;
  const curIdx=ctx.i;
- const queueTracks=uq.slice(0,4);
+ const queueTracks=uq.slice(0,6);
  const upcoming=[];
- for(let offset=1;offset<=6;offset++){
+ for(let offset=1;offset<=10;offset++){
   if(len>offset)upcoming.push(ctx.list[(curIdx+offset)%len]);
  }
  if(len>1)upcoming.push(ctx.list[(curIdx-1+len)%len]);
  const targetIds=[...new Set([...queueTracks,...upcoming])].filter(tid=>tid&&tid!==ctx.list[curIdx]);
  let drivePreloadedCount = 0;
  for(const tid of targetIds){
-  if(myToken !== _preloadRollingToken || _isUserScrolling) return;
+  if(myToken !== _preloadRollingToken) return;
   const s=byId(tid);
   if(!s) continue;
   const isDriveRemote = (s.source==='gdrive' || s.isDrive) && !s.isDownloaded;
-  // Precarica al massimo 1 brano Drive remoto successivo per cambio traccia fluido senza appesantire banda/RAM su mobile
+  // Per brani Google Drive non scaricati, precarica in RAM solo una finestra scorrevole di 3 brani
+  // così il salto brano è istantaneo ma non intasiamo mai né la memoria del telefono né la RAM!
   if(isDriveRemote){
-   if(drivePreloadedCount >= 1) continue;
+   if(drivePreloadedCount >= 3) continue;
    drivePreloadedCount++;
   }
   if(!audioUrlCache.has(tid)&&!s.src){
    try{await getTrackAudioUrl(tid, { isPreload: true });}catch(e){}
   }
-  if(myToken !== _preloadRollingToken || _isUserScrolling) return;
+  if(myToken !== _preloadRollingToken) return;
   if(!coverUrls.has(tid)&&!s.noCover){
    try{
     const rec=await txCover('readonly',st=>st.get(tid));
@@ -11367,9 +11470,9 @@ async function preloadAdjacentTracks(){
  }
 }
 
-// Pre-riscaldamento leggero della coda Drive (chunk da 256 KB per i prossimi 3 brani in coda)
+// Pre-riscaldamento intelligente dei brani Google Drive (512KB per i primi 10 visibili/ricerca, 256KB per i restanti 30 vicini)
 function warmVisibleDriveTracks(){
- scheduleDrivePreviewBuffer(300);
+ scheduleDrivePreviewBuffer(150);
 }
 
 function locateCurrentSong(e){
@@ -14938,6 +15041,7 @@ window.addEventListener('scroll', () => {
   }, 180);
   updateScrollVelocity();
   handleStandUpScroll();
+  scheduleDrivePreviewBuffer(250);
 }, { passive: true });
 
 /* SMART SCROLL HEADER (Rettangolone in cima -> Mini isoletta fluttuante che rimane visibile durante lo scroll) */
@@ -15052,29 +15156,7 @@ window.addEventListener('drop', async e => {
   }
 });
 
-/* BLOCCO RIMBALZO / OVERSCROLL VERSO IL BASSO OLTRE L'HEADER */
-
-let topTouchStartY = 0, touchStartedAtTop = false;
-
-document.addEventListener('touchstart', e => {
- if(e.touches && e.touches.length === 1){
-  topTouchStartY = e.touches[0].clientY;
-  const scTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-  touchStartedAtTop = (scTop <= 0);
- }
-}, { passive: true });
-
-document.addEventListener('touchmove', e => {
- if(e.touches && e.touches.length === 1 && touchStartedAtTop){
-  const curY = e.touches[0].clientY;
-  const dy = curY - topTouchStartY;
-  const scTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-  const inScrollable = e.target.closest('#sheet, .search-suggestions');
-  if(scTop <= 0 && dy > 0 && !inScrollable){
-   if(e.cancelable) e.preventDefault();
-  }
- }
-}, { passive: false });
+/* Gestito nativamente da CSS overscroll-behavior-y: none senza listener touchmove non-passive che bloccano lo scroll */
 
 /* PREVENT ALL ACCIDENTAL ZOOMING FOR NATIVE APP FEEL */
 
@@ -15158,18 +15240,22 @@ function updateSourceToggleButton(){
   }
 }
 
-// Aura luminosa bianca sottile che segue il dito/cursore
+// Aura luminosa bianca sottile che segue il dito/cursore (compositor-only, batched via RAF)
 (function initTouchAura(){
   const aura = document.getElementById('touch-aura');
   if(!aura) return;
+  let auraRaf = null;
+  let pendingX = 0, pendingY = 0, pendingDown = false;
   function updateLavaInteraction(x, y, isDown){
     if(typeof npState === 'undefined' || npState !== 'full') return;
     const allBlobs = document.querySelectorAll('.np-lava-blob');
     if(!allBlobs || !allBlobs.length) return;
     if(isDown){
-      // Interazione ultra-minimal: raggio 110px e spostamento massimo di soli 4px, illuminazione organica delicata
-      allBlobs.forEach(b => {
-        const bRect = b.getBoundingClientRect();
+      // Letture geometriche prima delle scritture per zero layout thrashing
+      const rects = Array.from(allBlobs, b => b.getBoundingClientRect());
+      for(let i = 0; i < allBlobs.length; i++){
+        const b = allBlobs[i];
+        const bRect = rects[i];
         const bx = bRect.left + bRect.width / 2;
         const by = bRect.top + bRect.height / 2;
         const dist = Math.hypot(x - bx, y - by);
@@ -15182,7 +15268,7 @@ function updateSourceToggleButton(){
           b.classList.remove('np-blob-illuminated');
           b.style.removeProperty('transform');
         }
-      });
+      }
     } else {
       allBlobs.forEach(b => {
         b.classList.remove('np-blob-illuminated');
@@ -15190,53 +15276,55 @@ function updateSourceToggleButton(){
       });
     }
   }
-  function updateAura(x, y){
-    aura.style.left = x + 'px';
-    aura.style.top = y + 'px';
-    updateLavaInteraction(x, y, true);
+  function flushAura(){
+    auraRaf = null;
+    if(pendingDown){
+      aura.style.transform = `translate3d(${pendingX}px, ${pendingY}px, 0) translate(-50%, -50%)`;
+      if(!aura.classList.contains('active')) aura.classList.add('active');
+      updateLavaInteraction(pendingX, pendingY, true);
+    } else {
+      aura.classList.remove('active');
+      updateLavaInteraction(0, 0, false);
+    }
   }
-  function deactivateAura(){
-    aura.classList.remove('active');
-    updateLavaInteraction(0, 0, false);
+  function scheduleAura(x, y, down){
+    pendingX = x;
+    pendingY = y;
+    pendingDown = down;
+    if(!auraRaf) auraRaf = window.requestAnimationFrame(flushAura);
   }
-  // Supporto ultra-affidabile per iPhone / iOS con cattura attiva
   const onTouchStart = (e) => {
     if(e.touches && e.touches[0]){
-      updateAura(e.touches[0].clientX, e.touches[0].clientY);
-      aura.classList.add('active');
+      scheduleAura(e.touches[0].clientX, e.touches[0].clientY, true);
     }
   };
   const onTouchMove = (e) => {
     if(e.touches && e.touches[0]){
-      updateAura(e.touches[0].clientX, e.touches[0].clientY);
-      if(!aura.classList.contains('active')) aura.classList.add('active');
+      scheduleAura(e.touches[0].clientX, e.touches[0].clientY, true);
     }
   };
   const onTouchEnd = (e) => {
     if(!e.touches || e.touches.length === 0){
-      deactivateAura();
+      scheduleAura(pendingX, pendingY, false);
     }
   };
   window.addEventListener('touchstart', onTouchStart, { passive: true, capture: true });
   window.addEventListener('touchmove', onTouchMove, { passive: true, capture: true });
   window.addEventListener('touchend', onTouchEnd, { passive: true, capture: true });
-  window.addEventListener('touchcancel', deactivateAura, { passive: true, capture: true });
-  // Supporto Mouse / Desktop
+  window.addEventListener('touchcancel', () => scheduleAura(pendingX, pendingY, false), { passive: true, capture: true });
   let isMouseDown = false;
   window.addEventListener('mousedown', (e) => {
     isMouseDown = true;
-    updateAura(e.clientX, e.clientY);
-    aura.classList.add('active');
+    scheduleAura(e.clientX, e.clientY, true);
   }, { passive: true, capture: true });
   window.addEventListener('mousemove', (e) => {
     if(isMouseDown){
-      updateAura(e.clientX, e.clientY);
-      if(!aura.classList.contains('active')) aura.classList.add('active');
+      scheduleAura(e.clientX, e.clientY, true);
     }
   }, { passive: true, capture: true });
   window.addEventListener('mouseup', () => {
     isMouseDown = false;
-    deactivateAura();
+    scheduleAura(pendingX, pendingY, false);
   }, { passive: true, capture: true });
 })();
 
