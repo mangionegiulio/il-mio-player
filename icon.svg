@@ -1,98 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs>
-    <!-- Background Gradient: Deep luxury obsidian with ambient violet glow -->
-    <radialGradient id="logoBg" cx="50%" cy="48%" r="68%">
-      <stop offset="0%" stop-color="#141a33"/>
-      <stop offset="55%" stop-color="#090d1c"/>
-      <stop offset="100%" stop-color="#04060d"/>
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#070b14" stop-opacity="0"/>
     </radialGradient>
-
-    <!-- Vibrant Harmonious Melody Gradient: Sky Cyan -> Electric Indigo -> Bubblegum Rose -->
-    <linearGradient id="melodyGrad" x1="15%" y1="15%" x2="85%" y2="85%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="35%" stop-color="#60a5fa"/>
-      <stop offset="70%" stop-color="#a855f7"/>
-      <stop offset="100%" stop-color="#f472b6"/>
+    <linearGradient id="noteGrad" x1="25%" y1="15%" x2="75%" y2="85%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
     </linearGradient>
-
-    <!-- Play Triangle Soft Gradient -->
-    <linearGradient id="playGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#e2e8f0"/>
-    </linearGradient>
-
-    <!-- Sparkle Accent Gradient -->
-    <linearGradient id="sparkleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#f472b6"/>
-    </linearGradient>
-
-    <!-- Delicate Frosted Glass Rim -->
-    <linearGradient id="rimGrad" x1="20%" y1="0%" x2="80%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.25"/>
-      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.15"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04"/>
-    </linearGradient>
-
-    <clipPath id="squircleClip">
-      <rect width="1024" height="1024" rx="232" ry="232"/>
-    </clipPath>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="26" result="blur"/>
+      <feColorMatrix in="blur" type="matrix"
+        values="0 0 0 0 0.22
+                0 0 0 0 0.74
+                0 0 0 0 0.97
+                0 0 0 0.65 0" result="cyanGlow"/>
+      <feMerge>
+        <feMergeNode in="cyanGlow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
   </defs>
 
-  <g clip-path="url(#squircleClip)">
-    <!-- Base Squircle Container -->
-    <rect width="1024" height="1024" fill="url(#logoBg)"/>
+  <rect width="1024" height="1024" fill="#070b14"/>
+  <circle cx="512" cy="512" r="460" fill="url(#bgGlow)"/>
 
-    <!-- Ambient Colored Glow Clouds behind Emblem -->
-    <circle cx="430" cy="590" r="230" fill="#38bdf8" opacity="0.22" filter="blur(55px)"/>
-    <circle cx="630" cy="410" r="210" fill="#a855f7" opacity="0.22" filter="blur(55px)"/>
-    <circle cx="530" cy="510" r="150" fill="#f472b6" opacity="0.16" filter="blur(45px)"/>
-
-    <!-- Subtle Frosted Glass Rim Highlight -->
-    <rect x="2.5" y="2.5" width="1019" height="1019" rx="230" ry="230" fill="none" stroke="url(#rimGrad)" stroke-width="5"/>
-
-    <!-- Main Emblem: Friendly Musical Eighth Note with integrated Play Glyph -->
-    <g filter="drop-shadow(0 20px 32px rgba(0,0,0,0.52))">
-      
-      <!-- Note Head: Soft, friendly, plump oval tilted at -18 deg -->
-      <ellipse cx="410" cy="635" rx="142" ry="114" transform="rotate(-18 410 635)" fill="url(#melodyGrad)"/>
-
-      <!-- Note Stem: Fluid vertical pill with rounded caps -->
-      <rect x="496" y="270" width="62" height="370" rx="31" fill="url(#melodyGrad)"/>
-
-      <!-- Note Flag: Playful, flowing musical wave with soft teardrop end -->
-      <path d="M 526 270 
-               C 620 270, 720 310, 765 390 
-               C 790 435, 770 475, 730 470 
-               C 690 465, 665 430, 625 390 
-               C 590 355, 555 350, 526 352 Z" 
-            fill="url(#melodyGrad)"/>
-
-      <!-- Play Button inside Note Head (Clean, cute rounded triangle) -->
-      <path d="M 384 582 
-               C 384 572, 396 565, 405 571 
-               L 462 607 
-               C 471 613, 471 627, 462 633 
-               L 405 669 
-               C 396 675, 384 668, 384 658 Z" 
-            fill="url(#playGrad)" 
-            filter="drop-shadow(0 4px 8px rgba(0,0,0,0.28))"/>
-
-      <!-- Cute Floating Sparkle (top-right) -->
-      <path d="M 760 195 
-               Q 760 230 795 230 
-               Q 760 230 760 265 
-               Q 760 230 725 230 
-               Q 760 230 760 195 Z" 
-            fill="url(#sparkleGrad)"/>
-
-      <!-- Cute Floating Harmonic Droplets -->
-      <circle cx="735" cy="575" r="28" fill="url(#melodyGrad)" opacity="0.95"/>
-      <circle cx="690" cy="650" r="16" fill="#38bdf8" opacity="0.85"/>
-      <circle cx="785" cy="505" r="14" fill="#f472b6" opacity="0.8"/>
-    </g>
-
-    <!-- Glass Specular Highlight Curve across top -->
-    <path d="M 0 0 L 1024 0 L 1024 260 C 680 340, 340 260, 0 140 Z" fill="#ffffff" opacity="0.04"/>
+  <g fill="url(#noteGrad)" filter="url(#softGlow)">
+    <ellipse cx="352" cy="664" rx="102" ry="80" transform="rotate(-22 352 664)"/>
+    <ellipse cx="656" cy="612" rx="102" ry="80" transform="rotate(-22 656 612)"/>
+    <rect x="400" y="308" width="50" height="356" rx="25"/>
+    <rect x="704" y="256" width="50" height="356" rx="25"/>
+    <path d="M 400 322 C 400 296 416 278 442 273 L 716 225 C 738 221 754 236 754 258 L 754 294 C 754 312 742 326 724 330 L 442 380 C 416 385 400 368 400 344 Z"/>
   </g>
 </svg>

@@ -1451,3 +1451,27 @@ eleasePointerCapture per mantenere l\'aggancio fluido anche durante movimenti ra
    - Sostituito il vecchio pattern con disegni di strumenti musicali (`#musicPattern`) con un raffinato pattern di onde sonore minimali (`rect` verticali con altezze armoniche e bordi arrotondati).
    - Aggiornato `manifest.json` con i nuovi token colore coordinati.
    - Cache Service Worker avanzata a `gmusic-v183` in `sw.js` e registration query `sw.js?v=183`.
+
+
+### Aggiornamento v184 - Logo Ultra-Minimal Piatto a 2 Colori (Zero Effetti)
+
+1. **Riprogettazione Master Vector (`icon.svg`) a 2 Colori Puri**:
+   - Eliminati completamente gradienti, bagliori, ombre, sfocature, riflessi glass, bordi, stelle e goccioline.
+   - Sfondo pieno piatto `#080c16` e singolo simbolo musicale (croma doppia minimal arrotondata) in tinta piatta `#38bdf8`.
+
+2. **Rigenerazione Asset Raster e Aggiornamento Branding**:
+   - Rigenerate da `icon.svg` le icone `icon-512.png` (512x512), `icon-192.png` (192x192), `apple-touch-icon.png` (180x180) e `favicon.png` (48x48).
+   - Rimossi `box-shadow`, `.splash-glow`, bordi, gradienti di testo e animazioni di hover/rotazione dal logo e dai titoli in `index.html` (`.splash-logo-wrap`, `.splash-title`, `.unified-logo-badge`, `.unified-title`).
+   - Allineati `manifest.json` (`#080c16`), `theme-color` e query di cache-busting (`?v=184`), e aggiornato `sw.js` a `gmusic-v184`.
+
+
+### Aggiornamento v185 - Logo Smooth & Clean con Effetto Glow
+
+1. **Rifinitura Logo SVG ([icon.svg](icon.svg))**:
+   - Mantenuto il design ultra-clean a due tonalità principali (sfondo scuro `#070b14` e simbolo musicale croma doppia in `#38bdf8` con leggera sfumatura `#7dd3fc -> #38bdf8` per maggiore morbidezza visiva).
+   - Aggiunto un bagliore diffuso pulito (`#softGlow` + alone radiale morbido `#bgGlow`) attorno alla nota musicale, senza elementi superflui.
+
+2. **Icone Raster e UI Glow**:
+   - Rigenerate `icon-512.png`, `icon-192.png`, `apple-touch-icon.png` e `favicon.png`.
+   - Aggiunto un glow morbido e coerente su `.splash-logo-wrap`, `.splash-glow`, `.splash-title`, `.unified-logo-badge` e `.unified-title` in `index.html`.
+   - Aggiornati `manifest.json` (`#070b14`), query `?v=185` e Service Worker `sw.js` (`gmusic-v185`).
