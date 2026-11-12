@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#030712">
 
-<link rel="manifest" href="manifest.json?v=114">
+<link rel="manifest" href="manifest.json?v=183">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=114">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=183">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=114">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=183">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=114">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=183">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=114">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=183">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=114">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=183">
 
 <title>G MUSIC</title>
 
@@ -285,36 +285,36 @@ body.full-active .tabs {
 
 .splash-logo-wrap {
   position: relative;
-  width: 88px;
-  height: 88px;
-  border-radius: 24px;
-  box-shadow: 0 12px 36px var(--glow), 0 0 24px rgba(0, 240, 255, 0.45);
+  width: 92px;
+  height: 92px;
+  border-radius: 25px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 32px rgba(56, 189, 248, 0.35);
 }
 
 .splash-logo {
   width: 100%;
   height: 100%;
-  border-radius: 24px;
+  border-radius: 25px;
   object-fit: cover;
   display: block;
 }
 
 .splash-glow {
   position: absolute;
-  inset: -8px;
-  border-radius: 32px;
-  background: var(--glow);
-  filter: blur(16px);
-  opacity: 0.45;
+  inset: -10px;
+  border-radius: 34px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.45) 0%, rgba(168, 85, 247, 0.35) 50%, rgba(244, 114, 182, 0.2) 100%);
+  filter: blur(20px);
+  opacity: 0.6;
   z-index: -1;
   animation: auraBreath 2.5s ease-in-out infinite alternate;
 }
 
 .splash-title {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 800;
-  letter-spacing: -0.5px;
-  background: linear-gradient(135deg, #00d2ff 0%, #38bdf8 50%, #2563eb 100%);
+  letter-spacing: 0.2px;
+  background: linear-gradient(135deg, #38bdf8 0%, #818cf8 45%, #f472b6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -509,17 +509,55 @@ header.header-reattached .unified-header {
   gap: 10px;
 }
 
+.unified-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.1, 1), box-shadow 0.28s ease;
+}
+
+.unified-logo-badge img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.unified-header:hover .unified-logo-badge {
+  transform: scale(1.08) rotate(-4deg);
+  box-shadow: 0 6px 20px rgba(168, 85, 247, 0.45);
+}
+
+:root[data-theme=light] .unified-logo-badge {
+  border: 1px solid rgba(14, 165, 233, 0.28);
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+}
+
 .unified-title {
   margin: 0;
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 800;
-  letter-spacing: -0.4px;
-  background: linear-gradient(135deg, #00d2ff 0%, #38bdf8 50%, #2563eb 100%);
+  letter-spacing: -0.2px;
+  background: linear-gradient(135deg, #38bdf8 0%, #818cf8 45%, #f472b6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   display: flex;
   align-items: center;
+}
+
+:root[data-theme=light] .unified-title {
+  background: linear-gradient(135deg, #0284c7 0%, #6366f1 50%, #db2777 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
 }
 
 .theme-mode-pill {
@@ -9576,50 +9614,18 @@ body.np-morphing #np-bar .np-mini-bg {
 
         <defs>
 
-          <pattern id="musicPattern" x="0" y="0" width="260" height="48" patternUnits="userSpaceOnUse">
-
-            <!-- Chitarra acustica ed elettrica stilizzata -->
-
-            <path d="M12 28 C16 20, 24 22, 28 26 C32 30, 30 36, 24 38 C18 40, 10 36, 12 28 Z" stroke="currentColor" stroke-width="1.2" fill="none" opacity="0.4"/>
-
-            <path d="M28 26 L48 14 M44 12 L50 16" stroke="currentColor" stroke-width="1.2" opacity="0.4"/>
-
-            <circle cx="21" cy="31" r="3.2" fill="currentColor" opacity="0.25"/>
-
-            <!-- Cuffie Over-Ear -->
-
-            <path d="M72 32 A13 13 0 0 1 98 32" stroke="currentColor" stroke-width="1.5" fill="none" opacity="0.45"/>
-
-            <rect x="68" y="30" width="5" height="11" rx="2.5" fill="currentColor" opacity="0.4"/>
-
-            <rect x="97" y="30" width="5" height="11" rx="2.5" fill="currentColor" opacity="0.4"/>
-
-            <!-- Note musicali (Doppia croma) -->
-
-            <path d="M122 36 L122 18 L138 14 L138 32 M122 23 L138 19" stroke="currentColor" stroke-width="1.4" fill="none" opacity="0.5"/>
-
-            <ellipse cx="117" cy="36" rx="5" ry="3.5" fill="currentColor" opacity="0.45"/>
-
-            <ellipse cx="133" cy="32" rx="5" ry="3.5" fill="currentColor" opacity="0.45"/>
-
-            <!-- Onde Equalizzatore / Soundwave -->
-
-            <path d="M152 26 L156 16 L160 34 L164 12 L168 38 L172 20 L176 30 L180 24" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.42"/>
-
-            <!-- Sassofono / Tromba Jazz -->
-
-            <path d="M196 16 Q206 16 210 24 L210 34 Q206 41 198 38 Q192 34 197 27 L202 27" stroke="currentColor" stroke-width="1.2" fill="none" opacity="0.4"/>
-
-            <ellipse cx="196" cy="36" rx="5.5" ry="4" fill="currentColor" opacity="0.25"/>
-
-            <!-- Vinile con microsolchi -->
-
-            <circle cx="236" cy="26" r="14" stroke="currentColor" stroke-width="1.2" fill="none" opacity="0.4"/>
-
-            <circle cx="236" cy="26" r="8.5" stroke="currentColor" stroke-width="0.8" fill="none" opacity="0.28"/>
-
-            <circle cx="236" cy="26" r="3.2" fill="currentColor" opacity="0.4"/>
-
+          <pattern id="musicPattern" x="0" y="0" width="130" height="48" patternUnits="userSpaceOnUse">
+            <!-- Minimal Harmonic Sound Waves -->
+            <rect x="8"  y="18" width="2.5" height="12" rx="1.25" fill="currentColor" opacity="0.25"/>
+            <rect x="20" y="12" width="2.5" height="24" rx="1.25" fill="currentColor" opacity="0.38"/>
+            <rect x="32" y="8"  width="2.5" height="32" rx="1.25" fill="currentColor" opacity="0.55"/>
+            <rect x="44" y="16" width="2.5" height="16" rx="1.25" fill="currentColor" opacity="0.32"/>
+            <rect x="56" y="6"  width="2.5" height="36" rx="1.25" fill="currentColor" opacity="0.65"/>
+            <rect x="68" y="14" width="2.5" height="20" rx="1.25" fill="currentColor" opacity="0.42"/>
+            <rect x="80" y="10" width="2.5" height="28" rx="1.25" fill="currentColor" opacity="0.48"/>
+            <rect x="92" y="20" width="2.5" height="8"  rx="1.25" fill="currentColor" opacity="0.24"/>
+            <rect x="104" y="14" width="2.5" height="20" rx="1.25" fill="currentColor" opacity="0.35"/>
+            <rect x="116" y="17" width="2.5" height="14" rx="1.25" fill="currentColor" opacity="0.28"/>
           </pattern>
 
         </defs>
@@ -9631,6 +9637,10 @@ body.np-morphing #np-bar .np-mini-bg {
     </div>
 
     <div class="header-center-wrap">
+
+      <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
+        <img src="icon.svg?v=183" alt="" width="26" height="26">
+      </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
 
@@ -18901,7 +18911,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=182').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=183').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
