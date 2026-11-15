@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#070b14">
 
-<link rel="manifest" href="manifest.json?v=188">
+<link rel="manifest" href="manifest.json?v=189">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=188">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=189">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=188">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=189">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=188">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=189">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=188">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=189">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=188">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=189">
 
 <title>G MUSIC</title>
 
@@ -2959,7 +2959,8 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   overflow: hidden !important;
 }
 
-.search-input-box:focus-within {
+.search-input-box:focus-within,
+.search-input-box.search-pulse {
   border-color: var(--acc) !important;
   box-shadow: 0 4px 20px var(--glow), inset 0 1px 1px rgba(255, 255, 255, 0.3) !important;
 }
@@ -5001,20 +5002,32 @@ body {
 }
 #np-bar.np-state-full .np-meta-link,
 #np-bar.np-state-sidebar .np-meta-link {
+  display: inline-block;
+  position: relative;
+  z-index: 2;
+  padding: 4px 5px;
+  border-radius: 8px;
   cursor: pointer;
-  pointer-events: auto;
-  border-radius: 6px;
-  transition: color 0.16s ease, opacity 0.16s ease;
+  pointer-events: auto !important;
+  touch-action: manipulation;
+  text-decoration: underline rgba(255, 255, 255, 0.25);
+  text-underline-offset: 3px;
+  transition: color 0.16s ease, background 0.16s ease, opacity 0.16s ease;
 }
 #np-bar.np-state-full .np-meta-link:hover,
 #np-bar.np-state-sidebar .np-meta-link:hover {
   color: #ffffff;
-  text-decoration: underline;
+  background: rgba(255, 255, 255, 0.10);
+  text-decoration: underline rgba(255, 255, 255, 0.85);
   text-underline-offset: 3px;
 }
 #np-bar.np-state-full .np-meta-link:active,
 #np-bar.np-state-sidebar .np-meta-link:active {
-  opacity: 0.75;
+  background: rgba(255, 255, 255, 0.18);
+  opacity: 0.88;
+}
+#np-sub-vp:hover .np-marquee-active {
+  animation-play-state: paused;
 }
 
 /* Dynamic fluid marquee animation - rapido e fluido */
@@ -5662,6 +5675,8 @@ body.has-mini #main {
   margin: 12px auto 0;
   text-align: center;
   align-items: center;
+  z-index: 20 !important;
+  pointer-events: auto !important;
 }
 #np-bar.np-state-sidebar .np-title-text { font-size: 19px; }
 #np-bar.np-state-sidebar .np-sub-text { font-size: 14px; margin-top: 3px; }
@@ -6268,7 +6283,7 @@ body.np-morphing #np-bar .np-mini-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=188" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=189" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -6315,7 +6330,7 @@ body.np-morphing #np-bar .np-mini-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=188" alt="" width="28" height="28">
+        <img src="icon.svg?v=189" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -12395,33 +12410,61 @@ function updateNpProgress(){
   }
 }
 
+let _lastMetaSearchTrigger = 0;
+
 // Apre la ricerca in libreria filtrando automaticamente per artista o album cliccato nel player
-async function searchFromNowPlaying(queryVal){
+function searchFromNowPlaying(queryVal){
   const val = (queryVal || '').trim();
   if(!val || val === 'Artista sconosciuto' || val === 'Album sconosciuto') return;
-  if(tab !== 'lib' && typeof switchTab === 'function'){
-    await switchTab('lib');
-  } else {
-    tab = 'lib';
+
+  // Esci da fullscreen sbloccando subito lo scroll; su desktop ritorna in sidebar
+  if(npState === 'full'){
+    document.documentElement.classList.remove('np-locked-scroll');
+    document.body.classList.remove('np-locked-scroll', 'np-full-active');
+    if(isLargeScreen()){
+      npMorphFullToSidebar();
+    } else {
+      collapseNpBar();
+    }
   }
+
+  tab = 'lib';
   openPl = null;
   favOnly = false;
   genreF = '';
   mixOff.clear();
   q = val;
+  const tabsEl = $('.tabs');
+  if(tabsEl) tabsEl.dataset.active = 'lib';
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === 'lib'));
+  if(typeof syncQueueWithDestination === 'function') syncQueueWithDestination();
   if(filterLibraryView().length === 0 && sourceFilter !== 'all'){
     sourceFilter = 'all';
   }
   render();
-  if(npState === 'full'){
-    collapseNpBar();
-  }
-  requestAnimationFrame(() => {
-    const view = $('#view');
-    if(view && typeof view.scrollTo === 'function') view.scrollTo({ top: 0, behavior: 'smooth' });
+
+  const syncSearchBox = (allowFocus) => {
+    document.documentElement.classList.remove('np-locked-scroll');
+    document.body.classList.remove('np-locked-scroll');
+    try{ window.scrollTo({ top: 0, behavior: 'smooth' }); }catch(x){}
     const sqEl = $('#sq');
-    if(sqEl) sqEl.value = q;
-  });
+    const sqCl = $('#sq-clear');
+    if(sqEl){
+      sqEl.value = q;
+      if(sqCl) sqCl.style.display = q ? 'flex' : 'none';
+      const box = sqEl.closest('.search-input-box');
+      if(box){
+        box.classList.add('search-pulse');
+        setTimeout(() => box.classList.remove('search-pulse'), 1400);
+      }
+      if(allowFocus && isLargeScreen()){
+        try{ sqEl.focus({ preventScroll: true }); }catch(x){}
+      }
+    }
+  };
+
+  requestAnimationFrame(() => syncSearchBox(true));
+  setTimeout(() => syncSearchBox(false), 380);
 }
 
 // Funzione principale di rendering del riproduttore
@@ -12529,7 +12572,29 @@ function renderNpBar(){
         subText.appendChild(document.createTextNode(text));
       }
     };
-    addMetaNode(artistStr || 'Artista sconosciuto', !!artistStr && artistStr !== 'Artista sconosciuto');
+    const arts = artistStr && artistStr !== 'Artista sconosciuto' ? splitArtists(artistStr) : [];
+    let renderedMulti = false;
+    if(arts.length > 1){
+      let cursor = 0;
+      renderedMulti = true;
+      for(const part of arts){
+        const idx = artistStr.indexOf(part, cursor);
+        if(idx === -1){
+          renderedMulti = false;
+          subText.textContent = '';
+          break;
+        }
+        if(idx > cursor) subText.appendChild(document.createTextNode(artistStr.slice(cursor, idx)));
+        addMetaNode(part, part !== 'Artista sconosciuto');
+        cursor = idx + part.length;
+      }
+      if(renderedMulti && cursor < artistStr.length){
+        subText.appendChild(document.createTextNode(artistStr.slice(cursor)));
+      }
+    }
+    if(!renderedMulti){
+      addMetaNode(artistStr || 'Artista sconosciuto', !!artistStr && artistStr !== 'Artista sconosciuto');
+    }
     if(albumStr){
       subText.appendChild(document.createTextNode(' • '));
       addMetaNode(albumStr, albumStr !== 'Album sconosciuto');
@@ -13289,13 +13354,15 @@ function initNpPlayerEngine(){
   if(!bar) return;
   // Click su mini bar: espande (ignora se è appena terminato un trascinamento interattivo col dito)
   bar.addEventListener('click', (e) => {
-    if(performance.now() - _npJustDraggedTime < 350) return;
     const metaLink = e.target.closest('.np-meta-link');
     if(metaLink && (npState === 'full' || npState === 'sidebar')){
       e.stopPropagation();
+      if(performance.now() - _lastMetaSearchTrigger < 450) return;
+      _lastMetaSearchTrigger = performance.now();
       searchFromNowPlaying(metaLink.dataset.searchVal || '');
       return;
     }
+    if(performance.now() - _npJustDraggedTime < 350) return;
     if(npState === 'mini'){
       if(e.target.closest('#np-play') || e.target.closest('#np-next')) return;
       expandNpBar();
@@ -13303,7 +13370,7 @@ function initNpPlayerEngine(){
     }
     // In modalita fullscreen: tocco su punto morto attiva/disattiva modalita Zen/Focus!
     if(npState === 'full'){
-      if(e.target.closest('#np-seek-area') || e.target.closest('.np-lg-btn') || e.target.closest('#player-sub-bar') || e.target.closest('.lyrics-line') || e.target.closest('.full-lyrics-container') || e.target.closest('.np-meta-link')) return;
+      if(e.target.closest('#np-seek-area') || e.target.closest('.np-lg-btn') || e.target.closest('#player-sub-bar') || e.target.closest('.lyrics-line') || e.target.closest('.full-lyrics-container') || e.target.closest('#np-meta') || e.target.closest('.np-meta-link')) return;
       toggleZenMode();
     }
   });
@@ -13700,6 +13767,8 @@ function setupNpGestures(){
   let dragMorphCtrl = null;
   let dragProgress = 0;
   let activeCard = null;
+  let metaTapTarget = null;
+  let metaTouchMoved = false;
 
   bar.addEventListener('touchstart', (e) => {
     if(npState === 'full'){
@@ -13708,6 +13777,8 @@ function setupNpGestures(){
     // Non intercettare bottoni, seek bar o scroll dei testi
     if(e.target.closest('button, .np-ctl-btn, .np-lg-btn, .np-top-btn, #player-sub-bar, #np-seek-area, .full-lyrics-container')) return;
     if(e.touches.length !== 1) return;
+    metaTapTarget = (npState === 'full' || npState === 'sidebar') ? e.target.closest('.np-meta-link') : null;
+    metaTouchMoved = false;
     // Se un morph precedente (apertura o chiusura) stava ancora terminando, finalizzalo all'istante
     // così se l'utente apre e chiude velocemente scorrendo non parte mai alcuna semi-animazione!
     if(npMorphBusy) npCleanupMorph(true);
@@ -13732,6 +13803,12 @@ function setupNpGestures(){
   bar.addEventListener('touchmove', (e) => {
     // Non bloccare eventi dei bottoni o dello scroll dei testi
     if(!dragMorphMode && e.target.closest('button, .np-ctl-btn, .np-lg-btn, .np-top-btn, #player-sub-bar, .full-lyrics-container')) return;
+    if(metaTapTarget && !dragMorphMode && e.touches.length === 1){
+      const dTap = Math.hypot(e.touches[0].clientX - startX, e.touches[0].clientY - startY);
+      if(dTap <= 10) return;
+      metaTouchMoved = true;
+      metaTapTarget = null;
+    }
     // Blocca rigorosamente lo scroll del documento quando si trascina la barra o il player
     if(isDragging || dragMorphMode){
       if(e.cancelable) e.preventDefault();
@@ -13806,6 +13883,18 @@ function setupNpGestures(){
   }, { passive: false });
 
   const finishGesture = (e) => {
+    if(metaTapTarget && !metaTouchMoved && !dragMorphMode && !isHorizontalSwipe){
+      const val = metaTapTarget.dataset.searchVal || '';
+      metaTapTarget = null;
+      isDragging = false;
+      isHorizontalSwipe = false;
+      if(val && (performance.now() - _lastMetaSearchTrigger > 450)){
+        _lastMetaSearchTrigger = performance.now();
+        searchFromNowPlaying(val);
+      }
+      return;
+    }
+    metaTapTarget = null;
     if(dragMorphMode && dragMorphCtrl){
       _npJustDraggedTime = performance.now();
       if(dragMorphMode === 'open'){
@@ -15883,7 +15972,7 @@ let lastTapTime=0;
 document.addEventListener('touchend',e=>{
  const now=Date.now();
  if(now-lastTapTime<=300){
-  if(!e.target.closest('input, textarea, select, button, .ctl-btn, .sub-btn, .ic, .pill, a')){
+  if(!e.target.closest('input, textarea, select, button, .ctl-btn, .sub-btn, .ic, .pill, a, .np-meta-link')){
    e.preventDefault();
   }
  }
@@ -15929,7 +16018,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=188').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=189').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
