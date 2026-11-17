@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gmusic-v190';
+const CACHE_NAME = 'gmusic-v191';
 const ASSETS = [
   './',
   './index.html',
@@ -67,7 +67,7 @@ self.addEventListener('fetch', e => {
           caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
         }
         return res;
-      });
+      }).catch(() => new Response('', { status: 503, statusText: 'Offline' }));
     })
   );
 });

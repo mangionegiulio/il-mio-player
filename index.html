@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#070b14">
 
-<link rel="manifest" href="manifest.json?v=190">
+<link rel="manifest" href="manifest.json?v=191">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=190">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=191">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=190">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=191">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=190">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=191">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=190">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=191">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=190">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=191">
 
 <title>G MUSIC</title>
 
@@ -6301,7 +6301,7 @@ body.np-morphing #np-bar .np-mini-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=190" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=191" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -6348,7 +6348,7 @@ body.np-morphing #np-bar .np-mini-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=190" alt="" width="28" height="28">
+        <img src="icon.svg?v=191" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -7108,16 +7108,26 @@ function ensureGisClientLoaded(timeoutMs = 2500){
 
     const existingScript = document.querySelector('script[src*="accounts.google.com/gsi/client"]');
     if(existingScript){
-      existingScript.addEventListener('load', () => { gisInited = true; finish(true); }, { once: true });
-      existingScript.addEventListener('error', () => finish(false), { once: true });
+      if(existingScript.dataset.gisLoaded === '1' || existingScript.readyState === 'complete' || existingScript.readyState === 'loaded'){
+        const ok = Boolean(window.google && window.google.accounts && window.google.accounts.oauth2);
+        if(ok) gisInited = true;
+        finish(ok);
+        return;
+      }
+      if(existingScript.dataset.gisError === '1'){
+        finish(false);
+        return;
+      }
+      existingScript.addEventListener('load', () => { existingScript.dataset.gisLoaded = '1'; gisInited = true; finish(true); }, { once: true });
+      existingScript.addEventListener('error', () => { existingScript.dataset.gisError = '1'; finish(false); }, { once: true });
       return;
     }
     const s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client';
     s.async = true;
     s.defer = true;
-    s.onload = () => { gisInited = true; finish(true); };
-    s.onerror = () => finish(false);
+    s.onload = () => { s.dataset.gisLoaded = '1'; gisInited = true; finish(true); };
+    s.onerror = () => { s.dataset.gisError = '1'; finish(false); };
     document.head.appendChild(s);
   }).finally(() => {
     if(!(window.google && window.google.accounts && window.google.accounts.oauth2)){
@@ -8223,8 +8233,17 @@ async function init(){
      sStore.delete(did);
      if(aStore)aStore.delete(did);
     }
+    await new Promise(res=>{tr.oncomplete=res;tr.onerror=res;tr.onabort=res;});
    }catch(x){}
    songs=[...seen.values()];
+   const delSet=new Set(toDelete);
+   let plsChanged=false;
+   for(const pl of pls){
+    const before=pl.ids.length;
+    pl.ids=pl.ids.filter(id=>!delSet.has(id));
+    if(pl.ids.length!==before)plsChanged=true;
+   }
+   if(plsChanged&&typeof savePls==='function')savePls();
   }
   // Resetta hasReadTags per tutti i brani che non hanno ancora una copertina estratta
   for(const s of songs){
@@ -8238,24 +8257,30 @@ async function init(){
   syncOfflinePlaylistFromDownloaded();
   if(db&&db.objectStoreNames.contains('covers')){
    try{
-    const tr=db.transaction('covers','readonly');
-    const cStore=tr.objectStore('covers');
-    const req=cStore.openCursor();
-    req.onsuccess=ev=>{
-     const cur=ev.target.result;
-     if(cur){
-      if(cur.value&&cur.value.blob){
-       coverUrls.set(cur.value.id,URL.createObjectURL(cur.value.blob));
+    await new Promise(res=>{
+     const tr=db.transaction('covers','readonly');
+     const cStore=tr.objectStore('covers');
+     const req=cStore.openCursor();
+     req.onsuccess=ev=>{
+      const cur=ev.target.result;
+      if(cur){
+       if(cur.value&&cur.value.blob){
+        const prevUrl=coverUrls.get(cur.value.id);
+        if(prevUrl&&prevUrl.startsWith('blob:'))URL.revokeObjectURL(prevUrl);
+        coverUrls.set(cur.value.id,URL.createObjectURL(cur.value.blob));
+       }
+       cur.continue();
+      }else{
+       render();
+       setTimeout(()=>{
+        const curSong=byId(ctx.list[ctx.i]);
+        if(curSong)updateMediaSessionMetadata(curSong);
+       },100);
+       res();
       }
-      cur.continue();
-     }else{
-      render();
-      setTimeout(()=>{
-       const curSong=byId(ctx.list[ctx.i]);
-       if(curSong)updateMediaSessionMetadata(curSong);
-      },100);
-     }
-    };
+     };
+     req.onerror=()=>res();
+    });
    }catch(x){}
   }
   setTimeout(backgroundScanMissingTags,1200);
@@ -11243,14 +11268,17 @@ function next(opts = {}){
  }
  if(!ctx.list || !ctx.list.length) return;
  // Controllo fine coda in base alla modalita di ripetizione
+ if(rep === 2 && autoEnd){ // Ripeti questo singolo brano a fine riproduzione
+   au.currentTime = 0;
+   au.play().catch(()=>{});
+   updatePlayState();
+   return;
+ }
  if(ctx.i + 1 >= ctx.list.length){
-   if(rep === 1){ // Ripeti tutta la coda
+   if(rep === 1 || (rep === 2 && !autoEnd)){ // Ripeti tutta la coda (o next manuale in repeat-one)
      if(!autoEnd && ctx.list.length > 1 && prevSong && prevPos > 0.25) saveSkipBackSnapshot(prevSong.id, prevPos);
      ctx.i = 0;
      safeSkipLoad(ctx.list[0], { autoEnd, immediate: skipImmediate });
-   } else if(rep === 2){ // Ripeti questo singolo brano
-     au.currentTime = 0;
-     au.play().catch(()=>{});
    } else { // rep === 0 (Ripetizione spenta: fermati)
      au.pause();
      au.currentTime = 0;
@@ -12405,6 +12433,15 @@ let npDockSide = 'right'; // 'right' | 'left'
 let isNpSeeking = false;
 let npSeekTargetPct = 0;
 let npCoverColorCache = new Map();
+const NP_COVER_CACHE_MAX = 50;
+function cacheNpCoverColors(url, colors){
+  if(npCoverColorCache.has(url)) npCoverColorCache.delete(url);
+  else if(npCoverColorCache.size >= NP_COVER_CACHE_MAX){
+    const oldestKey = npCoverColorCache.keys().next().value;
+    if(oldestKey !== undefined) npCoverColorCache.delete(oldestKey);
+  }
+  npCoverColorCache.set(url, colors);
+}
 
 try {
   const savedSide = localStorage.getItem('np_dock_side');
@@ -12447,33 +12484,29 @@ function getSongFallbackColors(s){
 function setLavaVars(colors){
   if(!colors) return;
   const bar = $('#np-bar');
-  const target = bar || document.documentElement;
-  target.style.setProperty('--np-c1', colors.c1);
-  target.style.setProperty('--np-c2', colors.c2);
-  target.style.setProperty('--np-c3', colors.c3);
-  target.style.setProperty('--np-c4', colors.c4);
-  target.style.setProperty('--np-avg', colors.avg || colors.c1);
-  // Variabili 100% opache per garantire che nulla sia visibile sotto
-  target.style.setProperty('--np-c1-opaque', colors.c1_opaque || colors.c1);
-  target.style.setProperty('--np-c2-opaque', colors.c2_opaque || colors.c2);
-  target.style.setProperty('--np-c3-opaque', colors.c3_opaque || colors.c3);
-  target.style.setProperty('--np-c4-opaque', colors.c4_opaque || colors.c4);
-
-  // Applica anche all'elemento root del documento per sincronizzare la gamma cromatica su tutta l'app
-  document.documentElement.style.setProperty('--np-c1', colors.c1);
-  document.documentElement.style.setProperty('--np-c2', colors.c2);
-  document.documentElement.style.setProperty('--np-c3', colors.c3);
-  document.documentElement.style.setProperty('--np-c4', colors.c4);
-  document.documentElement.style.setProperty('--np-avg', colors.avg || colors.c1);
-  document.documentElement.style.setProperty('--np-c1-opaque', colors.c1_opaque || colors.c1);
-  document.documentElement.style.setProperty('--np-c2-opaque', colors.c2_opaque || colors.c2);
-  document.documentElement.style.setProperty('--np-c3-opaque', colors.c3_opaque || colors.c3);
-  document.documentElement.style.setProperty('--np-c4-opaque', colors.c4_opaque || colors.c4);
+  const root = document.documentElement;
+  const targets = bar && bar !== root ? [bar, root] : [root];
+  const vars = [
+    ['--np-c1', colors.c1],
+    ['--np-c2', colors.c2],
+    ['--np-c3', colors.c3],
+    ['--np-c4', colors.c4],
+    ['--np-avg', colors.avg || colors.c1],
+    // Variabili 100% opache per garantire che nulla sia visibile sotto
+    ['--np-c1-opaque', colors.c1_opaque || colors.c1],
+    ['--np-c2-opaque', colors.c2_opaque || colors.c2],
+    ['--np-c3-opaque', colors.c3_opaque || colors.c3],
+    ['--np-c4-opaque', colors.c4_opaque || colors.c4]
+  ];
+  for(const el of targets){
+    for(const [k, v] of vars) el.style.setProperty(k, v);
+  }
 }
 
 // Estrazione intelligente dei colori della gamma cromatica della copertina
 function applyLavaCoverColors(coverUrl){
   const curSong = cur();
+  const targetSongId = curSong?.id || null;
   if(!coverUrl){
     setLavaVars(getSongFallbackColors(curSong));
     return;
@@ -12487,7 +12520,7 @@ function applyLavaCoverColors(coverUrl){
     img.crossOrigin = 'anonymous';
   }
   img.onerror = () => {
-    setLavaVars(getSongFallbackColors(curSong));
+    if((cur()?.id || null) === targetSongId) setLavaVars(getSongFallbackColors(curSong));
   };
   img.onload = () => {
     try {
@@ -12496,7 +12529,7 @@ function applyLavaCoverColors(coverUrl){
       canvas.height = 16;
       const ctx2d = canvas.getContext('2d');
       if(!ctx2d){
-        setLavaVars(getSongFallbackColors(curSong));
+        if((cur()?.id || null) === targetSongId) setLavaVars(getSongFallbackColors(curSong));
         return;
       }
       ctx2d.drawImage(img, 0, 0, 16, 16);
@@ -12543,8 +12576,8 @@ function applyLavaCoverColors(coverUrl){
           c4_opaque: `rgb(${Math.round((p4.r || l4) * 0.3)}, ${Math.round((p4.g || l4) * 0.3)}, ${Math.round((p4.b || l4) * 0.3)})`,
           avg: `rgb(${avgR || l2}, ${avgG || l2}, ${avgB || l2})`
         };
-        npCoverColorCache.set(coverUrl, colors);
-        setLavaVars(colors);
+        cacheNpCoverColors(coverUrl, colors);
+        if((cur()?.id || null) === targetSongId) setLavaVars(colors);
         return;
       }
       pool.sort((a, b) => b.score - a.score);
@@ -12567,10 +12600,10 @@ function applyLavaCoverColors(coverUrl){
         c4_opaque: `rgb(${Math.round(p4.r * 0.3)}, ${Math.round(p4.g * 0.3)}, ${Math.round(p4.b * 0.3)})`,
         avg: `rgb(${avgR}, ${avgG}, ${avgB})`
       };
-      npCoverColorCache.set(coverUrl, colors);
-      setLavaVars(colors);
+      cacheNpCoverColors(coverUrl, colors);
+      if((cur()?.id || null) === targetSongId) setLavaVars(colors);
     } catch(e){
-      setLavaVars(getSongFallbackColors(curSong));
+      if((cur()?.id || null) === targetSongId) setLavaVars(getSongFallbackColors(curSong));
     }
   };
   img.src = coverUrl;
@@ -15847,7 +15880,7 @@ try{
 }catch(e){}
 
 // ==========================================================================
-// SETTORE JS 13: EQUALIZZATORE 10-BANDE, EFFETTI AUDIO & SLEEP TIMER
+// SETTORE JS 15: EQUALIZZATORE 10-BANDE, EFFETTI AUDIO & SLEEP TIMER
 // ==========================================================================
 function eqInit(){
  if(eqCtx){
@@ -16417,7 +16450,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=190').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=191').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
