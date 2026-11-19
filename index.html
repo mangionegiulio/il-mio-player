@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#070b14">
 
-<link rel="manifest" href="manifest.json?v=196">
+<link rel="manifest" href="manifest.json?v=197">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=196">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=197">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=196">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=197">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=196">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=197">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=196">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=197">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=196">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=197">
 
 <title>G MUSIC</title>
 
@@ -7126,7 +7126,7 @@ body.np-morphing #np-bar .np-mini-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=196" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=197" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -7173,7 +7173,7 @@ body.np-morphing #np-bar .np-mini-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=196" alt="" width="28" height="28">
+        <img src="icon.svg?v=197" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -18405,13 +18405,14 @@ const AI_MOOD_KEY_SET = new Set(AI_MOOD_DEFS.map(m => m.key));
 const AI_PROVIDERS = {
   gemini: {
     name: 'Google Gemini (Gratuito)',
-    defaultModel: 'gemini-2.5-flash',
+    defaultModel: 'gemini-flash-latest',
     models: [
-      { id: 'gemini-2.5-flash',      label: 'Gemini 2.5 Flash (Consigliato)' },
-      { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash Lite (Quota alta)' },
-      { id: 'gemini-2.0-flash',      label: 'Gemini 2.0 Flash' }
+      { id: 'gemini-flash-latest',      label: 'Gemini Flash Latest (Auto · Consigliato)' },
+      { id: 'gemini-flash-lite-latest', label: 'Gemini Flash Lite Latest (Quota alta)' },
+      { id: 'gemini-3.8-flash',         label: 'Gemini 3.8 Flash' },
+      { id: 'gemini-3.5-flash-lite',    label: 'Gemini 3.5 Flash Lite' }
     ],
-    hint: 'Chiave gratuita su aistudio.google.com. Incollando più chiavi (una per riga), l\'app cambia chiave automaticamente al limite 429.'
+    hint: 'Chiave gratuita su aistudio.google.com. Usa "Gemini Flash Latest" (compatibile anche con chiavi appena create). Più chiavi (una per riga) ruotano su 429.'
   },
   groq: {
     name: 'Groq Cloud (Gratuito veloce)',
@@ -18440,6 +18441,8 @@ const AI_PROVIDERS = {
     hint: 'Endpoint OpenAI-compatibile (/v1/chat/completions) e chiave gestiti interamente sul tuo dispositivo.'
   }
 };
+
+const GEMINI_LEGACY_MODELS = new Set(['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash']);
 
 function getDefaultAiConfig(){
   return {
@@ -18481,6 +18484,9 @@ function loadAiConfig(){
       if(stored && typeof stored.apiKeysRaw === 'string') cfg.apiKeysRaw = stored.apiKeysRaw;
     }
   }catch(x){}
+  if(cfg.provider === 'gemini' && GEMINI_LEGACY_MODELS.has(cfg.model)){
+    cfg.model = AI_PROVIDERS.gemini.defaultModel;
+  }
   if(!cfg.model && AI_PROVIDERS[cfg.provider]){
     cfg.model = AI_PROVIDERS[cfg.provider].defaultModel;
   }
@@ -18979,9 +18985,10 @@ async function callAiProviderRaw({ provider, apiKey, model, customUrl, systemPro
 }
 
 async function callAiBatchWithKeyRotation(batchSongs, cfg, keys, deadKeyIndices, signal){
-  const effectiveModel = String(cfg.customModel || '').trim() || cfg.model || (AI_PROVIDERS[cfg.provider]?.defaultModel || '');
+  let effectiveModel = String(cfg.customModel || '').trim() || cfg.model || (AI_PROVIDERS[cfg.provider]?.defaultModel || '');
   const { systemPrompt, userPrompt } = buildAiPrompts(batchSongs, cfg);
   let rateLimitRounds = 0;
+  let geminiFallbackTried = false;
 
   while(true){
     if(signal && signal.aborted) throw new Error('Operazione interrotta');
@@ -19010,6 +19017,13 @@ async function callAiBatchWithKeyRotation(batchSongs, cfg, keys, deadKeyIndices,
       }catch(err){
         if(signal && signal.aborted) throw new Error('Operazione interrotta');
         const st = Number(err && err.status) || 0;
+        if(st === 404 && cfg.provider === 'gemini' && !geminiFallbackTried && effectiveModel !== 'gemini-flash-latest'){
+          geminiFallbackTried = true;
+          pushAiLog(`Modello "${effectiveModel}" non disponibile per questa chiave (HTTP 404), passo a "gemini-flash-latest"...`, 'warn');
+          effectiveModel = 'gemini-flash-latest';
+          step--;
+          continue;
+        }
         if(st === 401 || st === 403){
           deadKeyIndices.add(kIdx);
           pushAiLog(`Chiave #${kIdx + 1} rifiutata (HTTP ${st}): ${err.message}`, 'err');
@@ -19449,7 +19463,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=196').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=197').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
