@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#070b14">
 
-<link rel="manifest" href="manifest.json?v=197">
+<link rel="manifest" href="manifest.json?v=198">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=197">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=198">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=197">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=198">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=197">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=198">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=197">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=198">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=197">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=198">
 
 <title>G MUSIC</title>
 
@@ -4814,14 +4814,22 @@ body {
   filter: url(#np-lava-goo);
   -webkit-filter: url(#np-lava-goo);
 }
+@supports (-webkit-touch-callout: none) {
+  .np-lava-goo-stage {
+    filter: blur(22px) saturate(140%) !important;
+    -webkit-filter: blur(22px) saturate(140%) !important;
+  }
+}
 .np-lava-blob {
   position: absolute;
-  background: var(--np-avg, #3b82f6);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--blob-c, var(--np-avg, #3b82f6)) 0%, var(--blob-c, var(--np-avg, #3b82f6)) 64%, rgba(0, 0, 0, 0) 100%);
   opacity: 0.85;
-  will-change: transform, border-radius;
+  will-change: transform;
   pointer-events: none;
 }
 .np-blob-1 {
+  --blob-c: var(--np-c1, var(--np-avg, #3b82f6));
   width: 320px;
   height: 320px;
   top: 10%;
@@ -4829,6 +4837,7 @@ body {
   animation: npBlobMorph1 18s ease-in-out infinite alternate;
 }
 .np-blob-2 {
+  --blob-c: var(--np-c2, var(--np-avg, #3b82f6));
   width: 280px;
   height: 280px;
   top: 45%;
@@ -4836,6 +4845,7 @@ body {
   animation: npBlobMorph2 22s ease-in-out infinite alternate;
 }
 .np-blob-3 {
+  --blob-c: var(--np-c3, var(--np-avg, #3b82f6));
   width: 250px;
   height: 250px;
   bottom: 15%;
@@ -4843,6 +4853,7 @@ body {
   animation: npBlobMorph3 16s ease-in-out infinite alternate;
 }
 .np-blob-4 {
+  --blob-c: var(--np-avg, #3b82f6);
   width: 300px;
   height: 300px;
   top: 25%;
@@ -4850,6 +4861,7 @@ body {
   animation: npBlobMorph4 24s ease-in-out infinite alternate;
 }
 .np-blob-5 {
+  --blob-c: var(--np-c1, var(--np-avg, #3b82f6));
   width: 240px;
   height: 240px;
   bottom: 25%;
@@ -5959,28 +5971,36 @@ body.has-mini #main {
   align-items: center !important;
   width: 100% !important;
   height: 100% !important;
-  max-width: 440px !important;
+  max-width: 100% !important;
   margin: 0 auto !important;
-  padding: calc(6px + env(safe-area-inset-top, 0px)) 16px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
   box-sizing: border-box !important;
   overflow: hidden !important;
   transition: none !important;
 }
 
-/* TOP BAR: Slida morbidamente verso l'alto ed esce di scena in modalita Zen */
+/* TOP BAR: Proporzionale alla larghezza schermo (i tasti si allontanano dal centro in orizzontale) e sempre cliccabile su iPad */
 #np-bar.np-state-full .np-top-bar {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
   flex: 0 0 auto !important;
-  width: 100% !important;
-  height: 40px !important;
-  max-height: 40px !important;
+  width: min(94vw, 1180px) !important;
+  max-width: min(94vw, 1180px) !important;
+  padding: 0 clamp(6px, 2.8vw, 36px) !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 52px !important;
   margin: 0 auto 4px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  z-index: 20 !important;
+  z-index: 60 !important;
   opacity: 1 !important;
+  pointer-events: auto !important;
   transform: translateY(0) !important;
-  overflow: hidden !important;
+  overflow: visible !important;
   transition: none !important;
   will-change: transform, opacity, max-height;
 }
@@ -7117,6 +7137,110 @@ body.np-morphing #np-bar .np-mini-bg {
 :root[data-theme=light] .ai-log-entry.warn { color: #b45309; }
 :root[data-theme=light] .ai-log-entry.err { color: #dc2626; }
 :root[data-theme=light] .ai-log-entry.info { color: #334155; }
+
+/* ==========================================================================
+   v198: PROPORTIONAL FULLSCREEN LAYOUT, CLICKABLE SONG TITLE, SKELETONS & MANUAL AI
+   ========================================================================== */
+#np-bar.np-state-full .np-meta,
+#np-bar.np-state-full .np-seek-area,
+#np-bar.np-state-full .np-controls,
+#np-bar.np-state-full #player-sub-bar {
+  max-width: min(88vw, 460px) !important;
+}
+#np-bar.np-state-full .np-top-btn,
+#np-bar.np-state-sidebar .np-top-btn {
+  position: relative !important;
+  z-index: 65 !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  width: 44px !important;
+  height: 44px !important;
+}
+#np-bar.np-state-full .np-title-link,
+#np-bar.np-state-sidebar .np-title-link {
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  border-radius: 10px;
+  padding: 2px 8px;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+  text-decoration: none !important;
+}
+#np-bar.np-state-full .np-title-link:hover,
+#np-bar.np-state-sidebar .np-title-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+#np-bar.np-state-full .np-title-link:active,
+#np-bar.np-state-sidebar .np-title-link:active {
+  background: rgba(255, 255, 255, 0.20);
+  transform: scale(0.97);
+}
+
+/* Liquid Glass Skeletons per cambio scheda istantaneo a 120fps */
+@keyframes tabSkelPulse {
+  0%, 100% { opacity: 0.42; }
+  50% { opacity: 0.78; }
+}
+.tab-skeleton-wrap {
+  max-width: 820px;
+  width: calc(100% - 24px);
+  margin: 8px auto 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  user-select: none;
+  animation: tabSkelPulse 1.1s ease-in-out infinite;
+}
+.skel-glass-card {
+  height: 84px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid rgba(125, 211, 252, 0.14);
+}
+.skel-glass-strip {
+  height: 52px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid rgba(125, 211, 252, 0.12);
+}
+.skel-row {
+  height: 62px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid rgba(125, 211, 252, 0.10);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+}
+.skel-cov {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+:root[data-theme=light] .skel-cov {
+  background: rgba(15, 23, 42, 0.08);
+}
+.skel-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.skel-l1, .skel-l2 {
+  height: 11px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.10);
+}
+:root[data-theme=light] .skel-l1,
+:root[data-theme=light] .skel-l2 {
+  background: rgba(15, 23, 42, 0.09);
+}
+.skel-l1 { width: 56%; }
+.skel-l2 { width: 36%; height: 9px; }
 </style></head><body>
   <div id="touch-aura" class="touch-aura"></div>
 
@@ -7126,7 +7250,7 @@ body.np-morphing #np-bar .np-mini-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=197" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=198" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -7173,7 +7297,7 @@ body.np-morphing #np-bar .np-mini-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=197" alt="" width="28" height="28">
+        <img src="icon.svg?v=198" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -7267,9 +7391,6 @@ body.np-morphing #np-bar .np-mini-bg {
       <div class="np-top-actions">
         <button class="np-lg-btn np-top-btn" id="np-fullscreen" title="Schermo intero" aria-label="Schermo intero">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
-        </button>
-        <button class="np-lg-btn np-top-btn" id="np-locate" title="Individua brano nella libreria" aria-label="Individua brano">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/></svg>
         </button>
       </div>
     </div>
@@ -10668,6 +10789,10 @@ function renderLibFilterRightHtml(viewLen, noneCount){
 }
 
 function render(dir=''){
+ if(typeof tabSwitchRenderTimer !== 'undefined' && tabSwitchRenderTimer){
+  clearTimeout(tabSwitchRenderTimer);
+  tabSwitchRenderTimer = null;
+ }
  const tabsEl = $('.tabs');
  if(tabsEl) tabsEl.dataset.active = tab;
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
@@ -10854,7 +10979,9 @@ function render(dir=''){
    }
   }
   h = `<div class="bar queue-bar" style="display:flex;gap:8px;padding:8px 14px;align-items:center;">
-    <button id="cq" class="sub-btn" ${userQueueSongs.length ? '' : 'disabled style="opacity:0.45;pointer-events:none"'}>Svuota coda</button>
+    ${(showAutoQueue && upcomingSongs.length)
+      ? `<button id="btn-reshuffle-auto-q" class="sub-btn pri" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;">${SVG_SHUF}<span>Cambia coda</span></button>`
+      : `<button id="cq" class="sub-btn" ${userQueueSongs.length ? '' : 'disabled style="opacity:0.45;pointer-events:none"'}>Svuota coda</button>`}
     ${upcomingSongs.length ? `<button id="btn-toggle-auto-q" class="sub-btn ${showAutoQueue ? 'on' : ''}" style="margin-left:auto;">${showAutoQueue ? 'Nascondi coda automatica' : 'Mostra coda automatica'}</button>` : ''}
   </div>`;
   if(curSong){
@@ -11147,6 +11274,23 @@ function render(dir=''){
   };
  }
  if(g('cq'))g('cq').onclick=()=>{uq=[];render()};
+ if(g('btn-reshuffle-auto-q'))g('btn-reshuffle-auto-q').onclick=()=>{
+  const curId=(ctx.list&&ctx.i>=0&&ctx.i<ctx.list.length)?ctx.list[ctx.i]:null;
+  const basePool=(ctx.origList&&ctx.origList.length)?ctx.origList:((ctx.list&&ctx.list.length)?ctx.list:songs.map(s=>s&&s.id));
+  const dedupPool=[...new Set(basePool.filter(Boolean))];
+  if(dedupPool.length<=1)return;
+  ctx.origList=dedupPool;
+  const rest=curId?dedupPool.filter(id=>id!==curId):dedupPool;
+  ctx.list=curId?[curId,...smartShuffleIds(rest,{anchorId:curId})]:smartShuffleIds(dedupPool);
+  ctx.i=0;
+  shuffle=true;
+  try{localStorage.setItem('shuf','1')}catch(x){}
+  if(typeof clearSkipBackSnapshot==='function')clearSkipBackSnapshot();
+  preloadAdjacentTracks();
+  updateNpControls();
+  render();
+  toast('Nuova coda casuale generata',1600);
+ };
  if(g('btn-toggle-auto-q'))g('btn-toggle-auto-q').onclick=()=>{showAutoQueue=!showAutoQueue;render()};
  if(libObserver){libObserver.disconnect();libObserver=null;}
  const sentinel=g('lib-sentinel');
@@ -11459,6 +11603,17 @@ function triggerTabsLiquidPulse(){
  syncTabsIndicator(true);
 }
 
+function renderTabSkeletonHtml(targetTab){
+ const rowSkel = `<div class="skel-row"><div class="skel-cov"></div><div class="skel-lines"><div class="skel-l1"></div><div class="skel-l2"></div></div></div>`;
+ if(targetTab === 'ai'){
+  return `<div class="tab-skeleton-wrap"><div class="skel-glass-card" style="height:126px"></div><div class="skel-glass-card" style="height:190px"></div><div class="skel-glass-card" style="height:150px"></div></div>`;
+ }
+ if(targetTab === 'lib'){
+  return `<div class="tab-skeleton-wrap"><div class="skel-glass-card"></div><div class="skel-glass-strip"></div>${rowSkel.repeat(6)}</div>`;
+ }
+ return `<div class="tab-skeleton-wrap"><div class="skel-glass-strip"></div>${rowSkel.repeat(5)}</div>`;
+}
+
 function switchTab(newTab, forcedDir){
  if(newTab===tab&&openPl===null){
   triggerTabsLiquidPulse();
@@ -11485,11 +11640,26 @@ function switchTab(newTab, forcedDir){
  const tabsEl = $('.tabs');
  if(tabsEl) tabsEl.dataset.active = tab;
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ // Priorita assoluta alla fluidita a 120fps della barra Liquid Glass:
+ // 1. Muovi subito l'indicatore e mostra lo skeleton direzionale leggero nello stesso frame (<1ms)
  triggerTabsLiquidPulse();
  window.scrollTo(0, 0);
-  clearTimeout(tabSwitchRenderTimer);
- tabSwitchRenderTimer = null;
- render(dir);
+ const m = $('#main');
+ if(m){
+  if(libObserver){libObserver.disconnect();libObserver=null;}
+  m.innerHTML = renderTabSkeletonHtml(newTab);
+  m.classList.remove('slide-right', 'slide-left');
+  void m.offsetWidth;
+  m.classList.add(dir);
+ }
+ clearTimeout(tabSwitchRenderTimer);
+ // 2. Carica la vista completa subito dopo l'avvio fluido dell'animazione della pillola
+ tabSwitchRenderTimer = setTimeout(() => {
+  tabSwitchRenderTimer = null;
+  requestAnimationFrame(() => {
+   if(tab === newTab) render('');
+  });
+ }, 140);
 }
 
 /* INTERACTIVE LIQUID GLASS TABS:
@@ -14156,19 +14326,34 @@ function locateCurrentSong(e){
  hapticFeedback('medium');
  const s=cur();
  if(!s){toast('Nessun brano in riproduzione',1400);return}
- if(!isLargeScreen() && npState === 'full') collapseNpBar();
+ clearTimeout(tabSwitchRenderTimer);
+ tabSwitchRenderTimer=null;
+ openPl=null;
  if(tab!=='lib'){
   tab='lib';
+  saveLastTab();
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='lib'));
   const tabsBar=$('.tabs');
   if(tabsBar)tabsBar.dataset.active='lib';
+  if(typeof syncTabsIndicator==='function')syncTabsIndicator(true);
  }
  const sMatch=(!favOnly||s.fav)&&makeGenrePredicate()(s)&&(s.title+' '+s.artist+' '+s.album).toLowerCase().includes(q.toLowerCase());
  if(!sMatch){
   q='';favOnly=false;genreF='';mixOff.clear();
-// toast reset filters removed
+ }
+ if(typeof filterLibraryView === 'function' && filterLibraryView().findIndex(x=>x.id===s.id) < 0 && sourceFilter !== 'all'){
+  sourceFilter = 'all';
  }
  render();
+ if(npState === 'full'){
+  document.documentElement.classList.remove('np-locked-scroll');
+  document.body.classList.remove('np-locked-scroll', 'np-full-active');
+  if(isLargeScreen()){
+   npMorphFullToSidebar();
+  } else {
+   collapseNpBar();
+  }
+ }
  const songIdx=view.findIndex(x=>x.id===s.id);
  if(songIdx>=0){
   if(songIdx>=renderedCount){
@@ -14192,9 +14377,8 @@ function locateCurrentSong(e){
     void targetRow.offsetWidth;
     targetRow.classList.add('locate-pulse');
     setTimeout(()=>targetRow.classList.remove('locate-pulse'),2500);
-// toast track found removed
    }
-  },100);
+  },120);
  }
 }
 
@@ -14679,7 +14863,11 @@ function renderNpBar(){
   const subText = $('#np-sub-text');
   const titleVp = $('#np-title-vp');
   const subVp = $('#np-sub-vp');
-  if(titleText) titleText.textContent = s.title || s.file || 'Brano senza titolo';
+  if(titleText){
+    titleText.textContent = s.title || s.file || 'Brano senza titolo';
+    titleText.classList.add('np-title-link');
+    titleText.title = 'Tocca per trovare questo brano nella lista brani';
+  }
   if(subText){
     const artistStr = (s.artist || '').trim();
     const albumStr = (s.album || '').trim();
@@ -15513,9 +15701,23 @@ function setupInteractiveLavaLamp(){
 function initNpPlayerEngine(){
   const bar = $('#np-bar');
   if(!bar) return;
+  let _lastTitleLocateTrigger = 0;
+  const triggerTitleLocate = (ev) => {
+    if(ev){ try{ ev.stopPropagation(); }catch(x){} }
+    if(npState !== 'full' && npState !== 'sidebar') return;
+    const now = performance.now();
+    if(now - _lastTitleLocateTrigger < 320) return;
+    _lastTitleLocateTrigger = now;
+    locateCurrentSong(ev);
+  };
+  window._triggerNpTitleLocate = triggerTitleLocate;
   // Click su mini bar: espande (ignora se è appena terminato un trascinamento interattivo col dito)
   bar.addEventListener('click', (e) => {
     if(npState === 'full' || npState === 'sidebar'){
+      if(e.target.closest('#np-title-vp, #np-title-text, .np-title-link')){
+        triggerTitleLocate(e);
+        return;
+      }
       const directMetaLink = e.target.closest('.np-meta-link');
       const subArea = !directMetaLink ? e.target.closest('#np-sub-vp, #np-sub-text') : null;
       const metaLink = directMetaLink || (subArea ? findClosestMetaLink($('#np-sub-text'), e.clientX) : null);
@@ -15536,13 +15738,28 @@ function initNpPlayerEngine(){
       toggleZenMode();
     }
   });
-  // Top Bar buttons con pop visivo
-  const closeBtn = $('#np-close');
-  if(closeBtn) closeBtn.onclick = (e) => { e.stopPropagation(); triggerBtnPop(closeBtn); collapseNpBar(); };
-  const fsBtn = $('#np-fullscreen');
-  if(fsBtn) fsBtn.onclick = (e) => { e.stopPropagation(); triggerBtnPop(fsBtn); toggleNpFullscreen(); };
+  // Top Bar buttons con pop visivo + risposta immediata al tocco su iPadOS
+  let _lastTopBtnAct = 0;
+  const bindTopBtn = (btn, action) => {
+    if(!btn) return;
+    const handler = (e) => {
+      if(e){
+        e.stopPropagation();
+        if(e.type === 'touchend' && e.cancelable) e.preventDefault();
+      }
+      const now = performance.now();
+      if(now - _lastTopBtnAct < 280) return;
+      _lastTopBtnAct = now;
+      triggerBtnPop(btn);
+      action(e);
+    };
+    btn.onclick = handler;
+    btn.addEventListener('touchend', handler, { passive: false });
+  };
+  bindTopBtn($('#np-close'), () => collapseNpBar());
+  bindTopBtn($('#np-fullscreen'), () => toggleNpFullscreen());
   const locBtn = $('#np-locate');
-  if(locBtn) locBtn.onclick = (e) => { e.stopPropagation(); triggerBtnPop(locBtn); locateCurrentSong(e); };
+  if(locBtn) bindTopBtn(locBtn, (e) => locateCurrentSong(e));
   // Transport Controls con animazione visiva ultra-soddisfacente (nessuna vibrazione)
   const playBtn = $('#np-play');
   if(playBtn) playBtn.onclick = (e) => { e.stopPropagation(); triggerBtnPop(playBtn); togglePlay(e); };
@@ -15814,7 +16031,7 @@ function setupNpSeeker(){
   });
 }
 
-// Drag & drop per ancorare la barra laterale a sinistra o a destra (senza mai partire da sinistra se dock e a destra)
+// Drag & drop per ancorare la barra laterale a sinistra o a destra (presa sempre centrata sul cursore/dito)
 function setupNpSidebarDock(){
   const handle = $('#np-dock-handle');
   const bar = $('#np-bar');
@@ -15828,18 +16045,22 @@ function setupNpSidebarDock(){
     e.stopPropagation();
     try { handle.setPointerCapture(e.pointerId); } catch(x){}
     let currentSide = npDockSide;
-    const rect = bar.getBoundingClientRect();
-    // Offset di presa preciso al 100%: il punto toccato dal dito corrisponde esattamente
-    const grabOffsetX = e.clientX - rect.left;
-    const grabOffsetY = e.clientY - rect.top;
-    // Imposta le coordinate precise PRIMA di applicare la classe di dragging per evitare qualsiasi salto a sinistra
-    bar.style.setProperty('--np-drag-x', (e.clientX - grabOffsetX) + 'px');
-    bar.style.setProperty('--np-drag-y', (e.clientY - grabOffsetY) + 'px');
+    // Dimensioni esatte della card in modalita np-dock-dragging: width: min(320px, 34vw), height: min(500px, 65vh)
+    const getDragCenterPos = (cx, cy) => {
+      const dragW = Math.min(320, window.innerWidth * 0.34);
+      const dragH = Math.min(500, window.innerHeight * 0.65);
+      return {
+        x: Math.round(cx - dragW * 0.5),
+        y: Math.round(cy - dragH * 0.5)
+      };
+    };
+    const p0 = getDragCenterPos(e.clientX, e.clientY);
+    bar.style.setProperty('--np-drag-x', p0.x + 'px');
+    bar.style.setProperty('--np-drag-y', p0.y + 'px');
     bar.classList.add('np-dock-dragging');
     if(blurBg) blurBg.classList.add('active');
     dropL.classList.add('active');
     dropR.classList.add('active');
-    // Pre-evidenzia la dropzone attuale senza saltare a sinistra
     if(currentSide === 'right'){
       dropR.classList.add('hover');
       dropL.classList.remove('hover');
@@ -15858,8 +16079,9 @@ function setupNpSidebarDock(){
         dropL.classList.remove('hover');
         currentSide = 'right';
       }
-      bar.style.setProperty('--np-drag-x', (ev.clientX - grabOffsetX) + 'px');
-      bar.style.setProperty('--np-drag-y', (ev.clientY - grabOffsetY) + 'px');
+      const pos = getDragCenterPos(ev.clientX, ev.clientY);
+      bar.style.setProperty('--np-drag-x', pos.x + 'px');
+      bar.style.setProperty('--np-drag-y', pos.y + 'px');
     };
     const onUp = (ev) => {
       try { if(ev && ev.pointerId) handle.releasePointerCapture(ev.pointerId); } catch(x){}
@@ -16027,29 +16249,33 @@ function setupNpGestures(){
   let dragProgress = 0;
   let activeCard = null;
   let metaTapTarget = null;
+  let titleTapTarget = null;
   let metaTouchMoved = false;
+  let tabletVerticalActionTriggered = false;
 
   bar.addEventListener('touchstart', (e) => {
     if(npState === 'full'){
       e.stopPropagation();
     }
-    // Non intercettare bottoni, seek bar o scroll dei testi
-    if(e.target.closest('button, .np-ctl-btn, .np-lg-btn, .np-top-btn, #player-sub-bar, #np-seek-area, .full-lyrics-container')) return;
+    // Non intercettare bottoni, maniglia dock, seek bar o scroll dei testi
+    if(e.target.closest('button, .np-ctl-btn, .np-lg-btn, .np-top-btn, #np-dock-handle, #player-sub-bar, #np-seek-area, .full-lyrics-container')) return;
     if(e.touches.length !== 1) return;
-    const inMetaArea = (npState === 'full' || npState === 'sidebar') ? e.target.closest('.np-meta-link, #np-sub-vp, #np-sub-text') : null;
+    const inTitleArea = (npState === 'full' || npState === 'sidebar') ? e.target.closest('#np-title-vp, #np-title-text, .np-title-link') : null;
+    titleTapTarget = inTitleArea ? ($('#np-title-text') || inTitleArea) : null;
+    const inMetaArea = (!titleTapTarget && (npState === 'full' || npState === 'sidebar')) ? e.target.closest('.np-meta-link, #np-sub-vp, #np-sub-text') : null;
     metaTapTarget = inMetaArea
       ? (e.target.closest('.np-meta-link') || findClosestMetaLink($('#np-sub-text'), e.touches[0].clientX))
       : null;
     metaTouchMoved = false;
+    tabletVerticalActionTriggered = false;
     // Se un morph precedente (apertura o chiusura) stava ancora terminando, finalizzalo all'istante
-    // così se l'utente apre e chiude velocemente scorrendo non parte mai alcuna semi-animazione!
     if(npMorphBusy) npCleanupMorph(true);
     startY = e.touches[0].clientY;
     startX = e.touches[0].clientX;
     lastY = startY;
     lastT = performance.now();
     vy = 0;
-    isDragging = !metaTapTarget;
+    isDragging = !(metaTapTarget || titleTapTarget);
     isHorizontalSwipe = false;
     dragMorphMode = null;
     dragMorphCtrl = null;
@@ -16064,12 +16290,13 @@ function setupNpGestures(){
 
   bar.addEventListener('touchmove', (e) => {
     // Non bloccare eventi dei bottoni o dello scroll dei testi
-    if(!dragMorphMode && e.target.closest('button, .np-ctl-btn, .np-lg-btn, .np-top-btn, #player-sub-bar, .full-lyrics-container')) return;
-    if(metaTapTarget && !dragMorphMode && e.touches.length === 1){
+    if(!dragMorphMode && e.target.closest('button, .np-ctl-btn, .np-lg-btn, .np-top-btn, #np-dock-handle, #player-sub-bar, .full-lyrics-container')) return;
+    if((metaTapTarget || titleTapTarget) && !dragMorphMode && e.touches.length === 1){
       const dTap = Math.hypot(e.touches[0].clientX - startX, e.touches[0].clientY - startY);
       if(dTap <= 12) return;
       metaTouchMoved = true;
       metaTapTarget = null;
+      titleTapTarget = null;
       isDragging = true;
     }
     // Blocca rigorosamente lo scroll del documento quando si trascina la barra o il player
@@ -16081,7 +16308,7 @@ function setupNpGestures(){
       if(e.cancelable) e.preventDefault();
       e.stopPropagation();
     }
-    if(!isDragging || e.touches.length !== 1) return;
+    if(!isDragging || e.touches.length !== 1 || tabletVerticalActionTriggered) return;
     const curY = e.touches[0].clientY;
     const curX = e.touches[0].clientX;
     const now = performance.now();
@@ -16106,8 +16333,17 @@ function setupNpGestures(){
       return;
     }
 
-    // Se siamo in mini bar e l'utente trascina il dito verso l'alto: avvia morph interattivo di apertura!
-    if(npState === 'mini' && dy < -6 && Math.abs(dy) > Math.abs(dx) && !isLargeScreen()){
+    // 1. Mini Bar -> Swipe verso l'alto (su iPhone morph 1:1 a full; su iPad apre la barra laterale)
+    if(npState === 'mini' && dy < -6 && Math.abs(dy) > Math.abs(dx)){
+      if(isLargeScreen()){
+        if(dy < -24){
+          tabletVerticalActionTriggered = true;
+          _npJustDraggedTime = performance.now();
+          isDragging = false;
+          expandNpBar();
+        }
+        return;
+      }
       dragMorphMode = 'open';
       dragMorphCtrl = expandNpBar({ interactive: true });
       if(dragMorphCtrl){
@@ -16120,8 +16356,17 @@ function setupNpGestures(){
       return;
     }
 
-    // Se siamo in full screen e l'utente trascina il dito verso il basso: avvia morph interattivo di chiusura!
-    if(npState === 'full' && dy > 6 && Math.abs(dy) > Math.abs(dx) && !isHorizontalSwipe && !isLargeScreen()){
+    // 2. Fullscreen -> Swipe verso il basso (su iPhone morph 1:1 a mini; su iPad torna fluidamente a sidebar)
+    if(npState === 'full' && dy > 6 && Math.abs(dy) > Math.abs(dx) && !isHorizontalSwipe){
+      if(isLargeScreen()){
+        if(dy > 34){
+          tabletVerticalActionTriggered = true;
+          _npJustDraggedTime = performance.now();
+          isDragging = false;
+          npMorphFullToSidebar();
+        }
+        return;
+      }
       dragMorphMode = 'close';
       dragMorphCtrl = collapseNpBar({ interactive: true });
       if(dragMorphCtrl){
@@ -16134,8 +16379,25 @@ function setupNpGestures(){
       return;
     }
 
-    // Rileva swipe orizzontale sulla copertina/brano per skippare (solo se lo scorrimento orizzontale è netto > 18px)
-    if(npState === 'full' && ((Math.abs(dx) > 18 && Math.abs(dx) > Math.abs(dy) * 1.4) || isHorizontalSwipe)){
+    // 3. Sidebar (iPad / Tablet Touch) -> Swipe verso il basso chiude a mini; swipe verso l'alto apre fullscreen
+    if(npState === 'sidebar' && !isHorizontalSwipe && Math.abs(dy) > Math.abs(dx) * 1.35){
+      if(dy > 44){
+        tabletVerticalActionTriggered = true;
+        _npJustDraggedTime = performance.now();
+        isDragging = false;
+        collapseNpBar();
+        return;
+      } else if(dy < -48){
+        tabletVerticalActionTriggered = true;
+        _npJustDraggedTime = performance.now();
+        isDragging = false;
+        toggleNpFullscreen();
+        return;
+      }
+    }
+
+    // 4. Rileva swipe orizzontale sulla copertina/brano per skippare (sia in Fullscreen sia in Sidebar su iPad)
+    if((npState === 'full' || npState === 'sidebar') && ((Math.abs(dx) > 18 && Math.abs(dx) > Math.abs(dy) * 1.4) || isHorizontalSwipe)){
       isHorizontalSwipe = true;
       if(activeCard && Math.abs(dx) > 10){
         activeCard.style.transform = `translateX(${dx}px)`;
@@ -16146,7 +16408,17 @@ function setupNpGestures(){
   }, { passive: false });
 
   const finishGesture = (e) => {
-    if(metaTapTarget && !metaTouchMoved && !dragMorphMode && !isHorizontalSwipe){
+    if(titleTapTarget && !metaTouchMoved && !dragMorphMode && !isHorizontalSwipe && !tabletVerticalActionTriggered){
+      titleTapTarget = null;
+      metaTapTarget = null;
+      isDragging = false;
+      isHorizontalSwipe = false;
+      if(typeof window._triggerNpTitleLocate === 'function') window._triggerNpTitleLocate(e);
+      else locateCurrentSong(e);
+      return;
+    }
+    titleTapTarget = null;
+    if(metaTapTarget && !metaTouchMoved && !dragMorphMode && !isHorizontalSwipe && !tabletVerticalActionTriggered){
       const val = metaTapTarget.dataset.searchVal || '';
       metaTapTarget = null;
       isDragging = false;
@@ -16155,6 +16427,12 @@ function setupNpGestures(){
       return;
     }
     metaTapTarget = null;
+    if(tabletVerticalActionTriggered){
+      tabletVerticalActionTriggered = false;
+      isDragging = false;
+      isHorizontalSwipe = false;
+      return;
+    }
     if(dragMorphMode && dragMorphCtrl){
       _npJustDraggedTime = performance.now();
       if(dragMorphMode === 'open'){
@@ -18389,18 +18667,29 @@ setTimeout(dismissSplash, 5500);
 const AI_CFG_STORAGE_KEY = 'gmusic_ai_cfg';
 const AI_PREFS_STORAGE_KEY = 'gmusic_ai_prefs';
 const AI_SESSION_KEYS_KEY = 'gmusic_ai_keys';
-const AI_BATCH_SIZE = 18;
+const AI_MANUAL_IDS_KEY = 'gmusic_ai_manual_ids';
+const AI_BATCH_SIZE = 80;
+const AI_MANUAL_CHUNK_SIZE = 120;
 
 const AI_MOOD_DEFS = [
-  { key: 'energy',  label: 'Energia',        desc: 'brani ad alta energia, ritmo sostenuto o carica' },
-  { key: 'chill',   label: 'Chill',          desc: 'brani rilassanti, morbidi, lo-fi, acustici o calmi' },
-  { key: 'workout', label: 'Allenamento',    desc: 'brani ritmati o potenti adatti a sport e palestra' },
-  { key: 'focus',   label: 'Focus & Studio', desc: 'strumentali, classici, ambient, colonne sonore o poco invasivi' },
-  { key: 'night',   label: 'Notte & Relax',  desc: 'atmosfere notturne, intime, sognanti o tarde ore' },
-  { key: 'party',   label: 'Party & Festa',  desc: 'ballabili, pop vivaci, dance, reggaeton o da festa' },
-  { key: 'sad',     label: 'Malinconia',     desc: 'malinconici, nostalgici, emotivi o tristi' }
+  { key: 'energy',  short: 'en', label: 'Energia',        desc: 'brani ad alta energia, ritmo sostenuto o carica' },
+  { key: 'chill',   short: 'ch', label: 'Chill',          desc: 'brani rilassanti, morbidi, lo-fi, acustici o calmi' },
+  { key: 'workout', short: 'wk', label: 'Allenamento',    desc: 'brani ritmati o potenti adatti a sport e palestra' },
+  { key: 'focus',   short: 'fc', label: 'Focus & Studio', desc: 'strumentali, classici, ambient, colonne sonore o poco invasivi' },
+  { key: 'night',   short: 'ni', label: 'Notte & Relax',  desc: 'atmosfere notturne, intime, sognanti o tarde ore' },
+  { key: 'party',   short: 'pa', label: 'Party & Festa',  desc: 'ballabili, pop vivaci, dance, reggaeton o da festa' },
+  { key: 'sad',     short: 'sa', label: 'Malinconia',     desc: 'malinconici, nostalgici, emotivi o tristi' }
 ];
 const AI_MOOD_KEY_SET = new Set(AI_MOOD_DEFS.map(m => m.key));
+const AI_MOOD_SHORT_TO_KEY = {
+  en: 'energy', energy: 'energy', '0': 'energy',
+  ch: 'chill',  chill: 'chill',   '1': 'chill',
+  wk: 'workout',workout: 'workout','2': 'workout',
+  fc: 'focus',  focus: 'focus',   '3': 'focus',
+  ni: 'night',  night: 'night',   '4': 'night',
+  pa: 'party',  party: 'party',   '5': 'party',
+  sa: 'sad',    sad: 'sad',       '6': 'sad'
+};
 
 const AI_PROVIDERS = {
   gemini: {
@@ -18455,7 +18744,8 @@ function getDefaultAiConfig(){
     organizeGenresMoods: true,
     fixMissingMeta: true,
     onlyFillEmpty: false,
-    scope: 'missing'
+    scope: 'missing',
+    batchSize: AI_BATCH_SIZE
   };
 }
 
@@ -18473,6 +18763,8 @@ function loadAiConfig(){
       if(typeof prefs.fixMissingMeta === 'boolean') cfg.fixMissingMeta = prefs.fixMissingMeta;
       if(typeof prefs.onlyFillEmpty === 'boolean') cfg.onlyFillEmpty = prefs.onlyFillEmpty;
       if(prefs.scope === 'missing' || prefs.scope === 'untagged' || prefs.scope === 'all') cfg.scope = prefs.scope;
+      const bSz = Number(prefs.batchSize);
+      if(Number.isFinite(bSz) && bSz >= 10 && bSz <= 300) cfg.batchSize = Math.round(bSz);
     }
   }catch(x){}
   try{
@@ -18495,6 +18787,7 @@ function loadAiConfig(){
 
 function saveAiConfig(cfg){
   const safe = Object.assign(getDefaultAiConfig(), cfg || {});
+  const rawBsz = Number(safe.batchSize);
   const prefs = {
     provider: AI_PROVIDERS[safe.provider] ? safe.provider : 'gemini',
     model: String(safe.model || ''),
@@ -18504,7 +18797,8 @@ function saveAiConfig(cfg){
     organizeGenresMoods: Boolean(safe.organizeGenresMoods),
     fixMissingMeta: Boolean(safe.fixMissingMeta),
     onlyFillEmpty: Boolean(safe.onlyFillEmpty),
-    scope: (safe.scope === 'all' || safe.scope === 'untagged') ? safe.scope : 'missing'
+    scope: (safe.scope === 'all' || safe.scope === 'untagged') ? safe.scope : 'missing',
+    batchSize: (Number.isFinite(rawBsz) && rawBsz >= 10 && rawBsz <= 300) ? Math.round(rawBsz) : AI_BATCH_SIZE
   };
   try{ localStorage.setItem(AI_PREFS_STORAGE_KEY, JSON.stringify(prefs)); }catch(x){}
   if(prefs.sessionOnly){
@@ -18591,54 +18885,58 @@ function selectAiTargetSongs(scope){
   return songs.filter(songNeedsAiWork);
 }
 
-function compactLyricsSnippet(lyr){
+function compactLyricsSnippet(lyr, maxLen = 45){
   const clean = String(lyr || '')
     .replace(/\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]/g, ' ')
+    .replace(/[|\r\n]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   if(!clean) return '';
-  return clean.length > 140 ? clean.slice(0, 140) : clean;
+  return clean.length > maxLen ? clean.slice(0, maxLen) : clean;
+}
+
+function cleanPipeField(v){
+  return String(v ?? '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function buildAiPrompts(batchSongs, opts){
-  const canonicalGenres = GENRE_CATS.map(c => c[0]);
-  const moodsDesc = AI_MOOD_DEFS.map(m => `${m.key} (${m.desc})`).join('; ');
+  const genreIndexMap = GENRE_CATS.map((c, idx) => `${idx}:${c[0]}`).join(', ');
+  const moodsIndexMap = AI_MOOD_DEFS.map(m => `${m.short}=${m.key}(${m.desc})`).join('; ');
   const o = opts || {};
   const wantGenresMoods = o.organizeGenresMoods !== false;
   const wantFix = Boolean(o.fixMissingMeta);
   const onlyEmpty = Boolean(o.onlyFillEmpty);
 
   const systemPrompt = [
-    'Sei un esperto catalogatore musicale. Analizza i brani forniti e rispondi ESCLUSIVAMENTE con JSON valido nel formato {"items":[...]} senza testo extra.',
-    `GENERI_CONSENTITI (scegli 1 o 2 ESATTI dalla lista): ${JSON.stringify(canonicalGenres)}.`,
-    `MOOD_CONSENTITI (scegli da 1 a 3 ESATTI dalle chiavi): ${moodsDesc}.`,
-    'LANG_CONSENTITE: "en" (testo in inglese), "it" (testo in italiano), "other" (altra lingua o puramente strumentale).',
-    'Per ogni brano restituisci un oggetto con: {"id":"...", "genres":[...], "moods":[...], "lang":"en|it|other", "energy":1..5, "confidence":"high|medium|low", "fixCertain":false, "fix":null}.',
+    'Sei un catalogatore musicale ultra-compatto. Analizza le righe "i|file|title|artist|album|year|genre" e rispondi ESCLUSIVAMENTE con JSON valido {"items":[...]} senza commenti né markdown.',
+    `GENERI (usa l'indice numerico 0..${GENRE_CATS.length - 1}, max 2): ${genreIndexMap}.`,
+    `MOOD (usa i codici brevi, da 1 a 3): ${moodsIndexMap}.`,
+    'LINGUA ("l"): "en" (inglese), "it" (italiano), "other" (altro/strumentale). ENERGIA ("e"): 1..5. CONFIDENZA ("c"): "h" (alta), "m" (media), "l" (bassa).',
+    'Per ogni riga restituisci: {"i":numero_riga,"g":[idx_genere],"m":["cod_mood"],"l":"en|it|other","e":1..5,"c":"h|m|l"}',
     wantGenresMoods
-      ? 'Seleziona sempre almeno 1 genere da GENERI_CONSENTITI e almeno 1 mood da MOOD_CONSENTITI se riconosci il brano/stile.'
-      : 'L\'utente vuole soprattutto la correzione info: puoi comunque indicare genere/mood se li riconosci.',
+      ? 'Assegna sempre almeno 1 genere in "g" e almeno 1 mood in "m" se riconosci il brano o lo stile.'
+      : 'Priorità correzione metadati: puoi comunque compilare "g" e "m" se li riconosci.',
     wantFix
-      ? `REGOLA FERREA METADATI (100% CERTEZZA): puoi compilare "fix": {"title"?:str, "artist"?:str, "album"?:str, "year"?:1900..2029} con "fixCertain": true SOLO se sei SICURO AL 100% dell'identità esatta del brano (es. nome file chiarissimo "Artista - Titolo.mp3", tag parziali univoci o testo inequivocabile). Se hai anche solo 1% di dubbio o campi generici (es. "Track 01.mp3"), NON indovinare MAI: lascia "fixCertain": false e "fix": null. Includi in "fix" SOLO i singoli campi di cui sei certo al 100%. ${onlyEmpty ? 'Proponi in "fix" SOLO i campi attualmente vuoti, "sconosciuto" o chiaramente nomi file sporchi.' : 'Puoi anche correggere titoli/artisti/album invertiti o sporchi (es. rimuovere ".mp3", prefissi numerici o estrarre Artista dal titolo) se sei certo al 100%.'}`
-      : 'NON modificare metadati: imposta sempre "fixCertain": false e "fix": null.'
+      ? `REGOLA FERREA METADATI (100% CERTEZZA): aggiungi "fc":1 e "f":{"t"?:titolo,"a"?:artista,"al"?:album,"y"?:anno_4_cifre} SOLO se sei SICURO AL 100% dell'identità del brano. Se non c'è nulla da correggere o hai anche solo 1% di dubbio (es. "Track 01.mp3"), OMETTI completamente "fc" e "f". Includi in "f" SOLO i singoli campi da correggere di cui sei certo al 100%. ${onlyEmpty ? 'Correggi in "f" SOLO campi attualmente vuoti, "sconosciuto" o nomi file grezzi.' : 'Puoi correggere titoli/artisti/album mancanti, invertiti o sporchi (es. rimuovere ".mp3" o estrarre Artista dal titolo) se sei certo al 100%.'}`
+      : 'NON modificare metadati: ometti sempre "fc" e "f".'
   ].join('\n');
 
-  const tracks = (batchSongs || []).map(s => {
-    const obj = {
-      id: s.id,
-      file: s.file || '',
-      title: s.title || '',
-      artist: s.artist || '',
-      album: s.album || '',
-      year: s.year || '',
-      genre: s.genre || ''
-    };
-    if(Number.isFinite(s.dur) && s.dur > 0) obj.durationSec = Math.round(s.dur);
-    const lyr = compactLyricsSnippet(s.lyrics);
-    if(lyr) obj.lyrics = lyr;
-    return obj;
+  const lines = (batchSongs || []).map((s, idx) => {
+    const file = cleanPipeField(s.file);
+    const title = cleanPipeField(s.title);
+    const artist = cleanPipeField(s.artist);
+    const album = cleanPipeField(s.album);
+    const year = cleanPipeField(s.year);
+    const genre = cleanPipeField(s.genre);
+    let row = `${idx}|${file}|${title}|${artist}|${album}|${year}|${genre}`;
+    if((!title || !artist || !genre || isPlaceholderMetaValue(artist, 'artist')) && s.lyrics){
+      const lyr = compactLyricsSnippet(s.lyrics, 45);
+      if(lyr) row += `|${lyr}`;
+    }
+    return row;
   });
 
-  const userPrompt = JSON.stringify({ tracks });
+  const userPrompt = lines.join('\n');
   return { systemPrompt, userPrompt };
 }
 
@@ -18670,7 +18968,7 @@ function parseAiBatchResponse(rawText){
     if(Array.isArray(parsed.items)) return parsed.items;
     if(Array.isArray(parsed.tracks)) return parsed.tracks;
     if(Array.isArray(parsed.results)) return parsed.results;
-    if(parsed.id) return [parsed];
+    if(parsed.id || Number.isInteger(Number(parsed.i))) return [parsed];
   }
   throw new Error('Formato risposta AI inatteso');
 }
@@ -18678,8 +18976,20 @@ function parseAiBatchResponse(rawText){
 function sanitizeCanonicalGenres(rawGenres){
   const seen = new Set();
   const out = [];
-  const arr = Array.isArray(rawGenres) ? rawGenres : (rawGenres ? [rawGenres] : []);
+  const arr = Array.isArray(rawGenres) ? rawGenres : (rawGenres !== undefined && rawGenres !== null ? [rawGenres] : []);
   for(const g of arr){
+    if(typeof g === 'number' || /^\d+$/.test(String(g).trim())){
+      const gIdx = Number(g);
+      if(Number.isInteger(gIdx) && gIdx >= 0 && gIdx < GENRE_CATS.length){
+        const label = GENRE_CATS[gIdx][0];
+        if(!seen.has(label)){
+          seen.add(label);
+          out.push(label);
+          if(out.length >= 2) return out;
+        }
+        continue;
+      }
+    }
     const txt = String(g || '').trim();
     if(!txt) continue;
     const mapped = GENRE_LABELS.has(txt) ? [txt] : canonGenre(txt).filter(c => GENRE_LABELS.has(c));
@@ -18725,7 +19035,8 @@ function applyAiTrackResult(s, item, opts){
   const changedFields = [];
 
   if(o.organizeGenresMoods !== false){
-    const validGenres = sanitizeCanonicalGenres(item.genres);
+    const rawG = item.g !== undefined ? item.g : item.genres;
+    const validGenres = sanitizeCanonicalGenres(rawG);
     if(validGenres.length){
       const prevGenres = Array.isArray(s.genres) ? s.genres.join('|') : '';
       if(s.genre !== validGenres[0] || prevGenres !== validGenres.join('|')){
@@ -18736,12 +19047,14 @@ function applyAiTrackResult(s, item, opts){
       s.genres = validGenres;
     }
 
-    const rawMoods = Array.isArray(item.moods) ? item.moods : [];
+    const rawM = item.m !== undefined ? item.m : item.moods;
+    const rawMoods = Array.isArray(rawM) ? rawM : (rawM ? [rawM] : []);
     const validMoods = [];
     const moodSeen = new Set();
     for(const mk of rawMoods){
-      const key = String(mk || '').trim().toLowerCase();
-      if(AI_MOOD_KEY_SET.has(key) && !moodSeen.has(key)){
+      const rawKey = String(mk ?? '').trim().toLowerCase();
+      const key = AI_MOOD_SHORT_TO_KEY[rawKey] || (AI_MOOD_KEY_SET.has(rawKey) ? rawKey : '');
+      if(key && AI_MOOD_KEY_SET.has(key) && !moodSeen.has(key)){
         moodSeen.add(key);
         validMoods.push(key);
         if(validMoods.length >= 3) break;
@@ -18756,16 +19069,19 @@ function applyAiTrackResult(s, item, opts){
       s.aiMoods = validMoods;
     }
 
-    const lang = String(item.lang || '').trim().toLowerCase();
-    if(lang === 'en' || lang === 'it' || lang === 'other'){
-      if(s.aiLang !== lang){
+    const rawLang = item.l !== undefined ? item.l : item.lang;
+    const lang = String(rawLang || '').trim().toLowerCase();
+    const normLang = (lang === 'o') ? 'other' : lang;
+    if(normLang === 'en' || normLang === 'it' || normLang === 'other'){
+      if(s.aiLang !== normLang){
         genreMoodChanged = true;
         changedFields.push('lang');
       }
-      s.aiLang = lang;
+      s.aiLang = normLang;
     }
 
-    const enNum = Number(item.energy);
+    const rawEn = item.e !== undefined ? item.e : item.energy;
+    const enNum = Number(rawEn);
     if(Number.isFinite(enNum) && enNum >= 1 && enNum <= 5){
       s.aiEnergy = Math.round(enNum);
     }
@@ -18775,19 +19091,26 @@ function applyAiTrackResult(s, item, opts){
     }
   }
 
-  const conf = String(item.confidence || 'high').trim().toLowerCase();
+  const rawConf = String(item.c !== undefined ? item.c : (item.confidence || 'high')).trim().toLowerCase();
+  const conf = (rawConf === 'h' || rawConf === 'high') ? 'high' : ((rawConf === 'l' || rawConf === 'low') ? 'low' : 'medium');
+  const rawFixObj = (item.f && typeof item.f === 'object') ? item.f : ((item.fix && typeof item.fix === 'object') ? item.fix : null);
+  const isFixCertain = (item.fc === 1 || item.fc === true || item.fixCertain === true || (item.fc === undefined && item.fixCertain === undefined && rawFixObj !== null && conf === 'high'));
   const canApplyFix = Boolean(
     o.fixMissingMeta &&
-    item.fixCertain === true &&
+    isFixCertain &&
     conf !== 'low' &&
-    item.fix &&
-    typeof item.fix === 'object'
+    rawFixObj
   );
 
   if(canApplyFix){
-    const fx = item.fix;
+    const fx = {
+      title:  rawFixObj.t  !== undefined ? rawFixObj.t  : rawFixObj.title,
+      artist: rawFixObj.a  !== undefined ? rawFixObj.a  : rawFixObj.artist,
+      album:  rawFixObj.al !== undefined ? rawFixObj.al : rawFixObj.album,
+      year:   rawFixObj.y  !== undefined ? rawFixObj.y  : rawFixObj.year
+    };
     for(const field of ['title', 'artist', 'album']){
-      if(!Object.prototype.hasOwnProperty.call(fx, field)) continue;
+      if(fx[field] === undefined || fx[field] === null) continue;
       const nextVal = String(fx[field] ?? '').replace(/\s+/g, ' ').trim();
       if(!nextVal || nextVal.length > 140) continue;
       if(isPlaceholderMetaValue(nextVal, field)) continue;
@@ -18800,7 +19123,7 @@ function applyAiTrackResult(s, item, opts){
       metaChanged = true;
       changedFields.push(field);
     }
-    if(Object.prototype.hasOwnProperty.call(fx, 'year')){
+    if(fx.year !== undefined && fx.year !== null){
       const yrStr = String(fx.year ?? '').trim();
       if(/^(19\d{2}|20[0-2]\d)$/.test(yrStr)){
         const curYr = String(s.year ?? '').trim();
@@ -18839,7 +19162,10 @@ const aiRunState = {
   activeKeyLabel: '-',
   statusText: 'Pronto per organizzare la libreria',
   logs: [],
-  keysVisible: false
+  keysVisible: false,
+  manualChunkIdx: 0,
+  manualPromptPreview: '',
+  manualIds: []
 };
 
 function pushAiLog(text, level = 'info'){
@@ -19070,7 +19396,8 @@ async function testAiConnection(){
     const sample = [{ id: 'test_1', file: 'Daft Punk - One More Time.mp3', title: 'One More Time', artist: 'Daft Punk', album: 'Discovery', year: '2001', genre: '' }];
     const res = await callAiBatchWithKeyRotation(sample, cfg, keys, new Set(), null);
     const first = Array.isArray(res) && res[0] ? res[0] : null;
-    const gStr = first && Array.isArray(first.genres) ? first.genres.join(', ') : 'OK';
+    const parsedG = first ? sanitizeCanonicalGenres(first.g !== undefined ? first.g : first.genres) : [];
+    const gStr = parsedG.length ? parsedG.join(', ') : 'OK';
     aiRunState.statusText = `Connessione OK! Test brano: ${gStr}`;
     pushAiLog(`Test connessione riuscito (${cfg.provider}, chiave attiva ${aiRunState.activeKeyLabel}).`, 'ok');
     toast('Chiave API funzionante!', 2000);
@@ -19093,12 +19420,144 @@ function stopAiLibraryOrganizer(){
   updateAiTabProgressUI();
 }
 
+async function applyBatchItemsToSongs(batch, items, cfg, undoList){
+  const byId = new Map();
+  const byIdx = new Map();
+  for(const it of (items || [])){
+    if(!it || typeof it !== 'object') continue;
+    if(it.id !== undefined && it.id !== null) byId.set(String(it.id), it);
+    const idxNum = Number(it.i !== undefined ? it.i : it.idx);
+    if(Number.isInteger(idxNum) && idxNum >= 0 && idxNum < batch.length){
+      byIdx.set(idxNum, it);
+    }
+  }
+
+  const curId = (ctx.list && ctx.i >= 0) ? ctx.list[ctx.i] : null;
+  let updatedCount = 0;
+  let metaFixedCount = 0;
+  let curTrackTouched = false;
+
+  for(let idx = 0; idx < batch.length; idx++){
+    const s = batch[idx];
+    if(!s) continue;
+    const item = byIdx.get(idx) || byId.get(String(s.id));
+    if(item){
+      const res = applyAiTrackResult(s, item, cfg);
+      if(res.changed || s.aiTaggedAt){
+        await tx('readwrite', st => st.put(s)).catch(() => {});
+      }
+      if(res.changed && res.snapshot){
+        if(undoList) undoList.push(res.snapshot);
+        updatedCount++;
+        if(res.metaChanged) metaFixedCount++;
+        if(curId && s.id === curId) curTrackTouched = true;
+        const summary = [];
+        if(s.genre) summary.push(s.genre);
+        if(Array.isArray(s.aiMoods) && s.aiMoods.length) summary.push(`[${s.aiMoods.join(', ')}]`);
+        if(res.metaChanged) summary.push(`+${res.changedFields.filter(f => ['title','artist','album','year'].includes(f)).join(',')}`);
+        pushAiLog(`${s.title || s.file} → ${summary.join(' · ') || 'aggiornato'}`, 'ok');
+      }
+    }
+  }
+  return { updatedCount, metaFixedCount, curTrackTouched };
+}
+
+function generateManualAiPrompt(chunkVal){
+  const cfg = loadAiConfig();
+  const allTargets = selectAiTargetSongs(cfg.scope);
+  if(!allTargets.length){
+    toast('Nessun brano da includere per questo filtro', 2200);
+    return '';
+  }
+  let slice = allTargets;
+  if(chunkVal !== 'all'){
+    const cIdx = Math.max(0, parseInt(chunkVal, 10) || 0);
+    aiRunState.manualChunkIdx = cIdx;
+    const start = cIdx * AI_MANUAL_CHUNK_SIZE;
+    slice = allTargets.slice(start, start + AI_MANUAL_CHUNK_SIZE);
+  } else {
+    aiRunState.manualChunkIdx = 'all';
+  }
+  if(!slice.length) slice = allTargets.slice(0, AI_MANUAL_CHUNK_SIZE);
+
+  const ids = slice.map(s => s.id);
+  aiRunState.manualIds = ids;
+  try{ sessionStorage.setItem(AI_MANUAL_IDS_KEY, JSON.stringify(ids)); }catch(x){}
+
+  const { systemPrompt, userPrompt } = buildAiPrompts(slice, cfg);
+  const fullPrompt = [
+    systemPrompt,
+    '',
+    `LISTA BRANI (${slice.length} canzoni - formato i|file|title|artist|album|year|genre):`,
+    userPrompt,
+    '',
+    'Rispondi SOLO con il blocco JSON {"items":[...]} per tutti gli indici i da 0 a ' + (slice.length - 1) + '.'
+  ].join('\n');
+
+  aiRunState.manualPromptPreview = fullPrompt;
+  return fullPrompt;
+}
+
+async function applyManualAiResponse(rawJsonText){
+  if(aiRunState.running) return;
+  const text = String(rawJsonText || '').trim();
+  if(!text){
+    toast('Incolla prima la risposta JSON generata dall\'AI', 2200);
+    return;
+  }
+  const cfg = loadAiConfig();
+  let items;
+  try{
+    items = parseAiBatchResponse(text);
+  }catch(err){
+    toast(`JSON non valido: ${err.message || 'controlla il testo incollato'}`, 2800);
+    pushAiLog(`Errore lettura risposta manuale: ${err.message || err}`, 'err');
+    updateAiTabProgressUI();
+    return;
+  }
+
+  let storedIds = Array.isArray(aiRunState.manualIds) && aiRunState.manualIds.length ? aiRunState.manualIds : [];
+  if(!storedIds.length){
+    try{
+      const parsedIds = JSON.parse(sessionStorage.getItem(AI_MANUAL_IDS_KEY) || '[]');
+      if(Array.isArray(parsedIds)) storedIds = parsedIds;
+    }catch(x){}
+  }
+
+  let batchSongs = [];
+  if(storedIds.length){
+    const songById = new Map(songs.filter(Boolean).map(s => [String(s.id), s]));
+    batchSongs = storedIds.map(id => songById.get(String(id)) || null);
+  } else {
+    batchSongs = selectAiTargetSongs(cfg.scope);
+  }
+
+  const undoList = [];
+  const { updatedCount, metaFixedCount, curTrackTouched } = await applyBatchItemsToSongs(batchSongs, items, cfg, undoList);
+  if(undoList.length) aiLastUndoSnapshot = undoList;
+  aiRunState.total = batchSongs.filter(Boolean).length;
+  aiRunState.processed = items.length;
+  aiRunState.updated = updatedCount;
+  aiRunState.metaFixed = metaFixedCount;
+  aiRunState.statusText = `Manuale applicato: ${updatedCount} brani aggiornati (${metaFixedCount} info corrette).`;
+  pushAiLog(`Risposta AI manuale applicata: ${updatedCount} brani aggiornati, ${metaFixedCount} metadati corretti.`, 'ok');
+
+  if(curTrackTouched){
+    if(typeof drawMini === 'function') drawMini();
+    if(typeof drawFull === 'function') drawFull();
+    const curS = typeof cur === 'function' ? cur() : null;
+    if(curS && typeof updateMediaSessionMetadata === 'function') updateMediaSessionMetadata(curS);
+  }
+  toast(`Applicati ${updatedCount} brani dalla risposta AI!`, 2600);
+  if(tab === 'ai') render();
+}
+
 async function runAiLibraryOrganizer(){
   if(aiRunState.running) return;
   const cfg = loadAiConfig();
   const keys = parseAiKeys(cfg.apiKeysRaw);
   if(!keys.length){
-    toast('Inserisci almeno una chiave API per iniziare', 2400);
+    toast('Inserisci almeno una chiave API oppure usa la Modalità Manuale qui sotto', 2600);
     return;
   }
   if(!cfg.organizeGenresMoods && !cfg.fixMissingMeta){
@@ -19111,64 +19570,43 @@ async function runAiLibraryOrganizer(){
     return;
   }
 
+  const batchSz = Math.max(10, Math.min(300, Number(cfg.batchSize) || AI_BATCH_SIZE));
   aiRunState.running = true;
   aiRunState.abortCtrl = new AbortController();
   aiRunState.total = targets.length;
   aiRunState.processed = 0;
   aiRunState.updated = 0;
   aiRunState.metaFixed = 0;
-  aiRunState.batchTotal = Math.ceil(targets.length / AI_BATCH_SIZE);
+  aiRunState.batchTotal = Math.ceil(targets.length / batchSz);
   aiRunState.batchCur = 0;
   aiRunState.keyIndex = aiRunState.keyIndex % keys.length;
   aiRunState.activeKeyLabel = `#${aiRunState.keyIndex + 1}/${keys.length}`;
-  aiRunState.statusText = `Avvio su ${targets.length} brani...`;
-  pushAiLog(`Avviata analisi su ${targets.length} brani (${aiRunState.batchTotal} batch).`, 'info');
+  aiRunState.statusText = `Avvio su ${targets.length} brani (${batchSz}/richiesta)...`;
+  pushAiLog(`Avviata analisi ultra-compatta su ${targets.length} brani (${aiRunState.batchTotal} batch da ${batchSz}).`, 'info');
   if(tab === 'ai') render();
 
   const undoList = [];
   const deadKeys = new Set();
-  const curId = (ctx.list && ctx.i >= 0) ? ctx.list[ctx.i] : null;
   let curTrackTouched = false;
   let aborted = false;
 
   try{
-    for(let start = 0; start < targets.length; start += AI_BATCH_SIZE){
+    for(let start = 0; start < targets.length; start += batchSz){
       if(aiRunState.abortCtrl.signal.aborted){ aborted = true; break; }
-      const batch = targets.slice(start, start + AI_BATCH_SIZE);
-      aiRunState.batchCur = Math.floor(start / AI_BATCH_SIZE) + 1;
-      aiRunState.statusText = `Analisi batch ${aiRunState.batchCur}/${aiRunState.batchTotal}...`;
+      const batch = targets.slice(start, start + batchSz);
+      aiRunState.batchCur = Math.floor(start / batchSz) + 1;
+      aiRunState.statusText = `Analisi batch ${aiRunState.batchCur}/${aiRunState.batchTotal} (${batch.length} brani)...`;
       updateAiTabProgressUI();
 
       const items = await callAiBatchWithKeyRotation(batch, cfg, keys, deadKeys, aiRunState.abortCtrl.signal);
-      const itemMap = new Map();
-      for(const it of items){
-        if(it && it.id) itemMap.set(String(it.id), it);
-      }
-
-      for(const s of batch){
-        const item = itemMap.get(String(s.id));
-        if(item){
-          const res = applyAiTrackResult(s, item, cfg);
-          if(res.changed || s.aiTaggedAt){
-            await tx('readwrite', st => st.put(s)).catch(() => {});
-          }
-          if(res.changed && res.snapshot){
-            undoList.push(res.snapshot);
-            aiRunState.updated++;
-            if(res.metaChanged) aiRunState.metaFixed++;
-            if(curId && s.id === curId) curTrackTouched = true;
-            const summary = [];
-            if(s.genre) summary.push(s.genre);
-            if(Array.isArray(s.aiMoods) && s.aiMoods.length) summary.push(`[${s.aiMoods.join(', ')}]`);
-            if(res.metaChanged) summary.push(`+${res.changedFields.filter(f => ['title','artist','album','year'].includes(f)).join(',')}`);
-            pushAiLog(`${s.title || s.file} → ${summary.join(' · ') || 'aggiornato'}`, 'ok');
-          }
-        }
-        aiRunState.processed++;
-      }
+      const batchRes = await applyBatchItemsToSongs(batch, items, cfg, undoList);
+      aiRunState.updated += batchRes.updatedCount;
+      aiRunState.metaFixed += batchRes.metaFixedCount;
+      if(batchRes.curTrackTouched) curTrackTouched = true;
+      aiRunState.processed += batch.length;
 
       updateAiTabProgressUI();
-      if(start + AI_BATCH_SIZE < targets.length){
+      if(start + batchSz < targets.length){
         await sleepAbortable(650, aiRunState.abortCtrl.signal);
       }
     }
@@ -19234,15 +19672,27 @@ function renderAiTabHtml(){
   const targetUntaggedCount = selectAiTargetSongs('untagged').length;
   const hasModelInList = prov.models.some(m => m.id === cfg.model);
 
+  const curScopeTargets = selectAiTargetSongs(cfg.scope);
+  const manualChunksCount = Math.max(1, Math.ceil(curScopeTargets.length / AI_MANUAL_CHUNK_SIZE));
+  const manualChunkOptions = [];
+  for(let ci = 0; ci < manualChunksCount; ci++){
+    const fromN = curScopeTargets.length ? (ci * AI_MANUAL_CHUNK_SIZE + 1) : 0;
+    const toN = Math.min(curScopeTargets.length, (ci + 1) * AI_MANUAL_CHUNK_SIZE);
+    manualChunkOptions.push(`<option value="${ci}" ${String(aiRunState.manualChunkIdx) === String(ci) ? 'selected' : ''}>Blocco ${ci + 1}/${manualChunksCount} (brani ${fromN}–${toN})</option>`);
+  }
+  if(curScopeTargets.length > AI_MANUAL_CHUNK_SIZE){
+    manualChunkOptions.push(`<option value="all" ${aiRunState.manualChunkIdx === 'all' ? 'selected' : ''}>Tutti insieme (${curScopeTargets.length} brani)</option>`);
+  }
+
   return `<div class="ai-view">
     <div class="ai-card">
       <div class="ai-card-title">
         <h3>&#10024; Organizzatore AI</h3>
-        <span class="ai-badge-free">BYOK Gratuito</span>
+        <span class="ai-badge-free">Ultra-Compatto · -75% Token</span>
       </div>
       <div class="ai-privacy-pill">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;margin-top:1px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span>Le tue chiavi API restano salvate <b>solo su questo dispositivo</b> (mai condivise all'esterno, mai incluse nei backup). Supporta più chiavi in rotazione su limite 429.</span>
+        <span>Invia i brani in grandi blocchi tabellari compatti per risparmiare fino al 75% di token API, oppure usa la <b>Modalità Manuale Copia/Incolla</b> (zero chiavi API) con ChatGPT, Gemini, Claude o DeepSeek.</span>
       </div>
       <div class="ai-stats-grid">
         <div class="ai-stat-box"><b>${stats.total}</b><span>Brani totali</span></div>
@@ -19253,7 +19703,103 @@ function renderAiTabHtml(){
     </div>
 
     <div class="ai-card">
-      <div class="ai-card-title"><h3>Configurazione Provider &amp; Chiavi</h3></div>
+      <div class="ai-card-title"><h3>Regole di Organizzazione</h3></div>
+      <div class="ai-check-list">
+        <label class="ai-check-item">
+          <input type="checkbox" id="ai-opt-gm" ${cfg.organizeGenresMoods ? 'checked' : ''} ${aiRunState.running ? 'disabled' : ''}>
+          <div>
+            <b>Organizza Generi e Mood</b>
+            <span>Seleziona genere canonico, mood reali (Energia, Chill, Festa, Notte...) e lingua (Inglese/Italiano) per ogni brano.</span>
+          </div>
+        </label>
+        <label class="ai-check-item">
+          <input type="checkbox" id="ai-opt-fix" ${cfg.fixMissingMeta ? 'checked' : ''} ${aiRunState.running ? 'disabled' : ''}>
+          <div>
+            <b>Completa/correggi info mancanti solo se sicura al 100%</b>
+            <span>Riempie Artista, Album, Anno o Titolo pulito solo quando l'AI ha certezza assoluta. In caso di dubbio non tocca nulla.</span>
+          </div>
+        </label>
+        <label class="ai-check-item" id="ai-opt-empty-wrap" style="${cfg.fixMissingMeta ? '' : 'opacity:0.5;pointer-events:none'}">
+          <input type="checkbox" id="ai-opt-empty" ${cfg.onlyFillEmpty ? 'checked' : ''} ${aiRunState.running ? 'disabled' : ''}>
+          <div>
+            <b>Solo campi vuoti o sconosciuti</b>
+            <span>Compila esclusivamente campi vuoti, "Artista/Album sconosciuto" o nomi file grezzi, senza toccare tag già scritti.</span>
+          </div>
+        </label>
+      </div>
+      <div class="ai-form-row" style="margin-bottom:12px">
+        <div class="ai-field" style="margin-bottom:0">
+          <label for="ai-scope">Brani da analizzare</label>
+          <select id="ai-scope" class="ai-select" ${aiRunState.running ? 'disabled' : ''}>
+            <option value="missing" ${cfg.scope === 'missing' ? 'selected' : ''}>Solo brani da sistemare (${targetMissingCount})</option>
+            <option value="untagged" ${cfg.scope === 'untagged' ? 'selected' : ''}>Solo senza genere o mood AI (${targetUntaggedCount})</option>
+            <option value="all" ${cfg.scope === 'all' ? 'selected' : ''}>Tutta la libreria (${stats.total})</option>
+          </select>
+        </div>
+        <div class="ai-field" style="margin-bottom:0">
+          <label for="ai-batch-size">Canzoni per richiesta API</label>
+          <select id="ai-batch-size" class="ai-select" ${aiRunState.running ? 'disabled' : ''}>
+            <option value="40" ${Number(cfg.batchSize) === 40 ? 'selected' : ''}>40 brani / gruppo</option>
+            <option value="80" ${(!cfg.batchSize || Number(cfg.batchSize) === 80) ? 'selected' : ''}>80 brani / gruppo (Consigliato)</option>
+            <option value="150" ${Number(cfg.batchSize) === 150 ? 'selected' : ''}>150 brani / gruppo (Risparmio Max)</option>
+            <option value="300" ${Number(cfg.batchSize) === 300 ? 'selected' : ''}>300 brani / gruppo (Lista unica)</option>
+          </select>
+        </div>
+      </div>
+      <div class="ai-actions-row">
+        ${aiRunState.running
+          ? `<button type="button" id="ai-stop-btn" class="ai-btn-stop">Ferma elaborazione</button>`
+          : `<button type="button" id="ai-start-btn" class="ai-btn-primary">&#10024; Avvia con API (${curScopeTargets.length} brani)</button>`}
+        <button type="button" id="ai-test-btn" class="ai-btn-sec" ${(aiRunState.running || aiRunState.testing) ? 'disabled' : ''}>${aiRunState.testing ? 'Test...' : 'Testa chiave'}</button>
+        ${aiLastUndoSnapshot.length && !aiRunState.running
+          ? `<button type="button" id="ai-undo-btn" class="ai-btn-sec">Annulla ultima (${aiLastUndoSnapshot.length})</button>` : ''}
+      </div>
+      <div class="ai-progress-wrap">
+        <div class="ai-progress-track"><div class="ai-progress-fill" id="ai-prog-fill" style="width:${pct}%"></div></div>
+        <div class="ai-progress-meta">
+          <span id="ai-prog-text">${esc(aiRunState.statusText)}</span>
+          <span id="ai-prog-meta">${aiRunState.running ? `${aiRunState.processed}/${aiRunState.total} · Chiave ${aiRunState.activeKeyLabel}` : (aiRunState.total ? `${aiRunState.processed}/${aiRunState.total}` : '')}</span>
+        </div>
+        <div class="ai-log-box" id="ai-log-box">
+          ${aiRunState.logs.length ? aiRunState.logs.map(l => `<div class="ai-log-entry ${esc(l.level)}">${esc(l.text)}</div>`).join('') : '<div class="ai-hint">Le modifiche applicate dall\'AI compariranno qui in tempo reale.</div>'}
+        </div>
+      </div>
+    </div>
+
+    <div class="ai-card">
+      <div class="ai-card-title">
+        <h3>&#128203; Modalità Manuale Copia / Incolla</h3>
+        <span class="ai-badge-free">Zero API · Qualsiasi AI</span>
+      </div>
+      <div class="ai-hint" style="margin-bottom:10px">
+        Genera il codice pronto con le istruzioni e la lista numerata dei brani, incollalo su <b>ChatGPT, Gemini, Claude o DeepSeek</b> e poi incolla qui sotto il JSON di risposta per organizzare tutto istantaneamente.
+      </div>
+      <div class="ai-form-row" style="align-items:flex-end;margin-bottom:10px">
+        <div class="ai-field" style="margin-bottom:0">
+          <label for="ai-manual-chunk">Blocco di canzoni da copiare</label>
+          <select id="ai-manual-chunk" class="ai-select" ${aiRunState.running ? 'disabled' : ''}>
+            ${manualChunkOptions.join('')}
+          </select>
+        </div>
+        <div class="ai-field" style="margin-bottom:0">
+          <button type="button" id="ai-manual-copy-btn" class="ai-btn-sec" style="width:100%;justify-content:center" ${aiRunState.running ? 'disabled' : ''}>&#128203; Genera e Copia Prompt + Lista</button>
+        </div>
+      </div>
+      <div class="ai-field" id="ai-manual-prompt-wrap" style="${aiRunState.manualPromptPreview ? '' : 'display:none'}">
+        <label for="ai-manual-prompt-out"><span>Codice Prompt generato (copiato negli appunti)</span><span>Pronto da incollare sull'AI</span></label>
+        <textarea id="ai-manual-prompt-out" class="ai-textarea" readonly style="min-height:84px;font-size:11px">${esc(aiRunState.manualPromptPreview)}</textarea>
+      </div>
+      <div class="ai-field" style="margin-bottom:10px">
+        <label for="ai-manual-paste-in"><span>Incolla qui la risposta JSON dell'AI</span><span>Formato {"items":[...]}</span></label>
+        <textarea id="ai-manual-paste-in" class="ai-textarea" placeholder='Incolla qui la risposta JSON generata dall&#39;AI (es. {"items":[{"i":0,"g":[0],"m":["en"],"l":"en","e":4,"c":"h"}]})...' spellcheck="false" style="min-height:92px" ${aiRunState.running ? 'disabled' : ''}></textarea>
+      </div>
+      <div class="ai-actions-row">
+        <button type="button" id="ai-manual-apply-btn" class="ai-btn-primary" ${aiRunState.running ? 'disabled' : ''}>&#10024; Applica Risposta AI Incollata</button>
+      </div>
+    </div>
+
+    <div class="ai-card">
+      <div class="ai-card-title"><h3>Configurazione Provider &amp; Chiavi API (Opzionale)</h3></div>
       <div class="ai-form-row">
         <div class="ai-field">
           <label for="ai-provider">Provider gratuito</label>
@@ -19296,59 +19842,6 @@ function renderAiTabHtml(){
         <div class="ai-hint" style="margin-top:4px">${esc(prov.hint)}</div>
       </div>
     </div>
-
-    <div class="ai-card">
-      <div class="ai-card-title"><h3>Regole di Organizzazione</h3></div>
-      <div class="ai-check-list">
-        <label class="ai-check-item">
-          <input type="checkbox" id="ai-opt-gm" ${cfg.organizeGenresMoods ? 'checked' : ''} ${aiRunState.running ? 'disabled' : ''}>
-          <div>
-            <b>Organizza Generi e Mood</b>
-            <span>Seleziona genere canonico, mood reali (Energia, Chill, Festa, Notte...) e lingua (Inglese/Italiano) per ogni brano.</span>
-          </div>
-        </label>
-        <label class="ai-check-item">
-          <input type="checkbox" id="ai-opt-fix" ${cfg.fixMissingMeta ? 'checked' : ''} ${aiRunState.running ? 'disabled' : ''}>
-          <div>
-            <b>Completa/correggi info mancanti solo se sicura al 100%</b>
-            <span>Riempie Artista, Album, Anno o Titolo pulito solo quando l'AI ha certezza assoluta. In caso di dubbio non tocca nulla.</span>
-          </div>
-        </label>
-        <label class="ai-check-item" id="ai-opt-empty-wrap" style="${cfg.fixMissingMeta ? '' : 'opacity:0.5;pointer-events:none'}">
-          <input type="checkbox" id="ai-opt-empty" ${cfg.onlyFillEmpty ? 'checked' : ''} ${aiRunState.running ? 'disabled' : ''}>
-          <div>
-            <b>Solo campi vuoti o sconosciuti</b>
-            <span>Compila esclusivamente campi vuoti, "Artista/Album sconosciuto" o nomi file grezzi, senza toccare tag già scritti.</span>
-          </div>
-        </label>
-      </div>
-      <div class="ai-field" style="margin-bottom:12px">
-        <label for="ai-scope">Brani da analizzare</label>
-        <select id="ai-scope" class="ai-select" ${aiRunState.running ? 'disabled' : ''}>
-          <option value="missing" ${cfg.scope === 'missing' ? 'selected' : ''}>Solo brani da sistemare (${targetMissingCount})</option>
-          <option value="untagged" ${cfg.scope === 'untagged' ? 'selected' : ''}>Solo senza genere o mood AI (${targetUntaggedCount})</option>
-          <option value="all" ${cfg.scope === 'all' ? 'selected' : ''}>Tutta la libreria (${stats.total})</option>
-        </select>
-      </div>
-      <div class="ai-actions-row">
-        ${aiRunState.running
-          ? `<button type="button" id="ai-stop-btn" class="ai-btn-stop">Ferma elaborazione</button>`
-          : `<button type="button" id="ai-start-btn" class="ai-btn-primary">&#10024; Avvia organizzazione AI</button>`}
-        <button type="button" id="ai-test-btn" class="ai-btn-sec" ${(aiRunState.running || aiRunState.testing) ? 'disabled' : ''}>${aiRunState.testing ? 'Test...' : 'Testa chiave'}</button>
-        ${aiLastUndoSnapshot.length && !aiRunState.running
-          ? `<button type="button" id="ai-undo-btn" class="ai-btn-sec">Annulla ultima (${aiLastUndoSnapshot.length})</button>` : ''}
-      </div>
-      <div class="ai-progress-wrap">
-        <div class="ai-progress-track"><div class="ai-progress-fill" id="ai-prog-fill" style="width:${pct}%"></div></div>
-        <div class="ai-progress-meta">
-          <span id="ai-prog-text">${esc(aiRunState.statusText)}</span>
-          <span id="ai-prog-meta">${aiRunState.running ? `${aiRunState.processed}/${aiRunState.total} · Chiave ${aiRunState.activeKeyLabel}` : (aiRunState.total ? `${aiRunState.processed}/${aiRunState.total}` : '')}</span>
-        </div>
-        <div class="ai-log-box" id="ai-log-box">
-          ${aiRunState.logs.length ? aiRunState.logs.map(l => `<div class="ai-log-entry ${esc(l.level)}">${esc(l.text)}</div>`).join('') : '<div class="ai-hint">Le modifiche applicate dall\'AI compariranno qui in tempo reale.</div>'}
-        </div>
-      </div>
-    </div>
   </div>`;
 }
 
@@ -19365,6 +19858,7 @@ function bindAiTabEvents(){
     const fixEl = $('#ai-opt-fix');
     const emptyEl = $('#ai-opt-empty');
     const scopeEl = $('#ai-scope');
+    const batchSzEl = $('#ai-batch-size');
     if(provEl) curCfg.provider = provEl.value;
     if(modEl) curCfg.model = modEl.value;
     if(custModEl) curCfg.customModel = custModEl.value;
@@ -19375,6 +19869,7 @@ function bindAiTabEvents(){
     if(fixEl) curCfg.fixMissingMeta = fixEl.checked;
     if(emptyEl) curCfg.onlyFillEmpty = emptyEl.checked;
     if(scopeEl) curCfg.scope = scopeEl.value;
+    if(batchSzEl) curCfg.batchSize = Number(batchSzEl.value) || AI_BATCH_SIZE;
     return saveAiConfig(curCfg);
   };
 
@@ -19421,8 +19916,57 @@ function bindAiTabEvents(){
   }
   const emptyEl = $('#ai-opt-empty');
   if(emptyEl) emptyEl.onchange = readDomAndSave;
+  const batchSzEl = $('#ai-batch-size');
+  if(batchSzEl) batchSzEl.onchange = readDomAndSave;
   const scopeEl = $('#ai-scope');
-  if(scopeEl) scopeEl.onchange = readDomAndSave;
+  if(scopeEl){
+    scopeEl.onchange = () => {
+      aiRunState.manualChunkIdx = 0;
+      readDomAndSave();
+      render();
+    };
+  }
+  const manChunkEl = $('#ai-manual-chunk');
+  if(manChunkEl){
+    manChunkEl.onchange = () => {
+      aiRunState.manualChunkIdx = manChunkEl.value === 'all' ? 'all' : (parseInt(manChunkEl.value, 10) || 0);
+    };
+  }
+  const manCopyBtn = $('#ai-manual-copy-btn');
+  if(manCopyBtn){
+    manCopyBtn.onclick = async () => {
+      readDomAndSave();
+      const chunkVal = manChunkEl ? manChunkEl.value : '0';
+      const txt = generateManualAiPrompt(chunkVal);
+      if(!txt) return;
+      const wrap = $('#ai-manual-prompt-wrap');
+      const outTa = $('#ai-manual-prompt-out');
+      if(wrap) wrap.style.display = '';
+      if(outTa) outTa.value = txt;
+      let copied = false;
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        try{ await navigator.clipboard.writeText(txt); copied = true; }catch(x){}
+      }
+      if(!copied && outTa){
+        try{
+          outTa.focus();
+          outTa.select();
+          copied = document.execCommand('copy');
+        }catch(x){}
+      }
+      pushAiLog(`Generato prompt manuale per ${aiRunState.manualIds.length} brani (${copied ? 'copiato negli appunti' : 'pronto nel riquadro'}).`, 'info');
+      updateAiTabProgressUI();
+      toast(copied ? `Prompt + ${aiRunState.manualIds.length} brani copiati negli appunti!` : 'Prompt generato nel riquadro: copialo manualmente', 2600);
+    };
+  }
+  const manApplyBtn = $('#ai-manual-apply-btn');
+  if(manApplyBtn){
+    manApplyBtn.onclick = () => {
+      readDomAndSave();
+      const pasteTa = $('#ai-manual-paste-in');
+      applyManualAiResponse(pasteTa ? pasteTa.value : '');
+    };
+  }
 
   const visBtn = $('#ai-toggle-keys-vis');
   if(visBtn){
@@ -19463,7 +20007,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=197').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=198').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
