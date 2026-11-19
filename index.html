@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#070b14">
 
-<link rel="manifest" href="manifest.json?v=193">
+<link rel="manifest" href="manifest.json?v=194">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=193">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=194">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=193">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=194">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=193">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=194">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=193">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=194">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=193">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=194">
 
 <title>G MUSIC</title>
 
@@ -6354,7 +6354,7 @@ body.np-morphing #np-bar .np-mini-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=193" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=194" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -6401,7 +6401,7 @@ body.np-morphing #np-bar .np-mini-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=193" alt="" width="28" height="28">
+        <img src="icon.svg?v=194" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -6723,14 +6723,15 @@ function syncQueueWithDestination(customList = null){
   let targetIds = customList;
   if(!targetIds || !targetIds.includes(curId)){
     const libView = (typeof filterLibraryView === 'function') ? filterLibraryView() : [];
-    const libIds = libView.map(s => s.id);
+    const libIds = [...new Set(libView.map(s => s && s.id).filter(Boolean))];
     targetIds = libIds.includes(curId) ? libIds : sorted(songs).map(s => s.id);
   }
+  targetIds = [...new Set((targetIds || []).filter(Boolean))];
   if(!targetIds.length || !targetIds.includes(curId)) return;
   if(shuffle){
     const rest = targetIds.filter(id => id !== curId);
     ctx.origList = [...targetIds];
-    ctx.list = [curId, ...shuffleArray(rest)];
+    ctx.list = [curId, ...smartShuffleIds(rest, { anchorId: curId })];
     ctx.i = 0;
   } else {
     const newIdx = targetIds.indexOf(curId);
@@ -6774,6 +6775,8 @@ function renderPlaylistCover(name){
  return `<div class="pl-mosaic pl-ph-neon"><div class="pl-neon-disc">${SVG_DISC}</div></div>`;
 }
 
+try{ shuffle = localStorage.getItem('shuf') === '1'; }catch(e){}
+
 try{rep=+(localStorage.getItem('rep')||0)}catch(e){}
 
 let xfade=0;try{xfade=+(localStorage.getItem('xfade')||0)}catch(e){}
@@ -6785,6 +6788,66 @@ try{pls=JSON.parse(localStorage.getItem('pl')||'{}')}catch(e){}
 let rec=[];try{rec=JSON.parse(localStorage.getItem('rec')||'[]')}catch(e){}
 
 let cnt={},recMode='r',cntDone=false,_listenAccumSec=0;try{cnt=JSON.parse(localStorage.getItem('cnt')||'{}')}catch(e){}
+
+let shuffleStats={};
+try{
+ const rawStats=JSON.parse(localStorage.getItem('gmusic_shuffle_stats')||'{}');
+ if(rawStats&&typeof rawStats==='object'&&!Array.isArray(rawStats)){
+  for(const [id,st] of Object.entries(rawStats)){
+   if(st&&typeof st==='object'){
+    shuffleStats[id]={
+     lp:Number.isFinite(Number(st.lp))?Number(st.lp):0,
+     sk:Math.max(0,Math.floor(Number(st.sk)||0)),
+     cp:Math.max(0,Math.floor(Number(st.cp)||0))
+    };
+   }
+  }
+ }
+}catch(e){shuffleStats={};}
+
+const _sessionPlayedIds=new Set();
+
+const saveShuffleStats=()=>{try{localStorage.setItem('gmusic_shuffle_stats',JSON.stringify(shuffleStats));}catch(e){}};
+
+function _ensureShuffleStat(id){
+ if(!id)return null;
+ const curSt=shuffleStats[id];
+ if(!curSt||typeof curSt!=='object')shuffleStats[id]={lp:0,sk:0,cp:0};
+ return shuffleStats[id];
+}
+
+function recordTrackCompletion(id){
+ if(!id)return;
+ const st=_ensureShuffleStat(id);
+ st.cp=(Number(st.cp)||0)+1;
+ st.sk=Math.max(0,(Number(st.sk)||0)-1);
+ st.lp=Date.now();
+ _sessionPlayedIds.add(id);
+ saveShuffleStats();
+}
+
+function recordTrackEarlySkip(id){
+ if(!id)return;
+ const st=_ensureShuffleStat(id);
+ st.sk=(Number(st.sk)||0)+1;
+ st.lp=Date.now();
+ _sessionPlayedIds.add(id);
+ saveShuffleStats();
+}
+
+function pruneShuffleStats(){
+ if(!shuffleStats||typeof shuffleStats!=='object'){shuffleStats={};return;}
+ const validIds=new Set(songs.map(s=>s&&s.id).filter(Boolean));
+ let changed=false;
+ for(const k of Object.keys(shuffleStats)){
+  const st=shuffleStats[k];
+  if(!validIds.has(k)||!st||typeof st!=='object'){
+   delete shuffleStats[k];
+   changed=true;
+  }
+ }
+ if(changed)saveShuffleStats();
+}
 
 const savePl=()=>{try{localStorage.setItem('pl',JSON.stringify(pls))}catch(e){}};
 
@@ -8388,6 +8451,7 @@ async function init(){
    }
    if(plsChanged&&typeof savePls==='function')savePls();
   }
+  if(db && db.objectStoreNames.contains('s')) pruneShuffleStats();
   // Resetta hasReadTags per tutti i brani che non hanno ancora una copertina estratta
   for(const s of songs){
    if(s.source==='gdrive' && !s.isDownloaded) continue;
@@ -8455,6 +8519,7 @@ async function init(){
  }catch(e){}
  restoreLastContext();
  render();
+ if(typeof updateNpControls === 'function') updateNpControls();
  if(typeof kickoffStartupDriveAuth === 'function') kickoffStartupDriveAuth();
  else if(typeof setupDriveAutoConnectOnGesture === 'function') setupDriveAutoConnectOnGesture();
  await warmMinimumStartupBuffer();
@@ -9333,6 +9398,369 @@ function shuffleArray(arr){
   return a;
 }
 
+const _artistKeyCache = new WeakMap();
+function getTrackArtistKeys(s){
+  if(!s || !s.artist) return [];
+  const cached = _artistKeyCache.get(s);
+  if(cached && cached.k === s.artist) return [...cached.v];
+  let raw = String(s.artist);
+  if(raw.indexOf('(') !== -1 || raw.indexOf('[') !== -1){
+    raw = raw
+      .replace(/\(\s*(?:feat\.?|ft\.?|featuring|with|vs\.?)\s+([^)]+)\)/gi, ' feat. $1 ')
+      .replace(/\[\s*(?:feat\.?|ft\.?|featuring|with|vs\.?)\s+([^\]]+)\]/gi, ' feat. $1 ');
+  }
+  raw = raw.trim();
+  if(!raw){ _artistKeyCache.set(s, { k: s.artist, v: [] }); return []; }
+  const rawLow = raw.toLowerCase().replace(/\s+/g, ' ').trim();
+  if(rawLow === 'artista sconosciuto' || rawLow === 'unknown artist'){
+    _artistKeyCache.set(s, { k: s.artist, v: [] });
+    return [];
+  }
+  const parts = splitArtists(raw);
+  const out = [];
+  for(let i = 0; i < parts.length; i++){
+    const norm = String(parts[i] || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    if(!norm || norm === 'artista sconosciuto' || norm === 'unknown artist') continue;
+    if(!out.includes(norm)) out.push(norm);
+  }
+  _artistKeyCache.set(s, { k: s.artist, v: out });
+  return [...out];
+}
+
+function getTrackAlbumKey(s){
+  if(!s || !s.album) return '';
+  const norm = String(s.album).toLowerCase().replace(/\s+/g, ' ').trim();
+  if(!norm || norm === 'album sconosciuto' || norm === 'unknown album') return '';
+  return norm;
+}
+
+let _genreToMoodCache = null;
+function getGenreMoodBuckets(genres){
+  if(!Array.isArray(genres) || !genres.length) return [];
+  if(!_genreToMoodCache && typeof MOOD_FILTERS === 'object' && MOOD_FILTERS){
+    _genreToMoodCache = new Map();
+    for(const [key, mood] of Object.entries(MOOD_FILTERS)){
+      if(!mood || mood.isEnglish || !Array.isArray(mood.genres)) continue;
+      for(const g of mood.genres){
+        const gl = String(g).toLowerCase();
+        let list = _genreToMoodCache.get(gl);
+        if(!list){ list = []; _genreToMoodCache.set(gl, list); }
+        list.push(key);
+      }
+    }
+  }
+  if(!_genreToMoodCache) return [];
+  const out = [];
+  const seen = new Set();
+  for(const g of genres){
+    const keys = _genreToMoodCache.get(String(g || '').toLowerCase());
+    if(!keys) continue;
+    for(const k of keys){
+      if(!seen.has(k)){
+        seen.add(k);
+        out.push(k);
+      }
+    }
+  }
+  return out;
+}
+
+function computeSmartShuffleWeight(s, avgPlays = 0, nowMs = Date.now(), recIdxOverride){
+  if(!s || !s.id) return 1.0;
+  const st = (typeof shuffleStats === 'object' && shuffleStats && shuffleStats[s.id]) ? shuffleStats[s.id] : null;
+  const recIdx = (typeof recIdxOverride === 'number')
+    ? recIdxOverride
+    : (Array.isArray(rec) ? rec.indexOf(s.id) : -1);
+  let recPenalty = 1.15;
+  if(recIdx >= 0 && recIdx <= 4){
+    recPenalty = 0.12 + (recIdx / 4) * (0.28 - 0.12);
+  } else if(recIdx >= 5 && recIdx <= 19){
+    recPenalty = 0.38 + ((recIdx - 5) / 14) * (0.68 - 0.38);
+  } else if(recIdx >= 20 && recIdx <= 49){
+    recPenalty = 0.78 + ((recIdx - 20) / 29) * (0.95 - 0.78);
+  } else if(recIdx >= 50){
+    recPenalty = 1.0;
+  }
+  let timeDecay = 1.0;
+  if(st && Number.isFinite(st.lp) && st.lp > 0){
+    const hours = Math.max(0, (nowMs - st.lp) / 3600000);
+    timeDecay = 0.14 + 0.86 * (1 - Math.exp(-hours / 18));
+  }
+  let recencyFactor = recPenalty * timeDecay;
+  if(typeof _sessionPlayedIds !== 'undefined' && _sessionPlayedIds && _sessionPlayedIds.has(s.id)){
+    recencyFactor *= 0.20;
+  }
+
+  const plays = Math.max(0, (typeof cnt === 'object' && cnt && Number(cnt[s.id])) ? Number(cnt[s.id]) : 0);
+  const favBoost = s.fav ? 1.32 : 1.0;
+  const discoveryBoost = (plays === 0 && avgPlays > 0.5) ? 1.15 : 1.0;
+  const overplayDamp = (plays > avgPlays + 2) ? (1 / (1 + 0.04 * (plays - avgPlays))) : 1.0;
+  const affinityFactor = favBoost * discoveryBoost * overplayDamp;
+
+  let skipFactor = 1.0;
+  if(st && Number(st.sk) >= 2){
+    const sk = Number(st.sk) || 0;
+    const cp = Number(st.cp) || 0;
+    const skipRate = sk / Math.max(1, sk + cp + plays);
+    if(skipRate > 0.35){
+      skipFactor = Math.max(0.25, 1 - skipRate * 0.75);
+    }
+  }
+
+  const rawWeight = recencyFactor * affinityFactor * skipFactor;
+  return Math.min(3.0, Math.max(0.05, rawWeight));
+}
+
+function smartShuffleIds(rawIds, opts = {}){
+  if(!Array.isArray(rawIds) || !rawIds.length) return [];
+  const cleanIds = [];
+  const seenIds = new Set();
+  for(let k = 0; k < rawIds.length; k++){
+    const id = rawIds[k];
+    if(!id || seenIds.has(id)) continue;
+    seenIds.add(id);
+    cleanIds.push(id);
+  }
+  if(cleanIds.length <= 1) return [...cleanIds];
+
+  const songMap = new Map();
+  if(Array.isArray(songs)){
+    for(let k = 0; k < songs.length; k++){
+      const sk = songs[k];
+      if(sk && sk.id) songMap.set(sk.id, sk);
+    }
+  }
+  const resolveSong = id => songMap.get(id) || (typeof byId === 'function' && (!Array.isArray(songs) || !songs.length) ? byId(id) : null);
+
+  const recIndexMap = new Map();
+  if(Array.isArray(rec)){
+    for(let k = 0; k < rec.length; k++){
+      if(rec[k] && !recIndexMap.has(rec[k])) recIndexMap.set(rec[k], k);
+    }
+  }
+
+  let totalPlays = 0;
+  let metaCount = 0;
+  const resolved = new Array(cleanIds.length);
+  for(let k = 0; k < cleanIds.length; k++){
+    const s = resolveSong(cleanIds[k]);
+    resolved[k] = s || null;
+    if(s){
+      metaCount++;
+      totalPlays += Math.max(0, (typeof cnt === 'object' && cnt && Number(cnt[s.id])) ? Number(cnt[s.id]) : 0);
+    }
+  }
+  const avgPlays = metaCount > 0 ? (totalPlays / metaCount) : 0;
+  const nowMs = Date.now();
+
+  const buildMeta = (id, s) => {
+    const artistKeys = s ? getTrackArtistKeys(s) : [];
+    const primaryArtist = artistKeys.length ? artistKeys[0] : ('__uniq_' + id);
+    const albumKey = s ? getTrackAlbumKey(s) : '';
+    const genres = s ? songGenres(s) : [];
+    const moodBuckets = genres.length ? getGenreMoodBuckets(genres) : [];
+    const recIdx = recIndexMap.has(id) ? recIndexMap.get(id) : -1;
+    const weight = s ? computeSmartShuffleWeight(s, avgPlays, nowMs, recIdx) : 1.0;
+    return {
+      id,
+      artistKeys,
+      primaryArtist,
+      albumKey,
+      genres,
+      moodBuckets,
+      weight,
+      esKey: Math.pow(Math.max(1e-6, Math.random()), 1 / Math.max(0.05, weight))
+    };
+  };
+
+  const artistGroups = new Map();
+  const remArtistCounts = new Map();
+  const distinctArtistSet = new Set();
+  const distinctGenreSet = new Set();
+  for(let k = 0; k < cleanIds.length; k++){
+    const id = cleanIds[k];
+    const m = buildMeta(id, resolved[k]);
+    if(m.artistKeys.length){
+      for(let a = 0; a < m.artistKeys.length; a++){
+        const ak = m.artistKeys[a];
+        distinctArtistSet.add(ak);
+        remArtistCounts.set(ak, (remArtistCounts.get(ak) || 0) + 1);
+      }
+    } else {
+      distinctArtistSet.add(m.primaryArtist);
+    }
+    for(let g = 0; g < m.genres.length; g++) distinctGenreSet.add(m.genres[g]);
+    let grp = artistGroups.get(m.primaryArtist);
+    if(!grp){ grp = []; artistGroups.set(m.primaryArtist, grp); }
+    grp.push(m);
+  }
+
+  // Stage 2: Martin Fiedler balanced grouping & stratified dithering with album sub-spreading
+  const dithered = [];
+  for(const grp of artistGroups.values()){
+    grp.sort((a, b) => b.esKey - a.esKey);
+    const k = grp.length;
+    if(k > 2){
+      const albMap = new Map();
+      for(let j = 0; j < k; j++){
+        const ak = grp[j].albumKey || '__noalb';
+        let b = albMap.get(ak);
+        if(!b){ b = []; albMap.set(ak, b); }
+        b.push(grp[j]);
+      }
+      if(albMap.size > 1){
+        const spread = [];
+        for(const bItems of albMap.values()){
+          const m = bItems.length;
+          const albShift = (m > 1) ? ((Math.random() - 0.5) * (0.25 / m)) : 0;
+          for(let r = 0; r < m; r++){
+            const it = bItems[r];
+            const slot = (r + 0.5 + (Math.random() - 0.5) * 0.35) / m + albShift - (it.weight - 1) * 0.06 + (1 - it.esKey) * 0.04;
+            spread.push({ item: it, slot });
+          }
+        }
+        spread.sort((a, b) => a.slot - b.slot);
+        for(let j = 0; j < k; j++) grp[j] = spread[j].item;
+      }
+    }
+    const artistPhase = Math.random();
+    for(let j = 0; j < k; j++){
+      const it = grp[j];
+      const stratified = (j + 0.5 + (Math.random() - 0.5) * 0.72) / k;
+      const wrapped = ((stratified + artistPhase) % 1 + 1) % 1;
+      const pos = wrapped - (it.weight - 1) * 0.08;
+      dithered.push({ item: it, pos });
+    }
+  }
+  dithered.sort((a, b) => a.pos - b.pos);
+
+  // Stage 3: Greedy local window cost minimization
+  const n = dithered.length;
+  const ordered = new Array(n);
+  for(let k = 0; k < n; k++) ordered[k] = dithered[k].item;
+
+  const distinctArtists = distinctArtistSet.size;
+  const multipleGenresExist = distinctGenreSet.size > 1;
+  const recentArtists = [];
+  const recentAlbums = [];
+  let prevTrack = null;
+  let genreStreak = 0;
+
+  if(opts && opts.anchorId){
+    const anchorSong = resolveSong(opts.anchorId);
+    if(anchorSong){
+      const anchorMeta = buildMeta(opts.anchorId, anchorSong);
+      recentArtists.push(anchorMeta.artistKeys);
+      recentAlbums.push(anchorMeta.albumKey);
+      prevTrack = anchorMeta;
+      genreStreak = anchorMeta.genres.length ? 1 : 0;
+    }
+  }
+
+  const used = new Uint8Array(n);
+  const result = new Array(n);
+  let head = 0;
+  let remaining = n;
+
+  for(let step = 0; step < n; step++){
+    while(head < n && used[head]) head++;
+    const win = Math.min(14, remaining);
+    let bestIdx = head;
+    let bestCost = Infinity;
+    let scanned = 0;
+    const rArtLen = recentArtists.length;
+    const rAlbLen = recentAlbums.length;
+    const maxArtD = Math.min(6, rArtLen);
+    const maxAlbD = Math.min(3, rAlbLen);
+
+    for(let idx = head; idx < n && scanned < win; idx++){
+      if(used[idx]) continue;
+      const cand = ordered[idx];
+      let cost = scanned * 6 - (cand.weight - 1) * 16;
+
+      if(cand.artistKeys.length && maxArtD > 0){
+        for(let d = 1; d <= maxArtD; d++){
+          const hArr = recentArtists[rArtLen - d];
+          if(!hArr.length) continue;
+          let matchedPen = 0;
+          for(let a = 0; a < cand.artistKeys.length; a++){
+            const ak = cand.artistKeys[a];
+            if(hArr.includes(ak)){
+              const remCnt = remArtistCounts.get(ak) || 1;
+              const spacing = remaining / remCnt;
+              if(d === 1) matchedPen = 1000;
+              else if(d === 2 && spacing > 2.2) matchedPen = 420;
+              else if((d === 3 || d === 4) && spacing > d + 0.25) matchedPen = 180;
+              else if((d === 5 || d === 6) && distinctArtists >= 12 && spacing > d + 0.5) matchedPen = 65;
+              if(matchedPen > 0) break;
+            }
+          }
+          if(matchedPen > 0){
+            cost += matchedPen;
+            break;
+          }
+        }
+      }
+
+      if(cand.albumKey && maxAlbD > 0){
+        for(let d = 1; d <= maxAlbD; d++){
+          if(recentAlbums[rAlbLen - d] === cand.albumKey){
+            cost += (d === 1) ? 500 : 160;
+            break;
+          }
+        }
+      }
+
+      if(prevTrack && prevTrack.genres.length && cand.genres.length){
+        let sharesGenre = false;
+        for(let g = 0; g < cand.genres.length; g++){
+          if(prevTrack.genres.includes(cand.genres[g])){ sharesGenre = true; break; }
+        }
+        if(sharesGenre){
+          cost += (genreStreak >= 3 && multipleGenresExist) ? 38 : -18;
+        } else {
+          let sharesMood = false;
+          for(let m = 0; m < cand.moodBuckets.length; m++){
+            if(prevTrack.moodBuckets.includes(cand.moodBuckets[m])){ sharesMood = true; break; }
+          }
+          cost += sharesMood ? -8 : 20;
+        }
+      }
+
+      if(cost < bestCost){
+        bestCost = cost;
+        bestIdx = idx;
+      }
+      scanned++;
+    }
+
+    used[bestIdx] = 1;
+    if(bestIdx === head) head++;
+    remaining--;
+    const chosen = ordered[bestIdx];
+    result[step] = chosen.id;
+
+    for(let a = 0; a < chosen.artistKeys.length; a++){
+      const ak = chosen.artistKeys[a];
+      remArtistCounts.set(ak, Math.max(0, (remArtistCounts.get(ak) || 1) - 1));
+    }
+
+    if(chosen.genres.length){
+      const sameAsPrev = !!(prevTrack && chosen.genres.some(g => prevTrack.genres.includes(g)));
+      genreStreak = sameAsPrev ? (genreStreak + 1) : 1;
+    } else {
+      genreStreak = 0;
+    }
+    prevTrack = chosen;
+    recentArtists.push(chosen.artistKeys);
+    if(recentArtists.length > 6) recentArtists.shift();
+    recentAlbums.push(chosen.albumKey);
+    if(recentAlbums.length > 3) recentAlbums.shift();
+  }
+
+  return result;
+}
+
 const TABS_ORDER = ['lib', 'pl', 'q', 'r'];
 
 // ==========================================================================
@@ -9420,7 +9848,7 @@ function render(dir=''){
       <button id="gdl" class="gdrive-btn" title="Importa da Google Drive">${SVG_GDRIVE}<span>Drive</span></button>
       <select id="srt" class="sort-select" aria-label="Ordina brani"><option value="title" ${sortBy==='title'?'selected':''}>Per nome</option><option value="artist" ${sortBy==='artist'?'selected':''}>Per artista</option><option value="album" ${sortBy==='album'?'selected':''}>Per album</option></select>
       <button id="src-toggle-btn" class="src-toggle-btn mode-${sourceFilter}" title="Cambia sorgente brani (Locale / Cloud / Tutti)"></button>
-      <button id="shf" class="${shuffle?'on':''}" title="Casuale">${SVG_SHUF}</button>
+      <button id="shf" class="${shuffle?'on':''}" title="Casuale intelligente">${SVG_SHUF}</button>
       <button id="fv" class="${favOnly?'on':''}" title="Preferiti">${favOnly?SVG_HFULL:SVG_HOUT}</button>
     </div><div id="drive-auth-banner-slot">${renderDriveAuthBannerHtml()}</div>`;
   const gcounts=genreCounts();
@@ -9767,7 +10195,29 @@ function render(dir=''){
    updateSongRowsLive();
   };
  }
- if(g('shf'))g('shf').onclick=()=>{if(view.length){shuffle=true;play(view.map(s=>s.id),Math.floor(Math.random()*view.length))}};
+ if(g('shf'))g('shf').onclick=()=>{
+  if(!view.length)return;
+  const ids=[...new Set(view.map(s=>s&&s.id).filter(Boolean))];
+  if(!ids.length)return;
+  const order=smartShuffleIds(ids);
+  if(!order.length)return;
+  clearSkipBackSnapshot();
+  shuffle=true;
+  try{localStorage.setItem('shuf','1')}catch(x){}
+  const wasFromSearch=Boolean(tab==='lib'&&q&&q.trim());
+  ctx.origList=[...ids];
+  ctx.list=order;
+  ctx.i=0;
+  ctx.fromSearch=wasFromSearch;
+  ctx.searchQuery=wasFromSearch?q.trim():'';
+  load(order[0]);
+  preloadAdjacentTracks();
+  updateNpControls();
+  const shfBtn=g('shf');
+  if(shfBtn)shfBtn.classList.add('on');
+  const npShfBtn=$('#np-shuf');
+  if(npShfBtn)npShfBtn.classList.add('on');
+ };
  if(g('fv'))g('fv').onclick=()=>{favOnly=!favOnly;render();const b=g('fv');if(b){b.classList.add('anim-heart');if(favOnly)triggerHeartSparks(b);setTimeout(()=>b.classList.remove('anim-heart'),300)}};
  if(g('loc'))g('loc').onclick=locateCurrentSong;
  const topLoc=g('btn-locate');if(topLoc&&!topLoc._bound){topLoc._bound=true;topLoc.onclick=locateCurrentSong;}
@@ -10847,6 +11297,11 @@ async function deleteSongFromLibrary(id, opts){
    delete cnt[id];
    try{localStorage.setItem('cnt',JSON.stringify(cnt));}catch(e){}
   }
+  if(shuffleStats && Object.prototype.hasOwnProperty.call(shuffleStats, id)){
+   delete shuffleStats[id];
+   saveShuffleStats();
+  }
+  _sessionPlayedIds.delete(id);
   if(ctx.origList) ctx.origList=ctx.origList.filter(x=>x!==id);
   for(const n in pls)pls[n]=pls[n].filter(x=>x!==id);
   savePl();
@@ -10925,7 +11380,7 @@ function skipMissingAudioTrack(song, isDeadDrive){
  const maxTries = ctx.list ? Math.min(ctx.list.length, 3) : 0;
  if(ctx.list && ctx.list.length > 1 && _missingAudioSkipCount < maxTries){
   toast(`Audio non presente per "${title}", passo al successivo`, 2000);
-  next({ autoEnd: true });
+  next({ autoEnd: true, failedLoad: true });
  } else {
   _missingAudioSkipCount = 0;
   toast(`Audio non disponibile per "${title}"`, 2500);
@@ -11494,13 +11949,25 @@ if(typeof document !== 'undefined'){
 
 function play(list,i){
  clearSkipBackSnapshot();
- ctx.origList=[...list];
- ctx.list=[...list];
- ctx.i=i;
+ ctx.fromSearch=false;
+ ctx.searchQuery='';
+ const cleanList=Array.isArray(list)?list.filter(Boolean):[];
+ if(!cleanList.length)return;
+ const safeIdx=(i>=0&&i<cleanList.length)?i:0;
  if(shuffle){
-  const cur=list[i],rest=list.filter((_,k)=>k!==i);
-  ctx.list=[cur,...shuffleArray(rest)];
+  const curId=cleanList[safeIdx];
+  const seenOrig=new Set([curId]);
+  const rest=[];
+  for(const id of cleanList){
+   if(!seenOrig.has(id)){seenOrig.add(id);rest.push(id);}
+  }
+  ctx.origList=[curId,...rest];
+  ctx.list=[curId,...smartShuffleIds(rest,{anchorId:curId})];
   ctx.i=0;
+ }else{
+  ctx.origList=[...cleanList];
+  ctx.list=[...cleanList];
+  ctx.i=safeIdx;
  }
  load(ctx.list[ctx.i]);
  preloadAdjacentTracks();
@@ -11562,9 +12029,24 @@ function next(opts = {}){
  clearFade();
  setAudioVol(1);
  const autoEnd = !!(opts && opts.autoEnd);
+ const failedLoad = !!(opts && opts.failedLoad);
  const skipImmediate = autoEnd || (typeof document !== 'undefined' && document.hidden);
  const prevSong = cur();
  const prevPos = Number.isFinite(au.currentTime) ? au.currentTime : 0;
+ const dur = (Number.isFinite(au.duration) && au.duration > 0) ? au.duration : 0;
+ if(!failedLoad && prevSong){
+  if(autoEnd){
+   recordTrackCompletion(prevSong.id);
+  }else{
+   const earlyLimit = Math.min(25, dur > 0 ? dur * 0.35 : 25);
+   const completeThresh = Math.max(25, dur * 0.65);
+   if(!cntDone && prevPos >= 1.0 && prevPos < earlyLimit){
+    recordTrackEarlySkip(prevSong.id);
+   }else if(prevPos >= completeThresh){
+    recordTrackCompletion(prevSong.id);
+   }
+  }
+ }
  if(uq.length){
   if(!autoEnd && prevSong && prevPos > 0.25) saveSkipBackSnapshot(prevSong.id, prevPos);
   return playOne(uq.shift());
@@ -11580,6 +12062,16 @@ function next(opts = {}){
  if(ctx.i + 1 >= ctx.list.length){
    if(rep === 1 || (rep === 2 && !autoEnd)){ // Ripeti tutta la coda (o next manuale in repeat-one)
      if(!autoEnd && ctx.list.length > 1 && prevSong && prevPos > 0.25) saveSkipBackSnapshot(prevSong.id, prevPos);
+     if(shuffle && rep === 1 && ctx.list.length > 2){
+       const anchor = prevSong ? prevSong.id : null;
+       const pool = (ctx.origList && ctx.origList.length) ? ctx.origList : ctx.list;
+       ctx.list = smartShuffleIds(pool, { anchorId: anchor });
+       if(anchor && ctx.list.length > 1 && ctx.list[0] === anchor){
+         [ctx.list[0], ctx.list[1]] = [ctx.list[1], ctx.list[0]];
+       }
+       preloadAdjacentTracks();
+       if(tab === 'q') render();
+     }
      ctx.i = 0;
      safeSkipLoad(ctx.list[0], { autoEnd, immediate: skipImmediate });
    } else { // rep === 0 (Ripetizione spenta: fermati)
@@ -12481,6 +12973,8 @@ function handleTrackEnd(){
  fadingOut=false;
  setAudioVol(1);
  if(rep===2){
+  const cs=cur();
+  if(cs)recordTrackCompletion(cs.id);
   cntDone=false;
   _listenAccumSec=0;
   au.currentTime=0;
@@ -12543,8 +13037,9 @@ async function togglePlay(e){
   if(!s){
     if(!ctx.list || !ctx.list.length){
       if(songs && songs.length){
-        ctx.origList = sorted(songs).map(x=>x.id);
-        ctx.list = [...ctx.origList];
+        const baseIds = [...new Set(sorted(songs).map(x=>x&&x.id).filter(Boolean))];
+        ctx.origList = [...baseIds];
+        ctx.list = shuffle ? smartShuffleIds(baseIds) : baseIds;
         ctx.i = 0;
       }
     }
@@ -13005,6 +13500,8 @@ function updateNpControls(){
     if(!shufBtn.querySelector('svg')) shufBtn.innerHTML = SVG_SHUF;
     shufBtn.classList.toggle('on', !!shuffle);
   }
+  const libShfBtn = $('#shf');
+  if(libShfBtn) libShfBtn.classList.toggle('on', !!shuffle);
   const repBtn = $('#np-rep');
   const repBadge = $('#np-rep-badge');
   if(repBtn){
@@ -14028,18 +14525,24 @@ function toggleNpShuffle(e){
   if(ctx.list && ctx.list.length > 1){
     const curId = ctx.list[ctx.i];
     if(shuffle){
-      if(!ctx.origList) ctx.origList = [...ctx.list];
-      const rest = ctx.origList.filter(id => id !== curId);
-      ctx.list = [curId, ...shuffleArray(rest)];
+      if(!ctx.origList || !ctx.origList.length) ctx.origList = [...ctx.list];
+      const dedupOrig = [...new Set(ctx.origList.filter(Boolean))];
+      ctx.origList = dedupOrig;
+      const rest = dedupOrig.filter(id => id !== curId);
+      ctx.list = curId ? [curId, ...smartShuffleIds(rest, { anchorId: curId })] : smartShuffleIds(dedupOrig);
       ctx.i = 0;
     } else {
-      if(ctx.origList){
+      if(ctx.origList && ctx.origList.length){
         ctx.list = [...ctx.origList];
-        ctx.i = Math.max(0, ctx.list.indexOf(curId));
+        ctx.i = curId ? Math.max(0, ctx.list.indexOf(curId)) : 0;
       }
     }
+    preloadAdjacentTracks();
+    if(tab === 'q') render();
   }
   updateNpControls();
+  const libShfBtn = $('#shf');
+  if(libShfBtn) libShfBtn.classList.toggle('on', !!shuffle);
 // toast shuffle removed
 }
 
@@ -14852,6 +15355,8 @@ function tick(){
  }
  // Detect Repeat-One wrap-around back to start so each replay counts accurately
  if(rep === 2 && dur > 5 && curTime < 1.5 && lastTickTime > (dur - 3)){
+  const cs = cur();
+  if(cs && _listenAccumSec >= Math.min(20, dur * 0.5)) recordTrackCompletion(cs.id);
   cntDone = false;
   _listenAccumSec = 0;
  }
@@ -14873,6 +15378,12 @@ function tick(){
     if(!byId(k)) delete cnt[k];
    }
    try{localStorage.setItem('cnt',JSON.stringify(cnt))}catch(x){}
+   const st=_ensureShuffleStat(id);
+   if(st){
+    st.lp=Date.now();
+    _sessionPlayedIds.add(id);
+    saveShuffleStats();
+   }
    if(tab === 'r' && recMode === 'top' && typeof render === 'function') render();
   }
  }
@@ -16644,7 +17155,7 @@ function menu(id,dir,opts={}){
   else if(a==='dl-offline'){downloadDriveTrackOffline(id)}
   else if(a==='del-offline'){removeDriveTrackOffline(id)}
   else if(a==='r'){pls[openPl]=pls[openPl].filter(x=>x!==id);savePl();render()}
-  else if(a==='d'){dlg('Eliminare il brano?','Elimina',async()=>{const k=ctx.list.indexOf(id);if(k>=0){const was=k===ctx.i;ctx.list.splice(k,1);if(k<ctx.i)ctx.i--;else if(was){curUrl=null;au.pause();au.removeAttribute('src');au.load();ctx.i=-1;renderNpBar();npSyncBodyState();}}songs=songs.filter(x=>x.id!==id);uq=uq.filter(x=>x!==id);for(const n in pls)pls[n]=pls[n].filter(x=>x!==id);savePl();if(cnt[id]){delete cnt[id];try{localStorage.setItem('cnt',JSON.stringify(cnt))}catch(x){}}evictAudioUrl(id);evictDrivePreviewEntry(id);await tx('readwrite',st=>st.delete(id));await txAudio('readwrite',st=>st.delete(id));render()})}})}
+  else if(a==='d'){dlg('Eliminare il brano?','Elimina',()=>deleteSongFromLibrary(id))}})}
 
 /* DYNAMIC VELOCITY-RESPONSIVE 3D STAND-UP SCROLL ENGINE */
 
@@ -16970,7 +17481,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=193').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=194').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
