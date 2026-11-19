@@ -68,7 +68,7 @@
 | **JS 12** | `SETTORE JS 12: MOTORE ESTRAZIONE COLORI COPERTINA & PALETTE DINAMICA (GRAYSCALE/LAVA)` | Estrazione cromatica copertina: `applyLavaCoverColors()`, `setLavaVars()`, `getSongFallbackColors()`. Include rilevamento automatico copertine monocromatiche/in bianco e nero (palette ardesia/grafite/silver senza colori arcobaleno casuali) e propagazione variabili a `document.documentElement`. |
 | **JS 13** | `SETTORE JS 13: CASSETTI IMPORT (GOOGLE DRIVE & SPOTIFY), BACKUP & MENU CONTESTUALI` | Finestre e cassetti modali: `googleDriveImportModal()`, `spotifyImportModal()`, `backupMenu()`, animazione coda singola `animateTitleToQueue()`, menu contestuale riga `menu()`. |
 | **JS 14** | `SETTORE JS 14: EQUALIZZATORE 10-BANDE, EFFETTI AUDIO & SLEEP TIMER` | DSP Web Audio: `eqInit()` (disabilitato su `isIOS`), `eqApply()`, equalizzatore a 10 bande con filtri biquad, timer spegnimento `setSleep()`, `sleepMenu()`. |
-| **JS 15** | `SETTORE JS 15: GESTURE SCROLL, INERZIA, INTERAZIONI GLOBALI & SERVICE WORKER` | Fisica dello scorrimento e PWA: `handleStandUpScroll()`, `updateScrollVelocity()`, registrazione Service Worker (`sw.js?v=194`), splash screen dismiss. |
+| **JS 15** | `SETTORE JS 15: GESTURE SCROLL, INERZIA, INTERAZIONI GLOBALI & SERVICE WORKER` | Fisica dello scorrimento e PWA: `handleStandUpScroll()`, `updateScrollVelocity()`, registrazione Service Worker (`sw.js?v=195`), splash screen dismiss. |
 
 ---
 
@@ -93,4 +93,4 @@
 
 ## 🚀 Note di Distribuzione e Cache PWA
 - Il file `sw.js` controlla la cache offline tramite la costante `CACHE_NAME`.
-- Ad ogni modifica a `index.html` o agli asset, incrementare la versione sia in `sw.js` (es. `gmusic-v194`) sia nella query string di registrazione in `index.html` (`sw.js?v=194`).
+- Ad ogni modifica a `index.html` o agli asset, incrementare la versione sia in `sw.js` (es. `gmusic-v195`) sia nella query string di registrazione in `index.html` (`sw.js?v=195`).

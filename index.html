@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#070b14">
 
-<link rel="manifest" href="manifest.json?v=194">
+<link rel="manifest" href="manifest.json?v=195">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=194">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=195">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=194">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=195">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=194">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=195">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=194">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=195">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=194">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=195">
 
 <title>G MUSIC</title>
 
@@ -1879,8 +1879,7 @@ select option {
   color: var(--acc);
   font-weight: 600;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
   padding: 2px 4px;
   border-radius: 6px;
 }
@@ -4659,6 +4658,26 @@ body {
   --np-press-aura: rgba(255, 255, 255, 0.32);
 }
 
+/* Sfondo sfocato durante trascinamento sidebar (Large screen) */
+.np-dock-blur-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99975;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(2, 6, 20, 0.34);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity;
+}
+:root[data-theme=light] .np-dock-blur-backdrop {
+  background: rgba(241, 245, 249, 0.38);
+}
+.np-dock-blur-backdrop.active {
+  opacity: 1;
+}
+
 /* Dropzones docking sidebar (Large screen) */
 .np-dropzone {
   position: fixed;
@@ -5028,16 +5047,14 @@ body {
   cursor: pointer;
   pointer-events: auto !important;
   touch-action: manipulation;
-  text-decoration: underline rgba(255, 255, 255, 0.25);
-  text-underline-offset: 3px;
+  text-decoration: none;
   transition: color 0.16s ease, background 0.16s ease, opacity 0.16s ease;
 }
 #np-bar.np-state-full .np-meta-link:hover,
 #np-bar.np-state-sidebar .np-meta-link:hover {
   color: #ffffff;
   background: rgba(255, 255, 255, 0.10);
-  text-decoration: underline rgba(255, 255, 255, 0.85);
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 #np-bar.np-state-full .np-meta-link:active,
 #np-bar.np-state-sidebar .np-meta-link:active {
@@ -6354,7 +6371,7 @@ body.np-morphing #np-bar .np-mini-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=194" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=195" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -6401,7 +6418,7 @@ body.np-morphing #np-bar .np-mini-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=194" alt="" width="28" height="28">
+        <img src="icon.svg?v=195" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -6444,6 +6461,7 @@ body.np-morphing #np-bar .np-mini-bg {
 </svg>
 
 <!-- Dropzone docking sidebar (Desktop / Tablet) -->
+<div id="np-dock-blur-backdrop" class="np-dock-blur-backdrop" aria-hidden="true"></div>
 <div id="np-drop-left" class="np-dropzone" aria-hidden="true">
   <div class="np-dropzone-inner">
     <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M19 4H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-9 14H5V6h5v12z"/></svg>
@@ -14911,6 +14929,7 @@ function setupNpSeeker(){
 function setupNpSidebarDock(){
   const handle = $('#np-dock-handle');
   const bar = $('#np-bar');
+  const blurBg = $('#np-dock-blur-backdrop');
   const dropL = $('#np-drop-left');
   const dropR = $('#np-drop-right');
   if(!handle || !bar || !dropL || !dropR) return;
@@ -14928,6 +14947,7 @@ function setupNpSidebarDock(){
     bar.style.setProperty('--np-drag-x', (e.clientX - grabOffsetX) + 'px');
     bar.style.setProperty('--np-drag-y', (e.clientY - grabOffsetY) + 'px');
     bar.classList.add('np-dock-dragging');
+    if(blurBg) blurBg.classList.add('active');
     dropL.classList.add('active');
     dropR.classList.add('active');
     // Pre-evidenzia la dropzone attuale senza saltare a sinistra
@@ -14958,6 +14978,7 @@ function setupNpSidebarDock(){
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
       bar.classList.remove('np-dock-dragging');
+      if(blurBg) blurBg.classList.remove('active');
       dropL.classList.remove('active', 'hover');
       dropR.classList.remove('active', 'hover');
       bar.style.removeProperty('--np-drag-x');
@@ -17481,7 +17502,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=194').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=195').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
