@@ -14,21 +14,21 @@
 
 <meta name="theme-color" content="#070b14">
 
-<link rel="manifest" href="manifest.json?v=191">
+<link rel="manifest" href="manifest.json?v=192">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=191">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=192">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=191">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=192">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=191">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=192">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=191">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=192">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=191">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=192">
 
 <title>G MUSIC</title>
 
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://accounts.google.com/gsi/client" async defer onload="this.dataset.gisLoaded='1'" onerror="this.dataset.gisError='1'"></script>
 
 <style>
 
@@ -5853,6 +5853,55 @@ body.has-mini #main {
   box-shadow: 0 0 14px rgba(168, 85, 247, 0.2) !important;
 }
 
+/* Banner compatto riconnessione rapida Google Drive */
+#drive-auth-banner-slot:empty {
+  display: none;
+}
+.drive-auth-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 14px 10px;
+  padding: 9px 12px;
+  border-radius: 16px;
+  background: rgba(59, 130, 246, 0.10);
+  border: 1px solid rgba(59, 130, 246, 0.30);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  font-size: 12.5px;
+  color: var(--txt);
+}
+.drive-auth-banner-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  line-height: 1.3;
+  opacity: 0.92;
+}
+.drive-auth-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  background: rgba(59, 130, 246, 0.18);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.2);
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+.drive-auth-banner-btn:active {
+  transform: scale(0.94);
+}
+
 /* Trascinamento barra laterale in tutti i versi (X e Y) */
 #np-bar.np-state-sidebar.np-dock-dragging,
 #np-bar.np-dock-dragging {
@@ -6301,7 +6350,7 @@ body.np-morphing #np-bar .np-mini-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=191" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=192" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -6348,7 +6397,7 @@ body.np-morphing #np-bar .np-mini-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=191" alt="" width="28" height="28">
+        <img src="icon.svg?v=192" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -6605,6 +6654,20 @@ const SVG_FULLSCREEN_COLLAPSE = `<svg viewBox="0 0 24 24" width="18" height="18"
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 let db,songs=[],pls={},plsCovers={},pinnedPls=[],tab='lib',openPl=null,sortBy='title',q='',favOnly=false,sourceFilter='local',spd=1,genreF='',ctx={list:[],i:-1},uq=[],shuffle=false,rep=0,curUrl=null,curCoverUrl=null,showAutoQueue=false;
+
+try{
+  const savedSrc = localStorage.getItem('gmusic_source_filter');
+  if(savedSrc === 'local' || savedSrc === 'drive' || savedSrc === 'all') sourceFilter = savedSrc;
+}catch(e){}
+
+try{
+  const savedTab = localStorage.getItem('gmusic_last_tab');
+  if(savedTab === 'lib' || savedTab === 'pl' || savedTab === 'q' || savedTab === 'r') tab = savedTab;
+}catch(e){}
+
+const saveSourceFilter=()=>{try{localStorage.setItem('gmusic_source_filter',sourceFilter)}catch(e){}};
+
+const saveLastTab=()=>{try{localStorage.setItem('gmusic_last_tab',tab)}catch(e){}};
 
 try{plsCovers=JSON.parse(localStorage.getItem('pls_covers')||'{}')}catch(e){}
 
@@ -6877,6 +6940,7 @@ const txHandles=(m,f)=>makeTx('handles',m,f);
 const txCover=(m,f)=>makeTx('covers',m,f);
 
 const audioUrlCache=new Map();
+const audioBlobCache=new Map(); // Mantieni i riferimenti Blob in sincrono con audioUrlCache (0 RAM extra) per ri-creazione Blob URL a schermo spento
 const driveRamCacheIds=[]; // Coda LRU in RAM per soli brani Drive non scaricati (max 3 brani in RAM, 0 MB su disco)
 const MAX_DRIVE_RAM_TRACKS=3;
 const MAX_FULL_AUDIO_CACHE=4;
@@ -6892,10 +6956,11 @@ function abortBackgroundDrivePreloads(exceptId = null){
   }
 }
 
-function evictAudioUrl(id){
+function evictAudioUrl(id, keepBlob = false){
   if(!id) return;
   const oldU = audioUrlCache.get(id);
   audioUrlCache.delete(id);
+  if(!keepBlob) audioBlobCache.delete(id);
   const dIdx = driveRamCacheIds.indexOf(id);
   if(dIdx >= 0) driveRamCacheIds.splice(dIdx, 1);
   if(oldU && oldU !== curUrl && oldU.startsWith('blob:')){
@@ -6932,15 +6997,17 @@ function pruneUnusedAudioMemory(){
       }
     }
   }
-  for(const cachedId of [...audioUrlCache.keys()]){
+  const trackedIds = new Set([...audioUrlCache.keys(), ...audioBlobCache.keys()]);
+  for(const cachedId of trackedIds){
     if(!keepSet.has(cachedId)){
-      evictAudioUrl(cachedId);
+      evictAudioUrl(cachedId, false);
     }
   }
 }
 
-function setBoundedAudioUrl(id, u, isTempDrive = false){
+function setBoundedAudioUrl(id, u, isTempDrive = false, blob = null){
   const curId = (typeof ctx !== 'undefined' && ctx && Array.isArray(ctx.list) && ctx.i >= 0) ? ctx.list[ctx.i] : null;
+  if(blob) audioBlobCache.set(id, blob);
   if(audioUrlCache.has(id)){
     // Sposta in fondo come più recente (LRU) e revoca l'eventuale vecchio Blob URL sostituito
     const prevU = audioUrlCache.get(id);
@@ -6977,6 +7044,21 @@ function setBoundedAudioUrl(id, u, isTempDrive = false){
     evictAudioUrl(oldest);
   }
   audioUrlCache.set(id, u);
+}
+
+function mintFreshAudioUrlFromBlobCache(id){
+  if(!id || !audioBlobCache.has(id)) return null;
+  const blob = audioBlobCache.get(id);
+  if(!blob) return null;
+  try{
+    const freshU = URL.createObjectURL(blob);
+    const s = (typeof byId === 'function') ? byId(id) : null;
+    const isTemp = Boolean(s && isDriveTrack(s) && !s.isDownloaded);
+    setBoundedAudioUrl(id, freshU, isTemp, blob);
+    return freshU;
+  }catch(e){
+    return null;
+  }
 }
 
 function getTrackAudioUrlSync(id){
@@ -7115,12 +7197,17 @@ function ensureGisClientLoaded(timeoutMs = 2500){
         return;
       }
       if(existingScript.dataset.gisError === '1'){
-        finish(false);
+        if(typeof navigator !== 'undefined' && navigator.onLine && existingScript.parentNode){
+          existingScript.parentNode.removeChild(existingScript);
+        } else {
+          finish(false);
+          return;
+        }
+      } else {
+        existingScript.addEventListener('load', () => { existingScript.dataset.gisLoaded = '1'; gisInited = true; finish(true); }, { once: true });
+        existingScript.addEventListener('error', () => { existingScript.dataset.gisError = '1'; finish(false); }, { once: true });
         return;
       }
-      existingScript.addEventListener('load', () => { existingScript.dataset.gisLoaded = '1'; gisInited = true; finish(true); }, { once: true });
-      existingScript.addEventListener('error', () => { existingScript.dataset.gisError = '1'; finish(false); }, { once: true });
-      return;
     }
     const s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client';
@@ -7197,10 +7284,10 @@ async function ensureDriveToken(opts = {}){
   const loginHint = getDriveLoginHint();
   const gisReady = typeof google !== 'undefined' && google.accounts && google.accounts.oauth2;
 
-  // Se interattivo e l'avvio silenzioso ha già fallito, invoca requestAccessToken sincronamente prima di qualsiasi await
-  // così il browser preserva la user-activation ed evita il blocco popup!
+  // Se interattivo e GIS è pronto, invoca requestAccessToken sincronamente prima di qualsiasi await
+  // così Safari/Chrome preservano sempre la user-activation ed evitano il blocco popup!
   let directInteractivePromise = null;
-  if(interactive && window._driveAuthNeedsInteraction && gisReady){
+  if(interactive && gisReady){
     directInteractivePromise = requestGisTokenOnce(cfg.clientId, loginHint ? '' : 'select_account', 25000);
   }
 
@@ -7208,10 +7295,13 @@ async function ensureDriveToken(opts = {}){
     try {
       if(directInteractivePromise){
         let res = await directInteractivePromise;
-        if(!res.token && loginHint){
+        if(!res.token && loginHint && res.error !== 'popup_closed' && res.error !== 'popup_failed_to_open'){
           res = await requestGisTokenOnce(cfg.clientId, 'select_account', 25000);
         }
-        if(!res.token) window._driveAuthNeedsInteraction = true;
+        if(!res.token){
+          window._driveAuthNeedsInteraction = true;
+          if(typeof updateDriveAuthBannerUI === 'function') updateDriveAuthBannerUI();
+        }
       } else {
         await ensureGisClientLoaded(interactive ? 3500 : 4000);
         if(typeof google !== 'undefined' && google.accounts && google.accounts.oauth2){
@@ -7222,6 +7312,7 @@ async function ensureDriveToken(opts = {}){
             }
             if(!res.token){
               window._driveAuthNeedsInteraction = true;
+              if(typeof updateDriveAuthBannerUI === 'function') updateDriveAuthBannerUI();
             }
           }
         }
@@ -7251,7 +7342,7 @@ function setupDriveAutoConnectOnGesture(){
   };
 
   const onFirstUserGesture = () => {
-    if(!navigator.onLine) return;
+    if(typeof navigator !== 'undefined' && !navigator.onLine) return;
     if(getDriveToken()){
       detach();
       return;
@@ -7260,7 +7351,14 @@ function setupDriveAutoConnectOnGesture(){
     const cfg = getDriveConfig();
     if(!cfg.clientId) return;
     const hasRemoteDrive = Array.isArray(songs) && songs.some(s => isDriveTrack(s) && !s.isDownloaded);
-    if(!hasRemoteDrive && !window._driveAuthNeedsInteraction) return;
+    const inCloudView = typeof sourceFilter !== 'undefined' && (sourceFilter === 'drive' || sourceFilter === 'all');
+    if(!inCloudView && !hasRemoteDrive && !window._driveAuthNeedsInteraction) return;
+
+    const gisReady = typeof google !== 'undefined' && google.accounts && google.accounts.oauth2;
+    if(!gisReady){
+      ensureGisClientLoaded(3500).catch(()=>{});
+      return;
+    }
 
     _driveGestureAuthTriggered = true;
     detach();
@@ -7268,12 +7366,33 @@ function setupDriveAutoConnectOnGesture(){
       if(tok && typeof scheduleDrivePreviewBuffer === 'function'){
         scheduleDrivePreviewBuffer(50);
       }
+      if(typeof updateDriveAuthBannerUI === 'function') updateDriveAuthBannerUI();
     }).catch(()=>{});
   };
 
   document.addEventListener('click', onFirstUserGesture, true);
   document.addEventListener('touchend', onFirstUserGesture, true);
   document.addEventListener('keydown', onFirstUserGesture, true);
+}
+
+function kickoffStartupDriveAuth(){
+  if(typeof window === 'undefined' || window.location.protocol === 'file:') return;
+  const cfg = getDriveConfig();
+  if(!cfg.clientId) return;
+  setupDriveAutoConnectOnGesture();
+  const existing = getDriveToken();
+  if(existing){
+    window._driveAuthNeedsInteraction = false;
+    if(typeof updateDriveAuthBannerUI === 'function') updateDriveAuthBannerUI();
+    return;
+  }
+  if(typeof navigator !== 'undefined' && !navigator.onLine) return;
+  ensureDriveToken({ interactive: false }).then(tok => {
+    if(!tok){
+      window._driveAuthNeedsInteraction = true;
+    }
+    if(typeof updateDriveAuthBannerUI === 'function') updateDriveAuthBannerUI();
+  }).catch(()=>{});
 }
 
 function getAudioMimeFromFilename(filename){
@@ -7754,6 +7873,7 @@ async function warmMinimumStartupBuffer(maxWaitMs = 4500){
       const tok = await ensureDriveToken({ interactive: false }).catch(() => null);
       if(!tok && !cfg.apiKey){
         window._driveAuthNeedsInteraction = true;
+        if(typeof updateDriveAuthBannerUI === 'function') updateDriveAuthBannerUI();
         return;
       }
     }
@@ -7953,9 +8073,10 @@ async function getTrackAudioUrl(id, opts = {}){
   }
   const loadPromise = (async () => {
     let u=s.src;
+    let resolvedBlob = null;
     let isTempDriveStream = false;
     if(!u&&s.isHandle&&dirHandle){
-      try{const fh=await dirHandle.getFileHandle(s.file);const f=await fh.getFile();u=URL.createObjectURL(f)}catch(x){}
+      try{const fh=await dirHandle.getFileHandle(s.file);const f=await fh.getFile();resolvedBlob=f;u=URL.createObjectURL(f)}catch(x){}
     }
     // Controlla IndexedDB (txAudio) per brani locali o brani Drive esplicitamente scaricati offline
     if(!u && (s.source !== 'gdrive' && !s.isDrive || s.isDownloaded)){
@@ -7970,7 +8091,7 @@ async function getTrackAudioUrl(id, opts = {}){
         if(b&&(!b.type||(!b.type.startsWith('audio/')&&!b.type.startsWith('video/')))){
           b=new Blob([b],{type:getAudioMimeFromFilename(s.file)});
         }
-        if(b)u=URL.createObjectURL(b);
+        if(b){resolvedBlob=b;u=URL.createObjectURL(b);}
       }catch(x){
         try{
           const d=await ensureDb();
@@ -7983,7 +8104,7 @@ async function getTrackAudioUrl(id, opts = {}){
             if(b2&&(!b2.type||(!b2.type.startsWith('audio/')&&!b2.type.startsWith('video/')))){
               b2=new Blob([b2],{type:getAudioMimeFromFilename(s.file)});
             }
-            if(b2)u=URL.createObjectURL(b2);
+            if(b2){resolvedBlob=b2;u=URL.createObjectURL(b2);}
           }
         }catch(x2){}
       }
@@ -7998,6 +8119,7 @@ async function getTrackAudioUrl(id, opts = {}){
             if(!fixedB.type || (!fixedB.type.startsWith('audio/') && !fixedB.type.startsWith('video/'))){
               fixedB = new Blob([fixedB], { type: getAudioMimeFromFilename(s.file) });
             }
+            resolvedBlob = fixedB;
             u = URL.createObjectURL(fixedB);
           }
         } catch(x){}
@@ -8041,6 +8163,7 @@ async function getTrackAudioUrl(id, opts = {}){
                 const rawBlob = await res.blob();
                 const audioBlob = await buildValidatedAudioBlob(rawBlob, s.file);
                 if(audioBlob){
+                  resolvedBlob = audioBlob;
                   u = URL.createObjectURL(audioBlob);
                   isTempDriveStream = !s.isDownloaded;
                   if(!s.hasReadTags || (!coverUrls.has(s.id) && !s.noCover)) applyExtractedSongCoverAndTags(s, audioBlob, token);
@@ -8069,6 +8192,7 @@ async function getTrackAudioUrl(id, opts = {}){
                     ? rawBlob.type
                     : getAudioMimeFromFilename(s.file);
                   const audioBlob = new Blob([rawBlob], { type: mime });
+                  resolvedBlob = audioBlob;
                   u = URL.createObjectURL(audioBlob);
                   isTempDriveStream = !s.isDownloaded;
                   if(!s.hasReadTags || (!coverUrls.has(s.id) && !s.noCover)) applyExtractedSongCoverAndTags(s, audioBlob, token);
@@ -8100,6 +8224,7 @@ async function getTrackAudioUrl(id, opts = {}){
                       ? rawBlob.type
                       : getAudioMimeFromFilename(s.file);
                     const audioBlob = new Blob([rawBlob], { type: mime });
+                    resolvedBlob = audioBlob;
                     u = URL.createObjectURL(audioBlob);
                     isTempDriveStream = !s.isDownloaded;
                     if(!s.hasReadTags || (!coverUrls.has(s.id) && !s.noCover)) applyExtractedSongCoverAndTags(s, audioBlob, token);
@@ -8121,7 +8246,7 @@ async function getTrackAudioUrl(id, opts = {}){
         }
       }
     }
-    if(u) setBoundedAudioUrl(id, u, isTempDriveStream);
+    if(u) setBoundedAudioUrl(id, u, isTempDriveStream, resolvedBlob);
     return u;
   })();
   _inFlightTrackLoads.set(id, loadPromise);
@@ -8157,6 +8282,16 @@ async function restoreDirHandle(){
 // ==========================================================================
 async function init(){
  try{
+  const initTabsEl = $('.tabs');
+  if(initTabsEl) initTabsEl.dataset.active = tab;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  if(typeof kickoffStartupDriveAuth === 'function') kickoffStartupDriveAuth();
+  if(typeof window !== 'undefined' && !window._driveOnlineListenerBound){
+   window._driveOnlineListenerBound = true;
+   window.addEventListener('online', () => {
+    if(typeof kickoffStartupDriveAuth === 'function') kickoffStartupDriveAuth();
+   });
+  }
   db=await openDbInstance();
   if(db&&db.objectStoreNames.contains('s')){
    // Streaming lazy-loading cursor: carica solo metadati testuali a 0 RAM, migrando i vecchi Blob se necessario
@@ -8312,7 +8447,8 @@ async function init(){
  }catch(e){}
  restoreLastContext();
  render();
- if(typeof setupDriveAutoConnectOnGesture === 'function') setupDriveAutoConnectOnGesture();
+ if(typeof kickoffStartupDriveAuth === 'function') kickoffStartupDriveAuth();
+ else if(typeof setupDriveAutoConnectOnGesture === 'function') setupDriveAutoConnectOnGesture();
  await warmMinimumStartupBuffer();
  resume();
  dismissSplash();
@@ -9194,6 +9330,35 @@ const TABS_ORDER = ['lib', 'pl', 'q', 'r'];
 // ==========================================================================
 // SETTORE JS 07: RENDERING DELLA LIBRERIA & VISTE TABS
 // ==========================================================================
+function renderDriveAuthBannerHtml(){
+  if(tab !== 'lib' || (sourceFilter !== 'drive' && sourceFilter !== 'all')) return '';
+  const cfg = (typeof getDriveConfig === 'function') ? getDriveConfig() : {};
+  if(!cfg.clientId || getDriveToken() || !window._driveAuthNeedsInteraction) return '';
+  return `<div id="drive-auth-banner" class="drive-auth-banner"><div class="drive-auth-banner-info"><span>Sessione Google Drive da rinnovare</span></div><button type="button" id="drive-quick-connect-btn" class="drive-auth-banner-btn">${SVG_GDRIVE}<span>Connetti Drive</span></button></div>`;
+}
+
+function updateDriveAuthBannerUI(){
+  const slot = document.getElementById('drive-auth-banner-slot');
+  if(!slot) return;
+  slot.innerHTML = renderDriveAuthBannerHtml();
+  const btn = document.getElementById('drive-quick-connect-btn');
+  if(btn){
+    btn.onclick = ev => {
+      ev.stopPropagation();
+      btn.disabled = true;
+      btn.style.opacity = '0.65';
+      ensureDriveToken({ interactive: true }).then(tok => {
+        if(tok && typeof scheduleDrivePreviewBuffer === 'function'){
+          scheduleDrivePreviewBuffer(50);
+        }
+        updateDriveAuthBannerUI();
+      }).catch(() => {
+        updateDriveAuthBannerUI();
+      });
+    };
+  }
+}
+
 function filterLibraryView(){
   const qLow = (q || '').trim().toLowerCase();
   const genrePred = makeGenrePredicate();
@@ -9246,10 +9411,10 @@ function render(dir=''){
       <label class="pri imp-wrap" id="imp-wrap-btn" title="Importa brani (MP3, M4A, FLAC, WAV...)" aria-label="Importa brani" style="position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M12 11h6M15 8v6"/></svg><input type="file" class="file-picker-overlay" accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.opus,.webm,.wma,.aiff,.alac,.m4b" multiple title="Seleziona file musicali"></label>
       <button id="gdl" class="gdrive-btn" title="Importa da Google Drive">${SVG_GDRIVE}<span>Drive</span></button>
       <select id="srt" class="sort-select" aria-label="Ordina brani"><option value="title" ${sortBy==='title'?'selected':''}>Per nome</option><option value="artist" ${sortBy==='artist'?'selected':''}>Per artista</option><option value="album" ${sortBy==='album'?'selected':''}>Per album</option></select>
-      <button id="src-toggle-btn" class="src-toggle-btn mode-local" title="Cambia sorgente brani (Locale / Cloud / Tutti)"></button>
+      <button id="src-toggle-btn" class="src-toggle-btn mode-${sourceFilter}" title="Cambia sorgente brani (Locale / Cloud / Tutti)"></button>
       <button id="shf" class="${shuffle?'on':''}" title="Casuale">${SVG_SHUF}</button>
       <button id="fv" class="${favOnly?'on':''}" title="Preferiti">${favOnly?SVG_HFULL:SVG_HOUT}</button>
-    </div>`;
+    </div><div id="drive-auth-banner-slot">${renderDriveAuthBannerHtml()}</div>`;
   const gcounts=genreCounts();
   const gl=[...gcounts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'it'));
   const noneCount=songs.reduce((n,s)=>n+(songGenres(s).length?0:1),0);
@@ -9421,6 +9586,7 @@ function render(dir=''){
   }
  }
  m.innerHTML=h;
+  if(tab === 'lib') updateDriveAuthBannerUI();
   document.querySelectorAll('.file-picker-overlay').forEach(inp=>{
    inp.onchange=handleFiles;
    inp.onclick=()=>{try{inp.value=''}catch(x){}};
@@ -9449,9 +9615,16 @@ function render(dir=''){
      if(sourceFilter === 'local') sourceFilter = 'drive';
      else if(sourceFilter === 'drive') sourceFilter = 'all';
      else sourceFilter = 'local';
+     saveSourceFilter();
      updateSourceToggleButton();
      updateSongRowsLive();
-// toast filter removed
+     updateDriveAuthBannerUI();
+     if((sourceFilter === 'drive' || sourceFilter === 'all') && typeof getDriveToken === 'function' && !getDriveToken() && getDriveConfig().clientId && navigator.onLine && !_driveInteractiveTokenInFlight){
+       ensureDriveToken({ interactive: !!window._driveAuthNeedsInteraction }).then(tok => {
+         if(tok && typeof scheduleDrivePreviewBuffer === 'function') scheduleDrivePreviewBuffer(50);
+         updateDriveAuthBannerUI();
+       }).catch(()=>{});
+     }
    };
  }
  // Mood / generi: toggle sul posto (niente re-render -> transizioni fluide e scroll orizzontale preservato)
@@ -9934,6 +10107,7 @@ function switchTab(newTab, forcedDir){
  const newIdx=TABS_ORDER.indexOf(newTab);
  const dir=forcedDir||(newIdx>=oldIdx?'slide-right':'slide-left');
  tab=newTab;openPl=null;
+ saveLastTab();
  if(newTab==='lib'){
   syncQueueWithDestination();
  }
@@ -10733,8 +10907,67 @@ let currentPlayToken=0;
 
 let seektoTimer = null;
 
-function bindMediaSessionActions(){
+let _msActionsBound = false;
+
+let _lastMsMetaKey = '';
+
+let _lockPlayWatchdog = null;
+
+function clearLockPlayWatchdog(){
+ if(_lockPlayWatchdog){
+  clearTimeout(_lockPlayWatchdog);
+  _lockPlayWatchdog = null;
+ }
+}
+
+async function recoverLockscreenAudio(s, savedTime, skipBlobCache = false){
+ clearLockPlayWatchdog();
+ if(!s || !cur() || cur().id !== s.id) return false;
+ try{
+  if(s._isPlayingFromPreview){
+   evictDrivePreviewEntry(s.id);
+   s._isPlayingFromPreview = false;
+  }
+  let u = (!skipBlobCache && typeof mintFreshAudioUrlFromBlobCache === 'function')
+   ? mintFreshAudioUrlFromBlobCache(s.id)
+   : null;
+  if(!u){
+   evictAudioUrl(s.id);
+   u = await getTrackAudioUrl(s.id);
+  }
+  if(!u || !cur() || cur().id !== s.id) return false;
+  curUrl = u;
+  au.src = u;
+  au.defaultPlaybackRate = au.playbackRate = spd;
+  au.loop = isIOS ? true : (rep === 2);
+  s._isPlayingFromPreview = false;
+  s._pendingSeekTime = 0;
+  window._needsAudioRehydrateOnWake = false;
+  if(savedTime > 0.5){
+   const applyRecoveryPos = () => {
+    if(cur() && cur().id === s.id && Number.isFinite(au.duration) && au.duration > 0){
+     try{ au.currentTime = Math.min(savedTime, Math.max(0, au.duration - 0.35)); }catch(tErr){}
+    }
+   };
+   if(au.readyState >= 1) applyRecoveryPos();
+   else au.addEventListener('loadedmetadata', applyRecoveryPos, { once: true });
+  }
+  await au.play();
+  if(typeof navigator !== 'undefined' && 'mediaSession' in navigator){
+   try{ navigator.mediaSession.playbackState = 'playing'; }catch(x){}
+  }
+  updatePlayState();
+  updateMediaSessionPosition();
+  return true;
+ }catch(e2){
+  console.error('Final lockscreen audio recovery failed:', e2);
+  return false;
+ }
+}
+
+function bindMediaSessionActions(force = false){
  if(!('mediaSession' in navigator)) return;
+ if(_msActionsBound && !force) return;
  const ms = navigator.mediaSession;
  try{
   ms.setActionHandler('nexttrack', () => {
@@ -10752,31 +10985,59 @@ function bindMediaSessionActions(){
    prev(true);
   });
   ms.setActionHandler('play', async () => {
+   clearLockPlayWatchdog();
    clearFade();
    fadingOut = false;
    setAudioVol(1);
    if(au.muted) au.muted = false;
-   if(typeof eqCtx !== 'undefined' && eqCtx && eqCtx.state !== 'running'){
+   if(!isIOS && typeof eqCtx !== 'undefined' && eqCtx && eqCtx.state !== 'running'){
     try{ eqCtx.resume().catch(()=>{}); }catch(x){}
    }
-   try{ navigator.mediaSession.playbackState = 'playing'; }catch(x){}
-   const s = cur();
+   let s = cur();
+   if(!s && typeof restoreLastContext === 'function'){
+    restoreLastContext();
+    s = cur();
+   }
    if(!s){
     if(ctx.list && ctx.list.length) load(ctx.list[0]);
     return;
    }
-   if(au.paused){
-    let savedTime = (Number.isFinite(s._pendingSeekTime) && s._pendingSeekTime > 0)
-      ? s._pendingSeekTime
-      : ((Number.isFinite(au.currentTime) && au.currentTime > 0) ? au.currentTime : 0);
-    if(!savedTime){
-     try{
-      const L = JSON.parse(localStorage.getItem('last') || 'null');
-      if(L && L.list && L.list[L.i] === s.id && Number.isFinite(L.t) && L.t > 0) savedTime = L.t;
-     }catch(x){}
-    }
-    const needsRehydrate = !au.src || au.src === '' || au.src === window.location.href || au.src.startsWith('data:audio/wav') || !!au.error || au.networkState === 3 || window._needsAudioRehydrateOnWake;
-    if(needsRehydrate){
+   if(!au.paused){
+    try{ navigator.mediaSession.playbackState = 'playing'; }catch(x){}
+    updateMediaSessionPosition();
+    return;
+   }
+   let savedTime = (Number.isFinite(s._pendingSeekTime) && s._pendingSeekTime > 0)
+     ? s._pendingSeekTime
+     : ((Number.isFinite(au.currentTime) && au.currentTime > 0) ? au.currentTime : 0);
+   if(!savedTime){
+    try{
+     const L = JSON.parse(localStorage.getItem('last') || 'null');
+     if(L && L.list && L.list[L.i] === s.id && Number.isFinite(L.t) && L.t > 0) savedTime = L.t;
+    }catch(x){}
+   }
+   const srcInvalid = !au.src || au.src === '' || au.src === window.location.href || au.src.startsWith('data:audio/wav');
+   const hiddenAge = (typeof _hiddenAt !== 'undefined' && _hiddenAt > 0) ? (Date.now() - _hiddenAt) : 0;
+   const mediaBroken = !!au.error || au.networkState === 3 || !!window._needsAudioRehydrateOnWake || (au.readyState === 0 && hiddenAge > 10000);
+   let usedBlobCacheSync = false;
+   if(srcInvalid || mediaBroken){
+    const freshBlobU = (typeof mintFreshAudioUrlFromBlobCache === 'function') ? mintFreshAudioUrlFromBlobCache(s.id) : null;
+    if(freshBlobU){
+     usedBlobCacheSync = true;
+     curUrl = freshBlobU;
+     au.src = freshBlobU;
+     s._isPlayingFromPreview = false;
+     window._needsAudioRehydrateOnWake = false;
+     if(savedTime > 0.5){
+      const applyBlobPos = () => {
+       if(Number.isFinite(au.duration) && au.duration > 0){
+        try{ au.currentTime = Math.min(savedTime, Math.max(0, au.duration - 0.35)); }catch(tErr){}
+       }
+      };
+      if(au.readyState >= 1) applyBlobPos();
+      else au.addEventListener('loadedmetadata', applyBlobPos, { once: true });
+     }
+    } else if(!mediaBroken){
      const syncU = getTrackAudioUrlSync(s.id);
      const prevEntry = (!syncU && savedTime <= 8) ? drivePreviewCache.get(s.id) : null;
      const fastU = syncU || (prevEntry && prevEntry.blobUrl) || null;
@@ -10796,64 +11057,56 @@ function bindMediaSessionActions(){
       }
      }
     }
-    try{
-     await au.play();
-     window._needsAudioRehydrateOnWake = false;
-     s._pendingSeekTime = 0;
-     if(savedTime > 1.5 && au.currentTime < 0.5){
-      const restorePos = () => {
-       if(Number.isFinite(au.duration) && au.duration > 0 && au.currentTime < 0.5){
-        try{ au.currentTime = Math.min(savedTime, Math.max(0, au.duration - 0.35)); }catch(tErr){}
-       }
-      };
-      if(au.readyState >= 1 && Number.isFinite(au.duration) && au.duration > 0) restorePos();
-      else au.addEventListener('loadedmetadata', restorePos, { once: true });
-     }
-    }catch(err){
-     console.warn('iOS Lockscreen play recovery:', err);
-     try{
-      if(s._isPlayingFromPreview){
-       evictDrivePreviewEntry(s.id);
-       s._isPlayingFromPreview = false;
-      }
-      evictAudioUrl(s.id);
-      window._needsAudioRehydrateOnWake = false;
-      const u = await getTrackAudioUrl(s.id);
-      if(u && cur() && cur().id === s.id){
-       curUrl = u;
-       au.src = u;
-       s._isPlayingFromPreview = false;
-       s._pendingSeekTime = 0;
-       if(savedTime > 0){
-        au.addEventListener('loadedmetadata', () => {
-         try{ au.currentTime = Math.min(savedTime, Math.max(0, (au.duration || savedTime) - 0.35)); }catch(tErr){}
-        }, { once: true });
-       }
-       await au.play();
-      }
-     }catch(e2){
-      console.error('Final lockscreen audio recovery failed:', e2);
-     }
-    }
-    if(cur() && cur().id === s.id && s._isPlayingFromPreview){
-     const tok = currentPlayToken;
-     getTrackAudioUrl(s.id).then(fullU => {
-      if(fullU && cur() && cur().id === s.id && tok === currentPlayToken){
-       s._isPlayingFromPreview = false;
-       seamlessAudioHandoff(fullU, tok);
-      }
-     }).catch(()=>{});
-    }
-    preloadAdjacentTracks();
-    updatePlayState();
-    updateMediaSessionPosition();
    }
+   const playStartT = Number.isFinite(au.currentTime) ? au.currentTime : 0;
+   const playPromise = au.play();
+   try{ navigator.mediaSession.playbackState = 'playing'; }catch(x){}
+   try{
+    await playPromise;
+    window._needsAudioRehydrateOnWake = false;
+    s._pendingSeekTime = 0;
+    au.loop = isIOS ? true : (rep === 2);
+    if(savedTime > 1.5 && au.currentTime < 0.5){
+     const restorePos = () => {
+      if(Number.isFinite(au.duration) && au.duration > 0 && au.currentTime < 0.5){
+       try{ au.currentTime = Math.min(savedTime, Math.max(0, au.duration - 0.35)); }catch(tErr){}
+      }
+     };
+     if(au.readyState >= 1 && Number.isFinite(au.duration) && au.duration > 0) restorePos();
+     else au.addEventListener('loadedmetadata', restorePos, { once: true });
+    }
+    if(typeof document !== 'undefined' && (document.hidden || isIOS)){
+     clearLockPlayWatchdog();
+     _lockPlayWatchdog = setTimeout(() => {
+      _lockPlayWatchdog = null;
+      if(cur() && cur().id === s.id && !au.paused && (au.readyState < 2 || Math.abs((au.currentTime || 0) - playStartT) < 0.05)){
+       recoverLockscreenAudio(s, Math.max(savedTime, playStartT), usedBlobCacheSync);
+      }
+     }, 1200);
+    }
+   }catch(err){
+    console.warn('iOS Lockscreen play recovery:', err);
+    await recoverLockscreenAudio(s, savedTime, usedBlobCacheSync);
+   }
+   if(cur() && cur().id === s.id && s._isPlayingFromPreview){
+    const tok = currentPlayToken;
+    getTrackAudioUrl(s.id).then(fullU => {
+     if(fullU && cur() && cur().id === s.id && tok === currentPlayToken){
+      s._isPlayingFromPreview = false;
+      seamlessAudioHandoff(fullU, tok);
+     }
+    }).catch(()=>{});
+   }
+   preloadAdjacentTracks();
+   updatePlayState();
+   updateMediaSessionPosition();
   });
   ms.setActionHandler('pause', () => {
+   clearLockPlayWatchdog();
    clearFade();
    fadingOut = false;
-   try{ navigator.mediaSession.playbackState = 'paused'; }catch(x){}
    try{ au.pause(); }catch(x){}
+   try{ navigator.mediaSession.playbackState = 'paused'; }catch(x){}
    saveLast();
    updatePlayState();
    updateMediaSessionPosition();
@@ -10906,6 +11159,7 @@ function bindMediaSessionActions(){
   // i tasti +10s / -10s (+15s) e forza la comparsa dei pulsanti di SALTO BRANO (skip avanti >> e skip indietro <<).
   try{ ms.setActionHandler('seekforward', null); }catch(x){}
   try{ ms.setActionHandler('seekbackward', null); }catch(x){}
+  _msActionsBound = true;
  }catch(x){}
 }
 
@@ -10926,18 +11180,20 @@ function updateMediaSessionMetadata(s, customCover){
    {src:artUrl,sizes:'128x128',type:artMime},
    {src:artUrl,sizes:'96x96',type:artMime}
   ];
-  // Reset esplicito null -> new per forzare iOS WebKit ad invalidare la cache di MPNowPlayingInfoCenter
-  try{ navigator.mediaSession.metadata=null; }catch(x){}
-  navigator.mediaSession.metadata=new MediaMetadata({
-   title:s.title||'',
-   artist:s.artist||'',
-   album:(s.album&&s.album!=='Album sconosciuto'&&s.album!==s.title)?s.album:'G Music',
-   artwork:art
-  });
+  const albumName=(s.album&&s.album!=='Album sconosciuto'&&s.album!==s.title)?s.album:'G Music';
+  const metaKey=`${s.id}|||${s.title||''}|||${s.artist||''}|||${albumName}|||${artUrl}`;
   navigator.mediaSession.playbackState=au.paused?'paused':'playing';
   updateMediaSessionPosition(s);
-  bindMediaSessionActions();
-  document.title=(s.title ? (s.title + ' • ' + (s.artist || '')) : 'G MUSIC');
+  if(metaKey!==_lastMsMetaKey || !navigator.mediaSession.metadata){
+   navigator.mediaSession.metadata=new MediaMetadata({
+    title:s.title||'',
+    artist:s.artist||'',
+    album:albumName,
+    artwork:art
+   });
+   _lastMsMetaKey=metaKey;
+   document.title=(s.title ? (s.title + ' • ' + (s.artist || '')) : 'G MUSIC');
+  }
   // Se la copertina non era ancora in memoria RAM, leggila da IndexedDB e aggiorna appena pronta
   if(!coverUrl&&!s.noCover){
    txCover('readonly',st=>st.get(s.id)).then(rec=>{
@@ -10945,7 +11201,7 @@ function updateMediaSessionMetadata(s, customCover){
      const u=URL.createObjectURL(rec.blob);
      coverUrls.set(s.id,u);
      updateMediaSessionMetadata(s,u);
-     drawMini();
+     if(typeof document === 'undefined' || !document.hidden) drawMini();
     }
    }).catch(()=>{});
   }
@@ -10961,6 +11217,7 @@ function clearFade(){
 }
 
 function load(id){
+ clearLockPlayWatchdog();
  clearFade();
  setAudioVol(1);
  const s=byId(id);if(!s){const k=ctx.list.indexOf(id);if(k>=0){ctx.list.splice(k,1);ctx.i=k-1;if(ctx.list.length)next()}return}
@@ -11911,7 +12168,7 @@ au.addEventListener('timeupdate',()=>{
  }
 });
 
-au.addEventListener('pause',saveLast);au.addEventListener('play',()=>{if(eqV.some(Boolean)||eqCtx)eqApply()});
+au.addEventListener('pause',saveLast);au.addEventListener('play',()=>{if(!isIOS&&(eqV.some(Boolean)||eqCtx))eqApply()});
 
 au.addEventListener('seeked',()=>{seeking=false;tick();updateMediaSessionPosition()});
 
@@ -11959,8 +12216,8 @@ async function syncPlayerAfterWake(reason){
   const s = cur();
   if(!s) return;
 
+  bindMediaSessionActions(true);
   if(typeof renderNpBar === 'function') renderNpBar();
-  if(typeof drawMini === 'function') drawMini();
   updatePlayState();
   if(typeof updateNpControls === 'function') updateNpControls();
   if(typeof updateNpProgress === 'function') updateNpProgress();
@@ -11983,12 +12240,17 @@ async function syncPlayerAfterWake(reason){
       }
      }catch(e){}
     }
-    if(au.error || (hiddenDuration > 15000 && au.readyState === 0)){
-     evictAudioUrl(s.id);
+    let u = (typeof mintFreshAudioUrlFromBlobCache === 'function')
+     ? mintFreshAudioUrlFromBlobCache(s.id)
+     : null;
+    if(!u){
+     if(au.error || (hiddenDuration > 15000 && au.readyState === 0)){
+      evictAudioUrl(s.id);
+     }
+     window._isPassiveResumeLoad = true;
+     u = await getTrackAudioUrl(s.id, { isPreload: true });
     }
     window._needsAudioRehydrateOnWake = false;
-    window._isPassiveResumeLoad = true;
-    const u = await getTrackAudioUrl(s.id, { isPreload: true });
     if(u && cur() && cur().id === s.id && au.paused){
      curUrl = u;
      au.src = u;
@@ -12024,23 +12286,28 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
   _hiddenAt = Date.now();
   saveLast();
-  const s = cur();
-  if(s && 'mediaSession' in navigator){
+  if('mediaSession' in navigator){
    try{
     navigator.mediaSession.playbackState = au.paused ? 'paused' : 'playing';
-    updateMediaSessionMetadata(s);
     updateMediaSessionPosition();
    }catch(e){}
   }
-  clearInterval(fadeTimer);
-  setAudioVol(1);
-  fadingOut=false;
+  if(fadingOut){
+   clearFade();
+   setAudioVol(1);
+  }
  }else{
   clearInterval(fadeTimer);
   setAudioVol(1);
   fadingOut=false;
-  if(eqCtx&&eqCtx.state==='suspended'&&!au.paused)eqCtx.resume().catch(()=>{});
+  if(!isIOS && eqCtx && eqCtx.state==='suspended' && !au.paused)eqCtx.resume().catch(()=>{});
   syncPlayerAfterWake('visibility');
+  if(typeof navigator !== 'undefined' && navigator.onLine && typeof getDriveConfig === 'function' && getDriveConfig().clientId && !getDriveToken()){
+   ensureDriveToken({ interactive: false }).then(tok => {
+    if(typeof updateDriveAuthBannerUI === 'function') updateDriveAuthBannerUI();
+    if(tok && typeof scheduleDrivePreviewBuffer === 'function') scheduleDrivePreviewBuffer(60);
+   }).catch(()=>{});
+  }
  }
 });
 
@@ -12078,7 +12345,7 @@ try{
 
 let errN=0;
 
-au.onplaying=()=>{errN=0;bindMediaSessionActions();updatePlayState();};
+au.onplaying=()=>{clearLockPlayWatchdog();errN=0;bindMediaSessionActions();updatePlayState();};
 
 au.onwaiting=()=>{updatePlayState()};
 
@@ -12091,12 +12358,12 @@ au.onerror=()=>{
   return;
  }
  // While screen is locked / tab hidden and player is paused, OS memory pressure can evict blobs/decoders.
- // Do NOT strip src/call au.load() so iOS keeps Lock Screen MediaSession intact; mark for wake rehydration.
+ // Do NOT strip src/call au.load() so iOS keeps Lock Screen MediaSession intact; mark for wake rehydration and keep Blob reference.
  if(document.hidden && au.paused){
   saveLast();
   window._needsAudioRehydrateOnWake = true;
   const csPaused = cur();
-  if(csPaused) evictAudioUrl(csPaused.id);
+  if(csPaused) evictAudioUrl(csPaused.id, true);
   return;
  }
  const cs = cur();
@@ -12130,14 +12397,15 @@ function handleTrackEnd(){
 au.onended=handleTrackEnd;
 
 function updatePlayState(){
- if(typeof updateNpControls === 'function') updateNpControls();
- drawMini();drawFull();
  if('mediaSession' in navigator){
   try{
    navigator.mediaSession.playbackState=au.paused?'paused':'playing';
    updateMediaSessionPosition();
   }catch(e){}
  }
+ if(typeof document !== 'undefined' && document.hidden) return;
+ if(typeof updateNpControls === 'function') updateNpControls();
+ renderNpBar();
  const p=au.paused;
  document.querySelectorAll('.eq-bars, .mini-eq').forEach(e=>e.classList.toggle('paused',p));
  updateLavaRhythm();
@@ -12161,7 +12429,9 @@ async function togglePlay(e){
   }
   // Se l'audio sta suonando, metti in pausa immediatamente in modo sincrono e reattivo
   if(!au.paused){
+    clearLockPlayWatchdog();
     try{ au.pause(); }catch(err){}
+    saveLast();
     updatePlayState();
     if(typeof updateNpControls === 'function') updateNpControls();
     return;
@@ -12186,7 +12456,7 @@ async function togglePlay(e){
   primeIOSAudio();
   setAudioVol(1);
   fadingOut = false;
-  if(typeof eqCtx !== 'undefined' && eqCtx && eqCtx.state !== 'running'){
+  if(!isIOS && typeof eqCtx !== 'undefined' && eqCtx && eqCtx.state !== 'running'){
     try{ eqCtx.resume().catch(()=>{}); }catch(x){}
   }
   window._isPassiveResumeLoad = false;
@@ -12199,9 +12469,12 @@ async function togglePlay(e){
   }
   const needsAudioLoad = !au.src || au.src === '' || au.src.startsWith('data:audio/wav') || !!au.error || au.networkState === 3 || window._needsAudioRehydrateOnWake;
   if(needsAudioLoad){
+    const freshBlobU = ((au.error || au.networkState === 3 || window._needsAudioRehydrateOnWake) && typeof mintFreshAudioUrlFromBlobCache === 'function')
+      ? mintFreshAudioUrlFromBlobCache(s.id)
+      : null;
     window._needsAudioRehydrateOnWake = false;
     s._pendingSeekTime = 0;
-    const syncU = getTrackAudioUrlSync(s.id);
+    const syncU = freshBlobU || getTrackAudioUrlSync(s.id);
     const prevEntry = (!syncU && restoreT <= 8) ? drivePreviewCache.get(s.id) : null;
     const fastU = syncU || (prevEntry && prevEntry.blobUrl) || null;
     if(fastU){
@@ -14343,9 +14616,14 @@ function closeFullPlayer(){ collapseNpBar(); }
 function tick(){
  const dur=(Number.isFinite(au.duration)&&au.duration>0)?au.duration:0;
  const curTime=(Number.isFinite(au.currentTime)&&au.currentTime>=0)?au.currentTime:0;
- updateNpProgress();
- if(showLyrics){
-  updateLyricsProgress(curTime);
+ if(typeof _lockPlayWatchdog !== 'undefined' && _lockPlayWatchdog && !au.paused && !au.seeking && curTime > 0.25 && curTime !== lastTickTime){
+  clearLockPlayWatchdog();
+ }
+ if(typeof document === 'undefined' || !document.hidden){
+  updateNpProgress();
+  if(showLyrics){
+   updateLyricsProgress(curTime);
+  }
  }
  // Detect Repeat-One wrap-around back to start so each replay counts accurately
  if(rep === 2 && dur > 5 && curTime < 1.5 && lastTickTime > (dur - 3)){
@@ -14981,6 +15259,9 @@ function saveDriveToken(token, expiresInSec = 3500){
         try{ localStorage.setItem('gmusic_gdrive_hint', String(email).trim()); }catch(e){}
       }
     }).catch(()=>{});
+  }
+  if(typeof updateDriveAuthBannerUI === 'function'){
+    updateDriveAuthBannerUI();
   }
   if(typeof scheduleDrivePreviewBuffer === 'function'){
     scheduleDrivePreviewBuffer(60);
@@ -15883,6 +16164,7 @@ try{
 // SETTORE JS 15: EQUALIZZATORE 10-BANDE, EFFETTI AUDIO & SLEEP TIMER
 // ==========================================================================
 function eqInit(){
+ if(isIOS)return false;
  if(eqCtx){
   if(eqCtx.state==='suspended')try{eqCtx.resume()}catch(e){}
   return true;
@@ -16450,7 +16732,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=191').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=192').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
