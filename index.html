@@ -5936,6 +5936,8 @@ body.has-mini #main {
   width: min(320px, 34vw) !important;
   height: min(500px, 65vh) !important;
   transform: none !important;
+  animation: none !important;
+  transition: box-shadow 0.15s ease !important;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 40px var(--np-c1, #38bdf8) !important;
   cursor: grabbing !important;
   pointer-events: none !important;
@@ -16031,7 +16033,7 @@ function setupNpSeeker(){
   });
 }
 
-// Drag & drop per ancorare la barra laterale a sinistra o a destra (presa sempre centrata sul cursore/dito)
+// Drag & drop per ancorare la barra laterale a sinistra o a destra (presa sempre centrata sul tasto #np-dock-handle)
 function setupNpSidebarDock(){
   const handle = $('#np-dock-handle');
   const bar = $('#np-bar');
@@ -16045,19 +16047,23 @@ function setupNpSidebarDock(){
     e.stopPropagation();
     try { handle.setPointerCapture(e.pointerId); } catch(x){}
     let currentSide = npDockSide;
-    // Dimensioni esatte della card in modalita np-dock-dragging: width: min(320px, 34vw), height: min(500px, 65vh)
-    const getDragCenterPos = (cx, cy) => {
-      const dragW = Math.min(320, window.innerWidth * 0.34);
-      const dragH = Math.min(500, window.innerHeight * 0.65);
-      return {
-        x: Math.round(cx - dragW * 0.5),
-        y: Math.round(cy - dragH * 0.5)
-      };
-    };
-    const p0 = getDragCenterPos(e.clientX, e.clientY);
+    // Attiva subito la classe di trascinamento per misurare la posizione reale del tasto #np-dock-handle nella card ridotta
+    bar.classList.add('np-dock-dragging');
+    const bRect = bar.getBoundingClientRect();
+    const hRect = handle.getBoundingClientRect();
+    const handleOffsetX = (hRect.width > 0)
+      ? ((hRect.left + hRect.width * 0.5) - bRect.left)
+      : (bRect.width * 0.5);
+    const handleOffsetY = (hRect.height > 0)
+      ? ((hRect.top + hRect.height * 0.5) - bRect.top)
+      : 30;
+    const getHandleLockedPos = (cx, cy) => ({
+      x: Math.round(cx - handleOffsetX),
+      y: Math.round(cy - handleOffsetY)
+    });
+    const p0 = getHandleLockedPos(e.clientX, e.clientY);
     bar.style.setProperty('--np-drag-x', p0.x + 'px');
     bar.style.setProperty('--np-drag-y', p0.y + 'px');
-    bar.classList.add('np-dock-dragging');
     if(blurBg) blurBg.classList.add('active');
     dropL.classList.add('active');
     dropR.classList.add('active');
@@ -16079,7 +16085,7 @@ function setupNpSidebarDock(){
         dropL.classList.remove('hover');
         currentSide = 'right';
       }
-      const pos = getDragCenterPos(ev.clientX, ev.clientY);
+      const pos = getHandleLockedPos(ev.clientX, ev.clientY);
       bar.style.setProperty('--np-drag-x', pos.x + 'px');
       bar.style.setProperty('--np-drag-y', pos.y + 'px');
     };
