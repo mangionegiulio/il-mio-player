@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#070b14">
 
-<link rel="manifest" href="manifest.json?v=195">
+<link rel="manifest" href="manifest.json?v=196">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=195">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=196">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=195">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=196">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=195">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=196">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=195">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=196">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=195">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=196">
 
 <title>G MUSIC</title>
 
@@ -668,22 +668,14 @@ body.light .tabs button.on {
   top: 6px;
   bottom: 6px;
   left: 6px;
-  width: calc((100% - 12px) / 4);
+  width: var(--tab-ind-w, 22%);
   background: var(--g);
   border-radius: 16px;
   box-shadow: 0 4px 16px var(--glow), inset 0 1px 1px rgba(255, 255, 255, 0.35);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
   z-index: 1;
 }
-
-.tabs[data-active="lib"] .tabs-indicator { transform: translateX(0%); }
-
-.tabs[data-active="pl"] .tabs-indicator { transform: translateX(100%); }
-
-.tabs[data-active="q"] .tabs-indicator { transform: translateX(200%); }
-
-.tabs[data-active="r"] .tabs-indicator { transform: translateX(300%); }
 
 .tabs.dragging .tabs-indicator {
   box-shadow: 0 6px 24px var(--glow), 0 0 16px rgba(0, 240, 255, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
@@ -3457,8 +3449,8 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .row
 /* Sliding Tab Indicator with Liquid Glide */
 
 .tabs-indicator {
-  transition: transform 0.32s var(--fluid-smooth) !important;
-  will-change: transform;
+  transition: transform 0.32s var(--fluid-smooth), width 0.32s var(--fluid-smooth) !important;
+  will-change: transform, width;
 }
 
 /* Liquid Glass Pill Feedback */
@@ -3786,7 +3778,7 @@ header.nav-hidden .unified-header {
   top: 5px !important;
   bottom: 5px !important;
   left: 5px !important;
-  width: calc((100% - 10px) / 4) !important;
+  width: var(--tab-ind-w, 22%);
   border-radius: 999px !important;
   background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.28) 0%, transparent 70%),
               linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(0, 210, 255, 0.22) 55%, rgba(2, 132, 199, 0.20) 100%) !important;
@@ -3798,7 +3790,8 @@ header.nav-hidden .unified-header {
               inset 0 -1px 2px rgba(0, 0, 0, 0.16),
               0 6px 20px rgba(0, 0, 0, 0.30),
               0 0 16px rgba(0, 210, 255, 0.20) !important;
-  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+              width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
               box-shadow 0.32s ease,
               background 0.32s ease !important;
 }
@@ -4414,8 +4407,11 @@ label.pri {
 }
 
 .tabs-indicator {
-  transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1) !important;
-  will-change: transform;
+  transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1),
+              width 0.30s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s ease,
+              background 0.28s ease !important;
+  will-change: transform, width;
 }
 
 .tabs.dragging .tabs-indicator {
@@ -6362,6 +6358,765 @@ body.np-morphing #np-bar .np-mini-bg {
   opacity: 0 !important;
   visibility: hidden !important;
 }
+
+/* ==========================================================================
+   v196: COMPACT AI TAB, UNIFIED LIBRARY DECK & FILTER DOCK, AI STUDIO VIEW
+   ========================================================================== */
+.tabs {
+  gap: 2px;
+}
+.tabs button {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tabs button.tab-ai {
+  flex: 0 0 auto !important;
+  min-width: 56px !important;
+  padding: 10px 12px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2px;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  color: rgba(196, 181, 253, 0.92);
+}
+.tabs button.tab-ai svg {
+  flex-shrink: 0;
+  color: #a78bfa;
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+.tabs button.tab-ai.on {
+  color: #ffffff !important;
+}
+.tabs button.tab-ai.on svg {
+  color: #e9d5ff;
+  transform: scale(1.08);
+}
+.tabs[data-active="ai"] .tabs-indicator {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.30) 0%, transparent 70%),
+              linear-gradient(135deg, rgba(168, 85, 247, 0.34) 0%, rgba(56, 189, 248, 0.30) 100%) !important;
+  border-color: rgba(192, 132, 252, 0.52) !important;
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.45),
+              0 6px 20px rgba(0, 0, 0, 0.28),
+              0 0 18px rgba(168, 85, 247, 0.28) !important;
+}
+:root[data-theme=light] .tabs button.tab-ai {
+  color: #6d28d9;
+}
+:root[data-theme=light] .tabs button.tab-ai svg {
+  color: #7c3aed;
+}
+:root[data-theme=light] .tabs button.tab-ai.on {
+  color: #5b21b6 !important;
+}
+:root[data-theme=light] .tabs[data-active="ai"] .tabs-indicator {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.92) 0%, transparent 70%),
+              linear-gradient(135deg, rgba(168, 85, 247, 0.18) 0%, rgba(14, 165, 233, 0.18) 100%) !important;
+  border-color: rgba(139, 92, 246, 0.36) !important;
+}
+@media (max-width: 430px) {
+  .tabs button {
+    padding: 10px 6px !important;
+    font-size: 13.5px !important;
+  }
+  .tabs button.tab-ai {
+    min-width: 50px !important;
+    padding: 9px 9px !important;
+    font-size: 12px !important;
+    gap: 3px !important;
+  }
+}
+
+/* Unified Library Command Deck */
+.lib-command-deck {
+  max-width: 820px;
+  width: calc(100% - 24px);
+  margin: 6px auto 8px;
+  padding: 10px 11px;
+  border-radius: 20px;
+  background: linear-gradient(155deg, rgba(14, 42, 86, 0.56) 0%, rgba(8, 26, 56, 0.68) 100%);
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.26);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-sizing: border-box;
+}
+:root[data-theme=light] .lib-command-deck {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(241, 245, 249, 0.82) 100%);
+  border: 1px solid rgba(14, 165, 233, 0.20);
+  border-top: 1.5px solid #ffffff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08), inset 0 1px 1px #ffffff;
+}
+.lib-cmd-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lib-command-deck .search-input-box {
+  height: 40px !important;
+  border-radius: 13px !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12) !important;
+}
+.lib-command-deck .search-input-box input#sq {
+  font-size: 13.5px !important;
+  padding: 0 34px 0 38px !important;
+}
+.lib-command-deck .search-icon {
+  left: 12px !important;
+}
+.lib-cmd-icon-btn {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  border: 1px solid rgba(125, 211, 252, 0.18);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--mut);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+:root[data-theme=light] .lib-cmd-icon-btn {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.10);
+  color: #475569;
+}
+.lib-cmd-icon-btn#shf.on {
+  color: var(--acc) !important;
+  border-color: rgba(0, 240, 255, 0.55) !important;
+  background: rgba(0, 210, 255, 0.16) !important;
+  box-shadow: 0 0 14px rgba(0, 210, 255, 0.25) !important;
+}
+.lib-cmd-icon-btn#fv.on {
+  color: #ef4444 !important;
+  border-color: rgba(239, 68, 68, 0.55) !important;
+  background: rgba(239, 68, 68, 0.18) !important;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.28) !important;
+}
+.lib-cmd-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lib-cmd-actions-row::-webkit-scrollbar {
+  display: none;
+}
+:root[data-theme=light] .lib-cmd-actions-row {
+  border-top-color: rgba(15, 23, 42, 0.08);
+}
+.lib-cmd-left,
+.lib-cmd-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.lib-command-deck .src-toggle-btn {
+  height: 32px !important;
+  padding: 0 11px !important;
+  border-radius: 10px !important;
+  font-size: 12px !important;
+  gap: 5px !important;
+  box-shadow: none !important;
+}
+.lib-command-deck .sort-select {
+  height: 32px !important;
+  min-width: 96px !important;
+  max-width: 132px !important;
+  padding: 0 22px 0 10px !important;
+  border-radius: 10px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--fg) !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(125, 211, 252, 0.18) !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%2338bdf8' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+  background-size: 9px !important;
+  cursor: pointer;
+}
+:root[data-theme=light] .lib-command-deck .sort-select {
+  background-color: rgba(15, 23, 42, 0.05) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #0f172a !important;
+}
+.lib-command-deck .imp-wrap {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 34px !important;
+  height: 32px !important;
+  padding: 0 11px !important;
+  border-radius: 10px !important;
+  font-size: 12px !important;
+  gap: 5px !important;
+}
+.lib-command-deck .gdrive-btn {
+  flex: 0 0 auto !important;
+  height: 32px !important;
+  padding: 0 10px !important;
+  border-radius: 10px !important;
+  font-size: 12px !important;
+  gap: 5px !important;
+}
+@media (max-width: 400px) {
+  .lib-command-deck .imp-wrap .imp-lbl {
+    display: none;
+  }
+  .lib-command-deck .imp-wrap {
+    padding: 0 9px !important;
+  }
+}
+
+/* Unified Segmented Filter Dock */
+.lib-filter-dock {
+  max-width: 820px;
+  width: calc(100% - 24px);
+  margin: 0 auto 10px;
+  padding: 9px 11px 10px;
+  border-radius: 18px;
+  background: rgba(10, 32, 68, 0.42);
+  border: 1px solid rgba(125, 211, 252, 0.16);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  box-sizing: border-box;
+}
+:root[data-theme=light] .lib-filter-dock {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(14, 165, 233, 0.16);
+  border-top: 1px solid #ffffff;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+.lib-filter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.lib-filter-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  gap: 3px;
+}
+:root[data-theme=light] .lib-filter-seg {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+.lib-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.lib-seg-btn.on {
+  background: rgba(56, 189, 248, 0.20);
+  color: var(--fg);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+:root[data-theme=light] .lib-seg-btn.on {
+  background: #ffffff;
+  color: #0369a1;
+  box-shadow: 0 2px 8px rgba(14, 165, 233, 0.14);
+}
+.lib-seg-btn .seg-count {
+  font-size: 10.5px;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+.lib-seg-btn .seg-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 0 8px var(--acc);
+  display: none;
+}
+.lib-seg-btn.has-filter .seg-dot {
+  display: inline-block;
+}
+.lib-filter-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin-left: auto;
+}
+.lib-active-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 210, 255, 0.45);
+  background: rgba(0, 210, 255, 0.14);
+  color: var(--acc);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  max-width: 190px;
+}
+.lib-active-filter-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-theme=light] .lib-active-filter-pill {
+  color: #0369a1;
+  background: rgba(14, 165, 233, 0.12);
+}
+.lib-filter-count {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lib-ai-nudge-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(168, 85, 247, 0.38);
+  background: rgba(168, 85, 247, 0.14);
+  color: #ddd6fe;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+:root[data-theme=light] .lib-ai-nudge-btn {
+  color: #6d28d9;
+  background: rgba(139, 92, 246, 0.12);
+}
+.lib-filter-dock .mood-bar-wrap,
+.lib-filter-dock .genres-section-wrap {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+}
+.lib-filter-dock[data-mode="mood"] .genres-section-wrap {
+  display: none !important;
+}
+.lib-filter-dock[data-mode="genre"] .mood-bar-wrap {
+  display: none !important;
+}
+.lib-filter-dock .mood-pills-row,
+.lib-filter-dock .genre-chips-wrap {
+  padding: 2px 4px !important;
+  margin: 0 !important;
+  max-width: none !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 8px, #000 calc(100% - 14px), transparent 100%);
+}
+.lib-filter-dock .mood-pill {
+  min-width: 0 !important;
+  padding: 7px 13px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  border-width: 1px !important;
+  gap: 6px !important;
+}
+.mood-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--pill-fill, var(--acc));
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.25);
+}
+.mood-pill.on .mood-dot {
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+}
+.lib-filter-dock .genre-chip {
+  padding: 6px 12px !important;
+  font-size: 12px !important;
+}
+.lib-filter-dock .mix-comp-wrap.open {
+  margin-top: 7px !important;
+}
+.lib-filter-dock .mix-comp-row {
+  padding: 2px 2px 0 !important;
+}
+
+/* AI Studio View (tab === 'ai') */
+.ai-view {
+  max-width: 820px;
+  width: calc(100% - 24px);
+  margin: 8px auto 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+.ai-card {
+  border-radius: 20px;
+  padding: 15px 16px;
+  background: linear-gradient(155deg, rgba(14, 42, 86, 0.56) 0%, rgba(8, 26, 56, 0.68) 100%);
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+}
+:root[data-theme=light] .ai-card {
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(14, 165, 233, 0.20);
+  border-top: 1.5px solid #ffffff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+.ai-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.ai-card-title h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--fg);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.ai-badge-free {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.20);
+  border: 1px solid rgba(192, 132, 252, 0.42);
+  color: #e9d5ff;
+  letter-spacing: 0.3px;
+}
+:root[data-theme=light] .ai-badge-free {
+  background: rgba(139, 92, 246, 0.12);
+  color: #6d28d9;
+}
+.ai-privacy-pill {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  color: #6ee7b7;
+  font-size: 12px;
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+:root[data-theme=light] .ai-privacy-pill {
+  background: rgba(16, 185, 129, 0.10);
+  color: #047857;
+}
+.ai-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 560px) {
+  .ai-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ai-stat-box {
+  padding: 9px 10px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  text-align: center;
+}
+:root[data-theme=light] .ai-stat-box {
+  background: rgba(15, 23, 42, 0.035);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+.ai-stat-box b {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+.ai-stat-box span {
+  display: block;
+  font-size: 11px;
+  color: var(--mut);
+  margin-top: 2px;
+}
+.ai-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+@media (max-width: 560px) {
+  .ai-form-row {
+    grid-template-columns: 1fr;
+  }
+}
+.ai-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.ai-field:last-child {
+  margin-bottom: 0;
+}
+.ai-field label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--mut);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ai-input,
+.ai-select,
+.ai-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  background: rgba(2, 10, 28, 0.42);
+  color: var(--fg);
+  padding: 9px 11px;
+  font-size: 13px;
+  outline: none;
+  font-family: inherit;
+}
+:root[data-theme=light] .ai-input,
+:root[data-theme=light] .ai-select,
+:root[data-theme=light] .ai-textarea {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(14, 165, 233, 0.28);
+  color: #0f172a;
+}
+.ai-textarea {
+  min-height: 76px;
+  resize: vertical;
+  line-height: 1.45;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+.ai-textarea.masked {
+  -webkit-text-security: disc;
+  text-security: disc;
+}
+.ai-key-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.ai-mini-btn {
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(125, 211, 252, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--fg);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+:root[data-theme=light] .ai-mini-btn {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+.ai-mini-btn.danger {
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+:root[data-theme=light] .ai-mini-btn.danger {
+  color: #dc2626;
+}
+.ai-hint {
+  font-size: 11.5px;
+  color: var(--mut);
+  line-height: 1.4;
+}
+.ai-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.ai-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  cursor: pointer;
+}
+:root[data-theme=light] .ai-check-item {
+  background: rgba(15, 23, 42, 0.03);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+.ai-check-item input[type="checkbox"] {
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  accent-color: #a855f7;
+  flex-shrink: 0;
+}
+.ai-check-item b {
+  display: block;
+  font-size: 13px;
+  color: var(--fg);
+}
+.ai-check-item span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--mut);
+  margin-top: 2px;
+}
+.ai-actions-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ai-btn-primary {
+  flex: 1 1 180px;
+  height: 42px;
+  border-radius: 13px;
+  border: 1px solid rgba(192, 132, 252, 0.55);
+  background: linear-gradient(135deg, #8b5cf6 0%, #0ea5e9 100%);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.34);
+}
+.ai-btn-stop {
+  flex: 1 1 160px;
+  height: 42px;
+  border-radius: 13px;
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ai-btn-sec {
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 13px;
+  border: 1px solid rgba(125, 211, 252, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--fg);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+:root[data-theme=light] .ai-btn-sec {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+.ai-progress-wrap {
+  margin-top: 12px;
+}
+.ai-progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  overflow: hidden;
+}
+:root[data-theme=light] .ai-progress-track {
+  background: rgba(15, 23, 42, 0.10);
+}
+.ai-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8b5cf6 0%, #38bdf8 100%);
+  transition: width 0.25s ease;
+}
+.ai-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--mut);
+  margin-top: 6px;
+}
+.ai-log-box {
+  margin-top: 10px;
+  max-height: 210px;
+  overflow-y: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.24);
+  padding: 8px 10px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+:root[data-theme=light] .ai-log-box {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.10);
+}
+.ai-log-entry.ok { color: #6ee7b7; }
+.ai-log-entry.warn { color: #fcd34d; }
+.ai-log-entry.err { color: #fca5a5; }
+.ai-log-entry.info { color: var(--fg-dim); }
+:root[data-theme=light] .ai-log-entry.ok { color: #047857; }
+:root[data-theme=light] .ai-log-entry.warn { color: #b45309; }
+:root[data-theme=light] .ai-log-entry.err { color: #dc2626; }
+:root[data-theme=light] .ai-log-entry.info { color: #334155; }
 </style></head><body>
   <div id="touch-aura" class="touch-aura"></div>
 
@@ -6371,7 +7126,7 @@ body.np-morphing #np-bar .np-mini-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=195" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=196" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -6418,7 +7173,7 @@ body.np-morphing #np-bar .np-mini-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=195" alt="" width="28" height="28">
+        <img src="icon.svg?v=196" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -6449,6 +7204,7 @@ body.np-morphing #np-bar .np-mini-bg {
   <button data-t="pl">Playlist</button>
   <button data-t="q">Coda</button>
   <button data-t="r">Ascolti</button>
+  <button data-t="ai" class="tab-ai" title="Organizza libreria con AI" aria-label="AI"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg><span>AI</span></button>
 </div>
 
 <!-- SVG Filter per Lava Lamp Goo Effect -->
@@ -6675,7 +7431,7 @@ const SVG_FULLSCREEN_COLLAPSE = `<svg viewBox="0 0 24 24" width="18" height="18"
 
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-let db,songs=[],pls={},plsCovers={},pinnedPls=[],tab='lib',openPl=null,sortBy='title',q='',favOnly=false,sourceFilter='local',spd=1,genreF='',ctx={list:[],i:-1},uq=[],shuffle=false,rep=0,curUrl=null,curCoverUrl=null,showAutoQueue=false;
+let db,songs=[],pls={},plsCovers={},pinnedPls=[],tab='lib',openPl=null,sortBy='title',q='',favOnly=false,sourceFilter='local',spd=1,genreF='',libFilterMode='mood',ctx={list:[],i:-1},uq=[],shuffle=false,rep=0,curUrl=null,curCoverUrl=null,showAutoQueue=false;
 
 try{
   const savedSrc = localStorage.getItem('gmusic_source_filter');
@@ -6684,7 +7440,12 @@ try{
 
 try{
   const savedTab = localStorage.getItem('gmusic_last_tab');
-  if(savedTab === 'lib' || savedTab === 'pl' || savedTab === 'q' || savedTab === 'r') tab = savedTab;
+  if(savedTab === 'lib' || savedTab === 'pl' || savedTab === 'q' || savedTab === 'r' || savedTab === 'ai') tab = savedTab;
+}catch(e){}
+
+try{
+  const savedFMode = localStorage.getItem('gmusic_lib_filter_mode');
+  if(savedFMode === 'mood' || savedFMode === 'genre') libFilterMode = savedFMode;
 }catch(e){}
 
 const saveSourceFilter=()=>{try{localStorage.setItem('gmusic_source_filter',sourceFilter)}catch(e){}};
@@ -9318,6 +10079,8 @@ const IT_WORDS_SET = new Set([
 
 function isEnglishSong(s){
   if(!s) return false;
+  if(s.aiLang === 'en') return true;
+  if(s.aiLang === 'it' || s.aiLang === 'other') return false;
   // Solo ed esclusivamente generi audio e lingua testo (il nome della canzone NON viene mai preso in considerazione)
   const sg = (cleanG(s.genre) || s.genre || '').toLowerCase();
   if(sg.includes('english') || sg.includes('uk') || sg.includes('us pop') || sg.includes('american') || sg.includes('britpop') || sg.includes('england')) return true;
@@ -9335,9 +10098,7 @@ function isEnglishSong(s){
   return false;
 }
 
-/* I Mix sono combinazioni di GENERI GIA' PRESENTI in libreria (nomi canonici della tassonomia).
-
-   Un mix compare solo se la libreria contiene almeno un brano di quei generi. */
+/* I Mix combinano i Mood rilevati dall'AI (quando presenti sul brano) con fallback sui generi canonici in libreria. */
 
 const MOOD_FILTERS = {
   energy:  { label: 'Energia',        genres: ['Hip-Hop / Rap','Dance / Elettronica','Metal','Rock','Latino / Reggaeton'] },
@@ -9355,7 +10116,7 @@ let mixOff = new Set(); /* componenti del mix attivo disattivati dall'utente */
 const _enCache = new WeakMap();
 
 function isEnglishCached(s){
-  const k = (s.lyrics || '').length + '|' + (s.genre || '');
+  const k = (s.aiLang || '') + '|' + (s.lyrics || '').length + '|' + (s.genre || '');
   const c = _enCache.get(s);
   if(c && c.k === k) return c.v;
   const v = isEnglishSong(s);
@@ -9369,27 +10130,66 @@ function genreCounts(){
   return m;
 }
 
-function mixComponents(mood, counts){
-  counts = counts || genreCounts();
-  return mood.genres.filter(g => counts.has(g));
+function songMatchesMood(s, moodKey, mood, activeSet){
+  if(!s || !mood) return false;
+  if(mood.isEnglish) return isEnglishCached(s);
+  if(Array.isArray(s.aiMoods) && s.aiMoods.length){
+    if(!moodKey || !s.aiMoods.includes(moodKey)) return false;
+    if(mixOff && mixOff.size){
+      const sg = songGenres(s);
+      if(sg.length && sg.every(g => mixOff.has(g))) return false;
+    }
+    return true;
+  }
+  const set = activeSet || new Set(mood.genres || []);
+  return songGenres(s).some(g => set.has(g));
 }
 
-function moodCount(mood, counts){
+function mixComponents(mood, counts, moodKey){
+  counts = counts || genreCounts();
+  if(!mood || mood.isEnglish) return [];
+  const base = (mood.genres || []).filter(g => counts.has(g));
+  const out = [...base];
+  const seen = new Set(base);
+  if(moodKey){
+    for(const s of songs){
+      if(s && Array.isArray(s.aiMoods) && s.aiMoods.includes(moodKey)){
+        for(const g of songGenres(s)){
+          if(counts.has(g) && !seen.has(g)){
+            seen.add(g);
+            out.push(g);
+          }
+        }
+      }
+    }
+  }
+  return out;
+}
+
+function moodCount(mood, counts, moodKey){
+  if(!mood) return 0;
   if(mood.isEnglish) return songs.reduce((n, s) => n + (isEnglishCached(s) ? 1 : 0), 0);
-  const set = new Set(mixComponents(mood, counts));
-  if(!set.size) return 0;
-  return songs.reduce((n, s) => n + (songGenres(s).some(g => set.has(g)) ? 1 : 0), 0);
+  const resolvedKey = moodKey || Object.keys(MOOD_FILTERS).find(k => MOOD_FILTERS[k] === mood) || '';
+  const genreSet = new Set(mood.genres || []);
+  return songs.reduce((n, s) => {
+    if(!s) return n;
+    if(Array.isArray(s.aiMoods) && s.aiMoods.length){
+      return n + (resolvedKey && s.aiMoods.includes(resolvedKey) ? 1 : 0);
+    }
+    return n + (songGenres(s).some(g => genreSet.has(g)) ? 1 : 0);
+  }, 0);
 }
 
 function makeGenrePredicate(){
   if(!genreF) return () => true;
   if(genreF === '__none') return s => !songGenres(s).length;
   if(genreF.startsWith('mood:')){
-    const mood = MOOD_FILTERS[genreF.slice(5)];
+    const mk = genreF.slice(5);
+    const mood = MOOD_FILTERS[mk];
     if(!mood) return () => true;
     if(mood.isEnglish) return isEnglishCached;
-    const set = new Set(mood.genres.filter(g => !mixOff.has(g)));
-    return s => songGenres(s).some(g => set.has(g));
+    const set = new Set((mood.genres || []).filter(g => !mixOff.has(g)));
+    return s => songMatchesMood(s, mk, mood, set);
   }
   const gf = genreF.toLowerCase();
   return s => songGenres(s).some(g => g.toLowerCase() === gf);
@@ -9398,7 +10198,7 @@ function makeGenrePredicate(){
 function mixCompHtml(counts){
   const mk = genreF.startsWith('mood:') ? genreF.slice(5) : '';
   const mood = mk && MOOD_FILTERS[mk];
-  const comps = (mood && !mood.isEnglish) ? mixComponents(mood, counts) : [];
+  const comps = (mood && !mood.isEnglish) ? mixComponents(mood, counts, mk) : [];
   if(!comps.length) return { open: false, html: '' };
   return {
     open: true,
@@ -9576,7 +10376,9 @@ function smartShuffleIds(rawIds, opts = {}){
     const primaryArtist = artistKeys.length ? artistKeys[0] : ('__uniq_' + id);
     const albumKey = s ? getTrackAlbumKey(s) : '';
     const genres = s ? songGenres(s) : [];
-    const moodBuckets = genres.length ? getGenreMoodBuckets(genres) : [];
+    const moodBuckets = (s && Array.isArray(s.aiMoods) && s.aiMoods.length)
+      ? s.aiMoods
+      : (genres.length ? getGenreMoodBuckets(genres) : []);
     const recIdx = recIndexMap.has(id) ? recIndexMap.get(id) : -1;
     const weight = s ? computeSmartShuffleWeight(s, avgPlays, nowMs, recIdx) : 1.0;
     return {
@@ -9779,7 +10581,7 @@ function smartShuffleIds(rawIds, opts = {}){
   return result;
 }
 
-const TABS_ORDER = ['lib', 'pl', 'q', 'r'];
+const TABS_ORDER = ['lib', 'pl', 'q', 'r', 'ai'];
 
 // ==========================================================================
 // SETTORE JS 07: RENDERING DELLA LIBRERIA & VISTE TABS
@@ -9854,52 +10656,86 @@ function filterLibraryView(){
   }));
 }
 
+function renderLibFilterRightHtml(viewLen, noneCount){
+  if(genreF){
+    let lbl = genreF;
+    if(genreF === '__none') lbl = 'Senza genere';
+    else if(genreF.startsWith('mood:')) lbl = (MOOD_FILTERS[genreF.slice(5)]?.label) || genreF.slice(5);
+    return `<button type="button" id="lib-filter-clear-btn" class="lib-active-filter-pill" title="Rimuovi filtro"><span>${esc(lbl)}</span><i style="font-style:normal;opacity:0.85">&times;</i></button><span class="lib-filter-count">${viewLen}</span>`;
+  }
+  const nudge = (noneCount > 0) ? `<button type="button" id="lib-ai-shortcut" class="lib-ai-nudge-btn" title="Organizza con AI">&#10024; ${noneCount} da organizzare</button>` : '';
+  return `${nudge}<span class="lib-filter-count">${viewLen} ${viewLen === 1 ? 'brano' : 'brani'}</span>`;
+}
+
 function render(dir=''){
  const tabsEl = $('.tabs');
  if(tabsEl) tabsEl.dataset.active = tab;
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ if(typeof syncTabsIndicator === 'function') syncTabsIndicator(Boolean(dir));
  const m=$('#main');let h='';
+ let _libNoneCount = 0;
  if(tab==='lib'){
-  h=(db?'':'<div class="empty" style="padding:12px">Salvataggio non disponibile: i brani si perdono alla chiusura.</div>')+
-    `<div class="bar bar-toolbar">
-      <label class="pri imp-wrap" id="imp-wrap-btn" title="Importa brani (MP3, M4A, FLAC, WAV...)" aria-label="Importa brani" style="position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M12 11h6M15 8v6"/></svg><input type="file" class="file-picker-overlay" accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.opus,.webm,.wma,.aiff,.alac,.m4b" multiple title="Seleziona file musicali"></label>
-      <button id="gdl" class="gdrive-btn" title="Importa da Google Drive">${SVG_GDRIVE}<span>Drive</span></button>
-      <select id="srt" class="sort-select" aria-label="Ordina brani"><option value="title" ${sortBy==='title'?'selected':''}>Per nome</option><option value="artist" ${sortBy==='artist'?'selected':''}>Per artista</option><option value="album" ${sortBy==='album'?'selected':''}>Per album</option></select>
-      <button id="src-toggle-btn" class="src-toggle-btn mode-${sourceFilter}" title="Cambia sorgente brani (Locale / Cloud / Tutti)"></button>
-      <button id="shf" class="${shuffle?'on':''}" title="Casuale intelligente">${SVG_SHUF}</button>
-      <button id="fv" class="${favOnly?'on':''}" title="Preferiti">${favOnly?SVG_HFULL:SVG_HOUT}</button>
-    </div><div id="drive-auth-banner-slot">${renderDriveAuthBannerHtml()}</div>`;
   const gcounts=genreCounts();
   const gl=[...gcounts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'it'));
   const noneCount=songs.reduce((n,s)=>n+(songGenres(s).length?0:1),0);
-  const moodList=Object.entries(MOOD_FILTERS).map(([k,mm])=>({k,m:mm,n:moodCount(mm,gcounts)})).filter(x=>x.n>0);
+  _libNoneCount = noneCount;
+  const moodList=Object.entries(MOOD_FILTERS).map(([k,mm])=>({k,m:mm,n:moodCount(mm,gcounts,k)})).filter(x=>x.n>0);
   if(genreF.startsWith('mood:')&&!moodList.some(x=>'mood:'+x.k===genreF)){genreF='';mixOff.clear();}
   else if(genreF==='__none'&&!noneCount)genreF='';
   else if(genreF&&genreF!=='__none'&&!genreF.startsWith('mood:')&&!gcounts.has(genreF))genreF='';
+  if(genreF.startsWith('mood:')) libFilterMode = 'mood';
+  else if(genreF) libFilterMode = 'genre';
+  else if(!moodList.length) libFilterMode = 'genre';
   const mixUi=mixCompHtml(gcounts);
   view=filterLibraryView();
-  h+=`<div class="search-bar-wrap">
-    <div class="search-input-box">
-      <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input id="sq" type="search" placeholder="Cerca brani, artisti o album..." value="${esc(q)}" autocomplete="off" spellcheck="false">
-      <button id="sq-clear" class="search-clear-btn" title="Cancella" style="${q?'display:flex':'display:none'}">&times;</button>
-    </div>
-  </div>
-  <div class="mood-bar-wrap">
-    <div class="filter-group-header"><span class="filter-group-title">Mix per Mood</span></div>
-    <div class="mood-pills-row">
-      ${moodList.map(x => `<button class="mood-pill ${genreF === ('mood:' + x.k) ? 'on' : ''}" data-mood="mood:${x.k}" title="${x.m.isEnglish ? 'Brani con testo in inglese' : esc(mixComponents(x.m, gcounts).join(' · '))}">${x.m.label}<span class="pill-count">${x.n}</span></button>`).join('')}
-    </div>
-    <div class="mix-comp-wrap ${mixUi.open ? 'open' : ''}" id="mix-comp-wrap"><div class="mix-comp-inner"><div class="mix-comp-row">${mixUi.html}</div></div></div>
-  </div>
-  <div class="genres-section-wrap">
-    <div class="filter-group-header" style="padding:0 16px"><span class="filter-group-title">Generi Musicali</span></div>
-    <div class="genre-chips-wrap">
-      <button class="genre-chip ${(!genreF || genreF.startsWith('mood:'))?'on':''}" data-gf="">Tutti i generi</button>
-      ${gl.map(([x,n])=>`<button class="genre-chip ${genreF===x?'on':''}" data-gf="${esc(x)}">${esc(x)}<i>${n}</i></button>`).join('')}
-      ${noneCount?`<button class="genre-chip ${genreF==='__none'?'on':''}" data-gf="__none">Senza genere<i>${noneCount}</i></button>`:''}
-    </div>
-  </div>`;
+  h=(db?'':'<div class="empty" style="padding:12px">Salvataggio non disponibile: i brani si perdono alla chiusura.</div>')+
+    `<div class="lib-command-deck">
+      <div class="lib-cmd-search-row">
+        <div class="search-input-box">
+          <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="sq" type="search" placeholder="Cerca brani, artisti o album..." value="${esc(q)}" autocomplete="off" spellcheck="false">
+          <button id="sq-clear" class="search-clear-btn" title="Cancella" style="${q?'display:flex':'display:none'}">&times;</button>
+        </div>
+        <button id="shf" class="lib-cmd-icon-btn ${shuffle?'on':''}" title="Casuale intelligente">${SVG_SHUF}</button>
+        <button id="fv" class="lib-cmd-icon-btn ${favOnly?'on':''}" title="Preferiti">${favOnly?SVG_HFULL:SVG_HOUT}</button>
+      </div>
+      <div class="lib-cmd-actions-row">
+        <div class="lib-cmd-left">
+          <button id="src-toggle-btn" class="src-toggle-btn mode-${sourceFilter}" title="Cambia sorgente brani (Locale / Cloud / Tutti)"></button>
+          <select id="srt" class="sort-select" aria-label="Ordina brani"><option value="title" ${sortBy==='title'?'selected':''}>Per nome</option><option value="artist" ${sortBy==='artist'?'selected':''}>Per artista</option><option value="album" ${sortBy==='album'?'selected':''}>Per album</option></select>
+        </div>
+        <div class="lib-cmd-right">
+          <label class="pri imp-wrap" id="imp-wrap-btn" title="Importa brani (MP3, M4A, FLAC, WAV...)" aria-label="Importa brani" style="position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;flex-shrink:0"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M12 11h6M15 8v6"/></svg><span class="imp-lbl" style="pointer-events:none">Importa</span><input type="file" class="file-picker-overlay" accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.opus,.webm,.wma,.aiff,.alac,.m4b" multiple title="Seleziona file musicali"></label>
+          <button id="gdl" class="gdrive-btn" title="Importa da Google Drive">${SVG_GDRIVE}<span>Drive</span></button>
+        </div>
+      </div>
+    </div><div id="drive-auth-banner-slot">${renderDriveAuthBannerHtml()}</div>`;
+  if(songs.length){
+    const hasMoodFilter = genreF.startsWith('mood:');
+    const hasGenreFilter = Boolean(genreF && !genreF.startsWith('mood:'));
+    h+=`<div class="lib-filter-dock" id="lib-filter-dock" data-mode="${libFilterMode}">
+      <div class="lib-filter-head">
+        <div class="lib-filter-seg" role="tablist" aria-label="Tipo filtro">
+          <button type="button" id="lib-seg-mood" class="lib-seg-btn ${libFilterMode==='mood'?'on':''} ${hasMoodFilter?'has-filter':''}" data-fmode="mood">Mood <span class="seg-count">${moodList.length}</span><i class="seg-dot"></i></button>
+          <button type="button" id="lib-seg-genre" class="lib-seg-btn ${libFilterMode==='genre'?'on':''} ${hasGenreFilter?'has-filter':''}" data-fmode="genre">Generi <span class="seg-count">${gl.length}</span><i class="seg-dot"></i></button>
+        </div>
+        <div class="lib-filter-right" id="lib-filter-right">${renderLibFilterRightHtml(view.length, noneCount)}</div>
+      </div>
+      <div class="mood-bar-wrap">
+        <div class="mood-pills-row">
+          ${moodList.length ? moodList.map(x => `<button class="mood-pill ${genreF === ('mood:' + x.k) ? 'on' : ''}" data-mood="mood:${x.k}" title="${x.m.isEnglish ? 'Brani in inglese' : esc(mixComponents(x.m, gcounts, x.k).join(' · '))}"><span class="mood-dot"></span><span>${x.m.label}</span><span class="pill-count">${x.n}</span></button>`).join('') : '<span class="lib-filter-count" style="padding:6px 4px">Nessun mood rilevato: usa la scheda AI o importa generi.</span>'}
+        </div>
+        <div class="mix-comp-wrap ${mixUi.open ? 'open' : ''}" id="mix-comp-wrap"><div class="mix-comp-inner"><div class="mix-comp-row">${mixUi.html}</div></div></div>
+      </div>
+      <div class="genres-section-wrap">
+        <div class="genre-chips-wrap">
+          <button class="genre-chip ${(!genreF || genreF.startsWith('mood:'))?'on':''}" data-gf="">Tutti i generi</button>
+          ${gl.map(([x,n])=>`<button class="genre-chip ${genreF===x?'on':''}" data-gf="${esc(x)}">${esc(x)}<i>${n}</i></button>`).join('')}
+          ${noneCount?`<button class="genre-chip ${genreF==='__none'?'on':''}" data-gf="__none">Senza genere<i>${noneCount}</i></button>`:''}
+        </div>
+      </div>
+    </div>`;
+  }
   if(view.length){
    renderedCount = Math.min(CHUNK_SIZE, view.length);
    h+=`<div id="song-rows">${rows(view.slice(0, renderedCount), 0)}</div>`;
@@ -9999,6 +10835,9 @@ function render(dir=''){
         .slice(0,90)
     : rec.map(byId).filter(Boolean).slice(0,90);
   h=`<div class="bar"><button id="r1" class="${top?'':'pri'}">Recenti</button><button id="r2" class="${top?'pri':''}">Più ascoltati</button></div>`+(view.length?rows(view):'<div class="empty">Nessun ascolto registrato.<br>Un brano conta come ascoltato dopo 20 secondi.</div>');
+ }else if(tab==='ai'){
+  view=[];
+  h=(typeof renderAiTabHtml==='function')?renderAiTabHtml():'<div class="empty">Sezione AI in caricamento...</div>';
  }else{
   const curSong = (ctx.list && ctx.i >= 0 && ctx.i < ctx.list.length) ? byId(ctx.list[ctx.i]) : null;
   const userQueueSongs = uq.map(byId).filter(Boolean);
@@ -10041,6 +10880,7 @@ function render(dir=''){
  }
  m.innerHTML=h;
   if(tab === 'lib') updateDriveAuthBannerUI();
+  if(tab === 'ai' && typeof bindAiTabEvents === 'function') bindAiTabEvents();
   document.querySelectorAll('.file-picker-overlay').forEach(inp=>{
    inp.onchange=handleFiles;
    inp.onclick=()=>{try{inp.value=''}catch(x){}};
@@ -10110,9 +10950,31 @@ function render(dir=''){
  const filtersRefresh=()=>{
   m.querySelectorAll('.mood-pill').forEach(b=>b.classList.toggle('on',genreF===b.dataset.mood));
   m.querySelectorAll('.genre-chip').forEach(b=>b.classList.toggle('on',b.dataset.gf===''?(!genreF||genreF.startsWith('mood:')):genreF===b.dataset.gf));
+  const segM=m.querySelector('#lib-seg-mood'),segG=m.querySelector('#lib-seg-genre');
+  if(segM)segM.classList.toggle('has-filter',genreF.startsWith('mood:'));
+  if(segG)segG.classList.toggle('has-filter',Boolean(genreF&&!genreF.startsWith('mood:')));
   refreshMixComp();
   updateSongRowsLive();
  };
+ const dockEl=m.querySelector('#lib-filter-dock');
+ const bindLibRightActions=()=>{
+  const clr=m.querySelector('#lib-filter-clear-btn');
+  if(clr)clr.onclick=()=>{genreF='';mixOff.clear();filtersRefresh();};
+  const aiBtn=m.querySelector('#lib-ai-shortcut');
+  if(aiBtn)aiBtn.onclick=()=>switchTab('ai');
+ };
+ bindLibRightActions();
+ if(dockEl){
+  dockEl.querySelectorAll('.lib-seg-btn').forEach(seg=>{
+   seg.onclick=()=>{
+    const nextMode=seg.dataset.fmode==='genre'?'genre':'mood';
+    libFilterMode=nextMode;
+    try{localStorage.setItem('gmusic_lib_filter_mode',nextMode)}catch(x){}
+    dockEl.dataset.mode=nextMode;
+    dockEl.querySelectorAll('.lib-seg-btn').forEach(b=>b.classList.toggle('on',b===seg));
+   };
+  });
+ }
  const moodRow=m.querySelector('.mood-pills-row');
  const moodSt=bindDrag(moodRow);
  if(moodRow)moodRow.querySelectorAll('.mood-pill').forEach(btn=>{
@@ -10144,12 +11006,14 @@ function render(dir=''){
    const chip=e.target.closest('.mix-comp-chip');
    if(!chip||compSt.drag)return;
    const c=chip.dataset.comp;
-   const mood=MOOD_FILTERS[genreF.replace('mood:','')];
+   const mk=genreF.replace('mood:','');
+   const mood=MOOD_FILTERS[mk];
    if(!mood)return;
    if(mixOff.has(c))mixOff.delete(c);
    else{
-    const active=mixComponents(mood).filter(x=>!mixOff.has(x));
-    if(active.length<=1){toast('Il mix deve contenere almeno un genere',1400);return;}
+    const active=mixComponents(mood,genreCounts(),mk).filter(x=>!mixOff.has(x));
+    const hasNoGenreAi=songs.some(s=>s&&Array.isArray(s.aiMoods)&&s.aiMoods.includes(mk)&&!songGenres(s).length);
+    if(active.length<=1&&!hasNoGenreAi){toast('Il mix deve contenere almeno un genere',1400);return;}
     mixOff.add(c);
    }
    chip.classList.toggle('on',!mixOff.has(c));
@@ -10162,6 +11026,11 @@ function render(dir=''){
  // sourceFilter declared globally
  function updateSongRowsLive(){
   view=filterLibraryView();
+  const fRight=g('lib-filter-right');
+  if(fRight){
+   fRight.innerHTML=renderLibFilterRightHtml(view.length,_libNoneCount);
+   bindLibRightActions();
+  }
   const rowsContainer=g('song-rows');
   const sentinel=g('lib-sentinel');
   if(rowsContainer){
@@ -10568,11 +11437,26 @@ function render(dir=''){
 
 let tabSwitchRenderTimer = null;
 
-function triggerTabsLiquidPulse(){
+function syncTabsIndicator(animate = true){
+ const tabsEl = $('.tabs');
  const indicator = $('.tabs-indicator');
- if(indicator){
-  indicator.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
- }
+ if(!tabsEl || !indicator) return;
+ const btns = [...tabsEl.querySelectorAll('button')];
+ const activeBtn = btns.find(b => b.dataset.t === tab) || btns.find(b => b.classList.contains('on'));
+ if(!activeBtn) return;
+ const indBaseLeft = parseFloat(getComputedStyle(indicator).left) || 5;
+ const w = activeBtn.offsetWidth;
+ const x = activeBtn.offsetLeft - indBaseLeft;
+ if(!w) return;
+ indicator.style.transition = animate
+  ? 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1)'
+  : 'none';
+ indicator.style.width = w.toFixed(1) + 'px';
+ indicator.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+}
+
+function triggerTabsLiquidPulse(){
+ syncTabsIndicator(true);
 }
 
 function switchTab(newTab, forcedDir){
@@ -10624,33 +11508,60 @@ function setupTabsDrag(){
  let isDragging = false, canTrack = false;
  let dragStartX = 0, dragStartY = 0;
  let cachedTabsRect = null;
+ let cachedBtnMetrics = [];
+ let cachedIndBaseLeft = 5;
  let hasMovedBeyondThreshold = false;
  let currentHoverIdx = -1;
  function refreshTabsCache(){
   cachedTabsRect = tabsEl.getBoundingClientRect();
+  cachedIndBaseLeft = parseFloat(getComputedStyle(indicator).left) || 5;
+  cachedBtnMetrics = [...tabsEl.querySelectorAll('button')].map((b, i) => {
+   const r = b.getBoundingClientRect();
+   return {
+    idx: i,
+    el: b,
+    t: b.dataset.t,
+    left: r.left,
+    right: r.right,
+    width: r.width,
+    x: b.offsetLeft - cachedIndBaseLeft
+   };
+  });
  }
- function getTabMetrics(){
-  if(!cachedTabsRect || !cachedTabsRect.width) refreshTabsCache();
-  const totalWidth = Math.max(10, cachedTabsRect.width - 10);
-  const pillWidth = totalWidth / 4;
-  return { totalWidth, pillWidth, left: cachedTabsRect.left + 5 };
+ function findBtnIdxAtClientX(clientX){
+  if(!cachedBtnMetrics.length) refreshTabsCache();
+  if(!cachedBtnMetrics.length) return 0;
+  if(clientX <= cachedBtnMetrics[0].left) return 0;
+  for(let i = 0; i < cachedBtnMetrics.length; i++){
+   const m = cachedBtnMetrics[i];
+   if(clientX <= m.right) return i;
+  }
+  return cachedBtnMetrics.length - 1;
  }
  let tabsLastDragX = 0, tabsLastDragTime = 0, tabsCurrentSpeed = 0, tabsCurrentDir = 0;
  function setIndicatorToClientX(clientX, animate = false, speed = 0, dir = 0){
-  const { totalWidth, pillWidth, left } = getTabMetrics();
-  const rawLeft = (clientX - left) - pillWidth * 0.5;
-  const clampedLeft = Math.max(0, Math.min(totalWidth - pillWidth, rawLeft));
-  indicator.style.transition = animate ? 'transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1)' : 'none';
+  if(!cachedTabsRect || !cachedBtnMetrics.length) refreshTabsCache();
+  if(!cachedBtnMetrics.length) return 0;
+  currentHoverIdx = findBtnIdxAtClientX(clientX);
+  const m = cachedBtnMetrics[currentHoverIdx] || cachedBtnMetrics[0];
+  const lastM = cachedBtnMetrics[cachedBtnMetrics.length - 1];
+  const minX = cachedBtnMetrics[0].x;
+  const maxX = (lastM.x + lastM.width) - m.width;
+  const rawLeft = (clientX - cachedTabsRect.left - cachedIndBaseLeft) - m.width * 0.5;
+  const clampedLeft = Math.max(minX, Math.min(maxX, rawLeft));
+  indicator.style.transition = animate
+   ? 'transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), width 0.28s cubic-bezier(0.2, 0.9, 0.3, 1)'
+   : 'width 0.16s cubic-bezier(0.22, 1, 0.36, 1)';
+  indicator.style.width = m.width.toFixed(1) + 'px';
   if(!animate && speed > 0.05){
     // Deformazione fluidica basata sulla velocita di trascinamento: stretch e skew
-    const stretchX = 1 + Math.min(0.38, speed * 0.16);
-    const compressY = 1 - Math.min(0.18, speed * 0.08);
-    const skewX = -dir * Math.min(7.5, speed * 3.2);
+    const stretchX = 1 + Math.min(0.32, speed * 0.14);
+    const compressY = 1 - Math.min(0.16, speed * 0.07);
+    const skewX = -dir * Math.min(7.0, speed * 3.0);
     indicator.style.transform = `translate3d(${clampedLeft.toFixed(1)}px, 0, 0) scale3d(${stretchX.toFixed(3)}, ${compressY.toFixed(3)}, 1) skewX(${skewX.toFixed(1)}deg)`;
   } else {
     indicator.style.transform = `translate3d(${clampedLeft.toFixed(1)}px, 0, 0)`;
   }
-  currentHoverIdx = Math.max(0, Math.min(3, Math.floor((clampedLeft + pillWidth * 0.5) / pillWidth)));
   tabsEl.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === currentHoverIdx));
   return currentHoverIdx;
  }
@@ -10665,8 +11576,7 @@ function setupTabsDrag(){
   tabsLastDragTime = performance.now();
   tabsCurrentSpeed = 0;
   tabsCurrentDir = 0;
-  const { pillWidth, left } = getTabMetrics();
-  currentHoverIdx = Math.max(0, Math.min(3, Math.floor((clientX - left) / pillWidth)));
+  currentHoverIdx = findBtnIdxAtClientX(clientX);
  }
  function onDragMove(clientX, clientY, e){
   if(!canTrack) return;
@@ -10695,32 +11605,21 @@ function setupTabsDrag(){
   if(!canTrack && !isDragging) return;
   canTrack = false;
   tabsEl.classList.remove('dragging');
-  // Calcola esattamente la scheda di rilascio usando currentHoverIdx o clientX
-  const { pillWidth, left } = getTabMetrics();
   let dropIdx = currentHoverIdx;
   if(typeof clientX === 'number' && !isNaN(clientX)){
-   const relX = clientX - left;
-   dropIdx = Math.max(0, Math.min(3, Math.floor(relX / pillWidth)));
+   dropIdx = findBtnIdxAtClientX(clientX);
   }
-  if(dropIdx < 0 || dropIdx > 3) dropIdx = Math.max(0, TABS_ORDER.indexOf(tab));
-  const targetTab = TABS_ORDER[dropIdx] || tab;
-  // Anima dolcemente la pillola nella posizione finale con rimbalzo elastico jelly
-  indicator.style.transition = 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)';
-  indicator.style.transform = `translateX(${dropIdx * 100}%)`;
+  const maxIdx = Math.max(0, (cachedBtnMetrics.length || TABS_ORDER.length) - 1);
+  if(dropIdx < 0 || dropIdx > maxIdx) dropIdx = Math.max(0, TABS_ORDER.indexOf(tab));
+  const targetTab = (cachedBtnMetrics[dropIdx] && cachedBtnMetrics[dropIdx].t) || TABS_ORDER[dropIdx] || tab;
   tabsEl.dataset.active = targetTab;
   tabsEl.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === dropIdx));
-  setTimeout(() => {
-    if(!isDragging && tabsEl.dataset.active === targetTab){
-      indicator.style.transition = '';
-      indicator.style.transform = '';
-    }
-  }, 280);
   // Blocca click sintetici ritardati del browser per evitare scatti
   tabsEl._blockClickUntil = performance.now() + 450;
   if(targetTab !== tab){
    switchTab(targetTab);
   } else {
-   triggerTabsLiquidPulse();
+   syncTabsIndicator(true);
   }
   isDragging = false;
  }
@@ -10742,8 +11641,7 @@ function setupTabsDrag(){
    canTrack = false;
    isDragging = false;
    tabsEl.classList.remove('dragging');
-   indicator.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
-   indicator.style.transform = '';
+   syncTabsIndicator(true);
   }
  }, { passive: true });
  // Supporto finestra globale per rilasci che avvengono leggermente fuori dalla barra
@@ -10784,20 +11682,11 @@ function setupTabsDrag(){
     return;
    }
    const targetTab = btn.dataset.t;
-   const targetIdx = TABS_ORDER.indexOf(targetTab);
-   tabsEl.dataset.active = targetTab;
-   tabsEl.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === targetIdx));
-   indicator.style.transition = 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)';
-   indicator.style.transform = `translateX(${targetIdx * 100}%)`;
-   setTimeout(() => {
-     if(!isDragging && tabsEl.dataset.active === targetTab){
-       indicator.style.transition = '';
-       indicator.style.transform = '';
-     }
-   }, 280);
    switchTab(targetTab);
   };
  });
+ window.addEventListener('resize', () => syncTabsIndicator(false), { passive: true });
+ requestAnimationFrame(() => syncTabsIndicator(false));
 }
 
 setupTabsDrag();
@@ -10811,7 +11700,7 @@ setupTabsDrag();
 function setupInteractiveLiquidGlass(){
  if(window._lgEngineSetup) return;
  window._lgEngineSetup = true;
- const LG_SELECTOR = '.more, .bar button, .bar .pri, .bar select, label.pri, .mood-pill, .genre-chip, .mix-comp-chip, #btn-locate, #btn-locate-float, .unified-header, .row-act-btn';
+ const LG_SELECTOR = '.more, .bar button, .bar .pri, .bar select, label.pri, .lib-command-deck button, .lib-command-deck select, .lib-seg-btn, .lib-active-filter-pill, .mood-pill, .genre-chip, .mix-comp-chip, #btn-locate, #btn-locate-float, .unified-header, .row-act-btn';
  // Specular reflection Liquid Glass sui brani in lista senza toccare il transform dello swipe
  document.addEventListener('pointermove', e => {
   if(isRowSwiping) return;
@@ -11110,7 +11999,7 @@ function getRowBaseOffset(row){
   mainEl.addEventListener('touchstart', (e) => {
     if(!e.touches || !e.touches[0] || (typeof isDraggingSidebarDock !== 'undefined' && isDraggingSidebarDock)) return;
     if(e.target.closest('#np-bar')) return;
-    if(e.target.closest('.genre-chips-wrap') || e.target.closest('.mood-bar-wrap') || e.target.closest('.more') || e.target.closest('.row-act-btn')) return;
+    if(e.target.closest('.genre-chips-wrap') || e.target.closest('.mood-bar-wrap') || e.target.closest('.lib-filter-dock') || e.target.closest('.lib-command-deck') || e.target.closest('.more') || e.target.closest('.row-act-btn')) return;
     const row = e.target.closest('.row');
     if(!row) return;
     if(curActiveRow && curActiveRow !== row) resetCurRow();
@@ -11190,7 +12079,7 @@ function getRowBaseOffset(row){
   mainEl.addEventListener('mousedown', (e) => {
     if(e.button !== 0 || (typeof isDraggingSidebarDock !== 'undefined' && isDraggingSidebarDock)) return;
     if(e.target.closest('#np-bar')) return;
-    if(e.target.closest('.genre-chips-wrap') || e.target.closest('.mood-bar-wrap') || e.target.closest('.more') || e.target.closest('.row-act-btn')) return;
+    if(e.target.closest('.genre-chips-wrap') || e.target.closest('.mood-bar-wrap') || e.target.closest('.lib-filter-dock') || e.target.closest('.lib-command-deck') || e.target.closest('.more') || e.target.closest('.row-act-btn')) return;
     const row = e.target.closest('.row');
     if(!row) return;
     if(curActiveRow && curActiveRow !== row) resetCurRow();
@@ -17494,6 +18383,1064 @@ try {
 // Fallback di sicurezza: init() chiude lo splash appena termina il warm-up minimo iniziale (<=5.5s)
 setTimeout(dismissSplash, 5500);
 
+// ==========================================================================
+// SETTORE JS 16: ORGANIZZATORE LIBRERIA AI (BYOK MULTI-CHIAVE & METADATI)
+// ==========================================================================
+const AI_CFG_STORAGE_KEY = 'gmusic_ai_cfg';
+const AI_PREFS_STORAGE_KEY = 'gmusic_ai_prefs';
+const AI_SESSION_KEYS_KEY = 'gmusic_ai_keys';
+const AI_BATCH_SIZE = 18;
+
+const AI_MOOD_DEFS = [
+  { key: 'energy',  label: 'Energia',        desc: 'brani ad alta energia, ritmo sostenuto o carica' },
+  { key: 'chill',   label: 'Chill',          desc: 'brani rilassanti, morbidi, lo-fi, acustici o calmi' },
+  { key: 'workout', label: 'Allenamento',    desc: 'brani ritmati o potenti adatti a sport e palestra' },
+  { key: 'focus',   label: 'Focus & Studio', desc: 'strumentali, classici, ambient, colonne sonore o poco invasivi' },
+  { key: 'night',   label: 'Notte & Relax',  desc: 'atmosfere notturne, intime, sognanti o tarde ore' },
+  { key: 'party',   label: 'Party & Festa',  desc: 'ballabili, pop vivaci, dance, reggaeton o da festa' },
+  { key: 'sad',     label: 'Malinconia',     desc: 'malinconici, nostalgici, emotivi o tristi' }
+];
+const AI_MOOD_KEY_SET = new Set(AI_MOOD_DEFS.map(m => m.key));
+
+const AI_PROVIDERS = {
+  gemini: {
+    name: 'Google Gemini (Gratuito)',
+    defaultModel: 'gemini-2.5-flash',
+    models: [
+      { id: 'gemini-2.5-flash',      label: 'Gemini 2.5 Flash (Consigliato)' },
+      { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash Lite (Quota alta)' },
+      { id: 'gemini-2.0-flash',      label: 'Gemini 2.0 Flash' }
+    ],
+    hint: 'Chiave gratuita su aistudio.google.com. Incollando più chiavi (una per riga), l\'app cambia chiave automaticamente al limite 429.'
+  },
+  groq: {
+    name: 'Groq Cloud (Gratuito veloce)',
+    defaultModel: 'llama-3.3-70b-versatile',
+    models: [
+      { id: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B Versatile (Consigliato)' },
+      { id: 'llama-3.1-8b-instant',    label: 'Llama 3.1 8B Instant (Ultra veloce)' },
+      { id: 'qwen/qwen3-32b',          label: 'Qwen 3 32B' }
+    ],
+    hint: 'Chiave gratuita su console.groq.com. Risposte rapidissime e supporto multi-chiave con rotazione automatica.'
+  },
+  openrouter: {
+    name: 'OpenRouter (Modelli :free)',
+    defaultModel: 'google/gemini-2.0-flash-exp:free',
+    models: [
+      { id: 'google/gemini-2.0-flash-exp:free',     label: 'Gemini 2.0 Flash (:free)' },
+      { id: 'meta-llama/llama-3.3-70b-instruct:free', label: 'Llama 3.3 70B Instruct (:free)' },
+      { id: 'qwen/qwen-2.5-72b-instruct:free',      label: 'Qwen 2.5 72B Instruct (:free)' }
+    ],
+    hint: 'Chiave gratuita su openrouter.ai usando modelli con suffisso :free.'
+  },
+  custom: {
+    name: 'Custom OpenAI-compatibile',
+    defaultModel: '',
+    models: [],
+    hint: 'Endpoint OpenAI-compatibile (/v1/chat/completions) e chiave gestiti interamente sul tuo dispositivo.'
+  }
+};
+
+function getDefaultAiConfig(){
+  return {
+    provider: 'gemini',
+    model: AI_PROVIDERS.gemini.defaultModel,
+    customModel: '',
+    customUrl: '',
+    apiKeysRaw: '',
+    sessionOnly: false,
+    organizeGenresMoods: true,
+    fixMissingMeta: true,
+    onlyFillEmpty: false,
+    scope: 'missing'
+  };
+}
+
+function loadAiConfig(){
+  const cfg = getDefaultAiConfig();
+  try{
+    const prefs = JSON.parse(localStorage.getItem(AI_PREFS_STORAGE_KEY) || '{}');
+    if(prefs && typeof prefs === 'object'){
+      if(prefs.provider && AI_PROVIDERS[prefs.provider]) cfg.provider = prefs.provider;
+      if(typeof prefs.model === 'string') cfg.model = prefs.model;
+      if(typeof prefs.customModel === 'string') cfg.customModel = prefs.customModel;
+      if(typeof prefs.customUrl === 'string') cfg.customUrl = prefs.customUrl;
+      if(typeof prefs.sessionOnly === 'boolean') cfg.sessionOnly = prefs.sessionOnly;
+      if(typeof prefs.organizeGenresMoods === 'boolean') cfg.organizeGenresMoods = prefs.organizeGenresMoods;
+      if(typeof prefs.fixMissingMeta === 'boolean') cfg.fixMissingMeta = prefs.fixMissingMeta;
+      if(typeof prefs.onlyFillEmpty === 'boolean') cfg.onlyFillEmpty = prefs.onlyFillEmpty;
+      if(prefs.scope === 'missing' || prefs.scope === 'untagged' || prefs.scope === 'all') cfg.scope = prefs.scope;
+    }
+  }catch(x){}
+  try{
+    if(cfg.sessionOnly){
+      const sk = sessionStorage.getItem(AI_SESSION_KEYS_KEY);
+      if(typeof sk === 'string') cfg.apiKeysRaw = sk;
+    } else {
+      const stored = JSON.parse(localStorage.getItem(AI_CFG_STORAGE_KEY) || '{}');
+      if(stored && typeof stored.apiKeysRaw === 'string') cfg.apiKeysRaw = stored.apiKeysRaw;
+    }
+  }catch(x){}
+  if(!cfg.model && AI_PROVIDERS[cfg.provider]){
+    cfg.model = AI_PROVIDERS[cfg.provider].defaultModel;
+  }
+  return cfg;
+}
+
+function saveAiConfig(cfg){
+  const safe = Object.assign(getDefaultAiConfig(), cfg || {});
+  const prefs = {
+    provider: AI_PROVIDERS[safe.provider] ? safe.provider : 'gemini',
+    model: String(safe.model || ''),
+    customModel: String(safe.customModel || ''),
+    customUrl: String(safe.customUrl || ''),
+    sessionOnly: Boolean(safe.sessionOnly),
+    organizeGenresMoods: Boolean(safe.organizeGenresMoods),
+    fixMissingMeta: Boolean(safe.fixMissingMeta),
+    onlyFillEmpty: Boolean(safe.onlyFillEmpty),
+    scope: (safe.scope === 'all' || safe.scope === 'untagged') ? safe.scope : 'missing'
+  };
+  try{ localStorage.setItem(AI_PREFS_STORAGE_KEY, JSON.stringify(prefs)); }catch(x){}
+  if(prefs.sessionOnly){
+    try{ sessionStorage.setItem(AI_SESSION_KEYS_KEY, String(safe.apiKeysRaw || '')); }catch(x){}
+    try{ localStorage.removeItem(AI_CFG_STORAGE_KEY); }catch(x){}
+  } else {
+    try{ localStorage.setItem(AI_CFG_STORAGE_KEY, JSON.stringify({ apiKeysRaw: String(safe.apiKeysRaw || '') })); }catch(x){}
+    try{ sessionStorage.removeItem(AI_SESSION_KEYS_KEY); }catch(x){}
+  }
+  return Object.assign({}, prefs, { apiKeysRaw: String(safe.apiKeysRaw || '') });
+}
+
+function clearAiKeys(){
+  try{ localStorage.removeItem(AI_CFG_STORAGE_KEY); }catch(x){}
+  try{ sessionStorage.removeItem(AI_SESSION_KEYS_KEY); }catch(x){}
+}
+
+function parseAiKeys(rawText){
+  const seen = new Set();
+  const out = [];
+  for(const part of String(rawText || '').split(/[\r\n,;]+/)){
+    const k = part.trim();
+    if(!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push(k);
+  }
+  return out;
+}
+
+function isPlaceholderMetaValue(val, kind, fileName){
+  const t = String(val ?? '').trim();
+  if(!t) return true;
+  if(/^(?:unknown(?:\s+(?:artist|album|title|track|year))?|sconosciut[oa]|(?:artista|album|titolo)\s+sconosciut[oa]|various\s+artists?|artisti\s+vari|n\/a|none|null|undefined|-+|\?+)$/i.test(t)){
+    return true;
+  }
+  if(/^(?:track|traccia|audio|song|brano|file|recording|rec)[\s_-]*\d*$/i.test(t)){
+    return true;
+  }
+  if(kind === 'title'){
+    if(/\.(?:mp3|m4a|aac|flac|wav|ogg|opus|webm|wma|aiff|alac|m4b)$/i.test(t)) return true;
+    if(fileName){
+      const stem = String(fileName).replace(/\.[^.]+$/, '').trim();
+      if(stem && t === stem && /[_]|^\d{1,3}\s*[-._]/.test(stem)) return true;
+    }
+  }
+  if(kind === 'year'){
+    return !/^(19\d{2}|20[0-2]\d)$/.test(t);
+  }
+  return false;
+}
+
+function songNeedsAiWork(s){
+  if(!s) return false;
+  if(!s.aiTaggedAt || !songGenres(s).length || !Array.isArray(s.aiMoods) || !s.aiMoods.length) return true;
+  if(isPlaceholderMetaValue(s.title, 'title', s.file)) return true;
+  if(isPlaceholderMetaValue(s.artist, 'artist')) return true;
+  if(isPlaceholderMetaValue(s.album, 'album')) return true;
+  return false;
+}
+
+function getAiLibraryStats(){
+  let total = 0, aiTagged = 0, missingGenre = 0, missingMeta = 0, needsWork = 0;
+  for(const s of songs){
+    if(!s) continue;
+    total++;
+    if(s.aiTaggedAt) aiTagged++;
+    if(!songGenres(s).length) missingGenre++;
+    if(
+      isPlaceholderMetaValue(s.title, 'title', s.file) ||
+      isPlaceholderMetaValue(s.artist, 'artist') ||
+      isPlaceholderMetaValue(s.album, 'album') ||
+      isPlaceholderMetaValue(s.year, 'year')
+    ){
+      missingMeta++;
+    }
+    if(songNeedsAiWork(s)) needsWork++;
+  }
+  return { total, aiTagged, missingGenre, missingMeta, needsWork };
+}
+
+function selectAiTargetSongs(scope){
+  if(scope === 'all') return songs.filter(Boolean);
+  if(scope === 'untagged') return songs.filter(s => s && (!s.aiTaggedAt || !songGenres(s).length || !Array.isArray(s.aiMoods) || !s.aiMoods.length));
+  return songs.filter(songNeedsAiWork);
+}
+
+function compactLyricsSnippet(lyr){
+  const clean = String(lyr || '')
+    .replace(/\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if(!clean) return '';
+  return clean.length > 140 ? clean.slice(0, 140) : clean;
+}
+
+function buildAiPrompts(batchSongs, opts){
+  const canonicalGenres = GENRE_CATS.map(c => c[0]);
+  const moodsDesc = AI_MOOD_DEFS.map(m => `${m.key} (${m.desc})`).join('; ');
+  const o = opts || {};
+  const wantGenresMoods = o.organizeGenresMoods !== false;
+  const wantFix = Boolean(o.fixMissingMeta);
+  const onlyEmpty = Boolean(o.onlyFillEmpty);
+
+  const systemPrompt = [
+    'Sei un esperto catalogatore musicale. Analizza i brani forniti e rispondi ESCLUSIVAMENTE con JSON valido nel formato {"items":[...]} senza testo extra.',
+    `GENERI_CONSENTITI (scegli 1 o 2 ESATTI dalla lista): ${JSON.stringify(canonicalGenres)}.`,
+    `MOOD_CONSENTITI (scegli da 1 a 3 ESATTI dalle chiavi): ${moodsDesc}.`,
+    'LANG_CONSENTITE: "en" (testo in inglese), "it" (testo in italiano), "other" (altra lingua o puramente strumentale).',
+    'Per ogni brano restituisci un oggetto con: {"id":"...", "genres":[...], "moods":[...], "lang":"en|it|other", "energy":1..5, "confidence":"high|medium|low", "fixCertain":false, "fix":null}.',
+    wantGenresMoods
+      ? 'Seleziona sempre almeno 1 genere da GENERI_CONSENTITI e almeno 1 mood da MOOD_CONSENTITI se riconosci il brano/stile.'
+      : 'L\'utente vuole soprattutto la correzione info: puoi comunque indicare genere/mood se li riconosci.',
+    wantFix
+      ? `REGOLA FERREA METADATI (100% CERTEZZA): puoi compilare "fix": {"title"?:str, "artist"?:str, "album"?:str, "year"?:1900..2029} con "fixCertain": true SOLO se sei SICURO AL 100% dell'identità esatta del brano (es. nome file chiarissimo "Artista - Titolo.mp3", tag parziali univoci o testo inequivocabile). Se hai anche solo 1% di dubbio o campi generici (es. "Track 01.mp3"), NON indovinare MAI: lascia "fixCertain": false e "fix": null. Includi in "fix" SOLO i singoli campi di cui sei certo al 100%. ${onlyEmpty ? 'Proponi in "fix" SOLO i campi attualmente vuoti, "sconosciuto" o chiaramente nomi file sporchi.' : 'Puoi anche correggere titoli/artisti/album invertiti o sporchi (es. rimuovere ".mp3", prefissi numerici o estrarre Artista dal titolo) se sei certo al 100%.'}`
+      : 'NON modificare metadati: imposta sempre "fixCertain": false e "fix": null.'
+  ].join('\n');
+
+  const tracks = (batchSongs || []).map(s => {
+    const obj = {
+      id: s.id,
+      file: s.file || '',
+      title: s.title || '',
+      artist: s.artist || '',
+      album: s.album || '',
+      year: s.year || '',
+      genre: s.genre || ''
+    };
+    if(Number.isFinite(s.dur) && s.dur > 0) obj.durationSec = Math.round(s.dur);
+    const lyr = compactLyricsSnippet(s.lyrics);
+    if(lyr) obj.lyrics = lyr;
+    return obj;
+  });
+
+  const userPrompt = JSON.stringify({ tracks });
+  return { systemPrompt, userPrompt };
+}
+
+function extractJsonFromAiText(rawText){
+  const s = String(rawText || '').trim();
+  if(!s) throw new Error('Risposta AI vuota');
+  const unfenced = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  try{ return JSON.parse(unfenced); }catch(e){}
+  const firstObj = unfenced.indexOf('{');
+  const lastObj = unfenced.lastIndexOf('}');
+  const firstArr = unfenced.indexOf('[');
+  const lastArr = unfenced.lastIndexOf(']');
+  let candidate = '';
+  if(firstArr !== -1 && lastArr > firstArr && (firstObj === -1 || firstArr < firstObj)){
+    candidate = unfenced.slice(firstArr, lastArr + 1);
+  } else if(firstObj !== -1 && lastObj > firstObj){
+    candidate = unfenced.slice(firstObj, lastObj + 1);
+  }
+  if(candidate){
+    return JSON.parse(candidate);
+  }
+  throw new Error('JSON non valido nella risposta AI');
+}
+
+function parseAiBatchResponse(rawText){
+  const parsed = extractJsonFromAiText(rawText);
+  if(Array.isArray(parsed)) return parsed;
+  if(parsed && typeof parsed === 'object'){
+    if(Array.isArray(parsed.items)) return parsed.items;
+    if(Array.isArray(parsed.tracks)) return parsed.tracks;
+    if(Array.isArray(parsed.results)) return parsed.results;
+    if(parsed.id) return [parsed];
+  }
+  throw new Error('Formato risposta AI inatteso');
+}
+
+function sanitizeCanonicalGenres(rawGenres){
+  const seen = new Set();
+  const out = [];
+  const arr = Array.isArray(rawGenres) ? rawGenres : (rawGenres ? [rawGenres] : []);
+  for(const g of arr){
+    const txt = String(g || '').trim();
+    if(!txt) continue;
+    const mapped = GENRE_LABELS.has(txt) ? [txt] : canonGenre(txt).filter(c => GENRE_LABELS.has(c));
+    for(const m of mapped){
+      if(!seen.has(m)){
+        seen.add(m);
+        out.push(m);
+        if(out.length >= 2) return out;
+      }
+    }
+  }
+  return out;
+}
+
+function applyAiTrackResult(s, item, opts){
+  if(!s || !item || typeof item !== 'object'){
+    return { changed: false, genreMoodChanged: false, metaChanged: false, changedFields: [], snapshot: null };
+  }
+  const o = opts || {};
+  const snapshot = {
+    id: s.id,
+    hasGenre: Object.prototype.hasOwnProperty.call(s, 'genre'),
+    genre: s.genre,
+    hasGenres: Object.prototype.hasOwnProperty.call(s, 'genres'),
+    genres: Array.isArray(s.genres) ? [...s.genres] : s.genres,
+    hasAiMoods: Object.prototype.hasOwnProperty.call(s, 'aiMoods'),
+    aiMoods: Array.isArray(s.aiMoods) ? [...s.aiMoods] : s.aiMoods,
+    hasAiLang: Object.prototype.hasOwnProperty.call(s, 'aiLang'),
+    aiLang: s.aiLang,
+    hasAiEnergy: Object.prototype.hasOwnProperty.call(s, 'aiEnergy'),
+    aiEnergy: s.aiEnergy,
+    hasAiTaggedAt: Object.prototype.hasOwnProperty.call(s, 'aiTaggedAt'),
+    aiTaggedAt: s.aiTaggedAt,
+    title: s.title,
+    artist: s.artist,
+    album: s.album,
+    hasYear: Object.prototype.hasOwnProperty.call(s, 'year'),
+    year: s.year
+  };
+
+  let genreMoodChanged = false;
+  let metaChanged = false;
+  const changedFields = [];
+
+  if(o.organizeGenresMoods !== false){
+    const validGenres = sanitizeCanonicalGenres(item.genres);
+    if(validGenres.length){
+      const prevGenres = Array.isArray(s.genres) ? s.genres.join('|') : '';
+      if(s.genre !== validGenres[0] || prevGenres !== validGenres.join('|')){
+        genreMoodChanged = true;
+        changedFields.push('genre');
+      }
+      s.genre = validGenres[0];
+      s.genres = validGenres;
+    }
+
+    const rawMoods = Array.isArray(item.moods) ? item.moods : [];
+    const validMoods = [];
+    const moodSeen = new Set();
+    for(const mk of rawMoods){
+      const key = String(mk || '').trim().toLowerCase();
+      if(AI_MOOD_KEY_SET.has(key) && !moodSeen.has(key)){
+        moodSeen.add(key);
+        validMoods.push(key);
+        if(validMoods.length >= 3) break;
+      }
+    }
+    if(validMoods.length){
+      const prevMoods = Array.isArray(s.aiMoods) ? s.aiMoods.join('|') : '';
+      if(prevMoods !== validMoods.join('|')){
+        genreMoodChanged = true;
+        changedFields.push('moods');
+      }
+      s.aiMoods = validMoods;
+    }
+
+    const lang = String(item.lang || '').trim().toLowerCase();
+    if(lang === 'en' || lang === 'it' || lang === 'other'){
+      if(s.aiLang !== lang){
+        genreMoodChanged = true;
+        changedFields.push('lang');
+      }
+      s.aiLang = lang;
+    }
+
+    const enNum = Number(item.energy);
+    if(Number.isFinite(enNum) && enNum >= 1 && enNum <= 5){
+      s.aiEnergy = Math.round(enNum);
+    }
+
+    if(validGenres.length || validMoods.length){
+      s.aiTaggedAt = Date.now();
+    }
+  }
+
+  const conf = String(item.confidence || 'high').trim().toLowerCase();
+  const canApplyFix = Boolean(
+    o.fixMissingMeta &&
+    item.fixCertain === true &&
+    conf !== 'low' &&
+    item.fix &&
+    typeof item.fix === 'object'
+  );
+
+  if(canApplyFix){
+    const fx = item.fix;
+    for(const field of ['title', 'artist', 'album']){
+      if(!Object.prototype.hasOwnProperty.call(fx, field)) continue;
+      const nextVal = String(fx[field] ?? '').replace(/\s+/g, ' ').trim();
+      if(!nextVal || nextVal.length > 140) continue;
+      if(isPlaceholderMetaValue(nextVal, field)) continue;
+      const curVal = String(s[field] ?? '').trim();
+      if(curVal === nextVal) continue;
+      const curMissing = isPlaceholderMetaValue(curVal, field, s.file);
+      if(o.onlyFillEmpty && !curMissing) continue;
+      if(!curMissing && conf !== 'high') continue;
+      s[field] = nextVal;
+      metaChanged = true;
+      changedFields.push(field);
+    }
+    if(Object.prototype.hasOwnProperty.call(fx, 'year')){
+      const yrStr = String(fx.year ?? '').trim();
+      if(/^(19\d{2}|20[0-2]\d)$/.test(yrStr)){
+        const curYr = String(s.year ?? '').trim();
+        const curYrMissing = isPlaceholderMetaValue(curYr, 'year');
+        if(curYr !== yrStr && (!o.onlyFillEmpty || curYrMissing) && (curYrMissing || conf === 'high')){
+          s.year = yrStr;
+          metaChanged = true;
+          changedFields.push('year');
+        }
+      }
+    }
+  }
+
+  const changed = genreMoodChanged || metaChanged;
+  if(changed || s.aiTaggedAt){
+    try{ _sgCache.delete(s); }catch(x){}
+    try{ _enCache.delete(s); }catch(x){}
+    try{ _artistKeyCache.delete(s); }catch(x){}
+  }
+  return { changed, genreMoodChanged, metaChanged, changedFields, snapshot };
+}
+
+let aiLastUndoSnapshot = [];
+
+const aiRunState = {
+  running: false,
+  testing: false,
+  abortCtrl: null,
+  keyIndex: 0,
+  total: 0,
+  processed: 0,
+  updated: 0,
+  metaFixed: 0,
+  batchCur: 0,
+  batchTotal: 0,
+  activeKeyLabel: '-',
+  statusText: 'Pronto per organizzare la libreria',
+  logs: [],
+  keysVisible: false
+};
+
+function pushAiLog(text, level = 'info'){
+  aiRunState.logs.unshift({ text: String(text || ''), level });
+  if(aiRunState.logs.length > 60) aiRunState.logs.length = 60;
+}
+
+async function undoLastAiRun(){
+  if(!aiLastUndoSnapshot.length || aiRunState.running) return;
+  const count = aiLastUndoSnapshot.length;
+  let curChanged = false;
+  const curId = (ctx.list && ctx.i >= 0) ? ctx.list[ctx.i] : null;
+  for(const snap of aiLastUndoSnapshot){
+    const s = songs.find(x => x && x.id === snap.id);
+    if(!s) continue;
+    if(snap.hasGenre) s.genre = snap.genre; else delete s.genre;
+    if(snap.hasGenres) s.genres = snap.genres; else delete s.genres;
+    if(snap.hasAiMoods) s.aiMoods = snap.aiMoods; else delete s.aiMoods;
+    if(snap.hasAiLang) s.aiLang = snap.aiLang; else delete s.aiLang;
+    if(snap.hasAiEnergy) s.aiEnergy = snap.aiEnergy; else delete s.aiEnergy;
+    if(snap.hasAiTaggedAt) s.aiTaggedAt = snap.aiTaggedAt; else delete s.aiTaggedAt;
+    s.title = snap.title;
+    s.artist = snap.artist;
+    s.album = snap.album;
+    if(snap.hasYear) s.year = snap.year; else delete s.year;
+    try{ _sgCache.delete(s); }catch(x){}
+    try{ _enCache.delete(s); }catch(x){}
+    try{ _artistKeyCache.delete(s); }catch(x){}
+    if(curId && s.id === curId) curChanged = true;
+    await tx('readwrite', st => st.put(s)).catch(() => {});
+  }
+  aiLastUndoSnapshot = [];
+  aiRunState.statusText = `Ripristinati ${count} brani allo stato precedente.`;
+  pushAiLog(`Ripristinato backup precedente per ${count} brani.`, 'warn');
+  if(curChanged){
+    if(typeof drawMini === 'function') drawMini();
+    if(typeof drawFull === 'function') drawFull();
+    const curS = typeof cur === 'function' ? cur() : null;
+    if(curS && typeof updateMediaSessionMetadata === 'function') updateMediaSessionMetadata(curS);
+  }
+  toast(`Ripristinati ${count} brani`, 2200);
+  if(tab === 'ai') render();
+}
+
+function sleepAbortable(ms, signal){
+  return new Promise((res, rej) => {
+    if(signal && signal.aborted){ rej(new Error('Operazione interrotta')); return; }
+    const tid = setTimeout(() => { cleanup(); res(); }, Math.max(0, ms));
+    const onAbort = () => { clearTimeout(tid); cleanup(); rej(new Error('Operazione interrotta')); };
+    const cleanup = () => { if(signal) signal.removeEventListener('abort', onAbort); };
+    if(signal) signal.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+async function callAiProviderRaw({ provider, apiKey, model, customUrl, systemPrompt, userPrompt, signal }){
+  const p = provider || 'gemini';
+  const m = String(model || (AI_PROVIDERS[p] && AI_PROVIDERS[p].defaultModel) || '').trim();
+  if(!apiKey) throw Object.assign(new Error('Chiave API mancante'), { status: 400 });
+
+  if(p === 'gemini'){
+    if(!m) throw Object.assign(new Error('Nome modello Gemini mancante'), { status: 400 });
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: 'application/json'
+        }
+      }),
+      signal
+    });
+    const text = await res.text();
+    let json = null;
+    try{ json = JSON.parse(text); }catch(x){}
+    if(!res.ok){
+      const errMsg = json?.error?.message || `Errore Gemini HTTP ${res.status}`;
+      const ra = parseInt(res.headers.get('Retry-After') || '0', 10);
+      throw Object.assign(new Error(errMsg), { status: res.status, retryAfterMs: ra > 0 ? ra * 1000 : 0 });
+    }
+    const outText = (json?.candidates?.[0]?.content?.parts || []).map(pt => pt.text || '').join('');
+    if(!outText) throw Object.assign(new Error('Gemini ha restituito una risposta vuota'), { status: 500 });
+    return outText;
+  }
+
+  let endpoint = '';
+  const headers = {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${apiKey}`
+  };
+  if(p === 'groq'){
+    endpoint = 'https://api.groq.com/openai/v1/chat/completions';
+  } else if(p === 'openrouter'){
+    endpoint = 'https://openrouter.ai/api/v1/chat/completions';
+    headers['HTTP-Referer'] = (typeof location !== 'undefined' && location.origin && location.origin !== 'null') ? location.origin : 'https://localhost';
+    headers['X-Title'] = 'G MUSIC';
+  } else {
+    endpoint = String(customUrl || '').trim();
+    if(!endpoint) throw Object.assign(new Error('URL endpoint OpenAI-compatibile mancante'), { status: 400 });
+  }
+  if(!m) throw Object.assign(new Error('Nome modello mancante'), { status: 400 });
+
+  const doOpenAiReq = async (useJsonFormat) => {
+    const payload = {
+      model: m,
+      temperature: 0.1,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt }
+      ]
+    };
+    if(useJsonFormat) payload.response_format = { type: 'json_object' };
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+      signal
+    });
+    const text = await res.text();
+    let json = null;
+    try{ json = JSON.parse(text); }catch(x){}
+    return { res, json, text };
+  };
+
+  let resp = await doOpenAiReq(p === 'groq');
+  if(!resp.res.ok && resp.res.status === 400 && p === 'groq'){
+    resp = await doOpenAiReq(false);
+  }
+  if(!resp.res.ok){
+    const errMsg = resp.json?.error?.message || `Errore API HTTP ${resp.res.status}`;
+    const ra = parseInt(resp.res.headers.get('Retry-After') || '0', 10);
+    throw Object.assign(new Error(errMsg), { status: resp.res.status, retryAfterMs: ra > 0 ? ra * 1000 : 0 });
+  }
+  const content = resp.json?.choices?.[0]?.message?.content;
+  if(!content) throw Object.assign(new Error('Risposta modello vuota'), { status: 500 });
+  return content;
+}
+
+async function callAiBatchWithKeyRotation(batchSongs, cfg, keys, deadKeyIndices, signal){
+  const effectiveModel = String(cfg.customModel || '').trim() || cfg.model || (AI_PROVIDERS[cfg.provider]?.defaultModel || '');
+  const { systemPrompt, userPrompt } = buildAiPrompts(batchSongs, cfg);
+  let rateLimitRounds = 0;
+
+  while(true){
+    if(signal && signal.aborted) throw new Error('Operazione interrotta');
+    let triedAny = false;
+    let maxRetryAfterMs = 0;
+
+    for(let step = 0; step < keys.length; step++){
+      const kIdx = (aiRunState.keyIndex + step) % keys.length;
+      if(deadKeyIndices.has(kIdx)) continue;
+      triedAny = true;
+      aiRunState.activeKeyLabel = `#${kIdx + 1}/${keys.length}`;
+      updateAiTabProgressUI();
+
+      try{
+        const rawText = await callAiProviderRaw({
+          provider: cfg.provider,
+          apiKey: keys[kIdx],
+          model: effectiveModel,
+          customUrl: cfg.customUrl,
+          systemPrompt,
+          userPrompt,
+          signal
+        });
+        aiRunState.keyIndex = kIdx;
+        return parseAiBatchResponse(rawText);
+      }catch(err){
+        if(signal && signal.aborted) throw new Error('Operazione interrotta');
+        const st = Number(err && err.status) || 0;
+        if(st === 401 || st === 403){
+          deadKeyIndices.add(kIdx);
+          pushAiLog(`Chiave #${kIdx + 1} rifiutata (HTTP ${st}): ${err.message}`, 'err');
+          continue;
+        }
+        if(st === 429 || st === 503 || st === 500 || st === 502 || st === 504){
+          const ra = Number(err.retryAfterMs) || 0;
+          if(ra > maxRetryAfterMs) maxRetryAfterMs = ra;
+          aiRunState.keyIndex = (kIdx + 1) % keys.length;
+          pushAiLog(`Chiave #${kIdx + 1} in limite/occupata (HTTP ${st}), passo alla successiva...`, 'warn');
+          await sleepAbortable(750, signal);
+          continue;
+        }
+        throw err;
+      }
+    }
+
+    if(!triedAny || deadKeyIndices.size >= keys.length){
+      throw new Error('Nessuna chiave API valida disponibile.');
+    }
+    rateLimitRounds++;
+    if(rateLimitRounds > 3){
+      throw new Error('Tutte le chiavi hanno raggiunto il limite temporaneo (429). Riprova tra poco.');
+    }
+    const waitMs = Math.min(25000, Math.max(maxRetryAfterMs, rateLimitRounds * 5000));
+    aiRunState.statusText = `Limite richieste su tutte le chiavi: attesa ${Math.round(waitMs / 1000)}s...`;
+    updateAiTabProgressUI();
+    await sleepAbortable(waitMs, signal);
+  }
+}
+
+async function testAiConnection(){
+  if(aiRunState.running || aiRunState.testing) return;
+  const cfg = loadAiConfig();
+  const keys = parseAiKeys(cfg.apiKeysRaw);
+  if(!keys.length){
+    toast('Inserisci almeno una chiave API', 2200);
+    return;
+  }
+  aiRunState.testing = true;
+  aiRunState.statusText = 'Verifica chiave API in corso...';
+  updateAiTabProgressUI();
+  try{
+    const sample = [{ id: 'test_1', file: 'Daft Punk - One More Time.mp3', title: 'One More Time', artist: 'Daft Punk', album: 'Discovery', year: '2001', genre: '' }];
+    const res = await callAiBatchWithKeyRotation(sample, cfg, keys, new Set(), null);
+    const first = Array.isArray(res) && res[0] ? res[0] : null;
+    const gStr = first && Array.isArray(first.genres) ? first.genres.join(', ') : 'OK';
+    aiRunState.statusText = `Connessione OK! Test brano: ${gStr}`;
+    pushAiLog(`Test connessione riuscito (${cfg.provider}, chiave attiva ${aiRunState.activeKeyLabel}).`, 'ok');
+    toast('Chiave API funzionante!', 2000);
+  }catch(err){
+    aiRunState.statusText = `Errore test: ${err.message || 'Verifica chiave/modello'}`;
+    pushAiLog(`Errore test connessione: ${err.message || err}`, 'err');
+    toast('Test API fallito: controlla chiave/modello', 2600);
+  } finally {
+    aiRunState.testing = false;
+    updateAiTabProgressUI();
+  }
+}
+
+function stopAiLibraryOrganizer(){
+  if(!aiRunState.running) return;
+  if(aiRunState.abortCtrl){
+    try{ aiRunState.abortCtrl.abort(); }catch(x){}
+  }
+  aiRunState.statusText = 'Interruzione in corso...';
+  updateAiTabProgressUI();
+}
+
+async function runAiLibraryOrganizer(){
+  if(aiRunState.running) return;
+  const cfg = loadAiConfig();
+  const keys = parseAiKeys(cfg.apiKeysRaw);
+  if(!keys.length){
+    toast('Inserisci almeno una chiave API per iniziare', 2400);
+    return;
+  }
+  if(!cfg.organizeGenresMoods && !cfg.fixMissingMeta){
+    toast('Attiva almeno una opzione tra Generi/Mood o Metadati', 2400);
+    return;
+  }
+  const targets = selectAiTargetSongs(cfg.scope);
+  if(!targets.length){
+    toast('Nessun brano da elaborare per questo filtro', 2200);
+    return;
+  }
+
+  aiRunState.running = true;
+  aiRunState.abortCtrl = new AbortController();
+  aiRunState.total = targets.length;
+  aiRunState.processed = 0;
+  aiRunState.updated = 0;
+  aiRunState.metaFixed = 0;
+  aiRunState.batchTotal = Math.ceil(targets.length / AI_BATCH_SIZE);
+  aiRunState.batchCur = 0;
+  aiRunState.keyIndex = aiRunState.keyIndex % keys.length;
+  aiRunState.activeKeyLabel = `#${aiRunState.keyIndex + 1}/${keys.length}`;
+  aiRunState.statusText = `Avvio su ${targets.length} brani...`;
+  pushAiLog(`Avviata analisi su ${targets.length} brani (${aiRunState.batchTotal} batch).`, 'info');
+  if(tab === 'ai') render();
+
+  const undoList = [];
+  const deadKeys = new Set();
+  const curId = (ctx.list && ctx.i >= 0) ? ctx.list[ctx.i] : null;
+  let curTrackTouched = false;
+  let aborted = false;
+
+  try{
+    for(let start = 0; start < targets.length; start += AI_BATCH_SIZE){
+      if(aiRunState.abortCtrl.signal.aborted){ aborted = true; break; }
+      const batch = targets.slice(start, start + AI_BATCH_SIZE);
+      aiRunState.batchCur = Math.floor(start / AI_BATCH_SIZE) + 1;
+      aiRunState.statusText = `Analisi batch ${aiRunState.batchCur}/${aiRunState.batchTotal}...`;
+      updateAiTabProgressUI();
+
+      const items = await callAiBatchWithKeyRotation(batch, cfg, keys, deadKeys, aiRunState.abortCtrl.signal);
+      const itemMap = new Map();
+      for(const it of items){
+        if(it && it.id) itemMap.set(String(it.id), it);
+      }
+
+      for(const s of batch){
+        const item = itemMap.get(String(s.id));
+        if(item){
+          const res = applyAiTrackResult(s, item, cfg);
+          if(res.changed || s.aiTaggedAt){
+            await tx('readwrite', st => st.put(s)).catch(() => {});
+          }
+          if(res.changed && res.snapshot){
+            undoList.push(res.snapshot);
+            aiRunState.updated++;
+            if(res.metaChanged) aiRunState.metaFixed++;
+            if(curId && s.id === curId) curTrackTouched = true;
+            const summary = [];
+            if(s.genre) summary.push(s.genre);
+            if(Array.isArray(s.aiMoods) && s.aiMoods.length) summary.push(`[${s.aiMoods.join(', ')}]`);
+            if(res.metaChanged) summary.push(`+${res.changedFields.filter(f => ['title','artist','album','year'].includes(f)).join(',')}`);
+            pushAiLog(`${s.title || s.file} → ${summary.join(' · ') || 'aggiornato'}`, 'ok');
+          }
+        }
+        aiRunState.processed++;
+      }
+
+      updateAiTabProgressUI();
+      if(start + AI_BATCH_SIZE < targets.length){
+        await sleepAbortable(650, aiRunState.abortCtrl.signal);
+      }
+    }
+  }catch(err){
+    if(aiRunState.abortCtrl && aiRunState.abortCtrl.signal.aborted){
+      aborted = true;
+    } else {
+      aiRunState.statusText = `Errore: ${err.message || 'Richiesta non riuscita'}`;
+      pushAiLog(`Interrotto per errore: ${err.message || err}`, 'err');
+      toast(`Errore AI: ${err.message || 'controlla connessione/chiave'}`, 3000);
+    }
+  } finally {
+    aiRunState.running = false;
+    aiRunState.abortCtrl = null;
+    if(undoList.length) aiLastUndoSnapshot = undoList;
+    if(curTrackTouched){
+      if(typeof drawMini === 'function') drawMini();
+      if(typeof drawFull === 'function') drawFull();
+      const curS = typeof cur === 'function' ? cur() : null;
+      if(curS && typeof updateMediaSessionMetadata === 'function') updateMediaSessionMetadata(curS);
+    }
+    if(aborted){
+      aiRunState.statusText = `Fermato dall'utente (${aiRunState.updated} brani aggiornati).`;
+      pushAiLog(`Elaborazione fermata. Salvati ${aiRunState.updated} aggiornamenti.`, 'warn');
+      toast(`Fermato: ${aiRunState.updated} brani salvati`, 2200);
+    } else if(!aiRunState.statusText.startsWith('Errore:')){
+      aiRunState.statusText = `Completato! ${aiRunState.updated} brani aggiornati (${aiRunState.metaFixed} info corrette).`;
+      pushAiLog(`Completato: ${aiRunState.updated} aggiornati, ${aiRunState.metaFixed} info corrette.`, 'ok');
+      toast(`AI completata: ${aiRunState.updated} brani organizzati`, 2600);
+    }
+    if(tab === 'ai') render();
+  }
+}
+
+function updateAiTabProgressUI(){
+  if(tab !== 'ai') return;
+  const fill = $('#ai-prog-fill');
+  const txt = $('#ai-prog-text');
+  const meta = $('#ai-prog-meta');
+  const logBox = $('#ai-log-box');
+  const pct = aiRunState.total > 0 ? Math.min(100, Math.round((aiRunState.processed / aiRunState.total) * 100)) : 0;
+  if(fill) fill.style.width = `${pct}%`;
+  if(txt) txt.textContent = aiRunState.statusText;
+  if(meta){
+    meta.textContent = aiRunState.running
+      ? `${aiRunState.processed}/${aiRunState.total} · Chiave ${aiRunState.activeKeyLabel} · Aggiornati: ${aiRunState.updated}`
+      : (aiRunState.total ? `${aiRunState.processed}/${aiRunState.total} brani · Aggiornati: ${aiRunState.updated}` : '');
+  }
+  if(logBox){
+    logBox.innerHTML = aiRunState.logs.length
+      ? aiRunState.logs.map(l => `<div class="ai-log-entry ${esc(l.level)}">${esc(l.text)}</div>`).join('')
+      : '<div class="ai-hint">Nessuna attività in questa sessione.</div>';
+  }
+}
+
+function renderAiTabHtml(){
+  const cfg = loadAiConfig();
+  const stats = getAiLibraryStats();
+  const prov = AI_PROVIDERS[cfg.provider] || AI_PROVIDERS.gemini;
+  const keysCount = parseAiKeys(cfg.apiKeysRaw).length;
+  const pct = aiRunState.total > 0 ? Math.min(100, Math.round((aiRunState.processed / aiRunState.total) * 100)) : 0;
+  const targetMissingCount = selectAiTargetSongs('missing').length;
+  const targetUntaggedCount = selectAiTargetSongs('untagged').length;
+  const hasModelInList = prov.models.some(m => m.id === cfg.model);
+
+  return `<div class="ai-view">
+    <div class="ai-card">
+      <div class="ai-card-title">
+        <h3>&#10024; Organizzatore AI</h3>
+        <span class="ai-badge-free">BYOK Gratuito</span>
+      </div>
+      <div class="ai-privacy-pill">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;margin-top:1px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Le tue chiavi API restano salvate <b>solo su questo dispositivo</b> (mai condivise all'esterno, mai incluse nei backup). Supporta più chiavi in rotazione su limite 429.</span>
+      </div>
+      <div class="ai-stats-grid">
+        <div class="ai-stat-box"><b>${stats.total}</b><span>Brani totali</span></div>
+        <div class="ai-stat-box"><b>${stats.aiTagged}</b><span>Organizzati AI</span></div>
+        <div class="ai-stat-box"><b>${stats.missingGenre}</b><span>Senza genere</span></div>
+        <div class="ai-stat-box"><b>${stats.missingMeta}</b><span>Info mancanti</span></div>
+      </div>
+    </div>
+
+    <div class="ai-card">
+      <div class="ai-card-title"><h3>Configurazione Provider &amp; Chiavi</h3></div>
+      <div class="ai-form-row">
+        <div class="ai-field">
+          <label for="ai-provider">Provider gratuito</label>
+          <select id="ai-provider" class="ai-select" ${aiRunState.running ? 'disabled' : ''}>
+            ${Object.entries(AI_PROVIDERS).map(([k, v]) => `<option value="${k}" ${cfg.provider === k ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="ai-field">
+          <label for="ai-model">Modello</label>
+          ${prov.models.length
+            ? `<select id="ai-model" class="ai-select" ${aiRunState.running ? 'disabled' : ''}>
+                ${prov.models.map(m => `<option value="${esc(m.id)}" ${cfg.model === m.id ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}
+                ${(!hasModelInList && cfg.model) ? `<option value="${esc(cfg.model)}" selected>${esc(cfg.model)}</option>` : ''}
+              </select>`
+            : `<input id="ai-model" class="ai-input" type="text" placeholder="es. gpt-4o-mini" value="${esc(cfg.model)}" ${aiRunState.running ? 'disabled' : ''}>`
+          }
+        </div>
+      </div>
+      ${cfg.provider === 'custom' ? `
+        <div class="ai-field">
+          <label for="ai-custom-url">Endpoint OpenAI-compatibile</label>
+          <input id="ai-custom-url" class="ai-input" type="url" placeholder="https://.../v1/chat/completions" value="${esc(cfg.customUrl)}" ${aiRunState.running ? 'disabled' : ''}>
+        </div>` : ''}
+      <div class="ai-field">
+        <label for="ai-custom-model">Override nome modello (opzionale)</label>
+        <input id="ai-custom-model" class="ai-input" type="text" placeholder="Lascia vuoto per usare il modello selezionato" value="${esc(cfg.customModel)}" autocomplete="off" ${aiRunState.running ? 'disabled' : ''}>
+      </div>
+      <div class="ai-field">
+        <label for="ai-keys-input"><span>Chiavi API (una per riga)</span><span>${keysCount} ${keysCount === 1 ? 'chiave pronta' : 'chiavi pronte'}</span></label>
+        <textarea id="ai-keys-input" class="ai-textarea ${aiRunState.keysVisible ? '' : 'masked'}" placeholder="Incolla una o più chiavi API gratuite (una per riga)..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" ${aiRunState.running ? 'disabled' : ''}>${esc(cfg.apiKeysRaw)}</textarea>
+        <div class="ai-key-tools">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" id="ai-toggle-keys-vis" class="ai-mini-btn">${aiRunState.keysVisible ? 'Nascondi' : 'Mostra'}</button>
+            <button type="button" id="ai-clear-keys" class="ai-mini-btn danger" ${aiRunState.running ? 'disabled' : ''}>Cancella chiavi</button>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);cursor:pointer">
+            <input type="checkbox" id="ai-session-only" ${cfg.sessionOnly ? 'checked' : ''} style="accent-color:#10b981"> Solo questa sessione
+          </label>
+        </div>
+        <div class="ai-hint" style="margin-top:4px">${esc(prov.hint)}</div>
+      </div>
+    </div>
+
+    <div class="ai-card">
+      <div class="ai-card-title"><h3>Regole di Organizzazione</h3></div>
+      <div class="ai-check-list">
+        <label class="ai-check-item">
+          <input type="checkbox" id="ai-opt-gm" ${cfg.organizeGenresMoods ? 'checked' : ''} ${aiRunState.running ? 'disabled' : ''}>
+          <div>
+            <b>Organizza Generi e Mood</b>
+            <span>Seleziona genere canonico, mood reali (Energia, Chill, Festa, Notte...) e lingua (Inglese/Italiano) per ogni brano.</span>
+          </div>
+        </label>
+        <label class="ai-check-item">
+          <input type="checkbox" id="ai-opt-fix" ${cfg.fixMissingMeta ? 'checked' : ''} ${aiRunState.running ? 'disabled' : ''}>
+          <div>
+            <b>Completa/correggi info mancanti solo se sicura al 100%</b>
+            <span>Riempie Artista, Album, Anno o Titolo pulito solo quando l'AI ha certezza assoluta. In caso di dubbio non tocca nulla.</span>
+          </div>
+        </label>
+        <label class="ai-check-item" id="ai-opt-empty-wrap" style="${cfg.fixMissingMeta ? '' : 'opacity:0.5;pointer-events:none'}">
+          <input type="checkbox" id="ai-opt-empty" ${cfg.onlyFillEmpty ? 'checked' : ''} ${aiRunState.running ? 'disabled' : ''}>
+          <div>
+            <b>Solo campi vuoti o sconosciuti</b>
+            <span>Compila esclusivamente campi vuoti, "Artista/Album sconosciuto" o nomi file grezzi, senza toccare tag già scritti.</span>
+          </div>
+        </label>
+      </div>
+      <div class="ai-field" style="margin-bottom:12px">
+        <label for="ai-scope">Brani da analizzare</label>
+        <select id="ai-scope" class="ai-select" ${aiRunState.running ? 'disabled' : ''}>
+          <option value="missing" ${cfg.scope === 'missing' ? 'selected' : ''}>Solo brani da sistemare (${targetMissingCount})</option>
+          <option value="untagged" ${cfg.scope === 'untagged' ? 'selected' : ''}>Solo senza genere o mood AI (${targetUntaggedCount})</option>
+          <option value="all" ${cfg.scope === 'all' ? 'selected' : ''}>Tutta la libreria (${stats.total})</option>
+        </select>
+      </div>
+      <div class="ai-actions-row">
+        ${aiRunState.running
+          ? `<button type="button" id="ai-stop-btn" class="ai-btn-stop">Ferma elaborazione</button>`
+          : `<button type="button" id="ai-start-btn" class="ai-btn-primary">&#10024; Avvia organizzazione AI</button>`}
+        <button type="button" id="ai-test-btn" class="ai-btn-sec" ${(aiRunState.running || aiRunState.testing) ? 'disabled' : ''}>${aiRunState.testing ? 'Test...' : 'Testa chiave'}</button>
+        ${aiLastUndoSnapshot.length && !aiRunState.running
+          ? `<button type="button" id="ai-undo-btn" class="ai-btn-sec">Annulla ultima (${aiLastUndoSnapshot.length})</button>` : ''}
+      </div>
+      <div class="ai-progress-wrap">
+        <div class="ai-progress-track"><div class="ai-progress-fill" id="ai-prog-fill" style="width:${pct}%"></div></div>
+        <div class="ai-progress-meta">
+          <span id="ai-prog-text">${esc(aiRunState.statusText)}</span>
+          <span id="ai-prog-meta">${aiRunState.running ? `${aiRunState.processed}/${aiRunState.total} · Chiave ${aiRunState.activeKeyLabel}` : (aiRunState.total ? `${aiRunState.processed}/${aiRunState.total}` : '')}</span>
+        </div>
+        <div class="ai-log-box" id="ai-log-box">
+          ${aiRunState.logs.length ? aiRunState.logs.map(l => `<div class="ai-log-entry ${esc(l.level)}">${esc(l.text)}</div>`).join('') : '<div class="ai-hint">Le modifiche applicate dall\'AI compariranno qui in tempo reale.</div>'}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function bindAiTabEvents(){
+  const readDomAndSave = () => {
+    const curCfg = loadAiConfig();
+    const provEl = $('#ai-provider');
+    const modEl = $('#ai-model');
+    const custModEl = $('#ai-custom-model');
+    const custUrlEl = $('#ai-custom-url');
+    const keysEl = $('#ai-keys-input');
+    const sessEl = $('#ai-session-only');
+    const gmEl = $('#ai-opt-gm');
+    const fixEl = $('#ai-opt-fix');
+    const emptyEl = $('#ai-opt-empty');
+    const scopeEl = $('#ai-scope');
+    if(provEl) curCfg.provider = provEl.value;
+    if(modEl) curCfg.model = modEl.value;
+    if(custModEl) curCfg.customModel = custModEl.value;
+    if(custUrlEl) curCfg.customUrl = custUrlEl.value;
+    if(keysEl) curCfg.apiKeysRaw = keysEl.value;
+    if(sessEl) curCfg.sessionOnly = sessEl.checked;
+    if(gmEl) curCfg.organizeGenresMoods = gmEl.checked;
+    if(fixEl) curCfg.fixMissingMeta = fixEl.checked;
+    if(emptyEl) curCfg.onlyFillEmpty = emptyEl.checked;
+    if(scopeEl) curCfg.scope = scopeEl.value;
+    return saveAiConfig(curCfg);
+  };
+
+  const provEl = $('#ai-provider');
+  if(provEl){
+    provEl.onchange = () => {
+      const nextP = provEl.value;
+      const curCfg = readDomAndSave();
+      curCfg.provider = nextP;
+      curCfg.model = (AI_PROVIDERS[nextP] && AI_PROVIDERS[nextP].defaultModel) || '';
+      saveAiConfig(curCfg);
+      render();
+    };
+  }
+  const modEl = $('#ai-model');
+  if(modEl) modEl.onchange = readDomAndSave;
+  const custModEl = $('#ai-custom-model');
+  if(custModEl) custModEl.oninput = readDomAndSave;
+  const custUrlEl = $('#ai-custom-url');
+  if(custUrlEl) custUrlEl.oninput = readDomAndSave;
+  const keysEl = $('#ai-keys-input');
+  if(keysEl){
+    keysEl.oninput = () => {
+      const saved = readDomAndSave();
+      const n = parseAiKeys(saved.apiKeysRaw).length;
+      const lbl = keysEl.closest('.ai-field')?.querySelector('label span:last-child');
+      if(lbl) lbl.textContent = `${n} ${n === 1 ? 'chiave pronta' : 'chiavi pronte'}`;
+    };
+  }
+  const sessEl = $('#ai-session-only');
+  if(sessEl) sessEl.onchange = readDomAndSave;
+  const gmEl = $('#ai-opt-gm');
+  if(gmEl) gmEl.onchange = readDomAndSave;
+  const fixEl = $('#ai-opt-fix');
+  if(fixEl){
+    fixEl.onchange = () => {
+      readDomAndSave();
+      const wrap = $('#ai-opt-empty-wrap');
+      if(wrap){
+        wrap.style.opacity = fixEl.checked ? '' : '0.5';
+        wrap.style.pointerEvents = fixEl.checked ? '' : 'none';
+      }
+    };
+  }
+  const emptyEl = $('#ai-opt-empty');
+  if(emptyEl) emptyEl.onchange = readDomAndSave;
+  const scopeEl = $('#ai-scope');
+  if(scopeEl) scopeEl.onchange = readDomAndSave;
+
+  const visBtn = $('#ai-toggle-keys-vis');
+  if(visBtn){
+    visBtn.onclick = () => {
+      aiRunState.keysVisible = !aiRunState.keysVisible;
+      const ta = $('#ai-keys-input');
+      if(ta) ta.classList.toggle('masked', !aiRunState.keysVisible);
+      visBtn.textContent = aiRunState.keysVisible ? 'Nascondi' : 'Mostra';
+    };
+  }
+  const clrBtn = $('#ai-clear-keys');
+  if(clrBtn){
+    clrBtn.onclick = () => {
+      clearAiKeys();
+      const ta = $('#ai-keys-input');
+      if(ta) ta.value = '';
+      readDomAndSave();
+      toast('Chiavi rimosse dal dispositivo', 1800);
+      render();
+    };
+  }
+  const testBtn = $('#ai-test-btn');
+  if(testBtn) testBtn.onclick = () => { readDomAndSave(); testAiConnection(); };
+  const startBtn = $('#ai-start-btn');
+  if(startBtn) startBtn.onclick = () => { readDomAndSave(); runAiLibraryOrganizer(); };
+  const stopBtn = $('#ai-stop-btn');
+  if(stopBtn) stopBtn.onclick = stopAiLibraryOrganizer;
+  const undoBtn = $('#ai-undo-btn');
+  if(undoBtn) undoBtn.onclick = undoLastAiRun;
+  updateAiTabProgressUI();
+}
+
 setupToastGestures();
 
 init();
@@ -17502,7 +19449,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=195').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=196').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
