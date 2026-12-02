@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#070b14">
 
-<link rel="manifest" href="manifest.json?v=201">
+<link rel="manifest" href="manifest.json?v=202">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=201">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=202">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=201">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=202">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=201">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=202">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=201">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=202">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=201">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=202">
 
 <title>G MUSIC</title>
 
@@ -115,6 +115,9 @@ button, .row, .pill, .ic, .tabs button, input[type=range], .row-main {
   --np-title-light: #0369a1;
   --np-title-safe: var(--np-title-light, #0369a1);
   --np-badge-fg-safe: #ffffff;
+  --np-lyric-idle: #dbeafe;
+  --np-lyric-active: #ffffff;
+  --np-lyric-glow: #7dd3fc;
   color-scheme: light;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
@@ -243,7 +246,8 @@ body {
   transition: padding-bottom 0.25s ease;
 }
 
-body.has-mini {
+body.has-mini,
+body.np-full-active {
   padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
@@ -360,14 +364,17 @@ header {
 }
 
 /* HIDE TOP HEADER & CAMERA AREA BLUR WHEN FULL SONG SCREEN IS ACTIVE */
-body.np-locked-scroll header,
-html.np-locked-scroll header,
-body.np-full-active header,
-body:has(#np-bar.np-state-full) header {
-  display: none !important;
+body.np-locked-scroll:not(.np-morphing) header,
+html.np-locked-scroll:not(.np-morphing) header,
+body.np-full-active:not(.np-morphing) header {
   opacity: 0 !important;
   pointer-events: none !important;
   visibility: hidden !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.np-locked-scroll:not(.np-morphing) header .unified-header,
+body.np-full-active:not(.np-morphing) header .unified-header {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -1761,19 +1768,22 @@ select option {
   transform: translateX(-50%) !important;
   top: calc(72px + env(safe-area-inset-top, 0px)) !important;
   width: auto !important;
-  max-width: min(84vw, 360px) !important;
+  max-width: min(90vw, 390px) !important;
   background: var(--glass-sheet) !important;
   color: var(--fg) !important;
-  padding: 7px 18px !important;
-  border-radius: 999px !important;
+  padding: 9px 16px !important;
+  border-radius: 18px !important;
   font-size: 13px !important;
-  font-weight: 500;
-  z-index: 100001 !important;
+  font-weight: 550;
+  line-height: 1.35;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  z-index: 100020 !important;
   display: none;
   text-align: center;
-  white-space: nowrap;
+  white-space: normal;
   overflow: hidden;
-  text-overflow: ellipsis;
   border: 1px solid var(--bd-glow) !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.5) !important;
   box-shadow: var(--specular), var(--sh-lg), 0 6px 22px rgba(0, 0, 0, 0.38) !important;
@@ -1783,6 +1793,40 @@ select option {
   pointer-events: auto;
   cursor: pointer;
   touch-action: pan-y;
+}
+#toast.toast-loading {
+  border-color: rgba(56, 189, 248, 0.60) !important;
+}
+#toast.toast-ok {
+  border-color: rgba(16, 185, 129, 0.62) !important;
+}
+#toast.toast-err {
+  border-color: rgba(239, 68, 68, 0.65) !important;
+}
+.toast-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.toast-dot-spin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(125, 211, 252, 0.35);
+  border-top-color: #38bdf8;
+  animation: toastSpin 0.75s linear infinite;
+}
+@keyframes toastSpin {
+  to { transform: rotate(360deg); }
+}
+.sub-btn.is-downloading {
+  color: var(--acc, #38bdf8) !important;
+  animation: dlPulse 0.9s ease-in-out infinite;
+}
+@keyframes dlPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.62; transform: scale(0.92); }
 }
 
 @keyframes toastPop {
@@ -2709,7 +2753,8 @@ body {
   transition: padding-bottom 0.25s ease;
 }
 
-body.has-mini {
+body.has-mini,
+body.np-full-active {
   padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
@@ -3730,14 +3775,17 @@ header.header-scrolled {
 }
 
 /* HIDE TOP HEADER & CAMERA AREA BLUR WHEN FULL SONG SCREEN IS ACTIVE */
-body.np-locked-scroll header,
-html.np-locked-scroll header,
-body.np-full-active header,
-body:has(#np-bar.np-state-full) header {
-  display: none !important;
+body.np-locked-scroll:not(.np-morphing) header,
+html.np-locked-scroll:not(.np-morphing) header,
+body.np-full-active:not(.np-morphing) header {
   opacity: 0 !important;
   pointer-events: none !important;
   visibility: hidden !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.np-locked-scroll:not(.np-morphing) header .unified-header,
+body.np-full-active:not(.np-morphing) header .unified-header {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -5345,8 +5393,9 @@ body.np-locked-scroll .tabs {
   overflow: hidden !important;
 }
 
-/* Clearance inferiore per la libreria quando la mini bar e attiva */
-body.has-mini #main {
+/* Clearance inferiore per la libreria quando la mini bar o il player fullscreen sono attivi */
+body.has-mini #main,
+body.np-full-active #main {
   padding-bottom: calc(180px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
@@ -5669,13 +5718,16 @@ body.has-mini #main {
   cursor: pointer !important;
 }
 #np-bar.np-state-sidebar .lyrics-line.active {
-  color: var(--np-c1, #38bdf8) !important;
+  color: var(--np-lyric-active, #ffffff) !important;
   opacity: 1 !important;
   font-weight: 800 !important;
-  filter: brightness(1.4) !important;
+  filter: none !important;
   transform: scale(1.06) translateZ(0) !important;
-  background: rgba(255, 255, 255, 0.05) !important;
-  text-shadow: 0 0 16px var(--np-c1, #38bdf8), 0 0 32px var(--np-c2, #818cf8) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  text-shadow:
+    0 1px 10px rgba(0, 0, 0, 0.58),
+    0 0 16px color-mix(in srgb, var(--np-lyric-glow, #7dd3fc) 82%, transparent),
+    0 0 32px color-mix(in srgb, var(--np-lyric-glow, #7dd3fc) 44%, transparent) !important;
 }
 #np-bar.np-state-sidebar .lyrics-plain-line {
   font-size: 14px !important;
@@ -6258,27 +6310,36 @@ body.has-mini #main {
 
 /* Colori testi sincronizzati con la copertina */
 .lyrics-line {
-  color: var(--np-c1, rgba(255, 255, 255, 0.55)) !important;
-  opacity: 0.56 !important;
+  color: var(--np-lyric-idle, #dbeafe) !important;
+  opacity: 0.78 !important;
   cursor: pointer !important;
   pointer-events: auto !important;
   user-select: none !important;
   -webkit-tap-highlight-color: transparent !important;
   padding: 8px 12px !important;
   border-radius: 12px !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72), 0 0 2px rgba(0, 0, 0, 0.48) !important;
   transform-origin: center center !important;
   transition: color 0.25s ease, opacity 0.25s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.25s ease !important;
 }
 .lyrics-line.past {
-  opacity: 0.36 !important;
+  opacity: 0.58 !important;
 }
 .lyrics-line.active {
-  color: var(--np-c1, #38bdf8) !important;
+  color: var(--np-lyric-active, #ffffff) !important;
   opacity: 1 !important;
   font-weight: 800 !important;
-  filter: brightness(1.4) !important;
+  filter: none !important;
   transform: scale(1.06) translateZ(0) !important;
-  text-shadow: 0 0 16px var(--np-c1, #38bdf8), 0 0 32px var(--np-c2, #818cf8) !important;
+  text-shadow:
+    0 1px 10px rgba(0, 0, 0, 0.58),
+    0 0 16px color-mix(in srgb, var(--np-lyric-glow, #7dd3fc) 82%, transparent),
+    0 0 32px color-mix(in srgb, var(--np-lyric-glow, #7dd3fc) 44%, transparent) !important;
+}
+.lyrics-plain-line {
+  color: var(--np-lyric-idle, #e2e8f0) !important;
+  opacity: 0.92 !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72) !important;
 }
 
 /* ==========================================================================
@@ -6413,42 +6474,32 @@ body.np-morphing #np-bar .np-mini-bg {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 4px !important;
-  color: rgba(196, 181, 253, 0.92);
+  gap: 5px !important;
+  color: var(--fg-dim);
 }
 .tabs button.tab-ai svg {
   flex-shrink: 0;
-  color: #a78bfa;
+  color: var(--mut);
   transition: transform 0.25s ease, color 0.25s ease;
 }
 .tabs button.tab-ai.on {
-  color: #ffffff !important;
+  color: var(--fg) !important;
 }
 .tabs button.tab-ai.on svg {
-  color: #e9d5ff;
-  transform: scale(1.08);
-}
-.tabs[data-active="ai"] .tabs-indicator {
-  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.30) 0%, transparent 70%),
-              linear-gradient(135deg, rgba(168, 85, 247, 0.34) 0%, rgba(56, 189, 248, 0.30) 100%) !important;
-  border-color: rgba(192, 132, 252, 0.52) !important;
-  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.45),
-              0 6px 20px rgba(0, 0, 0, 0.28),
-              0 0 18px rgba(168, 85, 247, 0.28) !important;
+  color: var(--acc);
+  transform: scale(1.06);
 }
 :root[data-theme=light] .tabs button.tab-ai {
-  color: #6d28d9;
+  color: var(--fg-dim);
 }
 :root[data-theme=light] .tabs button.tab-ai svg {
-  color: #7c3aed;
+  color: var(--mut);
 }
 :root[data-theme=light] .tabs button.tab-ai.on {
-  color: #5b21b6 !important;
+  color: var(--fg) !important;
 }
-:root[data-theme=light] .tabs[data-active="ai"] .tabs-indicator {
-  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.92) 0%, transparent 70%),
-              linear-gradient(135deg, rgba(168, 85, 247, 0.18) 0%, rgba(14, 165, 233, 0.18) 100%) !important;
-  border-color: rgba(139, 92, 246, 0.36) !important;
+:root[data-theme=light] .tabs button.tab-ai.on svg {
+  color: var(--acc);
 }
 @media (max-width: 430px) {
   .tabs button {
@@ -6740,20 +6791,21 @@ body.np-morphing #np-bar .np-mini-bg {
 .lib-ai-nudge-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 9px;
+  gap: 5px;
+  padding: 4px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(168, 85, 247, 0.38);
-  background: rgba(168, 85, 247, 0.14);
-  color: #ddd6fe;
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--fg);
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
 }
 :root[data-theme=light] .lib-ai-nudge-btn {
-  color: #6d28d9;
-  background: rgba(139, 92, 246, 0.12);
+  color: #0369a1;
+  background: rgba(14, 165, 233, 0.10);
+  border-color: rgba(14, 165, 233, 0.26);
 }
 .lib-filter-dock .mood-bar-wrap,
 .lib-filter-dock .genres-section-wrap {
@@ -6806,78 +6858,141 @@ body.np-morphing #np-bar .np-mini-bg {
   padding: 2px 2px 0 !important;
 }
 
-/* AI Studio View (tab === 'ai') */
+/* Catalog / Studio View (tab === 'ai') - clean editorial design without AI clichés */
 .ai-view {
   max-width: 820px;
   width: calc(100% - 24px);
-  margin: 8px auto 28px;
+  margin: 10px auto 32px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   box-sizing: border-box;
 }
+.ai-hero {
+  padding: 6px 4px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ai-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ai-hero-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 850;
+  letter-spacing: -0.025em;
+  color: var(--fg);
+  line-height: 1.15;
+}
+.ai-hero-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--mut);
+  line-height: 1.45;
+  max-width: 560px;
+}
+.ai-coverage-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ai-coverage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--mut);
+}
+.ai-coverage-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+:root[data-theme=light] .ai-coverage-track {
+  background: rgba(15, 23, 42, 0.08);
+}
+.ai-coverage-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--acc);
+  transition: width 0.35s ease;
+}
 .ai-card {
-  border-radius: 20px;
-  padding: 15px 16px;
-  background: linear-gradient(155deg, rgba(14, 42, 86, 0.56) 0%, rgba(8, 26, 56, 0.68) 100%);
-  border: 1px solid rgba(125, 211, 252, 0.22);
-  border-top: 1.5px solid rgba(255, 255, 255, 0.24);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border-radius: 18px;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.54);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
 :root[data-theme=light] .ai-card {
-  background: rgba(255, 255, 255, 0.84);
-  border: 1px solid rgba(14, 165, 233, 0.20);
-  border-top: 1.5px solid #ffffff;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-top: 1px solid #ffffff;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
 }
 .ai-card-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 11px;
 }
 .ai-card-title h3 {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 800;
+  letter-spacing: -0.01em;
   color: var(--fg);
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
+}
+.ai-card-title h3 svg {
+  color: var(--mut);
+  flex-shrink: 0;
 }
 .ai-badge-free {
   font-size: 10.5px;
-  font-weight: 800;
-  padding: 3px 8px;
+  font-weight: 700;
+  padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(168, 85, 247, 0.20);
-  border: 1px solid rgba(192, 132, 252, 0.42);
-  color: #e9d5ff;
-  letter-spacing: 0.3px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--mut);
+  letter-spacing: 0.2px;
 }
 :root[data-theme=light] .ai-badge-free {
-  background: rgba(139, 92, 246, 0.12);
-  color: #6d28d9;
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.10);
+  color: #475569;
 }
 .ai-privacy-pill {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 9px 11px;
-  border-radius: 13px;
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.32);
-  color: #6ee7b7;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: var(--fg-dim);
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.45;
   margin-bottom: 12px;
 }
 :root[data-theme=light] .ai-privacy-pill {
-  background: rgba(16, 185, 129, 0.10);
-  color: #047857;
+  background: rgba(15, 23, 42, 0.035);
+  border-color: rgba(15, 23, 42, 0.08);
+  color: #334155;
 }
 .ai-stats-grid {
   display: grid;
@@ -6890,19 +7005,19 @@ body.np-morphing #np-bar .np-mini-bg {
   }
 }
 .ai-stat-box {
-  padding: 9px 10px;
+  padding: 10px 10px;
   border-radius: 13px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   text-align: center;
 }
 :root[data-theme=light] .ai-stat-box {
-  background: rgba(15, 23, 42, 0.035);
+  background: rgba(15, 23, 42, 0.03);
   border-color: rgba(15, 23, 42, 0.08);
 }
 .ai-stat-box b {
   display: block;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 800;
   color: var(--fg);
   font-variant-numeric: tabular-nums;
@@ -6948,19 +7063,25 @@ body.np-morphing #np-bar .np-mini-bg {
   width: 100%;
   box-sizing: border-box;
   border-radius: 12px;
-  border: 1px solid rgba(125, 211, 252, 0.24);
-  background: rgba(2, 10, 28, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(2, 6, 23, 0.36);
   color: var(--fg);
   padding: 9px 11px;
   font-size: 13px;
   outline: none;
   font-family: inherit;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+.ai-input:focus,
+.ai-select:focus,
+.ai-textarea:focus {
+  border-color: var(--acc);
 }
 :root[data-theme=light] .ai-input,
 :root[data-theme=light] .ai-select,
 :root[data-theme=light] .ai-textarea {
-  background: rgba(255, 255, 255, 0.92);
-  border-color: rgba(14, 165, 233, 0.28);
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.14);
   color: #0f172a;
 }
 .ai-textarea {
@@ -6985,8 +7106,8 @@ body.np-morphing #np-bar .np-mini-bg {
 .ai-mini-btn {
   padding: 5px 10px;
   border-radius: 9px;
-  border: 1px solid rgba(125, 211, 252, 0.25);
-  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--fg);
   font-size: 11.5px;
   font-weight: 700;
@@ -6999,7 +7120,7 @@ body.np-morphing #np-bar .np-mini-bg {
 }
 .ai-mini-btn.danger {
   color: #fca5a5;
-  border-color: rgba(239, 68, 68, 0.35);
+  border-color: rgba(239, 68, 68, 0.32);
 }
 :root[data-theme=light] .ai-mini-btn.danger {
   color: #dc2626;
@@ -7013,27 +7134,27 @@ body.np-morphing #np-bar .np-mini-bg {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 .ai-check-item {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  padding: 9px 11px;
+  gap: 10px;
+  padding: 10px 12px;
   border-radius: 13px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   cursor: pointer;
 }
 :root[data-theme=light] .ai-check-item {
-  background: rgba(15, 23, 42, 0.03);
+  background: rgba(15, 23, 42, 0.025);
   border-color: rgba(15, 23, 42, 0.08);
 }
 .ai-check-item input[type="checkbox"] {
   margin-top: 2px;
   width: 16px;
   height: 16px;
-  accent-color: #a855f7;
+  accent-color: var(--acc);
   flex-shrink: 0;
 }
 .ai-check-item b {
@@ -7046,6 +7167,7 @@ body.np-morphing #np-bar .np-mini-bg {
   font-size: 11.5px;
   color: var(--mut);
   margin-top: 2px;
+  line-height: 1.38;
 }
 .ai-actions-row {
   display: flex;
@@ -7056,10 +7178,11 @@ body.np-morphing #np-bar .np-mini-bg {
 .ai-btn-primary {
   flex: 1 1 180px;
   height: 42px;
-  border-radius: 13px;
-  border: 1px solid rgba(192, 132, 252, 0.55);
-  background: linear-gradient(135deg, #8b5cf6 0%, #0ea5e9 100%);
-  color: #ffffff;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: #e2e8f0;
+  color: #0a1329;
   font-size: 13.5px;
   font-weight: 800;
   cursor: pointer;
@@ -7067,14 +7190,19 @@ body.np-morphing #np-bar .np-mini-bg {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.34);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+:root[data-theme=light] .ai-btn-primary {
+  background: #0f172a;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
 }
 .ai-btn-stop {
   flex: 1 1 160px;
   height: 42px;
-  border-radius: 13px;
-  border: 1px solid rgba(239, 68, 68, 0.55);
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  border-radius: 12px;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  background: #dc2626;
   color: #ffffff;
   font-size: 13.5px;
   font-weight: 800;
@@ -7083,13 +7211,17 @@ body.np-morphing #np-bar .np-mini-bg {
 .ai-btn-sec {
   height: 42px;
   padding: 0 14px;
-  border-radius: 13px;
-  border: 1px solid rgba(125, 211, 252, 0.25);
-  background: rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.055);
   color: var(--fg);
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
 }
 :root[data-theme=light] .ai-btn-sec {
   background: rgba(15, 23, 42, 0.05);
@@ -7100,19 +7232,19 @@ body.np-morphing #np-bar .np-mini-bg {
   margin-top: 12px;
 }
 .ai-progress-track {
-  height: 8px;
+  height: 7px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.09);
   overflow: hidden;
 }
 :root[data-theme=light] .ai-progress-track {
-  background: rgba(15, 23, 42, 0.10);
+  background: rgba(15, 23, 42, 0.09);
 }
 .ai-progress-fill {
   height: 100%;
   width: 0%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #8b5cf6 0%, #38bdf8 100%);
+  background: var(--acc);
   transition: width 0.25s ease;
 }
 .ai-progress-meta {
@@ -7125,11 +7257,11 @@ body.np-morphing #np-bar .np-mini-bg {
 }
 .ai-log-box {
   margin-top: 10px;
-  max-height: 210px;
+  max-height: 200px;
   overflow-y: auto;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.24);
+  background: rgba(0, 0, 0, 0.22);
   padding: 8px 10px;
   font-size: 11.5px;
   line-height: 1.45;
@@ -7149,6 +7281,29 @@ body.np-morphing #np-bar .np-mini-bg {
 :root[data-theme=light] .ai-log-entry.warn { color: #b45309; }
 :root[data-theme=light] .ai-log-entry.err { color: #dc2626; }
 :root[data-theme=light] .ai-log-entry.info { color: #334155; }
+.ai-disclosure > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--fg);
+  outline: none;
+}
+.ai-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.ai-disclosure[open] > summary {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+:root[data-theme=light] .ai-disclosure[open] > summary {
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+}
 
 /* ==========================================================================
    v198: PROPORTIONAL FULLSCREEN LAYOUT, CLICKABLE SONG TITLE, SKELETONS & MANUAL AI
@@ -7459,7 +7614,6 @@ body.np-morphing #np-bar .np-mini-bg {
 .feed-view {
   position: relative;
   isolation: isolate;
-  overflow-x: clip;
   max-width: 820px;
   width: 100%;
   margin: 0 auto;
@@ -7472,51 +7626,55 @@ body.np-morphing #np-bar .np-mini-bg {
 }
 .feed-ambient-bg {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.78) 82%, rgba(0, 0, 0, 0.30) 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.78) 82%, rgba(0, 0, 0, 0.30) 100%);
 }
 .feed-amb-pattern {
   position: absolute;
-  inset: -160px;
-  opacity: 0.085;
+  inset: -140px;
+  opacity: 0.24;
   background-repeat: repeat;
-  background-size: 160px 160px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none' stroke='%237ba1c7' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M26 36v-16l10-3v14'/%3E%3Ccircle cx='22' cy='38' r='4'/%3E%3Ccircle cx='33' cy='32' r='3.5'/%3E%3Ccircle cx='118' cy='28' r='9' stroke-dasharray='3 4'/%3E%3Cpath d='M70 84c6-7 14-7 20 0'/%3E%3Cpath d='M75 91c3-4 7-4 10 0'/%3E%3Cpath d='M132 108v-14l8 3'/%3E%3Ccircle cx='128' cy='110' r='3.5'/%3E%3Cpath d='M36 122l4 8 8 4-8 4-4 8-4-8-8-4 8-4z'/%3E%3Ccircle cx='88' cy='140' r='2.5'/%3E%3C/svg%3E");
+  background-size: 120px 120px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='%2356b4e9' stroke-width='1.1' stroke-linecap='round'%3E%3Cline x1='-20' y1='120' x2='120' y2='-20'/%3E%3Cline x1='0' y1='140' x2='140' y2='0'/%3E%3Cline x1='40' y1='140' x2='140' y2='40' opacity='0.55'/%3E%3Cline x1='-20' y1='80' x2='80' y2='-20' opacity='0.55'/%3E%3C/svg%3E");
   will-change: transform;
-  animation: feedAmbDrift 64s linear infinite;
+  animation: feedAmbDrift 72s linear infinite;
+}
+.feed-amb-lines-alt {
+  position: absolute;
+  inset: -180px;
+  opacity: 0.16;
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180' fill='none' stroke='%237dd3fc' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M0 30 Q45 12 90 30 T180 30'/%3E%3Cpath d='M0 90 Q45 72 90 90 T180 90' opacity='0.75'/%3E%3Cpath d='M0 150 Q45 132 90 150 T180 150'/%3E%3C/svg%3E");
+  will-change: transform;
+  animation: feedAmbDriftAlt 95s linear infinite;
 }
 :root[data-theme=light] .feed-amb-pattern {
-  opacity: 0.095;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none' stroke='%235d82a8' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M26 36v-16l10-3v14'/%3E%3Ccircle cx='22' cy='38' r='4'/%3E%3Ccircle cx='33' cy='32' r='3.5'/%3E%3Ccircle cx='118' cy='28' r='9' stroke-dasharray='3 4'/%3E%3Cpath d='M70 84c6-7 14-7 20 0'/%3E%3Cpath d='M75 91c3-4 7-4 10 0'/%3E%3Cpath d='M132 108v-14l8 3'/%3E%3Ccircle cx='128' cy='110' r='3.5'/%3E%3Cpath d='M36 122l4 8 8 4-8 4-4 8-4-8-8-4 8-4z'/%3E%3Ccircle cx='88' cy='140' r='2.5'/%3E%3C/svg%3E");
+  opacity: 0.20;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='%232563eb' stroke-width='1.1' stroke-linecap='round'%3E%3Cline x1='-20' y1='120' x2='120' y2='-20'/%3E%3Cline x1='0' y1='140' x2='140' y2='0'/%3E%3Cline x1='40' y1='140' x2='140' y2='40' opacity='0.55'/%3E%3Cline x1='-20' y1='80' x2='80' y2='-20' opacity='0.55'/%3E%3C/svg%3E");
 }
-.feed-amb-sym {
-  position: absolute;
-  color: rgba(132, 168, 206, 0.13);
-  will-change: transform;
-  animation: feedAmbFloat var(--dur, 22s) ease-in-out var(--delay, 0s) infinite alternate;
+:root[data-theme=light] .feed-amb-lines-alt {
+  opacity: 0.13;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180' fill='none' stroke='%230284c7' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M0 30 Q45 12 90 30 T180 30'/%3E%3Cpath d='M0 90 Q45 72 90 90 T180 90' opacity='0.75'/%3E%3Cpath d='M0 150 Q45 132 90 150 T180 150'/%3E%3C/svg%3E");
 }
-:root[data-theme=light] .feed-amb-sym {
-  color: rgba(84, 122, 162, 0.12);
-}
-.feed-amb-sym.s1 { top: 70px; right: 14px; --dur: 20s; --delay: -2s; }
-.feed-amb-sym.s2 { top: 26%; left: 10px; --dur: 25s; --delay: -7s; }
-.feed-amb-sym.s3 { top: 44%; right: 18px; --dur: 23s; --delay: -4s; }
-.feed-amb-sym.s4 { top: 63%; left: 16px; --dur: 26s; --delay: -11s; }
-.feed-amb-sym.s5 { top: 80%; right: 14px; --dur: 21s; --delay: -6s; }
-.feed-amb-sym.s6 { bottom: 60px; left: 22px; --dur: 24s; --delay: -9s; }
 @keyframes feedAmbDrift {
   0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(160px, 160px, 0); }
+  100% { transform: translate3d(120px, 120px, 0); }
 }
-@keyframes feedAmbFloat {
-  0% { transform: translate3d(0, 0, 0) rotate(-4deg); }
-  50% { transform: translate3d(8px, -14px, 0) rotate(3deg); }
-  100% { transform: translate3d(-6px, 10px, 0) rotate(6deg); }
+@keyframes feedAmbDriftAlt {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-180px, 180px, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .feed-amb-pattern, .feed-amb-sym { animation: none !important; }
+  .feed-amb-pattern, .feed-amb-lines-alt, .feed-time-doodle { animation: none !important; }
 }
 .feed-top-deck {
   max-width: 820px;
@@ -8432,6 +8590,596 @@ body.np-morphing #np-bar .np-mini-bg {
   background: rgba(15, 23, 42, 0.03);
   border-color: rgba(14, 165, 233, 0.24);
 }
+
+/* Time Doodle + Hero Greeting Row */
+.feed-greeting-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.feed-time-doodle {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(125, 211, 252, 0.18);
+  color: var(--acc);
+  animation: feedDoodleFloat 5.5s ease-in-out infinite;
+}
+:root[data-theme=light] .feed-time-doodle {
+  background: rgba(14, 165, 233, 0.10);
+  border-color: rgba(14, 165, 233, 0.20);
+  color: #0369a1;
+}
+@keyframes feedDoodleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+
+/* Rich Analytics Charts & Full Stats Dashboard */
+.feed-stats-stack {
+  width: calc(100% - 24px);
+  margin: 0 auto 14px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 11px;
+  box-sizing: border-box;
+}
+@media (min-width: 680px) {
+  .feed-stats-stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.stat-chart-card {
+  border-radius: 20px;
+  padding: 14px 15px;
+  background: linear-gradient(155deg, rgba(14, 42, 86, 0.48) 0%, rgba(8, 26, 56, 0.64) 100%);
+  border: 1px solid rgba(125, 211, 252, 0.16);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+:root[data-theme=light] .stat-chart-card {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(14, 165, 233, 0.16);
+  border-top-color: #ffffff;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+.stat-chart-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.stat-chart-eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+  color: var(--acc);
+}
+:root[data-theme=light] .stat-chart-eyebrow {
+  color: #0369a1;
+}
+.stat-chart-title {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--fg);
+  line-height: 1.2;
+}
+.stat-chart-sub {
+  font-size: 11.5px;
+  color: var(--mut);
+  margin-top: 2px;
+}
+.stat-chart-head-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.stat-all-link {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  color: var(--fg);
+  border-radius: 999px;
+  height: 26px;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+:root[data-theme=light] .stat-all-link {
+  background: rgba(15, 23, 42, 0.045);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}
+.stat-metric-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  gap: 2px;
+}
+:root[data-theme=light] .stat-metric-seg {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.09);
+}
+.stat-metric-btn {
+  border: 0;
+  background: transparent;
+  color: var(--mut);
+  font-size: 10.5px;
+  font-weight: 750;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.stat-metric-btn.on {
+  background: var(--acc);
+  color: #041326;
+}
+:root[data-theme=light] .stat-metric-btn.on {
+  color: #ffffff;
+}
+
+/* 1. Weekly Histogram */
+.stat-hist-wrap {
+  position: relative;
+  padding-top: 10px;
+}
+.stat-hist-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+  align-items: end;
+  height: 126px;
+  padding: 0 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+:root[data-theme=light] .stat-hist-grid {
+  border-bottom-color: rgba(15, 23, 42, 0.10);
+}
+.stat-hist-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 4px;
+}
+.stat-hist-val {
+  font-size: 10px;
+  font-weight: 750;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.stat-hist-col.is-peak .stat-hist-val,
+.stat-hist-col.is-today .stat-hist-val {
+  color: var(--fg);
+}
+.stat-hist-bar-track {
+  width: 100%;
+  max-width: 26px;
+  height: 88px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.stat-hist-bar {
+  width: 100%;
+  border-radius: 7px 7px 3px 3px;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.65) 0%, rgba(2, 132, 199, 0.35) 100%);
+  min-height: 4px;
+  transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stat-hist-col.is-zero .stat-hist-bar {
+  background: rgba(255, 255, 255, 0.08);
+}
+:root[data-theme=light] .stat-hist-col.is-zero .stat-hist-bar {
+  background: rgba(15, 23, 42, 0.08);
+}
+.stat-hist-col.is-peak .stat-hist-bar,
+.stat-hist-col.is-today .stat-hist-bar {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.32);
+}
+.stat-hist-labels {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 6px;
+  text-align: center;
+}
+.stat-hist-day {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--mut);
+}
+.stat-hist-day.is-today {
+  color: var(--acc);
+}
+
+/* 2. Genre Donut */
+.stat-donut-layout {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.stat-donut-svg-wrap {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  flex-shrink: 0;
+}
+.stat-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.stat-donut-center b {
+  font-size: 16px;
+  font-weight: 850;
+  color: var(--fg);
+  line-height: 1.05;
+}
+.stat-donut-center span {
+  font-size: 9.5px;
+  color: var(--mut);
+  font-weight: 700;
+}
+.stat-donut-legend {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.stat-donut-leg-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--fg);
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 8px;
+}
+.stat-donut-leg-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+:root[data-theme=light] .stat-donut-leg-item:hover {
+  background: rgba(15, 23, 42, 0.05);
+}
+.stat-donut-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.stat-donut-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 650;
+}
+.stat-donut-pct {
+  font-size: 11px;
+  font-weight: 750;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3. Hourly Area Curve */
+.stat-area-svg {
+  width: 100%;
+  height: 108px;
+  display: block;
+}
+.stat-area-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--mut);
+  padding: 0 4px;
+}
+
+/* 4. Ranked Horizontal Bars (Artists & Songs) */
+.stat-hbar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.stat-hbar-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  padding: 3px 4px;
+  border-radius: 11px;
+}
+.stat-hbar-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+:root[data-theme=light] .stat-hbar-row:hover {
+  background: rgba(15, 23, 42, 0.04);
+}
+.stat-hbar-av {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: rgba(56, 189, 248, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--fg);
+}
+.stat-hbar-av.is-round {
+  border-radius: 50%;
+}
+.stat-hbar-av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.stat-hbar-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.stat-hbar-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.stat-hbar-name {
+  font-weight: 700;
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stat-hbar-num {
+  font-size: 11px;
+  font-weight: 750;
+  color: var(--mut);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.stat-hbar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+:root[data-theme=light] .stat-hbar-track {
+  background: rgba(15, 23, 42, 0.08);
+}
+.stat-hbar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
+}
+
+/* 5. Radial Rings */
+.stat-rings-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 2px;
+}
+.stat-ring-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+}
+.stat-ring-box {
+  position: relative;
+  width: 68px;
+  height: 68px;
+}
+.stat-ring-val {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 850;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+.stat-ring-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--fg);
+}
+.stat-ring-sub {
+  font-size: 10px;
+  color: var(--mut);
+}
+
+/* 6. 14-day Heatmap */
+.stat-heat-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.stat-heat-cell {
+  border-radius: 9px;
+  padding: 7px 4px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+}
+:root[data-theme=light] .stat-heat-cell {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+.stat-heat-cell.lv1 {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.28);
+}
+.stat-heat-cell.lv2 {
+  background: rgba(56, 189, 248, 0.36);
+  border-color: rgba(56, 189, 248, 0.50);
+}
+.stat-heat-cell.lv3 {
+  background: rgba(14, 165, 233, 0.65);
+  border-color: rgba(125, 211, 252, 0.72);
+  color: #ffffff;
+}
+.stat-heat-day {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  opacity: 0.75;
+}
+.stat-heat-num {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  margin-top: 1px;
+}
+
+/* 7. Decades Columns */
+.stat-dec-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 112px;
+  padding-top: 8px;
+}
+.stat-dec-col {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  cursor: pointer;
+}
+.stat-dec-bar {
+  width: 100%;
+  max-width: 30px;
+  border-radius: 8px 8px 4px 4px;
+  background: linear-gradient(180deg, #14b8a6 0%, #0284c7 100%);
+  min-height: 6px;
+}
+.stat-dec-lbl {
+  font-size: 10.5px;
+  font-weight: 750;
+  color: var(--mut);
+}
+.stat-dec-cnt {
+  font-size: 10px;
+  font-weight: 750;
+  color: var(--fg);
+}
+
+/* Full Stats Dashboard in Ascolti */
+.rec-stats-btn {
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.stats-dash {
+  max-width: 820px;
+  width: calc(100% - 24px);
+  margin: 4px auto 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+.stats-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 560px) {
+  .stats-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.stats-kpi-box {
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: linear-gradient(155deg, rgba(14, 42, 86, 0.44) 0%, rgba(8, 26, 56, 0.58) 100%);
+  border: 1px solid rgba(125, 211, 252, 0.16);
+}
+:root[data-theme=light] .stats-kpi-box {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(14, 165, 233, 0.16);
+}
+.stats-kpi-box b {
+  display: block;
+  font-size: 17px;
+  font-weight: 850;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+.stats-kpi-box span {
+  display: block;
+  font-size: 11px;
+  color: var(--mut);
+  margin-top: 2px;
+}
+.stats-dash-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 680px) {
+  .stats-dash-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stats-dash-grid .is-wide {
+    grid-column: 1 / -1;
+  }
+}
+.stats-dash .feed-stat-card {
+  width: 100%;
+  margin: 0;
+}
 </style></head><body>
   <div id="touch-aura" class="touch-aura"></div>
 
@@ -8519,7 +9267,7 @@ body.np-morphing #np-bar .np-mini-bg {
   <button data-t="pl">Playlist</button>
   <button data-t="q">Coda</button>
   <button data-t="r">Ascolti</button>
-  <button data-t="ai" class="tab-ai" title="Organizza libreria con AI" aria-label="AI"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg><span>AI</span></button>
+  <button data-t="ai" class="tab-ai" title="Catalogo e tag libreria" aria-label="AI"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg><span>AI</span></button>
 </div>
 
 <!-- SVG Filter per Lava Lamp Goo Effect -->
@@ -8761,6 +9509,8 @@ const SVG_PAUSE_XS = `<svg viewBox="0 0 24 24" width="11" height="11" fill="curr
 
 const SVG_SAVE_PL = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><line x1="12" y1="7" x2="12" y2="13"/><line x1="9" y1="10" x2="15" y2="10"/></svg>`;
 
+const SVG_STATS_BARS = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="9"/></svg>`;
+
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 let db,songs=[],pls={},plsCovers={},pinnedPls=[],tab='lib',openPl=null,sortBy='title',q='',plQ='',favOnly=false,sourceFilter='all',spd=1,genreF='',libFilterMode='mood',ctx={list:[],i:-1,sourceKey:''},uq=[],shuffle=false,rep=0,curUrl=null,curCoverUrl=null,showAutoQueue=false;
@@ -8778,6 +9528,7 @@ let _feedDiscoveryPool = [];
 let _feedDiscoveryShown = 0;
 let _feedDeferredActsHtml = '';
 let _feedMoreObserver = null;
+let statsWeekMetric = 'mins';
 
 let listenLog = [];
 try{
@@ -11098,14 +11849,15 @@ const info=(f,t)=>{
   };
 };
 
-let toastT;
+let toastT, toastHideT;
 
 function hideToast(){
   const e=$('#toast');
   if(!e||e.style.display==='none')return;
   clearTimeout(toastT);
+  clearTimeout(toastHideT);
   e.classList.add('dismissing');
-  setTimeout(()=>{
+  toastHideT=setTimeout(()=>{
     e.style.display='none';
     e.classList.remove('dismissing');
     e.style.transform='';
@@ -11118,27 +11870,59 @@ function hapticFeedback(){}
 // ==========================================================================
 // SETTORE JS 05: TOAST NOTIFICHE & MOTORE FEEDBACK APTICO (HAPTICS)
 // ==========================================================================
-function toast(m,ms=2400){
+function toast(m,ms=2400,tone=''){
   const e=$('#toast');
   if(!e)return;
-  e.textContent=m;
-  e.classList.remove('dismissing');
+  clearTimeout(toastT);
+  clearTimeout(toastHideT);
+  e.classList.remove('dismissing', 'toast-loading', 'toast-ok', 'toast-err');
+  if(tone==='loading' || tone==='ok' || tone==='err') e.classList.add('toast-' + tone);
+  e.textContent='';
+  if(tone==='loading'){
+    const sp=document.createElement('span');
+    sp.className='toast-ico';
+    sp.innerHTML='<span class="toast-dot-spin"></span>';
+    e.appendChild(sp);
+  } else if(tone==='ok'){
+    const sp=document.createElement('span');
+    sp.className='toast-ico';
+    sp.style.color='#10b981';
+    sp.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    e.appendChild(sp);
+  } else if(tone==='err'){
+    const sp=document.createElement('span');
+    sp.className='toast-ico';
+    sp.style.color='#ef4444';
+    sp.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+    e.appendChild(sp);
+  }
+  const txtSpan=document.createElement('span');
+  txtSpan.textContent=m;
+  e.appendChild(txtSpan);
   e.style.transform='';
   e.style.opacity='';
-  // Posizionamento dinamico: sempre e rigorosamente al di sotto dell'header
-  const h = document.querySelector('header');
-  let topPx = 90;
-  if(h){
-    const r = h.getBoundingClientRect();
-    if(r.height > 0 && r.bottom > 20){
-      topPx = Math.round(r.bottom + 12);
-    } else {
-      topPx = Math.round(20 + (window.visualViewport ? window.visualViewport.offsetTop : 0));
+  // Posizionamento dinamico sicuro rispetto a header, notch/Dynamic Island e fullscreen
+  const isFull = (typeof npState !== 'undefined' && npState === 'full') || document.body.classList.contains('np-full-active');
+  if(isFull){
+    e.style.setProperty('top', 'calc(env(safe-area-inset-top, 0px) + 58px)', 'important');
+  } else {
+    const h = document.querySelector('header');
+    let placed = false;
+    if(h){
+      const r = h.getBoundingClientRect();
+      const cs = getComputedStyle(h);
+      if(r.height > 0 && r.bottom > 20 && cs.visibility !== 'hidden'){
+        e.style.setProperty('top', Math.round(r.bottom + 12) + 'px', 'important');
+        placed = true;
+      }
+    }
+    if(!placed){
+      e.style.setProperty('top', 'calc(env(safe-area-inset-top, 0px) + 18px)', 'important');
     }
   }
-  e.style.setProperty('top', topPx + 'px', 'important');
+  e.style.display='none';
+  void e.offsetWidth;
   e.style.display='flex';
-  clearTimeout(toastT);
   if(ms)toastT=setTimeout(hideToast,ms);
 }
 
@@ -12184,7 +12968,7 @@ function renderLibFilterRightHtml(viewLen, noneCount){
     else if(genreF.startsWith('mood:')) lbl = (MOOD_FILTERS[genreF.slice(5)]?.label) || genreF.slice(5);
     return `<button type="button" id="lib-filter-clear-btn" class="lib-active-filter-pill" title="Rimuovi filtro"><span>${esc(lbl)}</span><i style="font-style:normal;opacity:0.85">&times;</i></button><span class="lib-filter-count">${viewLen}</span>`;
   }
-  const nudge = (noneCount > 0) ? `<button type="button" id="lib-ai-shortcut" class="lib-ai-nudge-btn" title="Organizza con AI">&#10024; ${noneCount} da organizzare</button>` : '';
+  const nudge = (noneCount > 0) ? `<button type="button" id="lib-ai-shortcut" class="lib-ai-nudge-btn" title="Cataloga brani">${noneCount} da ordinare</button>` : '';
   return `${nudge}<span class="lib-filter-count">${viewLen} ${viewLen === 1 ? 'brano' : 'brani'}</span>`;
 }
 
@@ -12210,10 +12994,37 @@ const TIME_SLOT_DATA = {
     targetEnergy: 4.2,
     preferGenres: ['Pop', 'Dance / Elettronica', 'Hip-Hop / Rap', 'Rock', 'Latino / Reggaeton'],
     avoidGenres: ['Lo-Fi / Chill', 'Classica'],
-    prompts: [
+    questions: [
+      'Come hai dormito?',
+      'Come va la vita oggi?',
+      'Caffè già preso?',
+      'Come ti sei svegliato stamattina?',
+      'Che programmi hai per oggi?',
+      'Pronto a partire?',
+      'Colazione fatta?',
+      'Hai già aperto le finestre?',
+      'Com\'è il tempo fuori?',
+      'Oggi vai di fretta o con calma?',
+      'Ti senti carico oggi?',
       'Cosa ascoltiamo stamattina?',
       'Con che ritmo partiamo oggi?',
       'Pronto a dare carica alla giornata?'
+    ],
+    statements: [
+      'Un passo alla volta.',
+      'Nuova giornata, pagina bianca.',
+      'Respira e prendi il tuo ritmo.',
+      'Piccole cose fatte bene.',
+      'Niente fretta stamattina.',
+      'C\'è tutto il tempo per carburare.',
+      'Aria fresca e mente leggera.',
+      'Ogni mattina porta una piccola occasione.',
+      'Partenza morbida, senza stress.',
+      'La giornata inizia adesso.',
+      'Prenditi cinque minuti per te.',
+      'Un buon caffè sistema quasi tutto.',
+      'Concentrato su ciò che conta oggi.',
+      'La musica giusta aiuta a carburare.'
     ]
   },
   afternoon: {
@@ -12227,10 +13038,37 @@ const TIME_SLOT_DATA = {
     targetEnergy: 3.2,
     preferGenres: ['Indie / Alternative', 'Pop', 'R&B / Soul', 'Hip-Hop / Rap', 'Rock'],
     avoidGenres: [],
-    prompts: [
+    questions: [
+      'Come va la vita?',
+      'Tutto bene finora?',
+      'Hai fatto una pausa oggi?',
+      'Com\'è andata la mattina?',
+      'A cosa stai lavorando o pensando?',
+      'Ti serve una piccola spinta?',
+      'Hai bevuto abbastanza acqua oggi?',
+      'Come procede la giornata?',
+      'Un momento per staccare la spina?',
+      'Dove sei di bello adesso?',
+      'Hai già deciso cosa fare stasera?',
       'Cosa ascoltiamo oggi?',
       'Qualcosa di nuovo o un tuo classico?',
       'Che mood scegliamo adesso?'
+    ],
+    statements: [
+      'Piccola pausa meritata.',
+      'Metà giornata già superata.',
+      'Continua con il tuo passo.',
+      'Un respiro profondo fa sempre bene.',
+      'Prenditi il tuo spazio.',
+      'Non serve correre tutto il giorno.',
+      'Una cosa alla volta.',
+      'Certe ore scorrono meglio in sottofondo.',
+      'La costanza vince sempre sulla fretta.',
+      'È un buon momento per cambiare aria.',
+      'Mantieni il focus, poi ci si riposa.',
+      'Il pomeriggio ha il suo ritmo.',
+      'Qui si va avanti senza pensieri.',
+      'Qualche minuto di musica ricarica subito.'
     ]
   },
   evening: {
@@ -12244,10 +13082,37 @@ const TIME_SLOT_DATA = {
     targetEnergy: 2.0,
     preferGenres: ['R&B / Soul', 'Lo-Fi / Chill', 'Indie / Alternative', 'Folk / Acustica', 'Jazz / Blues'],
     avoidGenres: ['Metal', 'Dance / Elettronica'],
-    prompts: [
+    questions: [
+      'Com\'è andata oggi?',
+      'Come va la vita stasera?',
+      'Sei riuscito a rilassarti un po\'?',
+      'Cosa hai mangiato o cucini di buono?',
+      'Giornata lunga oggi?',
+      'Finalmente a casa?',
+      'A cosa stai pensando stasera?',
+      'Hai staccato del tutto dal lavoro?',
+      'Tutto tranquillo dalle tue parti?',
+      'Com\'è il cielo stasera?',
+      'Ti va di rallentare un momento?',
       'Cosa ascoltiamo stasera?',
       'Qualcosa di tranquillo per la sera?',
       'Rallentiamo un po\' il ritmo?'
+    ],
+    statements: [
+      'Finalmente un po\' di pace.',
+      'La giornata è quasi finita.',
+      'Ora puoi abbassare i giri.',
+      'Luci basse e pensieri leggeri.',
+      'Quello che è fatto per oggi va bene così.',
+      'È il momento di pensare solo a te.',
+      'La sera porta sempre più calma.',
+      'Lascia fuori dalla porta lo stress di oggi.',
+      'Ogni sera merita un po\' di silenzio.',
+      'Senza orologio, solo relax.',
+      'Domani ci si pensa domani.',
+      'Respira piano, la corsa è finita.',
+      'Una serata tranquilla vale oro.',
+      'Atmosfera morbida per chiudere bene.'
     ]
   },
   night: {
@@ -12261,13 +13126,69 @@ const TIME_SLOT_DATA = {
     targetEnergy: 1.4,
     preferGenres: ['Lo-Fi / Chill', 'R&B / Soul', 'Jazz / Blues', 'Classica', 'Folk / Acustica'],
     avoidGenres: ['Metal', 'Dance / Elettronica', 'Latino / Reggaeton'],
-    prompts: [
+    questions: [
+      'Ancora sveglio?',
+      'Come mai sveglio a quest\'ora?',
+      'Non riesci a dormire o ti godi la calma?',
+      'Come va la vita stanotte?',
+      'A cosa pensi nel silenzio della notte?',
+      'Hai fatto tardi oggi?',
+      'Ti prepari per andare a dormire?',
+      'Giornata intensa?',
+      'Tutto silenzioso lì fuori?',
+      'Ti fa compagnia la notte?',
+      'Ancora qualche minuto prima di chiudere gli occhi?',
       'Cosa ascoltiamo stanotte?',
       'Qualcosa di morbido per staccare?',
       'Note calme per le ore piccole?'
+    ],
+    statements: [
+      'Il mondo dorme, qui è tutto calmo.',
+      'Le ore piccole hanno un fascino speciale.',
+      'Niente notifiche, solo quiete.',
+      'Domani è un altro giorno.',
+      'Chiudi i pensieri uno a uno.',
+      'Silenzio, coperta e nessuna fretta.',
+      'La notte rallenta tutto quanto.',
+      'Anche questo giorno sta andando via.',
+      'C\'è pace quando tutti dormono.',
+      'Riposa gli occhi appena puoi.',
+      'Un ultimo respiro lungo e poi notte.',
+      'Stanotte conta solo stare comodi.',
+      'Ore lente, pensieri morbidi.',
+      'Note basse per accompagnare il sonno.'
     ]
   }
 };
+
+function renderTimeSlotDoodleHtml(hr, seed = 0){
+  const h = (typeof hr === 'number' && !Number.isNaN(hr)) ? hr : new Date().getHours();
+  const variant = Math.abs(seed | 0) % 2;
+  // 05-09: Risveglio (omino che si stiracchia al sole o tazzina calda)
+  if(h >= 5 && h < 10){
+    if(variant === 0){
+      return `<span class="feed-time-doodle" title="Buon risveglio" aria-hidden="true"><svg viewBox="0 0 36 36" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="12" r="3.2"/><path d="M10.5 7.5l3.5 5.5h8l3.5-5.5"/><path d="M18 15.5v8"/><path d="M14 30l4-6.5 4 6.5"/><path d="M7 29h22" opacity="0.45"/></svg></span>`;
+    }
+    return `<span class="feed-time-doodle" title="Mattina fresca" aria-hidden="true"><svg viewBox="0 0 36 36" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17h14v5a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-5z"/><path d="M23 18.5h2.5a2.5 2.5 0 0 1 0 5H23"/><path d="M13 12c0-1.6 1.5-2 1.5-3.6"/><path d="M18 11.5c0-1.6 1.5-2 1.5-3.6"/></svg></span>`;
+  }
+  // 10-11: Tarda mattina / Sole
+  if(h >= 10 && h < 12){
+    return `<span class="feed-time-doodle" title="Mattinata luminosa" aria-hidden="true"><svg viewBox="0 0 36 36" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="5.5"/><line x1="18" y1="6" x2="18" y2="9"/><line x1="18" y1="27" x2="18" y2="30"/><line x1="6" y1="18" x2="9" y2="18"/><line x1="27" y1="18" x2="30" y2="18"/><line x1="9.5" y1="9.5" x2="11.8" y2="11.8"/><line x1="24.2" y1="24.2" x2="26.5" y2="26.5"/><line x1="26.5" y1="9.5" x2="24.2" y2="11.8"/><line x1="11.8" y1="24.2" x2="9.5" y2="26.5"/></svg></span>`;
+  }
+  // 12-17: Pomeriggio (omino con cuffie che cammina / nuvoletta e sole)
+  if(h >= 12 && h < 18){
+    if(variant === 0){
+      return `<span class="feed-time-doodle" title="Pomeriggio" aria-hidden="true"><svg viewBox="0 0 36 36" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="11.5" r="3.2"/><path d="M13.5 11.5a4.5 4.5 0 0 1 9 0"/><path d="M18 15v8"/><path d="M12.5 20l5.5-2.5 5 3"/><path d="M14 30l4-7 4.5 7"/></svg></span>`;
+    }
+    return `<span class="feed-time-doodle" title="Pomeriggio" aria-hidden="true"><svg viewBox="0 0 36 36" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="13" r="4" opacity="0.8"/><path d="M11 26h14a4 4 0 0 0 .5-7.95A6 6 0 0 0 14 16.5 4.5 4.5 0 0 0 11 26z"/></svg></span>`;
+  }
+  // 18-21: Sera (omino seduto al tramonto + mezzaluna)
+  if(h >= 18 && h < 22){
+    return `<span class="feed-time-doodle" title="Sera tranquilla" aria-hidden="true"><svg viewBox="0 0 36 36" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M26 10a5.2 5.2 0 1 0 4.8 7 4.2 4.2 0 0 1-4.8-7z"/><circle cx="12.5" cy="16" r="2.8"/><path d="M12.5 19v6h6.5l2 5"/><path d="M7 29.5h22" opacity="0.45"/></svg></span>`;
+  }
+  // 22-04: Tarda sera / Notte (omino che dorme con Zzz e mezzaluna)
+  return `<span class="feed-time-doodle" title="Buonanotte" aria-hidden="true"><svg viewBox="0 0 36 36" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 27h24"/><path d="M8 23.5h4.5a2 2 0 0 1 2 2V27H8v-3.5z"/><circle cx="11.5" cy="20.5" r="2.6"/><path d="M14.5 23.5c3-1.2 8.5-.8 12.5 1.5"/><path d="M21 10h4.5l-4.5 4.5h4.5"/><path d="M26.5 6.5h3.2l-3.2 3.2h3.2" opacity="0.8"/></svg></span>`;
+}
 
 function humanizeFeedGenre(g){
   const raw = String(g || '').trim();
@@ -12288,8 +13209,10 @@ function humanizeFeedGenre(g){
 }
 
 function pickFeedVibePrompt(slotProf, genreAffinity, seed, hr){
-  const pool = [...(slotProf.prompts || ['Cosa ascoltiamo oggi?'])];
-  if(genreAffinity && genreAffinity.size){
+  const qList = Array.isArray(slotProf.questions) && slotProf.questions.length ? [...slotProf.questions] : ['Come va la vita?'];
+  const sList = Array.isArray(slotProf.statements) && slotProf.statements.length ? [...slotProf.statements] : ['Un passo alla volta.'];
+  // Aggiunge al massimo 1 domanda sul genere ogni tanto nel pool domande (~15% di probabilità)
+  if(genreAffinity && genreAffinity.size && Math.abs((seed | 0)) % 7 === 0){
     const avoid = new Set(slotProf.avoidGenres || []);
     const pref = new Set(slotProf.preferGenres || []);
     const sortedG = [...genreAffinity.entries()]
@@ -12297,15 +13220,13 @@ function pickFeedVibePrompt(slotProf, genreAffinity, seed, hr){
       .sort((a, b) => ((pref.has(b[0]) ? 10 : 0) + b[1]) - ((pref.has(a[0]) ? 10 : 0) + a[1]));
     if(sortedG.length){
       const hg1 = humanizeFeedGenre(sortedG[0][0]);
-      if(hg1) pool.push(`Un po' di ${hg1}?`);
-      if(sortedG.length > 1){
-        const hg2 = humanizeFeedGenre(sortedG[1][0]);
-        if(hg2) pool.push(`Ti va un po' di ${hg2}?`);
-      }
+      if(hg1) return `Ti va un po' di ${hg1}?`;
     }
   }
-  const idx = Math.abs(((seed | 0) + (hr | 0))) % pool.length;
-  return pool[idx] || 'Cosa ascoltiamo oggi?';
+  const mixParity = Math.abs((seed | 0) + (hr | 0)) % 2;
+  const chosenPool = (mixParity === 0) ? qList : sList;
+  const idx = Math.abs(((seed | 0) * 7) + ((hr | 0) * 3)) % chosenPool.length;
+  return chosenPool[idx] || chosenPool[0];
 }
 
 function getTimeSlotProfile(seed = feedSeed, forcedHour = null){
@@ -12315,9 +13236,11 @@ function getTimeSlotProfile(seed = feedSeed, forcedHour = null){
   else if(hr >= 12 && hr < 18) cfg = TIME_SLOT_DATA.afternoon;
   else if(hr >= 18 && hr < 23) cfg = TIME_SLOT_DATA.evening;
   else cfg = TIME_SLOT_DATA.night;
-  const prompts = cfg.prompts || [];
-  const qIdx = prompts.length ? Math.abs(((seed | 0) + hr)) % prompts.length : 0;
-  return Object.assign({}, cfg, { vibeQuote: prompts[qIdx] || 'Cosa ascoltiamo oggi?', hour: hr });
+  const qList = cfg.questions || [];
+  const sList = cfg.statements || [];
+  const pool = (Math.abs((seed | 0) + hr) % 2 === 0) ? qList : sList;
+  const qIdx = pool.length ? Math.abs(((seed | 0) * 7) + hr) % pool.length : 0;
+  return Object.assign({}, cfg, { vibeQuote: pool[qIdx] || 'Come va la vita?', hour: hr });
 }
 
 function getEffectiveFeedSeed(){
@@ -12816,15 +13739,123 @@ function buildPersonalizedFeedData(seed = feedSeed, forcedHour = null){
   const moreTracks3 = discoveryOrdered.slice(15, 22);
   const discoveryPool = discoveryOrdered;
 
-  // 10. Frase conversazionale vibe + 12 statistiche a rotazione (1-2 mostrate per refresh)
+  // 9b. Sezioni "Da riscoprire" (meno ascoltati: brani, artisti, album — max 1-2 sezioni per refresh)
+  const recentWindowSet = new Set(rec.slice(0, 14));
+  const rediscoverSongCands = scoredSongs
+    .filter(x => !pickedIds.has(x.song.id) && !recentSet.has(x.song.id))
+    .map(x => {
+      const c = Math.max(0, Number(cnt[x.song.id]) || 0);
+      const isVeryRecent = recentWindowSet.has(x.song.id) ? 1 : 0;
+      return {
+        song: x.song,
+        primaryArt: x.primaryArt,
+        plays: c,
+        isVeryRecent,
+        reason: c === 0 ? 'Mai ascoltato' : (c === 1 ? 'Solo 1 ascolto' : 'Da riscoprire'),
+        jitter: seededUnit('rd_s:' + x.song.id, seed)
+      };
+    })
+    .sort((a, b) => (a.plays - b.plays) || (a.isVeryRecent - b.isVeryRecent) || (a.jitter - b.jitter));
+  const rediscoverSongs = [];
+  const rdUsedArts = new Set();
+  for(const cand of rediscoverSongCands){
+    if(rediscoverSongs.length >= 5) break;
+    if(cand.primaryArt && rdUsedArts.has(cand.primaryArt)) continue;
+    rediscoverSongs.push(cand);
+    if(cand.primaryArt) rdUsedArts.add(cand.primaryArt);
+  }
+  for(const cand of rediscoverSongCands){
+    if(rediscoverSongs.length >= 5) break;
+    if(!rediscoverSongs.includes(cand)) rediscoverSongs.push(cand);
+  }
+
+  const topArtistKeys6 = new Set(topArtists.slice(0, 6).map(a => a.low));
+  const rediscoverArtists = [...artMap.values()]
+    .filter(a => !topArtistKeys6.has(a.low) && a.songIds && a.songIds.length >= 1)
+    .map(a => {
+      const artPlays = a.songs.reduce((sum, s) => sum + Math.max(0, Number(cnt[s.id]) || 0), 0);
+      const avgP = artPlays / Math.max(1, a.songs.length);
+      return Object.assign({}, a, {
+        artPlays,
+        avgP,
+        subLabel: artPlays === 0 ? 'Mai ascoltato' : `${artPlays} ${artPlays === 1 ? 'ascolto' : 'ascolti'} · ${a.count} brani`,
+        jitter: seededUnit('rd_a:' + a.low, seed)
+      });
+    })
+    .sort((a, b) => (a.avgP - b.avgP) || (a.artPlays - b.artPlays) || (b.count - a.count) || (a.jitter - b.jitter))
+    .slice(0, 8);
+
+  const usedTopAlbs = new Set([
+    ...(featuredAlbum ? [featuredAlbum.albKey] : []),
+    ...topAlbums.slice(0, 5).map(a => a.albKey)
+  ]);
+  const rediscoverAlbums = [...albumPool]
+    .filter(al => !usedTopAlbs.has(al.albKey) && al.songIds && al.songIds.length >= 1)
+    .map(al => {
+      const albPlays = al.songs.reduce((sum, s) => sum + Math.max(0, Number(cnt[s.id]) || 0), 0);
+      const avgP = albPlays / Math.max(1, al.songs.length);
+      return Object.assign({}, al, {
+        albPlays,
+        avgP,
+        jitter: seededUnit('rd_al:' + al.albKey, seed)
+      });
+    })
+    .sort((a, b) => (a.avgP - b.avgP) || (a.albPlays - b.albPlays) || (b.songIds.length - a.songIds.length) || (a.jitter - b.jitter))
+    .slice(0, 7);
+
+  const availRediscover = [];
+  if(rediscoverSongs.length >= 2){
+    availRediscover.push({
+      kind: 'songs',
+      title: 'Brani da riscoprire',
+      subtitle: 'Poche riproduzioni finora nella tua libreria',
+      items: rediscoverSongs
+    });
+  }
+  if(rediscoverArtists.length >= 2){
+    availRediscover.push({
+      kind: 'artists',
+      title: 'Artisti da riscoprire',
+      subtitle: 'Voci meno ascoltate della tua collezione',
+      items: rediscoverArtists
+    });
+  }
+  if(rediscoverAlbums.length >= 2){
+    availRediscover.push({
+      kind: 'albums',
+      title: 'Album da rispolverare',
+      subtitle: 'Dischi che meritano un nuovo ascolto',
+      items: rediscoverAlbums
+    });
+  }
+  const rdMaxCount = availRediscover.length >= 2 ? ((Math.abs(seed | 0) % 4 === 0) ? 1 : 2) : availRediscover.length;
+  const rediscoverSections = availRediscover
+    .map((sec, idx) => ({ sec, r: seededUnit('rd_pick:' + sec.kind, ((seed | 0) * 19) + idx) }))
+    .sort((a, b) => a.r - b.r)
+    .slice(0, rdMaxCount)
+    .map(x => x.sec);
+
+  // 10. Frase conversazionale vibe + Analytics & Statistiche con grafici a rotazione (2 nel Feed)
   const vibePrompt = pickFeedVibePrompt(slotProf, genreAffinity, seed, slotProf.hour || 0);
-  const statsPool = buildFeedStatsPool(allSongs, scoredSongs, allAlbums, artMap, smartMixes, slotProf, seed, genreAffinity);
-  const rankedStats = statsPool
+  const analytics = computeListeningAnalytics(allSongs, allAlbums, artMap, smartMixes, slotProf, seed);
+  const statsPool = buildFeedStatsPool(allSongs, scoredSongs, allAlbums, artMap, smartMixes, slotProf, seed, genreAffinity, analytics);
+  const chartStats = statsPool.filter(st => st && st.kind === 'chart');
+  const otherStats = statsPool.filter(st => st && st.kind !== 'chart');
+  const rankBySeed = (arr) => arr
     .map(st => ({ st, r: seededUnit('stat:' + st.id, ((seed | 0) * 31) + 7) }))
     .sort((a, b) => a.r - b.r)
     .map(x => x.st);
-  const statLimit = rankedStats.length >= 2 ? ((Math.abs(seed | 0) % 4 === 0) ? 1 : 2) : rankedStats.length;
-  const statsToShow = rankedStats.slice(0, statLimit);
+  const rankedCharts = rankBySeed(chartStats);
+  const rankedOthers = rankBySeed(otherStats);
+  const statsToShow = [];
+  if(rankedCharts.length) statsToShow.push(rankedCharts[0]);
+  if(rankedCharts.length >= 2 && (Math.abs(seed | 0) % 3 !== 0 || !rankedOthers.length)){
+    statsToShow.push(rankedCharts[1]);
+  } else if(rankedOthers.length){
+    statsToShow.push(rankedOthers[0]);
+  } else if(rankedCharts.length >= 2){
+    statsToShow.push(rankedCharts[1]);
+  }
 
   return {
     slotProf,
@@ -12842,14 +13873,28 @@ function buildPersonalizedFeedData(seed = feedSeed, forcedHour = null){
     moreTracks2,
     moreTracks3,
     discoveryPool,
+    rediscoverSections,
+    analytics,
     statsPool,
     statsToShow
   };
 }
 
-function buildFeedStatsPool(allSongs, scoredSongs, allAlbums, artMap, smartMixes, slotProf, seed, genreAffinity){
+function buildFeedStatsPool(allSongs, scoredSongs, allAlbums, artMap, smartMixes, slotProf, seed, genreAffinity, analytics){
   const pool = [];
   if(!allSongs || !allSongs.length) return pool;
+  const an = analytics || computeListeningAnalytics(allSongs, allAlbums, artMap, smartMixes, slotProf, seed);
+
+  // Grafici visivi di statistiche (mostrati a rotazione nel Feed e tutti insieme in Ascolti)
+  pool.push({ id: 'chart_weekly_hist', kind: 'chart', chartType: 'weekly_hist' });
+  pool.push({ id: 'chart_rings', kind: 'chart', chartType: 'rings' });
+  if(an.genreSlices && an.genreSlices.length) pool.push({ id: 'chart_genre_donut', kind: 'chart', chartType: 'genre_donut' });
+  pool.push({ id: 'chart_hourly_curve', kind: 'chart', chartType: 'hourly_curve' });
+  if(an.topArtistsRanked && an.topArtistsRanked.length >= 2) pool.push({ id: 'chart_top_artists', kind: 'chart', chartType: 'top_artists' });
+  if(an.topSongsRanked && an.topSongsRanked.length >= 2) pool.push({ id: 'chart_top_songs', kind: 'chart', chartType: 'top_songs' });
+  pool.push({ id: 'chart_heatmap_14', kind: 'chart', chartType: 'heatmap_14' });
+  if(an.decades && an.decades.length >= 2) pool.push({ id: 'chart_decades', kind: 'chart', chartType: 'decades' });
+
   const now = Date.now();
   const weekAgo = now - 7 * 86400000;
   const twoWeeksAgo = now - 14 * 86400000;
@@ -13207,8 +14252,626 @@ function buildFeedStatsPool(allSongs, scoredSongs, allAlbums, artMap, smartMixes
   return pool;
 }
 
-function renderFeedStatCardHtml(st){
+function computeListeningAnalytics(allSongs, allAlbums, artMap, smartMixes, slotProf, seed = 0){
+  const list = Array.isArray(allSongs) ? allSongs : getAllDeduplicatedSongs();
+  const now = Date.now();
+  const dayMs = 86400000;
+  const dayNames = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+  const toDayKey = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+
+  // Build 14 days skeleton (oldest -> today)
+  const todayMidnight = new Date();
+  todayMidnight.setHours(0, 0, 0, 0);
+  const days14 = [];
+  const dayMap = new Map();
+  for(let off = 13; off >= 0; off--){
+    const dt = new Date(todayMidnight.getTime() - off * dayMs);
+    const k = toDayKey(dt);
+    const cell = {
+      key: k,
+      label: dayNames[dt.getDay()],
+      dateNum: dt.getDate(),
+      isToday: off === 0,
+      sec: 0,
+      mins: 0,
+      plays: 0,
+      level: 0
+    };
+    days14.push(cell);
+    dayMap.set(k, cell);
+  }
+
+  // Hourly buckets: 6 slots of 4h
+  const hourBuckets = [
+    { label: '00-04', plays: 0, mins: 0 },
+    { label: '04-08', plays: 0, mins: 0 },
+    { label: '08-12', plays: 0, mins: 0 },
+    { label: '12-16', plays: 0, mins: 0 },
+    { label: '16-20', plays: 0, mins: 0 },
+    { label: '20-24', plays: 0, mins: 0 }
+  ];
+  let hourlyFromLog = false;
+  const validLogs = Array.isArray(listenLog) ? listenLog.filter(x => x && x.id && Number.isFinite(x.ts)) : [];
+  const loggedDayKeys = new Set();
+  for(const entry of validLogs){
+    const dt = new Date(entry.ts);
+    const k = toDayKey(dt);
+    const cell = dayMap.get(k);
+    const sObj = byId(entry.id);
+    const sec = Number(entry.sec) || (sObj && sObj.duration > 0 ? sObj.duration : 195);
+    if(cell){
+      cell.plays++;
+      cell.sec += sec;
+      loggedDayKeys.add(k + ':' + entry.id);
+    }
+    const slotIdx = Math.min(5, Math.max(0, Math.floor(dt.getHours() / 4)));
+    hourBuckets[slotIdx].plays++;
+    hourBuckets[slotIdx].mins += Math.round(sec / 60);
+    hourlyFromLog = true;
+  }
+
+  // Fallback/integration from shuffleStats.lp if not already in listenLog
+  if(typeof shuffleStats === 'object' && shuffleStats){
+    for(const s of list){
+      const st = shuffleStats[s.id];
+      if(st && st.lp){
+        const dt = new Date(st.lp);
+        const k = toDayKey(dt);
+        const cell = dayMap.get(k);
+        if(cell && !loggedDayKeys.has(k + ':' + s.id)){
+          cell.plays++;
+          cell.sec += (Number.isFinite(s.duration) && s.duration > 0 ? s.duration : 195);
+        }
+      }
+    }
+  }
+
+  let maxPlays14 = 0;
+  for(const d of days14){
+    d.mins = d.sec > 0 ? Math.max(1, Math.round(d.sec / 60)) : 0;
+    if(d.plays > maxPlays14) maxPlays14 = d.plays;
+  }
+  for(const d of days14){
+    if(d.plays <= 0) d.level = 0;
+    else if(maxPlays14 <= 2) d.level = d.plays >= 2 ? 3 : 2;
+    else{
+      const r = d.plays / maxPlays14;
+      d.level = r >= 0.7 ? 3 : (r >= 0.35 ? 2 : 1);
+    }
+  }
+
+  const days7 = days14.slice(7);
+  let weekMins = 0, weekPlays = 0;
+  for(const d of days7){ weekMins += d.mins; weekPlays += d.plays; }
+  const activeDays14 = days14.filter(d => d.plays > 0).length;
+  let currentStreak = 0;
+  for(let i = days14.length - 1; i >= 0; i--){
+    if(days14[i].plays > 0) currentStreak++;
+    else if(i < days14.length - 1) break;
+  }
+
+  if(!hourlyFromLog){
+    // Fallback elegante basato sulla distribuzione mood/energia della libreria
+    for(const s of list){
+      const w = 1 + Math.min(4, Number(cnt[s.id]) || 0);
+      const en = Number(s.aiEnergy);
+      if(Number.isFinite(en) && en >= 1 && en <= 5){
+        if(en >= 4){ hourBuckets[2].plays += w; hourBuckets[3].plays += w; }
+        else if(en >= 3){ hourBuckets[3].plays += w; hourBuckets[4].plays += w; }
+        else if(en >= 2){ hourBuckets[4].plays += w; hourBuckets[5].plays += w; }
+        else { hourBuckets[5].plays += w; hourBuckets[0].plays += w; }
+      } else {
+        const gs = songGenres(s);
+        if(gs.some(g => g === 'Lo-Fi / Chill' || g === 'Classica' || g === 'Jazz / Blues')){
+          hourBuckets[5].plays += w; hourBuckets[0].plays += Math.ceil(w * 0.6);
+        } else if(gs.some(g => g === 'Dance / Elettronica' || g === 'Hip-Hop / Rap' || g === 'Rock')){
+          hourBuckets[2].plays += w; hourBuckets[4].plays += w;
+        } else {
+          hourBuckets[3].plays += w; hourBuckets[4].plays += w;
+        }
+      }
+    }
+  }
+
+  // Genre donut slices (zero viola!)
+  const palette = ['#38bdf8', '#0284c7', '#14b8a6', '#f59e0b', '#64748b'];
+  const gcounts = genreCounts();
+  const sortedG = [...gcounts.entries()].sort((a, b) => b[1] - a[1]);
+  const totalTaggedG = sortedG.reduce((s, x) => s + x[1], 0) || 1;
+  const genreSlices = [];
+  for(let i = 0; i < Math.min(4, sortedG.length); i++){
+    const [gName, gCnt] = sortedG[i];
+    genreSlices.push({
+      name: gName,
+      count: gCnt,
+      pct: Math.max(1, Math.round((gCnt / totalTaggedG) * 100)),
+      color: palette[i]
+    });
+  }
+  if(sortedG.length > 4){
+    const otherCnt = sortedG.slice(4).reduce((s, x) => s + x[1], 0);
+    if(otherCnt > 0){
+      genreSlices.push({
+        name: 'Altri generi',
+        count: otherCnt,
+        pct: Math.max(1, Math.round((otherCnt / totalTaggedG) * 100)),
+        color: palette[4]
+      });
+    }
+  }
+
+  // Totals, rings, decades, top artists & top songs
+  let totalPlays = 0, totalListenSec = 0, playedDistinct = 0, favCount = 0, offlineCount = 0, totalCompletions = 0;
+  const decadeMap = new Map();
+  const songRank = [];
+  for(const s of list){
+    const c = Math.max(0, Number(cnt[s.id]) || 0);
+    const durSec = (Number.isFinite(s.duration) && s.duration > 0) ? s.duration : 195;
+    totalPlays += c;
+    totalListenSec += c * durSec;
+    if(c > 0) playedDistinct++;
+    if(s.fav) favCount++;
+    if(!isDriveTrack(s) || s.isDownloaded) offlineCount++;
+    const sh = (typeof shuffleStats === 'object' && shuffleStats) ? shuffleStats[s.id] : null;
+    if(sh && sh.cp > 0) totalCompletions += Number(sh.cp) || 0;
+    const yrMatch = String(s.year || '').match(/\b(19|20)\d{2}\b/);
+    if(yrMatch){
+      const decNum = Math.floor(Number(yrMatch[0]) / 10) * 10;
+      const arr = decadeMap.get(decNum) || [];
+      arr.push(s);
+      decadeMap.set(decNum, arr);
+    }
+    songRank.push({ song: s, plays: c, fav: !!s.fav });
+  }
+
+  songRank.sort((a, b) => (b.plays - a.plays) || ((b.fav ? 1 : 0) - (a.fav ? 1 : 0)));
+  const maxSongP = Math.max(1, songRank[0] ? songRank[0].plays : 1);
+  const topSongsRanked = songRank.slice(0, 5).map(x => ({
+    song: x.song,
+    plays: x.plays,
+    cover: getCover(x.song, 'w128') || '',
+    pctOfMax: x.plays > 0 ? Math.max(10, Math.round((x.plays / maxSongP) * 100)) : 18
+  }));
+
+  // Artists map fallback if not passed
+  let usedArtMap = artMap;
+  if(!usedArtMap){
+    usedArtMap = new Map();
+    for(const s of list){
+      const cov = getCover(s, 'w256') || getCover(s, 'w128');
+      const pArtLow = getPrimaryArtistInfo(s).low;
+      for(const rawName of splitArtists(s.artist)){
+        const name = String(rawName || '').trim();
+        const low = name.toLowerCase();
+        if(!name || low === 'artista sconosciuto' || low === 'unknown artist') continue;
+        const encA = encodeURIComponent(low);
+        let ent = usedArtMap.get(low);
+        if(!ent){
+          ent = { low, name, count: 0, cover: '', songs: [], songIds: [], playKey: 'art:' + encA, colKey: 'art:' + encA };
+          usedArtMap.set(low, ent);
+        }
+        if(!ent.songIds.includes(s.id)){ ent.songs.push(s); ent.songIds.push(s.id); }
+        ent.count = ent.songIds.length;
+        if(cov && (!ent.cover || pArtLow === low)) ent.cover = cov;
+      }
+    }
+  }
+  const artCands = [...usedArtMap.values()].map(a => {
+    const plays = a.songs.reduce((sum, s) => sum + Math.max(0, Number(cnt[s.id]) || 0), 0);
+    return Object.assign({}, a, { plays });
+  }).sort((a, b) => (b.plays - a.plays) || (b.count - a.count));
+  const maxArtVal = Math.max(1, artCands[0] ? (artCands[0].plays || artCands[0].count) : 1);
+  const topArtistsRanked = artCands.slice(0, 5).map(a => {
+    const val = a.plays > 0 ? a.plays : a.count;
+    return Object.assign({}, a, {
+      pctOfMax: Math.max(12, Math.round((val / maxArtVal) * 100))
+    });
+  });
+
+  const decSorted = [...decadeMap.entries()].sort((a, b) => a[0] - b[0]);
+  const maxDecCnt = Math.max(1, ...decSorted.map(x => x[1].length));
+  const decades = decSorted.slice(-6).map(([decNum, dSongs]) => ({
+    decNum,
+    label: `'${String(decNum).slice(2)}`,
+    count: dSongs.length,
+    pctOfMax: Math.max(14, Math.round((dSongs.length / maxDecCnt) * 100)),
+    songIds: dSongs.map(s => s.id),
+    colKey: 'stat_dec:' + decNum
+  }));
+
+  const totalN = Math.max(1, list.length);
+  const rings = {
+    exploredPct: Math.round((playedDistinct / totalN) * 100),
+    playedDistinct,
+    totalSongs: list.length,
+    favPct: Math.round((favCount / totalN) * 100),
+    favCount,
+    offlinePct: Math.round((offlineCount / totalN) * 100),
+    offlineCount
+  };
+
+  return {
+    days7,
+    days14,
+    activeDays14,
+    currentStreak,
+    hourBuckets,
+    hourlyFromLog,
+    genreSlices,
+    totalTaggedG,
+    topArtistsRanked,
+    topSongsRanked,
+    decades,
+    rings,
+    totals: {
+      weekMins,
+      weekPlays,
+      totalListenMins: Math.round(totalListenSec / 60),
+      totalPlays,
+      totalLibDurStr: formatCollectionDuration(list),
+      totalCompletions,
+      artCount: usedArtMap.size,
+      albCount: Array.isArray(allAlbums) ? allAlbums.length : 0
+    }
+  };
+}
+
+function renderStatWeeklyHistogramHtml(an, opts = {}){
+  const showAllLink = Boolean(opts.showAllLink);
+  const metric = (statsWeekMetric === 'plays') ? 'plays' : 'mins';
+  const days = an.days7 || [];
+  const vals = days.map(d => metric === 'plays' ? d.plays : d.mins);
+  const maxV = Math.max(1, ...vals);
+  const totalV = vals.reduce((a, b) => a + b, 0);
+  const peakIdx = vals.reduce((bi, v, i, arr) => v > arr[bi] ? i : bi, 0);
+  const summary = metric === 'plays'
+    ? `${totalV} ${totalV === 1 ? 'brano' : 'brani'} negli ultimi 7 giorni`
+    : (totalV >= 60 ? `${Math.floor(totalV / 60)} h ${totalV % 60} min negli ultimi 7 giorni` : `${totalV} min negli ultimi 7 giorni`);
+
+  return `<div class="stat-chart-card ${opts.wide ? 'is-wide' : ''}" data-stat-chart="weekly_hist">
+    <div class="stat-chart-head">
+      <div>
+        <div class="stat-chart-eyebrow">Ultimi 7 giorni</div>
+        <h3 class="stat-chart-title">Andamento settimanale</h3>
+        <div class="stat-chart-sub">${esc(summary)}</div>
+      </div>
+      <div class="stat-chart-head-acts">
+        <div class="stat-metric-seg" role="group" aria-label="Metrica istogramma">
+          <button type="button" class="stat-metric-btn ${metric === 'mins' ? 'on' : ''}" data-stat-metric="mins">Minuti</button>
+          <button type="button" class="stat-metric-btn ${metric === 'plays' ? 'on' : ''}" data-stat-metric="plays">Brani</button>
+        </div>
+        ${showAllLink ? `<button type="button" class="stat-all-link" data-open-full-stats="1">Tutte &rsaquo;</button>` : ''}
+      </div>
+    </div>
+    <div class="stat-hist-wrap">
+      <div class="stat-hist-grid">
+        ${days.map((d, i) => {
+          const v = vals[i];
+          const hPct = v > 0 ? Math.max(12, Math.round((v / maxV) * 100)) : 5;
+          const isPeak = (v > 0 && i === peakIdx);
+          return `<div class="stat-hist-col ${v === 0 ? 'is-zero' : ''} ${isPeak ? 'is-peak' : ''} ${d.isToday ? 'is-today' : ''}">
+            <span class="stat-hist-val">${v > 0 ? v : ''}</span>
+            <div class="stat-hist-bar-track"><div class="stat-hist-bar" style="height:${hPct}%"></div></div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="stat-hist-labels">
+        ${days.map(d => `<span class="stat-hist-day ${d.isToday ? 'is-today' : ''}">${esc(d.label)}</span>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderStatGenreDonutHtml(an, opts = {}){
+  const slices = an.genreSlices || [];
+  if(!slices.length) return '';
+  const showAllLink = Boolean(opts.showAllLink);
+  const r = 40;
+  const C = 2 * Math.PI * r;
+  const sumCnt = slices.reduce((s, x) => s + x.count, 0) || 1;
+  let offset = 0;
+  const arcs = slices.map(sl => {
+    const len = (sl.count / sumCnt) * C;
+    const dash = `${Math.max(2, len - 2)} ${C}`;
+    const dashOff = -offset;
+    offset += len;
+    return `<circle cx="54" cy="54" r="${r}" fill="none" stroke="${sl.color}" stroke-width="14" stroke-dasharray="${dash}" stroke-dashoffset="${dashOff}" stroke-linecap="butt" transform="rotate(-90 54 54)"/>`;
+  }).join('');
+  const topSlice = slices[0];
+
+  return `<div class="stat-chart-card" data-stat-chart="genre_donut">
+    <div class="stat-chart-head">
+      <div>
+        <div class="stat-chart-eyebrow">Distribuzione generi</div>
+        <h3 class="stat-chart-title">Il tuo spettro sonoro</h3>
+        <div class="stat-chart-sub">${esc(topSlice.name)} domina al ${topSlice.pct}%</div>
+      </div>
+      ${showAllLink ? `<button type="button" class="stat-all-link" data-open-full-stats="1">Tutte &rsaquo;</button>` : ''}
+    </div>
+    <div class="stat-donut-layout">
+      <div class="stat-donut-svg-wrap">
+        <svg viewBox="0 0 108 108" width="108" height="108" aria-hidden="true">
+          <circle cx="54" cy="54" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="14"/>
+          ${arcs}
+        </svg>
+        <div class="stat-donut-center"><b>${topSlice.pct}%</b><span>${esc(topSlice.name.split('/')[0].trim())}</span></div>
+      </div>
+      <div class="stat-donut-legend">
+        ${slices.map(sl => `<div class="stat-donut-leg-item" ${sl.name !== 'Altri generi' ? `data-feed-stat-type="chip" data-feed-stat-val="${esc(sl.name)}"` : ''}>
+          <span class="stat-donut-dot" style="background:${sl.color}"></span>
+          <span class="stat-donut-name">${esc(sl.name)}</span>
+          <span class="stat-donut-pct">${sl.pct}%</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderStatHourlyCurveHtml(an, opts = {}){
+  const buckets = an.hourBuckets || [];
+  if(!buckets.length) return '';
+  const showAllLink = Boolean(opts.showAllLink);
+  const vals = buckets.map(b => b.plays);
+  const maxV = Math.max(1, ...vals);
+  const peakIdx = vals.reduce((bi, v, i, arr) => v > arr[bi] ? i : bi, 0);
+  const W = 280, H = 92, padX = 12, padTop = 12, padBot = 10;
+  const pts = buckets.map((b, i) => {
+    const x = padX + (i * (W - padX * 2)) / Math.max(1, buckets.length - 1);
+    const y = (H - padBot) - ((b.plays / maxV) * (H - padTop - padBot));
+    return { x, y, plays: b.plays, label: b.label };
+  });
+  let linePath = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for(let i = 0; i < pts.length - 1; i++){
+    const p0 = pts[i], p1 = pts[i + 1];
+    const cx = ((p0.x + p1.x) / 2).toFixed(1);
+    linePath += ` C ${cx} ${p0.y.toFixed(1)}, ${cx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+  }
+  const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${H} L ${pts[0].x.toFixed(1)} ${H} Z`;
+  const gradId = 'statAreaGrad_' + Math.random().toString(36).slice(2, 7);
+  const peakPt = pts[peakIdx];
+  const subTxt = an.hourlyFromLog
+    ? `Picco nella fascia ${buckets[peakIdx].label}`
+    : `Profilo stimato dalla tua libreria (picco ${buckets[peakIdx].label})`;
+
+  return `<div class="stat-chart-card" data-stat-chart="hourly_curve">
+    <div class="stat-chart-head">
+      <div>
+        <div class="stat-chart-eyebrow">Ritmo della giornata</div>
+        <h3 class="stat-chart-title">Quando ascolti di più</h3>
+        <div class="stat-chart-sub">${esc(subTxt)}</div>
+      </div>
+      ${showAllLink ? `<button type="button" class="stat-all-link" data-open-full-stats="1">Tutte &rsaquo;</button>` : ''}
+    </div>
+    <svg class="stat-area-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.48"/>
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>
+      <path d="${areaPath}" fill="url(#${gradId})"/>
+      <path d="${linePath}" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+      ${pts.map((p, i) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${i === peakIdx ? 4.5 : 2.6}" fill="${i === peakIdx ? '#ffffff' : '#38bdf8'}" stroke="#0284c7" stroke-width="1.5"/>`).join('')}
+    </svg>
+    <div class="stat-area-labels">${buckets.map((b, i) => `<span style="${i === peakIdx ? 'color:var(--acc)' : ''}">${esc(b.label)}</span>`).join('')}</div>
+  </div>`;
+}
+
+function renderStatTopArtistsBarsHtml(an, opts = {}){
+  const list = an.topArtistsRanked || [];
+  if(!list.length) return '';
+  const showAllLink = Boolean(opts.showAllLink);
+  return `<div class="stat-chart-card" data-stat-chart="top_artists">
+    <div class="stat-chart-head">
+      <div>
+        <div class="stat-chart-eyebrow">Classifica artisti</div>
+        <h3 class="stat-chart-title">I più ascoltati</h3>
+        <div class="stat-chart-sub">Tocca un artista per aprire i suoi brani</div>
+      </div>
+      ${showAllLink ? `<button type="button" class="stat-all-link" data-open-full-stats="1">Tutte &rsaquo;</button>` : ''}
+    </div>
+    <div class="stat-hbar-list">
+      ${list.map(a => {
+        registerFeedCol({
+          colKey: a.colKey,
+          playKey: a.playKey,
+          kind: 'artist',
+          title: a.name,
+          subtitle: 'Tutti i brani nella libreria',
+          badge: 'Artista',
+          accent: '#38bdf8',
+          cover: a.cover || '',
+          songIds: a.songIds
+        });
+        const metricTxt = a.plays > 0 ? `${a.plays} ascolti` : `${a.count} brani`;
+        return `<div class="stat-hbar-row" data-feed-stat-type="col" data-feed-stat-val="${esc(a.colKey)}">
+          <div class="stat-hbar-av is-round">${a.cover ? `<img src="${a.cover}" alt="" loading="lazy" decoding="async">` : esc((a.name || '?')[0].toUpperCase())}</div>
+          <div class="stat-hbar-body">
+            <div class="stat-hbar-top"><span class="stat-hbar-name">${esc(a.name)}</span><span class="stat-hbar-num">${esc(metricTxt)}</span></div>
+            <div class="stat-hbar-track"><div class="stat-hbar-fill" style="width:${a.pctOfMax}%"></div></div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function renderStatTopSongsBarsHtml(an, opts = {}){
+  const list = an.topSongsRanked || [];
+  if(!list.length) return '';
+  const showAllLink = Boolean(opts.showAllLink);
+  return `<div class="stat-chart-card" data-stat-chart="top_songs">
+    <div class="stat-chart-head">
+      <div>
+        <div class="stat-chart-eyebrow">Brani in loop</div>
+        <h3 class="stat-chart-title">Podio delle tracce</h3>
+        <div class="stat-chart-sub">Tocca un brano per ascoltarlo</div>
+      </div>
+      ${showAllLink ? `<button type="button" class="stat-all-link" data-open-full-stats="1">Tutte &rsaquo;</button>` : ''}
+    </div>
+    <div class="stat-hbar-list">
+      ${list.map(it => {
+        const s = it.song;
+        const metricTxt = it.plays > 0 ? `${it.plays}x` : (s.fav ? 'Preferito' : 'In libreria');
+        return `<div class="stat-hbar-row" data-feed-stat-type="song" data-feed-stat-val="${esc(s.id)}">
+          <div class="stat-hbar-av">${it.cover ? `<img src="${it.cover}" alt="" loading="lazy" decoding="async">` : SVG_NOTE_SM}</div>
+          <div class="stat-hbar-body">
+            <div class="stat-hbar-top"><span class="stat-hbar-name">${esc(s.title || 'Brano')}</span><span class="stat-hbar-num">${esc(metricTxt)}</span></div>
+            <div class="stat-hbar-track"><div class="stat-hbar-fill" style="width:${it.pctOfMax}%;background:linear-gradient(90deg, #14b8a6 0%, #38bdf8 100%)"></div></div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function renderStatRingsCardHtml(an, opts = {}){
+  const r = an.rings || { exploredPct: 0, playedDistinct: 0, totalSongs: 0, favPct: 0, favCount: 0, offlinePct: 0, offlineCount: 0 };
+  const showAllLink = Boolean(opts.showAllLink);
+  const rad = 27, C = 2 * Math.PI * rad;
+  const ringItem = (pct, color, label, sub) => {
+    const dash = ((Math.max(4, pct) / 100) * C).toFixed(1);
+    return `<div class="stat-ring-item">
+      <div class="stat-ring-box">
+        <svg viewBox="0 0 68 68" width="68" height="68" aria-hidden="true">
+          <circle cx="34" cy="34" r="${rad}" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="6.5"/>
+          <circle cx="34" cy="34" r="${rad}" fill="none" stroke="${color}" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="${pct > 0 ? dash : 0} ${C.toFixed(1)}" transform="rotate(-90 34 34)"/>
+        </svg>
+        <div class="stat-ring-val">${pct}%</div>
+      </div>
+      <div class="stat-ring-lbl">${esc(label)}</div>
+      <div class="stat-ring-sub">${esc(sub)}</div>
+    </div>`;
+  };
+  return `<div class="stat-chart-card" data-stat-chart="rings">
+    <div class="stat-chart-head">
+      <div>
+        <div class="stat-chart-eyebrow">Copertura catalogo</div>
+        <h3 class="stat-chart-title">La tua libreria in cerchi</h3>
+        <div class="stat-chart-sub">${r.totalSongs} brani totali · ${an.totals.totalLibDurStr || `${an.totals.artCount} artisti`}</div>
+      </div>
+      ${showAllLink ? `<button type="button" class="stat-all-link" data-open-full-stats="1">Tutte &rsaquo;</button>` : ''}
+    </div>
+    <div class="stat-rings-row">
+      ${ringItem(r.exploredPct, '#38bdf8', 'Ascoltati', `${r.playedDistinct}/${r.totalSongs}`)}
+      ${ringItem(r.favPct, '#f59e0b', 'Preferiti', `${r.favCount} cuori`)}
+      ${ringItem(r.offlinePct, '#14b8a6', 'Offline', `${r.offlineCount} pronti`)}
+    </div>
+  </div>`;
+}
+
+function renderStatHeatmap14Html(an, opts = {}){
+  const days = an.days14 || [];
+  if(!days.length) return '';
+  const showAllLink = Boolean(opts.showAllLink);
+  return `<div class="stat-chart-card" data-stat-chart="heatmap_14">
+    <div class="stat-chart-head">
+      <div>
+        <div class="stat-chart-eyebrow">Costanza musicale</div>
+        <h3 class="stat-chart-title">Ultimi 14 giorni</h3>
+        <div class="stat-chart-sub">${an.activeDays14} giorni attivi${an.currentStreak > 1 ? ` · Serie ${an.currentStreak} gg` : ''}</div>
+      </div>
+      ${showAllLink ? `<button type="button" class="stat-all-link" data-open-full-stats="1">Tutte &rsaquo;</button>` : ''}
+    </div>
+    <div class="stat-heat-grid">
+      ${days.map(d => `<div class="stat-heat-cell ${d.level ? 'lv' + d.level : ''}" title="${esc(d.label)} ${d.dateNum}: ${d.plays} brani (${d.mins} min)">
+        <span class="stat-heat-day">${esc(d.label)}</span>
+        <span class="stat-heat-num">${d.dateNum}</span>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderStatDecadesChartHtml(an, opts = {}){
+  const decs = an.decades || [];
+  if(!decs.length) return '';
+  const showAllLink = Boolean(opts.showAllLink);
+  return `<div class="stat-chart-card" data-stat-chart="decades">
+    <div class="stat-chart-head">
+      <div>
+        <div class="stat-chart-eyebrow">Viaggio nel tempo</div>
+        <h3 class="stat-chart-title">Brani per decennio</h3>
+        <div class="stat-chart-sub">Tocca una colonna per aprire i brani</div>
+      </div>
+      ${showAllLink ? `<button type="button" class="stat-all-link" data-open-full-stats="1">Tutte &rsaquo;</button>` : ''}
+    </div>
+    <div class="stat-dec-row">
+      ${decs.map(dc => {
+        registerFeedCol({
+          colKey: dc.colKey,
+          playKey: dc.colKey,
+          kind: 'mix',
+          title: `Anni ${dc.label}`,
+          subtitle: `${dc.count} brani dal ${dc.decNum} al ${dc.decNum + 9}`,
+          badge: 'Epoca',
+          accent: '#38bdf8',
+          cover: '',
+          songIds: dc.songIds
+        });
+        return `<div class="stat-dec-col" data-feed-stat-type="col" data-feed-stat-val="${esc(dc.colKey)}">
+          <span class="stat-dec-cnt">${dc.count}</span>
+          <div class="stat-dec-bar" style="height:${dc.pctOfMax}%"></div>
+          <span class="stat-dec-lbl">${esc(dc.label)}</span>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function renderStatChartByType(chartType, an, opts = {}){
+  switch(chartType){
+    case 'weekly_hist': return renderStatWeeklyHistogramHtml(an, opts);
+    case 'genre_donut': return renderStatGenreDonutHtml(an, opts);
+    case 'hourly_curve': return renderStatHourlyCurveHtml(an, opts);
+    case 'top_artists': return renderStatTopArtistsBarsHtml(an, opts);
+    case 'top_songs': return renderStatTopSongsBarsHtml(an, opts);
+    case 'rings': return renderStatRingsCardHtml(an, opts);
+    case 'heatmap_14': return renderStatHeatmap14Html(an, opts);
+    case 'decades': return renderStatDecadesChartHtml(an, opts);
+    default: return '';
+  }
+}
+
+function renderFullStatsDashboardHtml(){
+  const allSongs = getAllDeduplicatedSongs();
+  if(!allSongs.length){
+    return '<div class="empty">Importa alcuni brani per visualizzare le tue statistiche complete con grafici.</div>';
+  }
+  const feed = buildPersonalizedFeedData(feedSeed);
+  const an = feed.analytics || computeListeningAnalytics(allSongs);
+  const tot = an.totals;
+  const totalTimeStr = tot.totalListenMins >= 60
+    ? `${Math.floor(tot.totalListenMins / 60)} h ${tot.totalListenMins % 60} m`
+    : `${tot.totalListenMins} min`;
+  const spotlightCards = (feed.statsPool || []).filter(st => st && st.kind !== 'chart' && (st.id === 'album_day' || st.id === 'hidden_gem' || st.id === 'artist_week')).slice(0, 2);
+
+  return `<div class="stats-dash">
+    <div class="stats-kpi-strip">
+      <div class="stats-kpi-box"><b>${esc(totalTimeStr)}</b><span>Tempo ascoltato</span></div>
+      <div class="stats-kpi-box"><b>${tot.totalPlays}</b><span>Riproduzioni totali</span></div>
+      <div class="stats-kpi-box"><b>${an.rings.exploredPct}%</b><span>Catalogo ascoltato</span></div>
+      <div class="stats-kpi-box"><b>${an.activeDays14} / 14</b><span>Giorni attivi</span></div>
+    </div>
+    <div class="stats-dash-grid">
+      ${renderStatWeeklyHistogramHtml(an, { wide: true })}
+      ${renderStatHourlyCurveHtml(an)}
+      ${renderStatGenreDonutHtml(an)}
+      ${renderStatRingsCardHtml(an)}
+      ${renderStatHeatmap14Html(an)}
+      ${renderStatTopArtistsBarsHtml(an)}
+      ${renderStatTopSongsBarsHtml(an)}
+      ${renderStatDecadesChartHtml(an)}
+      ${spotlightCards.map(st => renderFeedStatCardHtml(st, an)).join('')}
+    </div>
+  </div>`;
+}
+
+function renderFeedStatCardHtml(st, analytics){
   if(!st) return '';
+  if(st.kind === 'chart'){
+    const an = analytics || computeListeningAnalytics();
+    return renderStatChartByType(st.chartType, an, { showAllLink: true });
+  }
   if(st._col) registerFeedCol(st._col);
   const icoMap = {
     clock: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`,
@@ -13234,12 +14897,7 @@ function renderFeedStatCardHtml(st){
 function renderFeedAmbientBgHtml(){
   return `<div class="feed-ambient-bg" aria-hidden="true">
     <div class="feed-amb-pattern"></div>
-    <svg class="feed-amb-sym s1" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-    <svg class="feed-amb-sym s2" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke-dasharray="3 4"/><circle cx="12" cy="12" r="3"/></svg>
-    <svg class="feed-amb-sym s3" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M3 12c2.5-4 5.5-4 8 0s5.5 4 8 0"/><path d="M6 16c2-2.5 4-2.5 6 0"/></svg>
-    <svg class="feed-amb-sym s4" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M12 3v12"/><circle cx="9" cy="17" r="3"/><path d="M12 3l6 2"/></svg>
-    <svg class="feed-amb-sym s5" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"/></svg>
-    <svg class="feed-amb-sym s6" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="3.5" height="6" rx="1.5"/><rect x="17.5" y="14" width="3.5" height="6" rx="1.5"/></svg>
+    <div class="feed-amb-lines-alt"></div>
   </div>`;
 }
 
@@ -13592,6 +15250,57 @@ function renderPersonalizedFeedHtml(){
   for(const st of (feed.statsToShow || [])){
     if(st && st._col) registerFeedCol(st._col);
   }
+  for(const sec of (feed.rediscoverSections || [])){
+    if(!sec) continue;
+    if(sec.kind === 'songs'){
+      _feedLists.rediscover = sec.items.map(x => x.song.id);
+    } else if(sec.kind === 'artists'){
+      for(const a of sec.items){
+        registerFeedCol({ colKey: a.colKey, playKey: a.playKey, kind: 'artist', title: a.name, subtitle: 'Tutti i brani nella libreria', badge: 'Artista', accent: '#38bdf8', cover: a.cover, songIds: a.songIds });
+      }
+    } else if(sec.kind === 'albums'){
+      for(const al of sec.items){
+        registerFeedCol({ colKey: al.colKey, playKey: al.playKey, kind: 'album', title: al.album, subtitle: [al.artist, al.year].filter(Boolean).join(' · '), badge: 'Album', accent: '#0ea5e9', cover: al.cover, songIds: al.songIds });
+      }
+    }
+  }
+
+  const renderRediscoverSectionHtml = (sec) => {
+    if(!sec || !sec.items || !sec.items.length) return '';
+    if(sec.kind === 'songs'){
+      return `<div class="feed-sec-head">
+        <div><h2>${esc(sec.title)}</h2>${sec.subtitle ? `<div class="feed-subline">${esc(sec.subtitle)}</div>` : ''}</div>
+      </div>
+      <div class="feed-ext-list">
+        ${sec.items.map((it, idx) => renderFeedExtendedRowHtml(it.song, idx, { listKey: 'rediscover', reason: it.reason })).join('')}
+      </div>`;
+    }
+    if(sec.kind === 'artists'){
+      return `<div class="feed-sec-head">
+        <div><h2>${esc(sec.title)}</h2>${sec.subtitle ? `<div class="feed-subline">${esc(sec.subtitle)}</div>` : ''}</div>
+      </div>
+      <div class="feed-carousel">
+        ${sec.items.map(a => {
+          const isPl = isFeedSourcePlaying(a.playKey);
+          return `<div class="feed-artist-card" data-feed-open-col="${esc(a.colKey)}">
+            <div class="feed-artist-av-wrap">
+              <div class="feed-artist-av">${a.cover ? `<img src="${a.cover}" alt="" loading="lazy" decoding="async">` : esc((a.name||'?')[0].toUpperCase())}</div>
+              <button type="button" class="feed-artist-play ${isPl?'is-playing':''}" data-feed-col-play="${esc(a.colKey)}" data-play-key="${esc(a.playKey)}" title="${isPl?'Metti in pausa':'Riproduci artista'}">${isPl?SVG_PAUSE_SM:SVG_PLAY_SM}</button>
+            </div>
+            <div class="feed-card-title" style="text-align:center">${esc(a.name)}</div>
+            <div class="feed-card-sub">${esc(a.subLabel || `${a.count} brani`)}</div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }
+    if(sec.kind === 'albums'){
+      return `<div class="feed-sec-head">
+        <div><h2>${esc(sec.title)}</h2>${sec.subtitle ? `<div class="feed-subline">${esc(sec.subtitle)}</div>` : ''}</div>
+      </div>
+      ${renderFeedAlbumCarouselHtml(sec.items)}`;
+    }
+    return '';
+  };
 
   const gcounts = genreCounts();
   const topMoodChips = Object.entries(MOOD_FILTERS)
@@ -13631,8 +15340,11 @@ function renderPersonalizedFeedHtml(){
   const albumsLow = remAlbs.slice(9, 12);
   const mixesTop = feed.smartMixes.slice(0, 3);
   const mixesLower = feed.smartMixes.slice(3, 5);
-  const stat1 = (feed.statsToShow && feed.statsToShow[0]) ? renderFeedStatCardHtml(feed.statsToShow[0]) : '';
-  const stat2 = (feed.statsToShow && feed.statsToShow[1]) ? renderFeedStatCardHtml(feed.statsToShow[1]) : '';
+  const stat1 = (feed.statsToShow && feed.statsToShow[0]) ? renderFeedStatCardHtml(feed.statsToShow[0], feed.analytics) : '';
+  const stat2 = (feed.statsToShow && feed.statsToShow[1]) ? renderFeedStatCardHtml(feed.statsToShow[1], feed.analytics) : '';
+  const statsStackHtml = (stat1 || stat2) ? `<div class="feed-stats-stack">${stat1}${stat2}</div>` : '';
+  const rdSec1Html = (feed.rediscoverSections && feed.rediscoverSections[0]) ? renderRediscoverSectionHtml(feed.rediscoverSections[0]) : '';
+  const rdSec2Html = (feed.rediscoverSections && feed.rediscoverSections[1]) ? renderRediscoverSectionHtml(feed.rediscoverSections[1]) : '';
 
   // ATTO 1: Hero pulito + Quick + Stat 1 + Scelti per te (5) + Primi Mix (3)
   const featuredHtml = feed.featuredTracks.length ? `
@@ -13721,7 +15433,7 @@ function renderPersonalizedFeedHtml(){
     <div class="feed-ext-list">
       ${feed.moreTracks2.map((it, idx) => renderFeedExtendedRowHtml(it.song, idx, { listKey: 'more2', reason: it.reason })).join('')}
     </div>` : '';
-  const albumsLowHtml = albumsLow.length ? `<div class="feed-sec-head"><h2>Album da riscoprire</h2></div>${renderFeedAlbumCarouselHtml(albumsLow)}` : '';
+  const albumsLowHtml = albumsLow.length ? `<div class="feed-sec-head"><h2>Altri album in catalogo</h2></div>${renderFeedAlbumCarouselHtml(albumsLow)}` : '';
   const more3Html = (feed.moreTracks3 && feed.moreTracks3.length) ? `
     <div class="feed-sec-head"><h2>Ultimi consigli di oggi</h2></div>
     <div class="feed-ext-list">
@@ -13729,7 +15441,7 @@ function renderPersonalizedFeedHtml(){
     </div>` : '';
 
   const endCtaHtml = `<div class="feed-end-cta"><span>Hai raggiunto la fine del Feed</span><button type="button" id="feed-end-refresh" class="feed-refresh-btn">${SVG_REFRESH}<span>Nuove proposte</span></button></div>`;
-  const lowerBody = `${stat2}${recentHtml}${artistsLowerHtml}${mixesLowerHtml}${more2Html}${albumsLowHtml}${more3Html}`;
+  const lowerBody = `${rdSec2Html}${recentHtml}${artistsLowerHtml}${mixesLowerHtml}${more2Html}${albumsLowHtml}${more3Html}`;
   _feedDeferredActsHtml = lowerBody ? `${lowerBody}${endCtaHtml}` : '';
 
   const tailHtml = _feedDeferredActsHtml
@@ -13738,19 +15450,23 @@ function renderPersonalizedFeedHtml(){
 
   return `<div class="feed-hero-head">
       <div style="min-width:0;flex:1">
-        <h2 class="feed-greeting">${esc(feed.slotProf.greeting)}</h2>
+        <div class="feed-greeting-row">
+          ${renderTimeSlotDoodleHtml(feed.slotProf.hour, feedSeed)}
+          <h2 class="feed-greeting">${esc(feed.slotProf.greeting)}</h2>
+        </div>
         ${feed.vibePrompt ? `<p class="feed-vibe-prompt">${esc(feed.vibePrompt)}</p>` : ''}
       </div>
       <button type="button" id="feed-refresh-btn" class="feed-refresh-btn" title="Aggiorna suggerimenti">${SVG_REFRESH}<span>Aggiorna</span></button>
     </div>
     ${chipsHtml}
     ${quickGridHtml}
-    ${stat1}
+    ${statsStackHtml}
     ${featuredHtml}
     ${mixesTopHtml}
     ${artistsTopHtml}
     ${albumsTopSectionHtml}
     ${vibeBlockHtml}
+    ${rdSec1Html}
     ${plCarouselHtml}
     ${more1Html}
     ${albumsMidHtml}
@@ -13974,23 +15690,29 @@ function render(dir=''){
      }).join(''):'<div class="empty">Nessuna playlist personalizzata.<br>Crea una playlist o importa da Spotify!</div>');
   }
  }else if(tab==='r'){
+  const isStats=recMode==='stats';
   const top=recMode==='top';
-  view=top
-    ? Object.entries(cnt)
-        .filter(([id,n])=>Number(n)>0 && byId(id))
-        .sort((a,b)=>{
-          const diff=Number(b[1])-Number(a[1]);
-          if(diff!==0) return diff;
-          const ra=rec.indexOf(a[0]), rb=rec.indexOf(b[0]);
-          if(ra===-1 && rb===-1) return 0;
-          if(ra===-1) return 1;
-          if(rb===-1) return -1;
-          return ra-rb;
-        })
-        .map(([id])=>byId(id))
-        .slice(0,90)
-    : rec.map(byId).filter(Boolean).slice(0,90);
-  h=`<div class="bar"><button id="r1" class="${top?'':'pri'}">Recenti</button><button id="r2" class="${top?'pri':''}">Più ascoltati</button></div>`+(view.length?rows(view):'<div class="empty">Nessun ascolto registrato.<br>Un brano conta come ascoltato dopo 20 secondi.</div>');
+  if(isStats){
+   view=[];
+   h=`<div class="bar rec-mode-bar"><button id="r1" class="${(!top&&!isStats)?'pri':''}">Recenti</button><button id="r2" class="${top?'pri':''}">Più ascoltati</button><button id="r3" class="rec-stats-btn ${isStats?'pri':''}" title="Statistiche complete" aria-label="Statistiche complete">${SVG_STATS_BARS}</button></div>`+renderFullStatsDashboardHtml();
+  }else{
+   view=top
+     ? Object.entries(cnt)
+         .filter(([id,n])=>Number(n)>0 && byId(id))
+         .sort((a,b)=>{
+           const diff=Number(b[1])-Number(a[1]);
+           if(diff!==0) return diff;
+           const ra=rec.indexOf(a[0]), rb=rec.indexOf(b[0]);
+           if(ra===-1 && rb===-1) return 0;
+           if(ra===-1) return 1;
+           if(rb===-1) return -1;
+           return ra-rb;
+         })
+         .map(([id])=>byId(id))
+         .slice(0,90)
+     : rec.map(byId).filter(Boolean).slice(0,90);
+   h=`<div class="bar rec-mode-bar"><button id="r1" class="${(!top&&!isStats)?'pri':''}">Recenti</button><button id="r2" class="${top?'pri':''}">Più ascoltati</button><button id="r3" class="rec-stats-btn ${isStats?'pri':''}" title="Statistiche complete" aria-label="Statistiche complete">${SVG_STATS_BARS}</button></div>`+(view.length?rows(view):'<div class="empty">Nessun ascolto registrato.<br>Un brano conta come ascoltato dopo 20 secondi.</div>');
+  }
  }else if(tab==='ai'){
   view=[];
   h=(typeof renderAiTabHtml==='function')?renderAiTabHtml():'<div class="empty">Sezione AI in caricamento...</div>';
@@ -14259,6 +15981,27 @@ function render(dir=''){
     const tidx=exactIdx>=0 ? exactIdx : (Number(albTrackBtn.dataset.feedAlbIdx)||0);
     if(col && col.songIds && col.songIds.length){
      toggleFeedCollectionPlay(col.playKey, col.songIds, { startIdx: tidx });
+    }
+    return;
+   }
+   const openFullStatsBtn=e.target.closest('[data-open-full-stats]');
+   if(openFullStatsBtn){
+    e.stopPropagation();
+    recMode='stats';
+    switchTab('r');
+    return;
+   }
+   const statMetricBtn=e.target.closest('[data-stat-metric]');
+   if(statMetricBtn){
+    e.stopPropagation();
+    const nextM=statMetricBtn.dataset.statMetric==='plays'?'plays':'mins';
+    if(nextM!==statsWeekMetric){
+     statsWeekMetric=nextM;
+     const card=statMetricBtn.closest('[data-stat-chart="weekly_hist"]');
+     if(card){
+      const an=computeListeningAnalytics();
+      card.outerHTML=renderStatWeeklyHistogramHtml(an, { showAllLink: true });
+     }
     }
     return;
    }
@@ -14584,6 +16327,57 @@ function render(dir=''){
  const topLoc=g('btn-locate');if(topLoc&&!topLoc._bound){topLoc._bound=true;topLoc.onclick=locateCurrentSong;}
  if(g('r1'))g('r1').onclick=()=>{recMode='r';render()};
  if(g('r2'))g('r2').onclick=()=>{recMode='top';render()};
+ if(g('r3'))g('r3').onclick=()=>{recMode='stats';render()};
+ const statsDashEl=m.querySelector('.stats-dash');
+ if(statsDashEl){
+  statsDashEl.onclick=e=>{
+   const metricBtn=e.target.closest('[data-stat-metric]');
+   if(metricBtn){
+    e.stopPropagation();
+    const nextM=metricBtn.dataset.statMetric==='plays'?'plays':'mins';
+    if(nextM!==statsWeekMetric){
+     statsWeekMetric=nextM;
+     const card=metricBtn.closest('[data-stat-chart="weekly_hist"]');
+     if(card){
+      const an=computeListeningAnalytics();
+      card.outerHTML=renderStatWeeklyHistogramHtml(an, { wide: true });
+     }
+    }
+    return;
+   }
+   const statCard=e.target.closest('[data-feed-stat-type]');
+   if(!statCard) return;
+   e.stopPropagation();
+   const sType=statCard.dataset.feedStatType||'';
+   const sVal=statCard.dataset.feedStatVal||'';
+   if(sType==='col' && sVal){
+    tab='lib';
+    saveLastTab();
+    openFeedTempCollection(sVal);
+   } else if(sType==='song' && sVal){
+    if(cur() && cur().id === sVal){
+     togglePlay();
+    } else {
+     play([sVal], 0, '');
+    }
+   } else if(sType==='chip' && sVal){
+    activeTempCol=null;
+    q='';
+    favOnly=false;
+    genreF=sVal;
+    mixOff.clear();
+    tab='lib';
+    saveLastTab();
+    render('slide-left');
+   } else if(sType==='pl' && sVal){
+    openPl=sVal;
+    plQ='';
+    tab='pl';
+    saveLastTab();
+    render('slide-right');
+   }
+  };
+ }
  if(g('bkp'))g('bkp').onclick=backupMenu;
  if(g('np'))g('np').onclick=()=>dlg('Nuova playlist','Crea',n=>{if(!pls[n]&&!isSystemPl(n)){pls[n]=[];savePl();render()}},'Nome playlist');
  if(g('gdp'))g('gdp').onclick=googleDriveImportModal;
@@ -17928,6 +19722,47 @@ function computeReadableAccentPair(colorStr){
   };
 }
 
+function computeReadableLyricColors(colors){
+  const src = (colors && (colors.avg || colors.c1)) || '';
+  const rgb = parseCssColorToRgb(src);
+  const readableAccent = computeReadableAccentPair(src);
+  if(!rgb){
+    return {
+      idle: '#dbeafe',
+      active: '#ffffff',
+      glow: readableAccent.dark || '#7dd3fc'
+    };
+  }
+  const [h, s] = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+  const isMono = s < 12;
+  const bgDark = [12, 18, 34];
+  const bgCover = [Math.round(rgb[0] * 0.55), Math.round(rgb[1] * 0.55), Math.round(rgb[2] * 0.55)];
+
+  const hIdle = isMono ? 210 : h;
+  const sIdle = isMono ? 10 : Math.max(32, Math.min(72, s * 0.8));
+  let lIdle = 78;
+  while(lIdle < 95){
+    const cand = hslToRgb(hIdle, sIdle, lIdle);
+    if(contrastRatio(cand, bgDark) >= 7.5 && contrastRatio(cand, bgCover) >= 4.6) break;
+    lIdle += 2;
+  }
+
+  const hAct = isMono ? 210 : h;
+  const sAct = isMono ? 8 : Math.max(24, Math.min(60, s * 0.65));
+  let lAct = 94;
+  while(lAct < 99){
+    const cand = hslToRgb(hAct, sAct, lAct);
+    if(contrastRatio(cand, bgDark) >= 10.5 && contrastRatio(cand, bgCover) >= 6.5) break;
+    lAct += 1;
+  }
+
+  return {
+    idle: `hsl(${Math.round(hIdle)}, ${Math.round(sIdle)}%, ${Math.round(lIdle)}%)`,
+    active: `hsl(${Math.round(hAct)}, ${Math.round(sAct)}%, ${Math.round(lAct)}%)`,
+    glow: readableAccent.dark || '#7dd3fc'
+  };
+}
+
 // Applicazione variabili colore al player e al documento
 function setLavaVars(colors){
   if(!colors) return;
@@ -17935,6 +19770,7 @@ function setLavaVars(colors){
   const root = document.documentElement;
   const targets = bar && bar !== root ? [bar, root] : [root];
   const readableAccent = computeReadableAccentPair(colors.avg || colors.c1);
+  const readableLyrics = computeReadableLyricColors(colors);
   const vars = [
     ['--np-c1', colors.c1],
     ['--np-c2', colors.c2],
@@ -17943,6 +19779,9 @@ function setLavaVars(colors){
     ['--np-avg', colors.avg || colors.c1],
     ['--np-title-dark', readableAccent.dark],
     ['--np-title-light', readableAccent.light],
+    ['--np-lyric-idle', readableLyrics.idle],
+    ['--np-lyric-active', readableLyrics.active],
+    ['--np-lyric-glow', readableLyrics.glow],
     // Variabili 100% opache per garantire che nulla sia visibile sotto
     ['--np-c1-opaque', colors.c1_opaque || colors.c1],
     ['--np-c2-opaque', colors.c2_opaque || colors.c2],
@@ -20137,7 +21976,7 @@ function tick(){
     saveShuffleStats();
    }
    recordListenLog(id, dur > 0 ? dur : (byId(id)?.duration || 195));
-   if(tab === 'r' && recMode === 'top' && typeof render === 'function') render();
+   if(tab === 'r' && (recMode === 'top' || recMode === 'stats') && typeof render === 'function') render();
   }
  }
  if(!isIOS&&xfade>0&&!fadingOut&&!au.paused&&!document.hidden&&au.duration&&au.duration>(xfade*1.5)){
@@ -20589,25 +22428,34 @@ async function downloadDriveTrackOfflineSilent(s){
   }
 }
 
+const _activeOfflineDownloads = new Set();
+
 async function downloadDriveTrackOffline(id){
   const s = byId(id);
   if(!s || !isDriveTrack(s)) return false;
+  if(_activeOfflineDownloads.has(s.id)){
+    toast(`Download già in corso per "${s.title}"...`, 2200, 'loading');
+    return false;
+  }
   if(s.isDownloaded){
     if(addSongToOfflinePlaylist(s.id)) savePl();
     render();
     if(cur()?.id === s.id && typeof updateSubBar === 'function') updateSubBar(s);
-    toast(`"${s.title}" è già scaricato nella playlist "Offline"!`, 2500);
+    toast(`"${s.title}" è già salvato offline`, 2600, 'ok');
     return true;
   }
-  toast(`Download di "${s.title}" in corso...`, 0);
+  _activeOfflineDownloads.add(s.id);
+  const fdlBtn = $('#fdl');
+  if(fdlBtn && cur()?.id === s.id) fdlBtn.classList.add('is-downloading');
+  toast(`Download di "${s.title}" in corso...`, 0, 'loading');
   try{
     const blob = await fetchFullDriveAudioBlob(s, { interactive: true });
     if(!blob){
-      toast(`Impossibile scaricare "${s.title}". Accedi a Google Drive o verifica i permessi del file.`, 4000);
+      toast(`Download non riuscito per "${s.title}". Verifica l'accesso a Google Drive.`, 4500, 'err');
       return false;
     }
     await persistDownloadedDriveTrack(s, blob);
-    toast(`"${s.title}" scaricato e aggiunto alla playlist "Offline"!`, 3200);
+    toast(`Download completato! "${s.title}" salvato offline`, 3600, 'ok');
     render();
     if(cur()?.id === s.id){
       if(typeof updateSubBar === 'function') updateSubBar(s);
@@ -20617,8 +22465,12 @@ async function downloadDriveTrackOffline(id){
     return true;
   }catch(err){
     console.warn('Errore download offline Drive:', err);
-    toast(`Errore durante il download di "${s.title}"`, 3500);
+    toast(`Errore durante il download di "${s.title}"`, 4200, 'err');
     return false;
+  }finally{
+    _activeOfflineDownloads.delete(s.id);
+    const fdlBtnAfter = $('#fdl');
+    if(fdlBtnAfter) fdlBtnAfter.classList.remove('is-downloading');
   }
 }
 
@@ -20653,21 +22505,25 @@ async function downloadDrivePlaylistOffline(plName){
   if(!list||!list.length)return;
   const driveTracks=list.map(byId).filter(s=>isDriveTrack(s)&&!s.isDownloaded);
   if(!driveTracks.length){
-    toast('Tutti i brani Drive di questa playlist sono già scaricati offline!',2500);
+    toast('Tutti i brani Drive di questa playlist sono già salvati offline!',2600,'ok');
     return;
   }
   await ensureDriveToken({ interactive: true });
-  toast(`Inizio download di ${driveTracks.length} brani Drive per l'ascolto offline...`,3000);
+  toast(`Inizio download di ${driveTracks.length} brani Drive per l'ascolto offline...`,2800,'loading');
   let done=0;
   for(let i=0;i<driveTracks.length;i++){
     const s=driveTracks[i];
-    toast(`Download [${i+1}/${driveTracks.length}]: "${s.title}"...`,0);
+    toast(`Download [${i+1}/${driveTracks.length}]: "${s.title}"...`,0,'loading');
     if(await downloadDriveTrackOfflineSilent(s)) done++;
   }
   render();
   if(cur() && typeof updateSubBar === 'function') updateSubBar(cur());
   drawFull();
-  toast(done>0?`Completato! ${done}/${driveTracks.length} brani scaricati e aggiunti alla playlist "Offline"!`:`Nessun brano scaricato. Verifica l'accesso a Google Drive.`,4000);
+  if(done>0){
+    toast(`Download completato! ${done}/${driveTracks.length} brani salvati offline`,4000,'ok');
+  }else{
+    toast('Download non riuscito. Verifica l\'accesso a Google Drive.',4200,'err');
+  }
 }
 
 // Google Identity Services & Picker API Dynamic Loader
@@ -23249,73 +25105,89 @@ function renderAiTabHtml(){
     manualChunkOptions.push(`<option value="all" ${aiRunState.manualChunkIdx === 'all' ? 'selected' : ''}>Tutti insieme (${curScopeTargets.length} brani)</option>`);
   }
 
+  const covPct = stats.total > 0 ? Math.round((stats.aiTagged / stats.total) * 100) : 0;
+  const hasSavedKeys = Boolean(keysCount > 0 || (cfg.customUrl && cfg.customUrl.trim()));
+  const icoSliders = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/></svg>`;
+  const icoCopy = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+  const icoKey = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>`;
+  const icoPlayBtn = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+
   return `<div class="ai-view">
-    <div class="ai-card">
-      <div class="ai-card-title">
-        <h3>&#10024; Organizzatore AI</h3>
-        <span class="ai-badge-free">Ultra-Compatto · -75% Token</span>
+    <div class="ai-hero">
+      <div class="ai-hero-top">
+        <div>
+          <h2 class="ai-hero-title">Organizzazione Libreria</h2>
+          <p class="ai-hero-sub">Sistema generi, mood e metadati mancanti in blocco automatico oppure con copia/incolla manuale.</p>
+        </div>
+        <span class="ai-badge-free">${covPct}% ordinata</span>
       </div>
-      <div class="ai-privacy-pill">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;margin-top:1px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span>Invia i brani in grandi blocchi tabellari compatti per risparmiare fino al 75% di token API, oppure usa la <b>Modalità Manuale Copia/Incolla</b> (zero chiavi API) con ChatGPT, Gemini, Claude o DeepSeek.</span>
+      <div class="ai-coverage-wrap">
+        <div class="ai-coverage-head">
+          <span>Copertura tag &amp; mood</span>
+          <span>${stats.aiTagged} / ${stats.total} brani</span>
+        </div>
+        <div class="ai-coverage-track"><div class="ai-coverage-fill" style="width:${covPct}%"></div></div>
       </div>
       <div class="ai-stats-grid">
         <div class="ai-stat-box"><b>${stats.total}</b><span>Brani totali</span></div>
-        <div class="ai-stat-box"><b>${stats.aiTagged}</b><span>Organizzati AI</span></div>
+        <div class="ai-stat-box"><b>${stats.aiTagged}</b><span>Catalogati</span></div>
         <div class="ai-stat-box"><b>${stats.missingGenre}</b><span>Senza genere</span></div>
         <div class="ai-stat-box"><b>${stats.missingMeta}</b><span>Info mancanti</span></div>
       </div>
     </div>
 
     <div class="ai-card">
-      <div class="ai-card-title"><h3>Regole di Organizzazione</h3></div>
+      <div class="ai-card-title">
+        <h3>${icoSliders}<span>Opzioni di catalogazione</span></h3>
+        <span class="ai-badge-free">Elaborazione a blocchi</span>
+      </div>
       <div class="ai-check-list">
         <label class="ai-check-item">
           <input type="checkbox" id="ai-opt-gm" ${cfg.organizeGenresMoods ? 'checked' : ''} ${aiRunState.running ? 'disabled' : ''}>
           <div>
-            <b>Organizza Generi e Mood</b>
-            <span>Seleziona genere canonico, mood reali (Energia, Chill, Festa, Notte...) e lingua (Inglese/Italiano) per ogni brano.</span>
+            <b>Assegna generi e mood</b>
+            <span>Imposta genere canonico, mood reali (Energia, Chill, Festa, Notte...) e lingua per ogni brano.</span>
           </div>
         </label>
         <label class="ai-check-item">
           <input type="checkbox" id="ai-opt-fix" ${cfg.fixMissingMeta ? 'checked' : ''} ${aiRunState.running ? 'disabled' : ''}>
           <div>
-            <b>Completa/correggi info mancanti solo se sicura al 100%</b>
-            <span>Riempie Artista, Album, Anno o Titolo pulito solo quando l'AI ha certezza assoluta. In caso di dubbio non tocca nulla.</span>
+            <b>Completa informazioni mancanti</b>
+            <span>Compila Artista, Album, Anno o Titolo pulito solo quando il riconoscimento è certo.</span>
           </div>
         </label>
         <label class="ai-check-item" id="ai-opt-empty-wrap" style="${cfg.fixMissingMeta ? '' : 'opacity:0.5;pointer-events:none'}">
           <input type="checkbox" id="ai-opt-empty" ${cfg.onlyFillEmpty ? 'checked' : ''} ${aiRunState.running ? 'disabled' : ''}>
           <div>
             <b>Solo campi vuoti o sconosciuti</b>
-            <span>Compila esclusivamente campi vuoti, "Artista/Album sconosciuto" o nomi file grezzi, senza toccare tag già scritti.</span>
+            <span>Modifica esclusivamente campi vuoti, "Artista/Album sconosciuto" o nomi file grezzi.</span>
           </div>
         </label>
       </div>
       <div class="ai-form-row" style="margin-bottom:12px">
         <div class="ai-field" style="margin-bottom:0">
-          <label for="ai-scope">Brani da analizzare</label>
+          <label for="ai-scope">Brani da includere</label>
           <select id="ai-scope" class="ai-select" ${aiRunState.running ? 'disabled' : ''}>
             <option value="missing" ${cfg.scope === 'missing' ? 'selected' : ''}>Solo brani da sistemare (${targetMissingCount})</option>
-            <option value="untagged" ${cfg.scope === 'untagged' ? 'selected' : ''}>Solo senza genere o mood AI (${targetUntaggedCount})</option>
+            <option value="untagged" ${cfg.scope === 'untagged' ? 'selected' : ''}>Solo senza genere o mood (${targetUntaggedCount})</option>
             <option value="all" ${cfg.scope === 'all' ? 'selected' : ''}>Tutta la libreria (${stats.total})</option>
           </select>
         </div>
         <div class="ai-field" style="margin-bottom:0">
-          <label for="ai-batch-size">Canzoni per richiesta API</label>
+          <label for="ai-batch-size">Dimensione blocco API</label>
           <select id="ai-batch-size" class="ai-select" ${aiRunState.running ? 'disabled' : ''}>
-            <option value="40" ${Number(cfg.batchSize) === 40 ? 'selected' : ''}>40 brani / gruppo</option>
-            <option value="80" ${(!cfg.batchSize || Number(cfg.batchSize) === 80) ? 'selected' : ''}>80 brani / gruppo (Consigliato)</option>
-            <option value="150" ${Number(cfg.batchSize) === 150 ? 'selected' : ''}>150 brani / gruppo (Risparmio Max)</option>
-            <option value="300" ${Number(cfg.batchSize) === 300 ? 'selected' : ''}>300 brani / gruppo (Lista unica)</option>
+            <option value="40" ${Number(cfg.batchSize) === 40 ? 'selected' : ''}>40 brani / blocco</option>
+            <option value="80" ${(!cfg.batchSize || Number(cfg.batchSize) === 80) ? 'selected' : ''}>80 brani / blocco (Consigliato)</option>
+            <option value="150" ${Number(cfg.batchSize) === 150 ? 'selected' : ''}>150 brani / blocco</option>
+            <option value="300" ${Number(cfg.batchSize) === 300 ? 'selected' : ''}>300 brani / blocco (Unico)</option>
           </select>
         </div>
       </div>
       <div class="ai-actions-row">
         ${aiRunState.running
           ? `<button type="button" id="ai-stop-btn" class="ai-btn-stop">Ferma elaborazione</button>`
-          : `<button type="button" id="ai-start-btn" class="ai-btn-primary">&#10024; Avvia con API (${curScopeTargets.length} brani)</button>`}
-        <button type="button" id="ai-test-btn" class="ai-btn-sec" ${(aiRunState.running || aiRunState.testing) ? 'disabled' : ''}>${aiRunState.testing ? 'Test...' : 'Testa chiave'}</button>
+          : `<button type="button" id="ai-start-btn" class="ai-btn-primary">${icoPlayBtn}<span>Avvia analisi (${curScopeTargets.length} brani)</span></button>`}
+        <button type="button" id="ai-test-btn" class="ai-btn-sec" ${(aiRunState.running || aiRunState.testing) ? 'disabled' : ''}>${aiRunState.testing ? 'Verifica...' : 'Verifica chiave'}</button>
         ${aiLastUndoSnapshot.length && !aiRunState.running
           ? `<button type="button" id="ai-undo-btn" class="ai-btn-sec">Annulla ultima (${aiLastUndoSnapshot.length})</button>` : ''}
       </div>
@@ -23323,51 +25195,55 @@ function renderAiTabHtml(){
         <div class="ai-progress-track"><div class="ai-progress-fill" id="ai-prog-fill" style="width:${pct}%"></div></div>
         <div class="ai-progress-meta">
           <span id="ai-prog-text">${esc(aiRunState.statusText)}</span>
-          <span id="ai-prog-meta">${aiRunState.running ? `${aiRunState.processed}/${aiRunState.total} · Chiave ${aiRunState.activeKeyLabel}` : (aiRunState.total ? `${aiRunState.processed}/${aiRunState.total}` : '')}</span>
+          <span id="ai-prog-meta">${aiRunState.running ? `${aiRunState.processed}/${aiRunState.total} · ${aiRunState.activeKeyLabel}` : (aiRunState.total ? `${aiRunState.processed}/${aiRunState.total}` : '')}</span>
         </div>
         <div class="ai-log-box" id="ai-log-box">
-          ${aiRunState.logs.length ? aiRunState.logs.map(l => `<div class="ai-log-entry ${esc(l.level)}">${esc(l.text)}</div>`).join('') : '<div class="ai-hint">Le modifiche applicate dall\'AI compariranno qui in tempo reale.</div>'}
+          ${aiRunState.logs.length ? aiRunState.logs.map(l => `<div class="ai-log-entry ${esc(l.level)}">${esc(l.text)}</div>`).join('') : '<div class="ai-hint">Il registro delle modifiche comparirà qui durante l\'elaborazione.</div>'}
         </div>
       </div>
     </div>
 
     <div class="ai-card">
       <div class="ai-card-title">
-        <h3>&#128203; Modalità Manuale Copia / Incolla</h3>
-        <span class="ai-badge-free">Zero API · Qualsiasi AI</span>
+        <h3>${icoCopy}<span>Esporta / Incolla manuale</span></h3>
+        <span class="ai-badge-free">Senza chiavi API</span>
       </div>
-      <div class="ai-hint" style="margin-bottom:10px">
-        Genera il codice pronto con le istruzioni e la lista numerata dei brani, incollalo su <b>ChatGPT, Gemini, Claude o DeepSeek</b> e poi incolla qui sotto il JSON di risposta per organizzare tutto istantaneamente.
+      <div class="ai-privacy-pill">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Copia la lista compatta dei brani su un assistente esterno a tua scelta e incolla qui sotto il JSON ricevuto per aggiornare la libreria all'istante.</span>
       </div>
       <div class="ai-form-row" style="align-items:flex-end;margin-bottom:10px">
         <div class="ai-field" style="margin-bottom:0">
-          <label for="ai-manual-chunk">Blocco di canzoni da copiare</label>
+          <label for="ai-manual-chunk">Blocco da esportare</label>
           <select id="ai-manual-chunk" class="ai-select" ${aiRunState.running ? 'disabled' : ''}>
             ${manualChunkOptions.join('')}
           </select>
         </div>
         <div class="ai-field" style="margin-bottom:0">
-          <button type="button" id="ai-manual-copy-btn" class="ai-btn-sec" style="width:100%;justify-content:center" ${aiRunState.running ? 'disabled' : ''}>&#128203; Genera e Copia Prompt + Lista</button>
+          <button type="button" id="ai-manual-copy-btn" class="ai-btn-sec" style="width:100%" ${aiRunState.running ? 'disabled' : ''}>${icoCopy}<span>Genera e copia lista</span></button>
         </div>
       </div>
       <div class="ai-field" id="ai-manual-prompt-wrap" style="${aiRunState.manualPromptPreview ? '' : 'display:none'}">
-        <label for="ai-manual-prompt-out"><span>Codice Prompt generato (copiato negli appunti)</span><span>Pronto da incollare sull'AI</span></label>
+        <label for="ai-manual-prompt-out"><span>Testo generato (copiato)</span><span>Pronto da incollare</span></label>
         <textarea id="ai-manual-prompt-out" class="ai-textarea" readonly style="min-height:84px;font-size:11px">${esc(aiRunState.manualPromptPreview)}</textarea>
       </div>
       <div class="ai-field" style="margin-bottom:10px">
-        <label for="ai-manual-paste-in"><span>Incolla qui la risposta JSON dell'AI</span><span>Formato {"items":[...]}</span></label>
-        <textarea id="ai-manual-paste-in" class="ai-textarea" placeholder='Incolla qui la risposta JSON generata dall&#39;AI (es. {"items":[{"i":0,"g":[0],"m":["en"],"l":"en","e":4,"c":"h"}]})...' spellcheck="false" style="min-height:92px" ${aiRunState.running ? 'disabled' : ''}></textarea>
+        <label for="ai-manual-paste-in"><span>Incolla la risposta JSON</span><span>Formato {"items":[...]}</span></label>
+        <textarea id="ai-manual-paste-in" class="ai-textarea" placeholder='Incolla qui la risposta JSON (es. {"items":[{"i":0,"g":[0],"m":["en"],"l":"en","e":4,"c":"h"}]})...' spellcheck="false" style="min-height:92px" ${aiRunState.running ? 'disabled' : ''}></textarea>
       </div>
       <div class="ai-actions-row">
-        <button type="button" id="ai-manual-apply-btn" class="ai-btn-primary" ${aiRunState.running ? 'disabled' : ''}>&#10024; Applica Risposta AI Incollata</button>
+        <button type="button" id="ai-manual-apply-btn" class="ai-btn-primary" ${aiRunState.running ? 'disabled' : ''}>Applica modifiche incollate</button>
       </div>
     </div>
 
-    <div class="ai-card">
-      <div class="ai-card-title"><h3>Configurazione Provider &amp; Chiavi API (Opzionale)</h3></div>
+    <details class="ai-card ai-disclosure" ${hasSavedKeys ? 'open' : ''}>
+      <summary>
+        <span style="display:inline-flex;align-items:center;gap:8px">${icoKey}<span>Connessione API (opzionale)</span></span>
+        <span class="ai-badge-free">${keysCount > 0 ? `${keysCount} ${keysCount === 1 ? 'chiave attiva' : 'chiavi attive'}` : 'Non configurata'}</span>
+      </summary>
       <div class="ai-form-row">
         <div class="ai-field">
-          <label for="ai-provider">Provider gratuito</label>
+          <label for="ai-provider">Servizio</label>
           <select id="ai-provider" class="ai-select" ${aiRunState.running ? 'disabled' : ''}>
             ${Object.entries(AI_PROVIDERS).map(([k, v]) => `<option value="${k}" ${cfg.provider === k ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}
           </select>
@@ -23385,7 +25261,7 @@ function renderAiTabHtml(){
       </div>
       ${cfg.provider === 'custom' ? `
         <div class="ai-field">
-          <label for="ai-custom-url">Endpoint OpenAI-compatibile</label>
+          <label for="ai-custom-url">Endpoint compatibile OpenAI</label>
           <input id="ai-custom-url" class="ai-input" type="url" placeholder="https://.../v1/chat/completions" value="${esc(cfg.customUrl)}" ${aiRunState.running ? 'disabled' : ''}>
         </div>` : ''}
       <div class="ai-field">
@@ -23394,19 +25270,19 @@ function renderAiTabHtml(){
       </div>
       <div class="ai-field">
         <label for="ai-keys-input"><span>Chiavi API (una per riga)</span><span>${keysCount} ${keysCount === 1 ? 'chiave pronta' : 'chiavi pronte'}</span></label>
-        <textarea id="ai-keys-input" class="ai-textarea ${aiRunState.keysVisible ? '' : 'masked'}" placeholder="Incolla una o più chiavi API gratuite (una per riga)..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" ${aiRunState.running ? 'disabled' : ''}>${esc(cfg.apiKeysRaw)}</textarea>
+        <textarea id="ai-keys-input" class="ai-textarea ${aiRunState.keysVisible ? '' : 'masked'}" placeholder="Incolla una o più chiavi API (una per riga)..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" ${aiRunState.running ? 'disabled' : ''}>${esc(cfg.apiKeysRaw)}</textarea>
         <div class="ai-key-tools">
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button type="button" id="ai-toggle-keys-vis" class="ai-mini-btn">${aiRunState.keysVisible ? 'Nascondi' : 'Mostra'}</button>
             <button type="button" id="ai-clear-keys" class="ai-mini-btn danger" ${aiRunState.running ? 'disabled' : ''}>Cancella chiavi</button>
           </div>
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);cursor:pointer">
-            <input type="checkbox" id="ai-session-only" ${cfg.sessionOnly ? 'checked' : ''} style="accent-color:#10b981"> Solo questa sessione
+            <input type="checkbox" id="ai-session-only" ${cfg.sessionOnly ? 'checked' : ''} style="accent-color:var(--acc)"> Solo questa sessione
           </label>
         </div>
         <div class="ai-hint" style="margin-top:4px">${esc(prov.hint)}</div>
       </div>
-    </div>
+    </details>
   </div>`;
 }
 
@@ -23572,7 +25448,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=201').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=202').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
