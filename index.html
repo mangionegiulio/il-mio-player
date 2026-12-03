@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=215">
+<link rel="manifest" href="manifest.json?v=216">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=215">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=216">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=215">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=216">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=215">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=216">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=215">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=216">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=215">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=216">
 
 <title>G MUSIC</title>
 
@@ -337,6 +337,12 @@ body.np-full-active {
 :root[data-theme=light] .splash-title {
   color: #25262b;
   text-shadow: none;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme=dark]) .splash-title {
+    color: #25262b;
+    text-shadow: none;
+  }
 }
 
 @keyframes splashPop {
@@ -9657,7 +9663,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=215" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=216" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -9704,7 +9710,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=215" alt="" width="28" height="28">
+        <img src="icon.svg?v=216" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -18950,7 +18956,7 @@ function updateMediaSessionMetadata(s, customCover){
   bindMediaSessionActions();
   const coverUrl=customCover||getCover(s);
   const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
-  const fallbackIcon=new URL('icon-512.png', window.location.href).href;
+  const fallbackIcon=new URL('icon-512.png?v=216', window.location.href).href;
   const artUrl=coverUrl||fallbackIcon;
   const artMime=coverUrl?mime:'image/png';
   const art=[
@@ -27213,7 +27219,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=215').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=216').then(reg => {
       reg.update();
     }).catch(()=>{});
   });

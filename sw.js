@@ -1,13 +1,13 @@
-const CACHE_NAME = 'gmusic-v215';
+const CACHE_NAME = 'gmusic-v216';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json',
-  './icon.svg',
-  './icon-512.png',
-  './icon-192.png',
-  './apple-touch-icon.png',
-  './favicon.png',
+  './manifest.json?v=216',
+  './icon.svg?v=216',
+  './icon-512.png?v=216',
+  './icon-192.png?v=216',
+  './apple-touch-icon.png?v=216',
+  './favicon.png?v=216',
   './jsmediatags.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js'
 ];
@@ -45,7 +45,18 @@ self.addEventListener('fetch', e => {
     return;
   }
   
-  if (e.request.mode === 'navigate' || e.request.destination === 'document' || url.endsWith('index.html')) {
+  const isAppShellOrAsset =
+    e.request.mode === 'navigate' ||
+    e.request.destination === 'document' ||
+    url.endsWith('index.html') ||
+    url.includes('manifest.json') ||
+    url.includes('icon.svg') ||
+    url.includes('icon-512.png') ||
+    url.includes('icon-192.png') ||
+    url.includes('apple-touch-icon.png') ||
+    url.includes('favicon.png');
+
+  if (isAppShellOrAsset) {
     e.respondWith(
       fetch(e.request).then(res => {
         if (res && res.status === 200) {
@@ -53,7 +64,7 @@ self.addEventListener('fetch', e => {
           caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
         }
         return res;
-      }).catch(() => caches.match('./index.html'))
+      }).catch(() => caches.match(e.request).then(c => c || (e.request.mode === 'navigate' || e.request.destination === 'document' ? caches.match('./index.html') : undefined)))
     );
     return;
   }
