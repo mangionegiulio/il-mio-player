@@ -12,23 +12,23 @@
 
 <meta name="mobile-web-app-capable" content="yes">
 
-<meta name="theme-color" content="#0d0e11">
+<meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=209">
+<link rel="manifest" href="manifest.json?v=210">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=209">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=210">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=209">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=210">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=209">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=210">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=209">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=210">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=209">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=210">
 
 <title>G MUSIC</title>
 
-<script>(function(){try{var t=localStorage.getItem('theme')||'auto';var r=document.documentElement;if(t!=='auto')r.dataset.theme=t;var l=(t==='light')||(t==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);var bg=l?'#ecebe7':'#0d0e11';r.style.backgroundColor=bg;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',bg);}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem('theme')||'auto';var r=document.documentElement;if(t!=='auto')r.dataset.theme=t;var l=(t==='light')||(t==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);var bg=l?'#ecebe7':'#0d0e11';var thC=l?'#f6f5f2':'#101116';r.style.backgroundColor=bg;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',thC);}catch(e){}})();</script>
 
 <script src="https://accounts.google.com/gsi/client" async defer onload="this.dataset.gisLoaded='1'" onerror="this.dataset.gisError='1'"></script>
 
@@ -123,8 +123,6 @@ button, .row, .pill, .ic, .tabs button, input[type=range], .row-main {
   --np-lyric-glow: #d4d3ce;
   color-scheme: light;
   box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -234,7 +232,7 @@ button, .row, .pill, .ic, .tabs button, input[type=range], .row-main {
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; background-color: var(--bg); }
 
 body {
   margin: 0;
@@ -247,6 +245,7 @@ body {
   padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
   -webkit-tap-highlight-color: transparent;
   min-height: 100vh;
+  min-height: 100dvh;
   position: relative;
   overflow-x: hidden;
   transition: padding-bottom 0.25s ease;
@@ -354,9 +353,10 @@ header {
   position: sticky;
   top: 0;
   width: 100%;
+  height: calc(46px + env(safe-area-inset-top, 0px));
   display: flex !important;
   justify-content: center !important;
-  align-items: center !important;
+  align-items: flex-start !important;
   padding: 0 !important;
   margin: 0 !important;
   background: transparent !important;
@@ -364,6 +364,7 @@ header {
   -webkit-backdrop-filter: none !important;
   border: none !important;
   box-shadow: none !important;
+  overflow: visible;
   z-index: 80;
   pointer-events: none;
   transform-origin: 50% 0;
@@ -403,37 +404,39 @@ header.nav-hidden {
   position: relative;
   width: 100%;
   max-width: 100%;
+  height: calc(46px + env(safe-area-inset-top, 0px));
   margin: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: calc(6px + env(safe-area-inset-top, 0px)) 16px 8px;
-  border-radius: 0;
+  padding: env(safe-area-inset-top, 0px) 16px 0 16px;
+  border-radius: 0px;
   background: rgba(16, 17, 22, 0.90) !important;
-  backdrop-filter: blur(14px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
-  border: none !important;
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.20) !important;
-  box-shadow: 0 4px 24px rgba(246, 245, 242, 0.14), 0 10px 44px rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(18px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(175%) !important;
+  border: 1.5px solid transparent !important;
+  border-bottom-color: rgba(255, 255, 255, 0.20) !important;
+  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.24), 0 4px 24px rgba(246, 245, 242, 0.14), 0 10px 44px rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.14) !important;
   outline: none !important;
   -webkit-tap-highlight-color: transparent !important;
-  overflow: hidden;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
-  transition: width 0.46s cubic-bezier(0.22, 1, 0.36, 1),
-              max-width 0.46s cubic-bezier(0.22, 1, 0.36, 1),
-              border-radius 0.46s cubic-bezier(0.22, 1, 0.36, 1),
-              padding 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-              margin 0.46s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.4s ease,
-              border 0.3s ease,
-              background 0.3s ease !important;
+  transform: translate3d(0, 0, 0);
+  will-change: transform, width, border-radius;
+  contain: layout style;
+  transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+              padding-top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+              border-radius 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.36s ease,
+              border-color 0.32s ease,
+              background-color 0.32s ease !important;
 }
 
 .unified-header:active {
-  transform: scale(0.975);
+  transform: translate3d(0, 0, 0) scale(0.98);
 }
 
 /* Quando si scorre verso il basso nei brani: si stacca e si trasforma nell'isoletta fluttuante */
@@ -450,39 +453,23 @@ header.header-scrolled {
 
 header.header-scrolled .unified-header {
   pointer-events: auto;
-  width: auto;
-  min-width: 190px;
-  max-width: min(92vw, 360px);
-  margin: calc(8px + env(safe-area-inset-top, 0px)) auto 4px auto;
-  padding: 8px 24px;
-  border-radius: 999px !important;
+  width: 224px;
+  max-width: 92vw;
+  height: 44px;
+  margin: 0;
+  padding: 0 20px;
+  border-radius: 22px;
+  transform: translate3d(0, calc(8px + env(safe-area-inset-top, 0px)), 0);
   background: rgba(18, 19, 25, 0.88) !important;
-  backdrop-filter: blur(32px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.22) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.36) !important;
+  backdrop-filter: blur(18px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(175%) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  border-top-color: rgba(255, 255, 255, 0.36) !important;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.44), 0 0 28px rgba(246, 245, 242, 0.18), 0 0 58px rgba(255, 255, 255, 0.09), inset 0 1px 1.5px rgba(255, 255, 255, 0.24) !important;
 }
 
-/* Riattacco in cima: da pillola a barra piena, un'unica curva monotona (nessun overshoot) */
-
-header.header-reattached .unified-header {
-  animation: islandReattach 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes islandReattach {
-  from {
-    max-width: min(92vw, 360px);
-    border-radius: 999px;
-    margin: calc(8px + env(safe-area-inset-top, 0px)) auto 4px auto;
-    padding: 8px 24px;
-  }
-  to {
-    max-width: 100%;
-    border-radius: 0;
-    margin: 0;
-    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
-  }
+header.header-scrolled .unified-header:active {
+  transform: translate3d(0, calc(8px + env(safe-area-inset-top, 0px)), 0) scale(0.96);
 }
 
 .header-pattern {
@@ -579,14 +566,15 @@ header.header-reattached .unified-header {
 /* Tema chiaro: barra chiara con testo scuro e nebula scura ("luce nera") morbida attorno */
 :root[data-theme=light] .unified-header {
   background: rgba(246, 245, 242, 0.94) !important;
-  border-bottom: 1.5px solid rgba(20, 21, 26, 0.20) !important;
-  box-shadow: 0 6px 26px rgba(14, 15, 20, 0.24), 0 14px 48px rgba(14, 15, 20, 0.14), 0 0 34px rgba(18, 19, 26, 0.14) !important;
+  border-color: transparent !important;
+  border-bottom-color: rgba(20, 21, 26, 0.20) !important;
+  box-shadow: 0 6px 26px rgba(14, 15, 20, 0.24), 0 14px 48px rgba(14, 15, 20, 0.14), 0 0 34px rgba(18, 19, 26, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
 }
 
 :root[data-theme=light] header.header-scrolled .unified-header {
   background: rgba(248, 247, 244, 0.92) !important;
-  border: 1.5px solid rgba(20, 21, 26, 0.18) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(20, 21, 26, 0.18) !important;
+  border-top-color: rgba(255, 255, 255, 0.88) !important;
   box-shadow: 0 10px 28px rgba(12, 13, 18, 0.28), 0 0 36px rgba(18, 19, 26, 0.22), 0 0 64px rgba(22, 23, 30, 0.12), inset 0 1px 1.5px rgba(255, 255, 255, 0.94) !important;
 }
 
@@ -619,14 +607,15 @@ header.header-reattached .unified-header {
 @media (prefers-color-scheme: light) {
   :root:not([data-theme=dark]) .unified-header {
     background: rgba(246, 245, 242, 0.94) !important;
-    border-bottom: 1.5px solid rgba(20, 21, 26, 0.20) !important;
-    box-shadow: 0 6px 26px rgba(14, 15, 20, 0.24), 0 14px 48px rgba(14, 15, 20, 0.14), 0 0 34px rgba(18, 19, 26, 0.14) !important;
+    border-color: transparent !important;
+    border-bottom-color: rgba(20, 21, 26, 0.20) !important;
+    box-shadow: 0 6px 26px rgba(14, 15, 20, 0.24), 0 14px 48px rgba(14, 15, 20, 0.14), 0 0 34px rgba(18, 19, 26, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
   }
 
   :root:not([data-theme=dark]) header.header-scrolled .unified-header {
     background: rgba(248, 247, 244, 0.92) !important;
-    border: 1.5px solid rgba(20, 21, 26, 0.18) !important;
-    border-top: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+    border-color: rgba(20, 21, 26, 0.18) !important;
+    border-top-color: rgba(255, 255, 255, 0.88) !important;
     box-shadow: 0 10px 28px rgba(12, 13, 18, 0.28), 0 0 36px rgba(18, 19, 26, 0.22), 0 0 64px rgba(22, 23, 30, 0.12), inset 0 1px 1.5px rgba(255, 255, 255, 0.94) !important;
   }
 
@@ -3844,8 +3833,7 @@ button:active, .ctl-btn:active, .sub-btn:active, .pill:active, .tab:active, .row
 
 header.header-scrolled {
   transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.40s cubic-bezier(0.22, 1, 0.36, 1),
-              padding 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+              opacity 0.40s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 /* HIDE TOP HEADER & CAMERA AREA BLUR WHEN FULL SONG SCREEN IS ACTIVE */
@@ -3870,11 +3858,6 @@ header.nav-hidden {
   pointer-events: none !important;
   transition: transform 0.50s cubic-bezier(0.32, 0, 0.15, 1),
               opacity 0.42s cubic-bezier(0.32, 0, 0.15, 1) !important;
-}
-
-header.nav-hidden .unified-header {
-  transform: translate3d(0, -28px, 0) scale(0.92) !important;
-  transition: transform 0.50s cubic-bezier(0.32, 0, 0.15, 1) !important;
 }
 
 /* 2. Barra inferiore (Brani, Playlist, Coda, Ascolti) e cursore di scorrimento (.tabs-indicator) in stile Island Liquid Glass */
@@ -9492,7 +9475,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=209" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=210" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -9539,7 +9522,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=209" alt="" width="28" height="28">
+        <img src="icon.svg?v=210" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -17873,7 +17856,7 @@ setupTabsDrag();
 function setupInteractiveLiquidGlass(){
  if(window._lgEngineSetup) return;
  window._lgEngineSetup = true;
- const LG_SELECTOR = '.more, .bar button, .bar .pri, .bar select, label.pri, .lib-command-deck button, .lib-command-deck select, .lib-seg-btn, .lib-active-filter-pill, .mood-pill, .genre-chip, .mix-comp-chip, #btn-locate, #btn-locate-float, .unified-header, .row-act-btn';
+ const LG_SELECTOR = '.more, .bar button, .bar .pri, .bar select, label.pri, .lib-command-deck button, .lib-command-deck select, .lib-seg-btn, .lib-active-filter-pill, .mood-pill, .genre-chip, .mix-comp-chip, #btn-locate, #btn-locate-float, .row-act-btn';
  // Specular reflection Liquid Glass sui brani in lista senza toccare il transform dello swipe
  document.addEventListener('pointermove', e => {
   if(isRowSwiping) return;
@@ -19704,6 +19687,56 @@ function renderLyricsHtml(s){
 }
 
 let thm='auto';try{thm=localStorage.getItem('theme')||'auto'}catch(e){}
+let _lastLavaColors = null;
+let _lastMetaThemeColor = '';
+
+function computeFullPlayerStatusHex(colors){
+ const raw = colors && (colors.avg || colors.c1_opaque || colors.c1);
+ if(!raw || typeof raw !== 'string') return '#16171b';
+ let r, g, b;
+ const rgbMatch = raw.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+ if(rgbMatch){
+  r = parseInt(rgbMatch[1], 10);
+  g = parseInt(rgbMatch[2], 10);
+  b = parseInt(rgbMatch[3], 10);
+ } else {
+  const hexMatch = raw.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if(!hexMatch) return '#16171b';
+  let h = hexMatch[1];
+  if(h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  r = parseInt(h.slice(0, 2), 16);
+  g = parseInt(h.slice(2, 4), 16);
+  b = parseInt(h.slice(4, 6), 16);
+ }
+ if(!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b)) return '#16171b';
+ const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+ const br = clamp(16 * 0.58 + clamp(r) * 0.42);
+ const bg = clamp(17 * 0.58 + clamp(g) * 0.42);
+ const bb = clamp(22 * 0.58 + clamp(b) * 0.42);
+ const toHex = v => v.toString(16).padStart(2, '0');
+ return `#${toHex(br)}${toHex(bg)}${toHex(bb)}`;
+}
+
+function syncStatusBarThemeColor(){
+ let targetHex;
+ if(document.body && document.body.classList.contains('np-full-active')){
+  targetHex = computeFullPlayerStatusHex(_lastLavaColors);
+ } else {
+  const isLightNow = (thm === 'light') || (thm === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+  const hEl = $('header');
+  const isScrolled = !!(hEl && hEl.classList.contains('header-scrolled'));
+  if(isScrolled){
+   targetHex = isLightNow ? '#ecebe7' : '#0d0e11';
+  } else {
+   targetHex = isLightNow ? '#f6f5f2' : '#101116';
+  }
+ }
+ if(targetHex !== _lastMetaThemeColor){
+  const mth = document.querySelector('meta[name="theme-color"]');
+  if(mth) mth.setAttribute('content', targetHex);
+  _lastMetaThemeColor = targetHex;
+ }
+}
 
 function applyTheme(){
  const r=document.documentElement;
@@ -19713,7 +19746,7 @@ function applyTheme(){
    const isLightNow = (thm === 'light') || (thm === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
    const themeBgHex = isLightNow ? '#ecebe7' : '#0d0e11';
    r.style.backgroundColor = themeBgHex;
-   const mth=document.querySelector('meta[name="theme-color"]');if(mth)mth.setAttribute('content', themeBgHex);
+   syncStatusBarThemeColor();
    const thmIcons={auto:SVG_THEME_AUTO,dark:SVG_MOON,light:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'};
    const thmNames={auto:'Automatico (sistema)',dark:'Scuro',light:'Chiaro'};
    const btn=$('#th');
@@ -19750,7 +19783,8 @@ function handleHeaderAction(e){
  }
  hapticFeedback('medium');
  const curY = window.scrollY || document.documentElement.scrollTop || 0;
- if(curY > 20){
+ const h = $('header');
+ if(curY > 20 || (h && h.classList.contains('header-scrolled'))){
   // Se toccato mentre si trova in modalità fluttuante: riporta tutto all'inizio sopra!
   window.scrollTo({ top: 0, behavior: 'smooth' });
  } else {
@@ -20370,6 +20404,7 @@ function locateCurrentSong(e){
  if(npState === 'full'){
   document.documentElement.classList.remove('np-locked-scroll');
   document.body.classList.remove('np-locked-scroll', 'np-full-active');
+  syncStatusBarThemeColor();
   if(isLargeScreen()){
    npMorphFullToSidebar();
   } else {
@@ -20617,6 +20652,7 @@ function computeReadableLyricColors(colors){
 // Applicazione variabili colore al player e al documento
 function setLavaVars(colors){
   if(!colors) return;
+  _lastLavaColors = colors;
   const bar = $('#np-bar');
   const root = document.documentElement;
   const targets = bar && bar !== root ? [bar, root] : [root];
@@ -20642,6 +20678,7 @@ function setLavaVars(colors){
   for(const el of targets){
     for(const [k, v] of vars) el.style.setProperty(k, v);
   }
+  syncStatusBarThemeColor();
 }
 
 // Estrazione intelligente dei colori della gamma cromatica della copertina
@@ -20923,6 +20960,7 @@ function searchFromNowPlaying(queryVal){
   if(npState === 'full'){
     document.documentElement.classList.remove('np-locked-scroll');
     document.body.classList.remove('np-locked-scroll', 'np-full-active');
+    syncStatusBarThemeColor();
     if(isLargeScreen()){
       npMorphFullToSidebar();
     } else {
@@ -20982,6 +21020,7 @@ function renderNpBar(){
     document.body.classList.toggle('np-full-active', npState === 'full' && !closingFullMorph);
     document.body.classList.toggle('np-sidebar-active', npState === 'sidebar');
     document.body.classList.toggle('np-sidebar-left', npState === 'sidebar' && npDockSide === 'left');
+    syncStatusBarThemeColor();
   }
   // Aggiorna copertina
   const coverImg = $('#np-cover');
@@ -21251,6 +21290,7 @@ function npSyncBodyState(){
   document.body.classList.toggle('np-full-active', npState === 'full');
   document.body.classList.toggle('np-sidebar-active', npState === 'sidebar');
   document.body.classList.toggle('np-sidebar-left', npState === 'sidebar' && npDockSide === 'left');
+  syncStatusBarThemeColor();
 }
 
 function npCleanupMorph(finalizeTarget = false){
@@ -21818,9 +21858,11 @@ function npMorphFullToSidebar(opts = {}){
   if(interactive){
     // Lascia visibile lo sfondo/libreria durante lo scrub 1:1 ma mantiene il lock scroll fino al rilascio
     document.body.classList.remove('np-full-active');
+    syncStatusBarThemeColor();
   } else {
     document.documentElement.classList.remove('np-locked-scroll');
     document.body.classList.remove('np-locked-scroll', 'np-full-active');
+    syncStatusBarThemeColor();
   }
 
   npMorphBusy = true;
@@ -25488,20 +25530,18 @@ window.addEventListener('scroll', () => {
    const curY = Math.max(0, window.scrollY);
    const h = $('header');
    if (h) {
-    if (curY > 20) {
+    if (curY > 28) {
      if (!h.classList.contains('header-scrolled')) {
       h.classList.add('header-scrolled');
-      h.classList.remove('header-reattached');
       h.classList.remove('nav-hidden');
       headerDetachTimestamp = performance.now();
       scrollAccum = 0;
+      syncStatusBarThemeColor();
      }
-    } else {
+    } else if (curY <= 10) {
      if (h.classList.contains('header-scrolled')) {
       h.classList.remove('header-scrolled');
-      h.classList.remove('header-reattached');
-      void h.offsetWidth; /* riavvia l'animazione di riattacco */
-      h.classList.add('header-reattached');
+      syncStatusBarThemeColor();
      }
      h.classList.remove('nav-hidden');
      scrollAccum = 0;
@@ -26891,7 +26931,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=209').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=210').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
