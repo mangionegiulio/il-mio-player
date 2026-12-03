@@ -12,21 +12,23 @@
 
 <meta name="mobile-web-app-capable" content="yes">
 
-<meta name="theme-color" content="#121316">
+<meta name="theme-color" content="#0d0e11">
 
-<link rel="manifest" href="manifest.json?v=204">
+<link rel="manifest" href="manifest.json?v=205">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=204">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=205">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=204">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=205">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=204">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=205">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=204">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=205">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=204">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=205">
 
 <title>G MUSIC</title>
+
+<script>(function(){try{var t=localStorage.getItem('theme')||'auto';var r=document.documentElement;if(t!=='auto')r.dataset.theme=t;var l=(t==='light')||(t==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);var bg=l?'#ecebe7':'#0d0e11';r.style.backgroundColor=bg;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',bg);}catch(e){}})();</script>
 
 <script src="https://accounts.google.com/gsi/client" async defer onload="this.dataset.gisLoaded='1'" onerror="this.dataset.gisError='1'"></script>
 
@@ -86,39 +88,39 @@ button, .row, .pill, .ic, .tabs button, input[type=range], .row-main {
    ======================================================== */
 
 :root {
-  --bg: #efeeea;
+  --bg: #ecebe7;
   --bg-gradient:
-    radial-gradient(ellipse at 15% 10%, rgba(72, 71, 68, 0.05) 0%, transparent 45%),
-    radial-gradient(ellipse at 85% 15%, rgba(115, 113, 108, 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 60%, rgba(148, 146, 140, 0.05) 0%, transparent 60%),
-    #efeeea;
-  --fg: #232428;
-  --fg-dim: #3e4046;
-  --mut: #6c6d72;
-  --card: rgba(250, 249, 247, 0.88);
-  --card-solid: #f8f7f4;
-  --card-hover: rgba(253, 252, 250, 0.96);
-  --card-grad: linear-gradient(135deg, rgba(252, 251, 249, 0.95) 0%, rgba(240, 239, 235, 0.88) 100%);
-  --acc: #3a3c42;
-  --acc-bright: #56585f;
-  --acc2: #76777d;
-  --acc-rgb: 58, 60, 66;
-  --g: linear-gradient(135deg, #56585f 0%, #3d3f45 55%, #2c2d32 100%);
-  --glass: rgba(249, 248, 245, 0.86);
-  --glass-sheet: rgba(246, 245, 242, 0.96);
-  --bd: rgba(58, 60, 66, 0.13);
-  --bd-glow: rgba(58, 60, 66, 0.28);
-  --glow: rgba(58, 60, 66, 0.13);
-  --sh: 0 4px 16px rgba(35, 36, 40, 0.06);
-  --sh-lg: 0 16px 38px rgba(35, 36, 40, 0.11);
-  --specular: inset 0 1px 1px rgba(255, 255, 255, 0.9);
-  --np-title-dark: #dedcd6;
-  --np-title-light: #3a3c42;
-  --np-title-safe: var(--np-title-light, #3a3c42);
-  --np-badge-fg-safe: #f6f5f2;
-  --np-lyric-idle: #dfddd8;
-  --np-lyric-active: #f7f6f3;
-  --np-lyric-glow: #cfcdc7;
+    radial-gradient(ellipse at 15% 10%, rgba(37, 38, 43, 0.06) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 15%, rgba(82, 83, 88, 0.07) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 60%, rgba(120, 121, 126, 0.05) 0%, transparent 60%),
+    #ecebe7;
+  --fg: #16171b;
+  --fg-dim: #2f3137;
+  --mut: #606168;
+  --card: rgba(255, 255, 254, 0.92);
+  --card-solid: #fcfcfa;
+  --card-hover: rgba(255, 255, 255, 0.98);
+  --card-grad: linear-gradient(135deg, rgba(255, 255, 254, 0.96) 0%, rgba(238, 237, 233, 0.90) 100%);
+  --acc: #25262b;
+  --acc-bright: #42444c;
+  --acc2: #666870;
+  --acc-rgb: 37, 38, 43;
+  --g: linear-gradient(135deg, #43454d 0%, #27282e 55%, #16171b 100%);
+  --glass: rgba(252, 251, 249, 0.88);
+  --glass-sheet: rgba(248, 247, 244, 0.96);
+  --bd: rgba(37, 38, 43, 0.16);
+  --bd-glow: rgba(37, 38, 43, 0.36);
+  --glow: rgba(37, 38, 43, 0.16);
+  --sh: 0 4px 16px rgba(22, 23, 27, 0.07);
+  --sh-lg: 0 16px 38px rgba(22, 23, 27, 0.13);
+  --specular: inset 0 1px 1px rgba(255, 255, 255, 0.92);
+  --np-title-dark: #e8e7e3;
+  --np-title-light: #25262b;
+  --np-title-safe: var(--np-title-light, #25262b);
+  --np-badge-fg-safe: #faf9f6;
+  --np-lyric-idle: #e3e2de;
+  --np-lyric-active: #faf9f6;
+  --np-lyric-glow: #d4d3ce;
   color-scheme: light;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
@@ -130,103 +132,103 @@ button, .row, .pill, .ic, .tabs button, input[type=range], .row-main {
    SETTORE CSS 02: VARIABILI ROOT & SISTEMA DEI TEMI (DARK & LIGHT TOKENS)
    ========================================================================== */
 :root:not([data-theme=light]) {
-    --bg: #121316;
+    --bg: #0d0e11;
     --bg-gradient:
-      radial-gradient(ellipse at 15% 10%, rgba(226, 224, 220, 0.06) 0%, transparent 48%),
-      radial-gradient(ellipse at 85% 15%, rgba(176, 174, 170, 0.07) 0%, transparent 52%),
-      radial-gradient(ellipse at 50% 50%, rgba(98, 97, 95, 0.12) 0%, transparent 65%),
-      radial-gradient(ellipse at 80% 90%, rgba(68, 68, 72, 0.14) 0%, transparent 50%),
-      radial-gradient(ellipse at 20% 85%, rgba(205, 203, 198, 0.05) 0%, transparent 55%),
-      #121316;
-    --fg: #ecebe8;
-    --fg-dim: #d4d2cd;
-    --mut: #9b9a96;
-    --card: rgba(36, 37, 42, 0.64);
-    --card-solid: #202126;
-    --card-hover: rgba(48, 49, 55, 0.78);
-    --card-grad: linear-gradient(135deg, rgba(44, 45, 51, 0.70) 0%, rgba(26, 27, 31, 0.84) 100%);
-    --acc: #d8d6d0;
-    --acc-bright: #eae8e3;
-    --acc2: #9e9c97;
-    --acc-rgb: 216, 214, 208;
-    --g: linear-gradient(135deg, #e2e0da 0%, #c6c4be 52%, #9a9892 100%);
-    --glass: rgba(28, 29, 33, 0.76);
-    --glass-sheet: rgba(23, 24, 28, 0.95);
-    --bd: rgba(232, 230, 224, 0.13);
-    --bd-glow: rgba(232, 230, 224, 0.32);
-    --glow: rgba(216, 214, 208, 0.18);
-    --sh: 0 10px 32px rgba(0, 0, 0, 0.50);
-    --sh-lg: 0 18px 50px rgba(0, 0, 0, 0.72);
-    --specular: inset 0 1px 1px rgba(255, 255, 255, 0.14);
-    --np-title-safe: var(--np-title-dark, #dedcd6);
-    --np-badge-fg-safe: #1b1c20;
+      radial-gradient(ellipse at 15% 10%, rgba(235, 234, 230, 0.08) 0%, transparent 48%),
+      radial-gradient(ellipse at 85% 15%, rgba(180, 179, 174, 0.09) 0%, transparent 52%),
+      radial-gradient(ellipse at 50% 50%, rgba(92, 92, 96, 0.14) 0%, transparent 65%),
+      radial-gradient(ellipse at 80% 90%, rgba(58, 59, 64, 0.18) 0%, transparent 50%),
+      radial-gradient(ellipse at 20% 85%, rgba(212, 211, 206, 0.06) 0%, transparent 55%),
+      #0d0e11;
+    --fg: #f5f5f4;
+    --fg-dim: #d6d5d2;
+    --mut: #9c9b98;
+    --card: rgba(30, 31, 36, 0.72);
+    --card-solid: #1a1b20;
+    --card-hover: rgba(44, 45, 52, 0.86);
+    --card-grad: linear-gradient(135deg, rgba(38, 39, 46, 0.78) 0%, rgba(21, 22, 26, 0.90) 100%);
+    --acc: #eae9e6;
+    --acc-bright: #fafaf9;
+    --acc2: #a8a7a3;
+    --acc-rgb: 234, 233, 230;
+    --g: linear-gradient(135deg, #f3f2ef 0%, #d4d3ce 52%, #a2a19c 100%);
+    --glass: rgba(22, 23, 27, 0.80);
+    --glass-sheet: rgba(18, 19, 23, 0.96);
+    --bd: rgba(240, 239, 235, 0.16);
+    --bd-glow: rgba(245, 244, 240, 0.38);
+    --glow: rgba(234, 233, 230, 0.22);
+    --sh: 0 10px 32px rgba(0, 0, 0, 0.56);
+    --sh-lg: 0 18px 50px rgba(0, 0, 0, 0.78);
+    --specular: inset 0 1px 1px rgba(255, 255, 255, 0.16);
+    --np-title-safe: var(--np-title-dark, #e8e7e3);
+    --np-badge-fg-safe: #111216;
     color-scheme: dark;
   }
 }
 
 :root[data-theme=dark] {
-  --bg: #121316;
+  --bg: #0d0e11;
   --bg-gradient:
-    radial-gradient(ellipse at 15% 10%, rgba(226, 224, 220, 0.06) 0%, transparent 48%),
-    radial-gradient(ellipse at 85% 15%, rgba(176, 174, 170, 0.07) 0%, transparent 52%),
-    radial-gradient(ellipse at 50% 50%, rgba(98, 97, 95, 0.12) 0%, transparent 65%),
-    radial-gradient(ellipse at 80% 90%, rgba(68, 68, 72, 0.14) 0%, transparent 50%),
-    radial-gradient(ellipse at 20% 85%, rgba(205, 203, 198, 0.05) 0%, transparent 55%),
-    #121316;
-  --fg: #ecebe8;
-  --fg-dim: #d4d2cd;
-  --mut: #9b9a96;
-  --card: rgba(36, 37, 42, 0.64);
-  --card-solid: #202126;
-  --card-hover: rgba(48, 49, 55, 0.78);
-  --card-grad: linear-gradient(135deg, rgba(44, 45, 51, 0.70) 0%, rgba(26, 27, 31, 0.84) 100%);
-  --acc: #d8d6d0;
-  --acc-bright: #eae8e3;
-  --acc2: #9e9c97;
-  --acc-rgb: 216, 214, 208;
-  --g: linear-gradient(135deg, #e2e0da 0%, #c6c4be 52%, #9a9892 100%);
-  --glass: rgba(28, 29, 33, 0.76);
-  --glass-sheet: rgba(23, 24, 28, 0.95);
-  --bd: rgba(232, 230, 224, 0.13);
-  --bd-glow: rgba(232, 230, 224, 0.32);
-  --glow: rgba(216, 214, 208, 0.18);
-  --sh: 0 10px 32px rgba(0, 0, 0, 0.50);
-  --sh-lg: 0 18px 50px rgba(0, 0, 0, 0.72);
-  --specular: inset 0 1px 1px rgba(255, 255, 255, 0.14);
-  --np-title-safe: var(--np-title-dark, #dedcd6);
-  --np-badge-fg-safe: #1b1c20;
+    radial-gradient(ellipse at 15% 10%, rgba(235, 234, 230, 0.08) 0%, transparent 48%),
+    radial-gradient(ellipse at 85% 15%, rgba(180, 179, 174, 0.09) 0%, transparent 52%),
+    radial-gradient(ellipse at 50% 50%, rgba(92, 92, 96, 0.14) 0%, transparent 65%),
+    radial-gradient(ellipse at 80% 90%, rgba(58, 59, 64, 0.18) 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 85%, rgba(212, 211, 206, 0.06) 0%, transparent 55%),
+    #0d0e11;
+  --fg: #f5f5f4;
+  --fg-dim: #d6d5d2;
+  --mut: #9c9b98;
+  --card: rgba(30, 31, 36, 0.72);
+  --card-solid: #1a1b20;
+  --card-hover: rgba(44, 45, 52, 0.86);
+  --card-grad: linear-gradient(135deg, rgba(38, 39, 46, 0.78) 0%, rgba(21, 22, 26, 0.90) 100%);
+  --acc: #eae9e6;
+  --acc-bright: #fafaf9;
+  --acc2: #a8a7a3;
+  --acc-rgb: 234, 233, 230;
+  --g: linear-gradient(135deg, #f3f2ef 0%, #d4d3ce 52%, #a2a19c 100%);
+  --glass: rgba(22, 23, 27, 0.80);
+  --glass-sheet: rgba(18, 19, 23, 0.96);
+  --bd: rgba(240, 239, 235, 0.16);
+  --bd-glow: rgba(245, 244, 240, 0.38);
+  --glow: rgba(234, 233, 230, 0.22);
+  --sh: 0 10px 32px rgba(0, 0, 0, 0.56);
+  --sh-lg: 0 18px 50px rgba(0, 0, 0, 0.78);
+  --specular: inset 0 1px 1px rgba(255, 255, 255, 0.16);
+  --np-title-safe: var(--np-title-dark, #e8e7e3);
+  --np-badge-fg-safe: #111216;
   color-scheme: dark;
 }
 
 :root[data-theme=light] {
-  --bg: #efeeea;
+  --bg: #ecebe7;
   --bg-gradient:
-    radial-gradient(ellipse at 15% 10%, rgba(72, 71, 68, 0.05) 0%, transparent 45%),
-    radial-gradient(ellipse at 85% 15%, rgba(115, 113, 108, 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 60%, rgba(148, 146, 140, 0.05) 0%, transparent 60%),
-    #efeeea;
-  --fg: #232428;
-  --fg-dim: #3e4046;
-  --mut: #6c6d72;
-  --card: rgba(250, 249, 247, 0.88);
-  --card-solid: #f8f7f4;
-  --card-hover: rgba(253, 252, 250, 0.96);
-  --card-grad: linear-gradient(135deg, rgba(252, 251, 249, 0.95) 0%, rgba(240, 239, 235, 0.88) 100%);
-  --acc: #3a3c42;
-  --acc-bright: #56585f;
-  --acc2: #76777d;
-  --acc-rgb: 58, 60, 66;
-  --g: linear-gradient(135deg, #56585f 0%, #3d3f45 55%, #2c2d32 100%);
-  --glass: rgba(249, 248, 245, 0.86);
-  --glass-sheet: rgba(246, 245, 242, 0.96);
-  --bd: rgba(58, 60, 66, 0.13);
-  --bd-glow: rgba(58, 60, 66, 0.28);
-  --glow: rgba(58, 60, 66, 0.13);
-  --sh: 0 4px 16px rgba(35, 36, 40, 0.06);
-  --sh-lg: 0 16px 38px rgba(35, 36, 40, 0.11);
-  --specular: inset 0 1px 1px rgba(255, 255, 255, 0.9);
-  --np-title-safe: var(--np-title-light, #3a3c42);
-  --np-badge-fg-safe: #f6f5f2;
+    radial-gradient(ellipse at 15% 10%, rgba(37, 38, 43, 0.06) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 15%, rgba(82, 83, 88, 0.07) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 60%, rgba(120, 121, 126, 0.05) 0%, transparent 60%),
+    #ecebe7;
+  --fg: #16171b;
+  --fg-dim: #2f3137;
+  --mut: #606168;
+  --card: rgba(255, 255, 254, 0.92);
+  --card-solid: #fcfcfa;
+  --card-hover: rgba(255, 255, 255, 0.98);
+  --card-grad: linear-gradient(135deg, rgba(255, 255, 254, 0.96) 0%, rgba(238, 237, 233, 0.90) 100%);
+  --acc: #25262b;
+  --acc-bright: #42444c;
+  --acc2: #666870;
+  --acc-rgb: 37, 38, 43;
+  --g: linear-gradient(135deg, #43454d 0%, #27282e 55%, #16171b 100%);
+  --glass: rgba(252, 251, 249, 0.88);
+  --glass-sheet: rgba(248, 247, 244, 0.96);
+  --bd: rgba(37, 38, 43, 0.16);
+  --bd-glow: rgba(37, 38, 43, 0.36);
+  --glow: rgba(37, 38, 43, 0.16);
+  --sh: 0 4px 16px rgba(22, 23, 27, 0.07);
+  --sh-lg: 0 16px 38px rgba(22, 23, 27, 0.13);
+  --specular: inset 0 1px 1px rgba(255, 255, 255, 0.92);
+  --np-title-safe: var(--np-title-light, #25262b);
+  --np-badge-fg-safe: #faf9f6;
   color-scheme: light;
 }
 
@@ -330,8 +332,12 @@ body.np-full-active {
   font-size: 24px;
   font-weight: 800;
   letter-spacing: 0.2px;
-  color: #c8c6c0;
-  text-shadow: 0 0 22px rgba(216, 214, 208, 0.35);
+  color: #e8e7e3;
+  text-shadow: 0 0 22px rgba(234, 233, 230, 0.30);
+}
+:root[data-theme=light] .splash-title {
+  color: #25262b;
+  text-shadow: none;
 }
 
 @keyframes splashPop {
@@ -2596,38 +2602,38 @@ select option {
 :root:not([data-theme=light]),
 
 :root[data-theme=dark] {
-  --bg: #121316;
+  --bg: #0d0e11;
   --bg-gradient:
-    radial-gradient(ellipse at 15% 10%, rgba(226, 224, 220, 0.06) 0%, transparent 48%),
-    radial-gradient(ellipse at 85% 15%, rgba(176, 174, 170, 0.07) 0%, transparent 52%),
-    radial-gradient(ellipse at 50% 50%, rgba(98, 97, 95, 0.12) 0%, transparent 65%),
-    radial-gradient(ellipse at 80% 90%, rgba(68, 68, 72, 0.14) 0%, transparent 50%),
-    radial-gradient(ellipse at 20% 85%, rgba(205, 203, 198, 0.05) 0%, transparent 55%),
-    #121316;
-  --fg: #ecebe8;
-  --fg-dim: #d4d2cd;
-  --mut: #9b9a96;
-  --acc: #d8d6d0;
-  --acc-bright: #eae8e3;
-  --acc2: #9e9c97;
-  --acc-rgb: 216, 214, 208;
-  --g: linear-gradient(135deg, #e2e0da 0%, #c6c4be 52%, #9a9892 100%);
-  --glow: rgba(216, 214, 208, 0.18);
-  --bd: rgba(232, 230, 224, 0.13);
-  --bd-glow: rgba(232, 230, 224, 0.32);
-  --glass: rgba(28, 29, 33, 0.76);
-  --glass-sheet: rgba(23, 24, 28, 0.95);
-  --card: rgba(36, 37, 42, 0.64);
-  --card-solid: #202126;
-  --card-hover: rgba(48, 49, 55, 0.78);
-  --card-grad: linear-gradient(135deg, rgba(44, 45, 51, 0.70) 0%, rgba(26, 27, 31, 0.84) 100%);
-  --input-bg: rgba(36, 37, 42, 0.72);
-  --btn-neutral-bg: linear-gradient(145deg, rgba(236, 235, 232, 0.09) 0%, rgba(236, 235, 232, 0.03) 100%);
-  --btn-pri-bg: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.36) 0%, transparent 65%),
-                linear-gradient(135deg, #dfddd7 0%, #c9c7c1 55%, #b5b3ad 100%);
-  --btn-pri-fg: #1b1c20;
-  --btn-pri-shadow: 0 0 14px rgba(216, 214, 208, 0.15), 0 4px 14px rgba(0, 0, 0, 0.36);
-  --border-highlight: rgba(255, 255, 255, 0.75);
+    radial-gradient(ellipse at 15% 10%, rgba(235, 234, 230, 0.08) 0%, transparent 48%),
+    radial-gradient(ellipse at 85% 15%, rgba(180, 179, 174, 0.09) 0%, transparent 52%),
+    radial-gradient(ellipse at 50% 50%, rgba(92, 92, 96, 0.14) 0%, transparent 65%),
+    radial-gradient(ellipse at 80% 90%, rgba(58, 59, 64, 0.18) 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 85%, rgba(212, 211, 206, 0.06) 0%, transparent 55%),
+    #0d0e11;
+  --fg: #f5f5f4;
+  --fg-dim: #d6d5d2;
+  --mut: #9c9b98;
+  --acc: #eae9e6;
+  --acc-bright: #fafaf9;
+  --acc2: #a8a7a3;
+  --acc-rgb: 234, 233, 230;
+  --g: linear-gradient(135deg, #f3f2ef 0%, #d4d3ce 52%, #a2a19c 100%);
+  --glow: rgba(234, 233, 230, 0.22);
+  --bd: rgba(240, 239, 235, 0.16);
+  --bd-glow: rgba(245, 244, 240, 0.38);
+  --glass: rgba(22, 23, 27, 0.80);
+  --glass-sheet: rgba(18, 19, 23, 0.96);
+  --card: rgba(30, 31, 36, 0.72);
+  --card-solid: #1a1b20;
+  --card-hover: rgba(44, 45, 52, 0.86);
+  --card-grad: linear-gradient(135deg, rgba(38, 39, 46, 0.78) 0%, rgba(21, 22, 26, 0.90) 100%);
+  --input-bg: rgba(30, 31, 36, 0.80);
+  --btn-neutral-bg: linear-gradient(145deg, rgba(245, 244, 240, 0.12) 0%, rgba(245, 244, 240, 0.04) 100%);
+  --btn-pri-bg: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.45) 0%, transparent 65%),
+                linear-gradient(135deg, #efeeeb 0%, #d8d7d2 55%, #c2c1bc 100%);
+  --btn-pri-fg: #111216;
+  --btn-pri-shadow: 0 0 16px rgba(234, 233, 230, 0.18), 0 4px 16px rgba(0, 0, 0, 0.42);
+  --border-highlight: rgba(255, 255, 255, 0.78);
   --spotify-bg: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.35) 0%, transparent 60%),
                 linear-gradient(135deg, #1ed760 0%, #1db954 50%, #16a34a 100%);
   --spotify-bd: rgba(30, 215, 96, 0.55);
@@ -2638,50 +2644,50 @@ select option {
   --gdrive-bd: rgba(66, 133, 244, 0.55);
   --gdrive-fg: #ffffff;
   --gdrive-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 16px rgba(66, 133, 244, 0.35);
-  --mini-bg: rgba(26, 27, 31, 0.86);
-  --full-bg: rgba(18, 19, 22, 0.97);
-  --drag-handle: rgba(255, 255, 255, 0.42);
-  --glow-shadow: 0 6px 20px rgba(0, 0, 0, 0.38), 0 0 12px rgba(216, 214, 208, 0.10);
-  --sh: 0 4px 16px rgba(0, 0, 0, 0.35);
-  --sh-lg: 0 16px 48px rgba(0, 0, 0, 0.65);
-  --specular: inset 0 1px 1.5px rgba(255, 255, 255, 0.18);
+  --mini-bg: rgba(20, 21, 25, 0.88);
+  --full-bg: rgba(13, 14, 17, 0.97);
+  --drag-handle: rgba(255, 255, 255, 0.46);
+  --glow-shadow: 0 6px 20px rgba(0, 0, 0, 0.44), 0 0 14px rgba(234, 233, 230, 0.14);
+  --sh: 0 4px 16px rgba(0, 0, 0, 0.38);
+  --sh-lg: 0 16px 48px rgba(0, 0, 0, 0.72);
+  --specular: inset 0 1px 1.5px rgba(255, 255, 255, 0.22);
   color-scheme: dark;
 }
 
 /* --- LIGHT THEME (:root[data-theme=light]) --- */
 
 :root[data-theme=light] {
-  --bg: #efeeea;
+  --bg: #ecebe7;
   --bg-gradient:
-    radial-gradient(ellipse at 15% 10%, rgba(72, 71, 68, 0.05) 0%, transparent 45%),
-    radial-gradient(ellipse at 85% 15%, rgba(115, 113, 108, 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 60%, rgba(148, 146, 140, 0.05) 0%, transparent 60%),
-    #efeeea;
-  --fg: #232428;
-  --fg-dim: #3e4046;
-  --mut: #6c6d72;
-  --acc: #3a3c42;
-  --acc-bright: #56585f;
-  --acc2: #76777d;
-  --acc-rgb: 58, 60, 66;
-  --g: linear-gradient(135deg, #56585f 0%, #3d3f45 55%, #2c2d32 100%);
-  --glow: rgba(58, 60, 66, 0.13);
-  --bd: rgba(58, 60, 66, 0.13);
-  --bd-glow: rgba(58, 60, 66, 0.28);
-  --glow-shadow: 0 4px 16px rgba(35, 36, 40, 0.10);
-  --glass: rgba(249, 248, 245, 0.86);
-  --glass-sheet: rgba(246, 245, 242, 0.96);
-  --card: rgba(250, 249, 247, 0.88);
-  --card-solid: #f8f7f4;
-  --card-hover: rgba(253, 252, 250, 0.96);
-  --card-grad: linear-gradient(135deg, rgba(252, 251, 249, 0.95) 0%, rgba(240, 239, 235, 0.88) 100%);
-  --input-bg: rgba(250, 249, 247, 0.92);
-  --btn-neutral-bg: rgba(248, 247, 244, 0.84);
-  --btn-pri-bg: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 60%),
-                linear-gradient(135deg, #55575e 0%, #3b3d43 55%, #2b2c31 100%);
-  --btn-pri-fg: #f6f5f2;
-  --btn-pri-shadow: 0 2px 8px rgba(35, 36, 40, 0.18);
-  --border-highlight: rgba(255, 255, 255, 0.92);
+    radial-gradient(ellipse at 15% 10%, rgba(37, 38, 43, 0.06) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 15%, rgba(82, 83, 88, 0.07) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 60%, rgba(120, 121, 126, 0.05) 0%, transparent 60%),
+    #ecebe7;
+  --fg: #16171b;
+  --fg-dim: #2f3137;
+  --mut: #606168;
+  --acc: #25262b;
+  --acc-bright: #42444c;
+  --acc2: #666870;
+  --acc-rgb: 37, 38, 43;
+  --g: linear-gradient(135deg, #43454d 0%, #27282e 55%, #16171b 100%);
+  --glow: rgba(37, 38, 43, 0.16);
+  --bd: rgba(37, 38, 43, 0.16);
+  --bd-glow: rgba(37, 38, 43, 0.36);
+  --glow-shadow: 0 4px 18px rgba(22, 23, 27, 0.13);
+  --glass: rgba(252, 251, 249, 0.88);
+  --glass-sheet: rgba(248, 247, 244, 0.96);
+  --card: rgba(255, 255, 254, 0.92);
+  --card-solid: #fcfcfa;
+  --card-hover: rgba(255, 255, 255, 0.98);
+  --card-grad: linear-gradient(135deg, rgba(255, 255, 254, 0.96) 0%, rgba(238, 237, 233, 0.90) 100%);
+  --input-bg: rgba(255, 255, 254, 0.94);
+  --btn-neutral-bg: rgba(252, 251, 249, 0.88);
+  --btn-pri-bg: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.22) 0%, transparent 60%),
+                linear-gradient(135deg, #40424a 0%, #26272d 55%, #17181c 100%);
+  --btn-pri-fg: #faf9f6;
+  --btn-pri-shadow: 0 2px 10px rgba(22, 23, 27, 0.22);
+  --border-highlight: rgba(255, 255, 255, 0.94);
   --spotify-bg: linear-gradient(135deg, rgba(34, 197, 94, 0.20) 0%, rgba(22, 163, 74, 0.16) 100%);
   --spotify-bd: rgba(22, 163, 74, 0.45);
   --spotify-fg: #15803d;
@@ -2690,48 +2696,48 @@ select option {
   --gdrive-bd: rgba(66, 133, 244, 0.4);
   --gdrive-fg: #1d4ed8;
   --gdrive-shadow: 0 4px 16px rgba(66, 133, 244, 0.2);
-  --mini-bg: rgba(248, 247, 244, 0.92);
-  --full-bg: rgba(243, 242, 238, 0.97);
-  --drag-handle: rgba(58, 60, 66, 0.28);
-  --glow-shadow: 0 4px 16px rgba(35, 36, 40, 0.10);
-  --sh: 0 4px 16px rgba(35, 36, 40, 0.06);
-  --sh-lg: 0 16px 38px rgba(35, 36, 40, 0.11);
-  --specular: inset 0 1px 1.5px rgba(255, 255, 255, 0.92), inset 0 -1px 1px rgba(0, 0, 0, 0.03);
+  --mini-bg: rgba(252, 251, 249, 0.94);
+  --full-bg: rgba(244, 243, 239, 0.97);
+  --drag-handle: rgba(37, 38, 43, 0.34);
+  --glow-shadow: 0 4px 18px rgba(22, 23, 27, 0.13);
+  --sh: 0 4px 16px rgba(22, 23, 27, 0.07);
+  --sh-lg: 0 16px 38px rgba(22, 23, 27, 0.13);
+  --specular: inset 0 1px 1.5px rgba(255, 255, 255, 0.94), inset 0 -1px 1px rgba(0, 0, 0, 0.04);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme=dark]) {
-    --bg: #efeeea;
+    --bg: #ecebe7;
     --bg-gradient:
-      radial-gradient(ellipse at 15% 10%, rgba(72, 71, 68, 0.05) 0%, transparent 45%),
-      radial-gradient(ellipse at 85% 15%, rgba(115, 113, 108, 0.06) 0%, transparent 50%),
-      radial-gradient(ellipse at 50% 60%, rgba(148, 146, 140, 0.05) 0%, transparent 60%),
-      #efeeea;
-    --fg: #232428;
-    --fg-dim: #3e4046;
-    --mut: #6c6d72;
-    --acc: #3a3c42;
-    --acc-bright: #56585f;
-    --acc2: #76777d;
-    --acc-rgb: 58, 60, 66;
-    --g: linear-gradient(135deg, #56585f 0%, #3d3f45 55%, #2c2d32 100%);
-    --glow: rgba(58, 60, 66, 0.13);
-    --bd: rgba(58, 60, 66, 0.13);
-    --bd-glow: rgba(58, 60, 66, 0.28);
-    --glass: rgba(249, 248, 245, 0.86);
-    --glass-sheet: rgba(246, 245, 242, 0.96);
-    --card: rgba(250, 249, 247, 0.88);
-    --card-solid: #f8f7f4;
-    --card-hover: rgba(253, 252, 250, 0.96);
-    --card-grad: linear-gradient(135deg, rgba(252, 251, 249, 0.95) 0%, rgba(240, 239, 235, 0.88) 100%);
-    --input-bg: rgba(250, 249, 247, 0.92);
-    --btn-neutral-bg: rgba(248, 247, 244, 0.84);
-    --btn-pri-bg: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 60%),
-                  linear-gradient(135deg, #55575e 0%, #3b3d43 55%, #2b2c31 100%);
-    --btn-pri-fg: #f6f5f2;
-    --btn-pri-shadow: 0 2px 8px rgba(35, 36, 40, 0.18);
-    --border-highlight: rgba(255, 255, 255, 0.92);
+      radial-gradient(ellipse at 15% 10%, rgba(37, 38, 43, 0.06) 0%, transparent 45%),
+      radial-gradient(ellipse at 85% 15%, rgba(82, 83, 88, 0.07) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 60%, rgba(120, 121, 126, 0.05) 0%, transparent 60%),
+      #ecebe7;
+    --fg: #16171b;
+    --fg-dim: #2f3137;
+    --mut: #606168;
+    --acc: #25262b;
+    --acc-bright: #42444c;
+    --acc2: #666870;
+    --acc-rgb: 37, 38, 43;
+    --g: linear-gradient(135deg, #43454d 0%, #27282e 55%, #16171b 100%);
+    --glow: rgba(37, 38, 43, 0.16);
+    --bd: rgba(37, 38, 43, 0.16);
+    --bd-glow: rgba(37, 38, 43, 0.36);
+    --glass: rgba(252, 251, 249, 0.88);
+    --glass-sheet: rgba(248, 247, 244, 0.96);
+    --card: rgba(255, 255, 254, 0.92);
+    --card-solid: #fcfcfa;
+    --card-hover: rgba(255, 255, 255, 0.98);
+    --card-grad: linear-gradient(135deg, rgba(255, 255, 254, 0.96) 0%, rgba(238, 237, 233, 0.90) 100%);
+    --input-bg: rgba(255, 255, 254, 0.94);
+    --btn-neutral-bg: rgba(252, 251, 249, 0.88);
+    --btn-pri-bg: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.22) 0%, transparent 60%),
+                  linear-gradient(135deg, #40424a 0%, #26272d 55%, #17181c 100%);
+    --btn-pri-fg: #faf9f6;
+    --btn-pri-shadow: 0 2px 10px rgba(22, 23, 27, 0.22);
+    --border-highlight: rgba(255, 255, 255, 0.94);
     --spotify-bg: linear-gradient(135deg, rgba(34, 197, 94, 0.20) 0%, rgba(22, 163, 74, 0.16) 100%);
     --spotify-bd: rgba(22, 163, 74, 0.45);
     --spotify-fg: #15803d;
@@ -2740,13 +2746,13 @@ select option {
     --gdrive-bd: rgba(66, 133, 244, 0.4);
     --gdrive-fg: #1d4ed8;
     --gdrive-shadow: 0 4px 16px rgba(66, 133, 244, 0.2);
-    --mini-bg: rgba(248, 247, 244, 0.92);
-    --full-bg: rgba(243, 242, 238, 0.97);
-    --drag-handle: rgba(58, 60, 66, 0.28);
-    --glow-shadow: 0 4px 16px rgba(35, 36, 40, 0.10);
-    --sh: 0 4px 16px rgba(35, 36, 40, 0.06);
-    --sh-lg: 0 16px 38px rgba(35, 36, 40, 0.11);
-    --specular: inset 0 1px 1.5px rgba(255, 255, 255, 0.92), inset 0 -1px 1px rgba(0, 0, 0, 0.03);
+    --mini-bg: rgba(252, 251, 249, 0.94);
+    --full-bg: rgba(244, 243, 239, 0.97);
+    --drag-handle: rgba(37, 38, 43, 0.34);
+    --glow-shadow: 0 4px 18px rgba(22, 23, 27, 0.13);
+    --sh: 0 4px 16px rgba(22, 23, 27, 0.07);
+    --sh-lg: 0 16px 38px rgba(22, 23, 27, 0.13);
+    --specular: inset 0 1px 1.5px rgba(255, 255, 255, 0.94), inset 0 -1px 1px rgba(0, 0, 0, 0.04);
     color-scheme: light;
   }
 }
@@ -4368,26 +4374,26 @@ label.pri,
 .bar .pri,
 
 label.pri {
-  background: radial-gradient(circle at var(--lg-x, 50%) var(--lg-y, 0%), rgba(243, 242, 238, 0.30) 0%, transparent 65%),
-              linear-gradient(135deg, rgba(236, 235, 232, 0.14) 0%, rgba(216, 214, 208, 0.22) 55%, rgba(196, 194, 188, 0.20) 100%) !important;
+  background: radial-gradient(circle at var(--lg-x, 50%) var(--lg-y, 0%), rgba(248, 247, 244, 0.34) 0%, transparent 65%),
+              linear-gradient(135deg, rgba(242, 241, 238, 0.16) 0%, rgba(226, 225, 220, 0.25) 55%, rgba(206, 205, 199, 0.22) 100%) !important;
   backdrop-filter: blur(26px) saturate(195%) !important;
   -webkit-backdrop-filter: blur(26px) saturate(195%) !important;
-  border: 1px solid rgba(236, 235, 232, 0.28) !important;
-  border-top: 1.5px solid rgba(246, 245, 242, 0.56) !important;
-  box-shadow: inset 0 1.5px 2px rgba(246, 245, 242, 0.38),
-              0 6px 20px rgba(0, 0, 0, 0.24),
-              0 0 14px rgba(216, 214, 208, 0.14) !important;
-  color: #f3f2ee !important;
+  border: 1px solid rgba(245, 244, 240, 0.36) !important;
+  border-top: 1.5px solid rgba(250, 249, 246, 0.68) !important;
+  box-shadow: inset 0 1.5px 2px rgba(250, 249, 246, 0.44),
+              0 6px 20px rgba(0, 0, 0, 0.28),
+              0 0 16px rgba(234, 233, 230, 0.16) !important;
+  color: #f7f6f3 !important;
 }
 
 :root[data-theme=light] .bar .pri,
 
 :root[data-theme=light] label.pri {
-  background: radial-gradient(circle at var(--lg-x, 50%) var(--lg-y, 0%), rgba(255, 255, 255, 0.88) 0%, transparent 65%),
-              linear-gradient(135deg, rgba(250, 249, 246, 0.78) 0%, rgba(58, 60, 66, 0.16) 100%) !important;
-  border: 1px solid rgba(58, 60, 66, 0.24) !important;
-  border-top: 1.5px solid #faf9f6 !important;
-  color: #2c2d32 !important;
+  background: radial-gradient(circle at var(--lg-x, 50%) var(--lg-y, 0%), rgba(255, 255, 255, 0.92) 0%, transparent 65%),
+              linear-gradient(135deg, rgba(252, 251, 249, 0.84) 0%, rgba(37, 38, 43, 0.18) 100%) !important;
+  border: 1px solid rgba(37, 38, 43, 0.30) !important;
+  border-top: 1.5px solid #ffffff !important;
+  color: #1d1e23 !important;
   text-shadow: none !important;
 }
 
@@ -7239,8 +7245,8 @@ body.np-morphing .np-lava-blob {
   padding: 0 16px;
   border-radius: 12px;
   border: 1px solid transparent;
-  background: #d8d6d0;
-  color: #1b1c20;
+  background: #eae9e6;
+  color: #111216;
   font-size: 13.5px;
   font-weight: 800;
   cursor: pointer;
@@ -7248,12 +7254,12 @@ body.np-morphing .np-lava-blob {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
 }
 :root[data-theme=light] .ai-btn-primary {
-  background: #3a3c42;
-  color: #f6f5f2;
-  box-shadow: 0 4px 14px rgba(52, 54, 60, 0.16);
+  background: #25262b;
+  color: #faf9f6;
+  box-shadow: 0 4px 14px rgba(22, 23, 27, 0.18);
 }
 .ai-btn-stop {
   flex: 1 1 160px;
@@ -8729,6 +8735,22 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 :root[data-theme=light] .stat-chart-eyebrow {
   color: #3a3c42;
 }
+.stat-chart-card[data-stat-chart="weekly"] .stat-chart-eyebrow { color: #fb923c; }
+.stat-chart-card[data-stat-chart="genres"] .stat-chart-eyebrow { color: #a78bfa; }
+.stat-chart-card[data-stat-chart="hourly"] .stat-chart-eyebrow { color: #34d399; }
+.stat-chart-card[data-stat-chart="top_artists"] .stat-chart-eyebrow { color: #f472b6; }
+.stat-chart-card[data-stat-chart="top_songs"] .stat-chart-eyebrow { color: #fbbf24; }
+.stat-chart-card[data-stat-chart="rings"] .stat-chart-eyebrow { color: #a78bfa; }
+.stat-chart-card[data-stat-chart="heatmap"] .stat-chart-eyebrow { color: #34d399; }
+.stat-chart-card[data-stat-chart="decades"] .stat-chart-eyebrow { color: #fb7185; }
+:root[data-theme=light] .stat-chart-card[data-stat-chart="weekly"] .stat-chart-eyebrow { color: #ea580c; }
+:root[data-theme=light] .stat-chart-card[data-stat-chart="genres"] .stat-chart-eyebrow { color: #7c3aed; }
+:root[data-theme=light] .stat-chart-card[data-stat-chart="hourly"] .stat-chart-eyebrow { color: #059669; }
+:root[data-theme=light] .stat-chart-card[data-stat-chart="top_artists"] .stat-chart-eyebrow { color: #db2777; }
+:root[data-theme=light] .stat-chart-card[data-stat-chart="top_songs"] .stat-chart-eyebrow { color: #d97706; }
+:root[data-theme=light] .stat-chart-card[data-stat-chart="rings"] .stat-chart-eyebrow { color: #7c3aed; }
+:root[data-theme=light] .stat-chart-card[data-stat-chart="heatmap"] .stat-chart-eyebrow { color: #059669; }
+:root[data-theme=light] .stat-chart-card[data-stat-chart="decades"] .stat-chart-eyebrow { color: #e11d48; }
 .stat-chart-title {
   margin: 2px 0 0;
   font-size: 16px;
@@ -8786,11 +8808,12 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   cursor: pointer;
 }
 .stat-metric-btn.on {
-  background: var(--acc);
-  color: #1b1c20;
+  background: #f97316;
+  color: #ffffff;
 }
 :root[data-theme=light] .stat-metric-btn.on {
-  color: #f6f5f2;
+  background: #ea580c;
+  color: #ffffff;
 }
 
 /* 1. Weekly Histogram */
@@ -8841,12 +8864,12 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 .stat-hist-bar {
   width: 100%;
   border-radius: 7px 7px 3px 3px;
-  background: linear-gradient(180deg, rgba(216, 214, 208, 0.48) 0%, rgba(168, 166, 160, 0.24) 100%);
+  background: linear-gradient(180deg, rgba(251, 146, 60, 0.72) 0%, rgba(234, 88, 12, 0.34) 100%);
   min-height: 4px;
   transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 :root[data-theme=light] .stat-hist-bar {
-  background: linear-gradient(180deg, rgba(58, 60, 66, 0.42) 0%, rgba(92, 94, 100, 0.24) 100%);
+  background: linear-gradient(180deg, rgba(249, 115, 22, 0.65) 0%, rgba(234, 88, 12, 0.28) 100%);
 }
 .stat-hist-col.is-zero .stat-hist-bar {
   background: rgba(255, 255, 255, 0.08);
@@ -8856,13 +8879,13 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 }
 .stat-hist-col.is-peak .stat-hist-bar,
 .stat-hist-col.is-today .stat-hist-bar {
-  background: linear-gradient(180deg, #d8d6d0 0%, #8d8c88 100%);
-  box-shadow: 0 4px 12px rgba(216, 214, 208, 0.22);
+  background: linear-gradient(180deg, #fb923c 0%, #f43f5e 100%);
+  box-shadow: 0 4px 14px rgba(249, 115, 22, 0.36);
 }
 :root[data-theme=light] .stat-hist-col.is-peak .stat-hist-bar,
 :root[data-theme=light] .stat-hist-col.is-today .stat-hist-bar {
-  background: linear-gradient(180deg, #3a3c42 0%, #6c6d72 100%);
-  box-shadow: 0 4px 12px rgba(58, 60, 66, 0.20);
+  background: linear-gradient(180deg, #fb923c 0%, #f43f5e 100%);
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.28);
 }
 .stat-hist-labels {
   display: grid;
@@ -8877,7 +8900,10 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   color: var(--mut);
 }
 .stat-hist-day.is-today {
-  color: var(--acc);
+  color: #fb923c;
+}
+:root[data-theme=light] .stat-hist-day.is-today {
+  color: #ea580c;
 }
 
 /* 2. Genre Donut */
@@ -9042,6 +9068,17 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
+.feed-cov-fb {
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+.feed-cov-fb > .pl-mosaic {
+  width: 100% !important;
+  height: 100% !important;
+}
 .stat-hbar-track {
   height: 6px;
   border-radius: 999px;
@@ -9054,7 +9091,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 .stat-hbar-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #9b9a96 0%, #c8c6c0 100%);
+  background: linear-gradient(90deg, #8b5cf6 0%, #ec4899 100%);
 }
 
 /* 5. Radial Rings */
@@ -9115,17 +9152,27 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   border-color: rgba(52, 54, 60, 0.08);
 }
 .stat-heat-cell.lv1 {
-  background: rgba(216, 214, 208, 0.18);
-  border-color: rgba(216, 214, 208, 0.28);
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(16, 185, 129, 0.36);
 }
 .stat-heat-cell.lv2 {
-  background: rgba(216, 214, 208, 0.36);
-  border-color: rgba(216, 214, 208, 0.50);
+  background: rgba(16, 185, 129, 0.48);
+  border-color: rgba(52, 211, 153, 0.56);
 }
 .stat-heat-cell.lv3 {
-  background: rgba(196, 194, 188, 0.65);
-  border-color: rgba(216, 214, 208, 0.72);
+  background: rgba(16, 185, 129, 0.80);
+  border-color: #34d399;
   color: #ffffff;
+}
+:root[data-theme=light] .stat-heat-cell.lv1 {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(5, 150, 105, 0.30);
+  color: #065f46;
+}
+:root[data-theme=light] .stat-heat-cell.lv2 {
+  background: rgba(16, 185, 129, 0.42);
+  border-color: rgba(5, 150, 105, 0.48);
+  color: #064e3b;
 }
 .stat-heat-day {
   display: block;
@@ -9163,11 +9210,11 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   width: 100%;
   max-width: 30px;
   border-radius: 8px 8px 4px 4px;
-  background: linear-gradient(180deg, #c6c4be 0%, #6f6f73 100%);
+  background: linear-gradient(180deg, #f59e0b 0%, #ec4899 100%);
   min-height: 6px;
 }
 :root[data-theme=light] .stat-dec-bar {
-  background: linear-gradient(180deg, #4b4d54 0%, #8b8c91 100%);
+  background: linear-gradient(180deg, #f59e0b 0%, #ec4899 100%);
 }
 .stat-dec-lbl {
   font-size: 10.5px;
@@ -9259,7 +9306,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=204" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=205" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -9306,7 +9353,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=204" alt="" width="28" height="28">
+        <img src="icon.svg?v=205" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -9810,40 +9857,45 @@ function renderCoversMosaicHtml(trackList, extraClass = '', fallbackIcon = SVG_D
  const clsExtra = extraClass ? ' ' + extraClass : '';
  const songsWithCovers = [];
  const seenCov = new Set();
- for(const s of (trackList || [])){
-  const cv = s && getCover(s);
-  if(cv && !seenCov.has(cv)){
-   seenCov.add(cv);
-   songsWithCovers.push(cv);
-   if(songsWithCovers.length >= 4) break;
+ const pickList = trackList || [];
+ // Priorità assoluta alle copertine reali già in cache (locali o estratte), poi thumbnail esterne valide
+ for(const cachedPass of [true, false]){
+  for(const s of pickList){
+   if(!s) continue;
+   const cv = getCover(s, 'w256', { cachedOnly: cachedPass });
+   if(cv && !seenCov.has(cv)){
+    seenCov.add(cv);
+    songsWithCovers.push({ url: cv, sid: s.id || '' });
+    if(songsWithCovers.length >= 4) break;
+   }
   }
+  if(songsWithCovers.length >= 4) break;
  }
+ const fbBlock = accent
+  ? `<div class="pl-mosaic pl-ph-neon pl-sys-ph${clsExtra}" style="--sys-acc:${accent}"><div class="pl-neon-disc">${fallbackIcon || SVG_DISC}</div></div>`
+  : `<div class="pl-mosaic pl-ph-neon${clsExtra}"><div class="pl-neon-disc">${fallbackIcon || SVG_DISC}</div></div>`;
+ const candIds = pickList.filter(s => s && s.id).slice(0, 6).map(s => s.id).join(',');
  if(songsWithCovers.length >= 4){
   return `<div class="pl-mosaic grid-4${clsExtra}">
-    <img src="${songsWithCovers[0]}" class="pl-quad">
-    <img src="${songsWithCovers[1]}" class="pl-quad">
-    <img src="${songsWithCovers[2]}" class="pl-quad">
-    <img src="${songsWithCovers[3]}" class="pl-quad">
+    ${songsWithCovers.slice(0, 4).map(it => `<img src="${esc(it.url)}" class="pl-quad" loading="lazy" decoding="async" data-cov-sid="${esc(it.sid)}" onerror="this.style.opacity='0'">`).join('')}
   </div>`;
  }
  if(songsWithCovers.length > 0){
   if(songsWithCovers.length === 1){
-   return `<div class="pl-mosaic single-cov${clsExtra}"><img src="${songsWithCovers[0]}" class="pl-cov-img" alt="cover"></div>`;
+   const it = songsWithCovers[0];
+   return `<div class="pl-mosaic single-cov${clsExtra}"><img src="${esc(it.url)}" class="pl-cov-img" alt="cover" loading="lazy" decoding="async" data-cov-sid="${esc(it.sid)}" data-cov-cands="${esc(candIds)}" onerror="handleFeedCoverError(this)"><span class="feed-cov-fb" style="display:none;width:100%;height:100%">${fbBlock}</span></div>`;
   }
   const q1 = songsWithCovers[0];
   const q2 = songsWithCovers[1];
   const q3 = songsWithCovers[2] || songsWithCovers[0];
   return `<div class="pl-mosaic grid-4${clsExtra}">
-    <img src="${q1}" class="pl-quad">
-    <img src="${q2}" class="pl-quad">
-    <img src="${q3}" class="pl-quad">
-    <img src="${q1}" class="pl-quad">
+    <img src="${esc(q1.url)}" class="pl-quad" loading="lazy" decoding="async" data-cov-sid="${esc(q1.sid)}" onerror="this.style.opacity='0'">
+    <img src="${esc(q2.url)}" class="pl-quad" loading="lazy" decoding="async" data-cov-sid="${esc(q2.sid)}" onerror="this.style.opacity='0'">
+    <img src="${esc(q3.url)}" class="pl-quad" loading="lazy" decoding="async" data-cov-sid="${esc(q3.sid)}" onerror="this.style.opacity='0'">
+    <img src="${esc(q1.url)}" class="pl-quad" loading="lazy" decoding="async" data-cov-sid="${esc(q1.sid)}" onerror="this.style.opacity='0'">
   </div>`;
  }
- if(accent){
-  return `<div class="pl-mosaic pl-ph-neon pl-sys-ph${clsExtra}" style="--sys-acc:${accent}"><div class="pl-neon-disc">${fallbackIcon || SVG_DISC}</div></div>`;
- }
- return `<div class="pl-mosaic pl-ph-neon${clsExtra}"><div class="pl-neon-disc">${fallbackIcon || SVG_DISC}</div></div>`;
+ return fbBlock;
 }
 
 function renderPlaylistCover(name, extraClass = ''){
@@ -10586,7 +10638,8 @@ async function buildValidatedAudioBlob(rawBlob, filename){
 
 function updateRowCoverDom(songId, coverUrl){
   if(!songId || !coverUrl) return;
-  document.querySelectorAll(`.row[data-id="${songId}"], .feed-ext-row[data-id="${songId}"]`).forEach(row => {
+  const sidStr = String(songId);
+  document.querySelectorAll(`.row[data-id="${sidStr}"], .feed-ext-row[data-id="${sidStr}"]`).forEach(row => {
     let img = row.querySelector('.row-cov');
     const ph = row.querySelector('.ph-cover');
     if(!img && ph && ph.parentNode){
@@ -10601,6 +10654,18 @@ function updateRowCoverDom(songId, coverUrl){
     }
     if(ph){
       ph.style.display = 'none';
+    }
+  });
+  document.querySelectorAll('img[data-cov-sid], img[data-cov-cands]').forEach(img => {
+    const sid = img.dataset.covSid || '';
+    const cands = (img.dataset.covCands || '').split(',').filter(Boolean);
+    if(sid === sidStr || (cands.includes(sidStr) && (img.style.display === 'none' || !img.getAttribute('src')))){
+      img.src = coverUrl;
+      img.dataset.covSid = sidStr;
+      img.style.display = 'block';
+      img.style.opacity = '';
+      const fb = img.nextElementSibling;
+      if(fb && fb.classList && fb.classList.contains('feed-cov-fb')) fb.style.display = 'none';
     }
   });
 }
@@ -11145,13 +11210,20 @@ async function fetchDriveApiThumbnailFallback(s, fileId, token){
 }
 
 const _driveCoverFetching = new Set();
+const _driveCoverAttempted = new Set();
 async function fetchDriveCoverOnDemand(s){
-  if(!s || !s.id || coverUrls.has(s.id) || _driveCoverFetching.has(s.id)) return;
-  if(s.source !== 'gdrive' && !s.isDrive) return;
+  if(!s || !s.id || coverUrls.has(s.id) || _driveCoverFetching.has(s.id)) return null;
+  if(s.source !== 'gdrive' && !s.isDrive) return null;
   _driveCoverFetching.add(s.id);
   try{
     const fileId = s.gdriveId || s.fileId || (String(s.id).startsWith('gdrive_') ? String(s.id).replace('gdrive_', '') : s.id);
-    // 1. Controlla prima se l'audio e' gia' in IndexedDB per estrarre la copertina ID3
+    // 0. Controlla se l'anteprima in RAM ha già i byte iniziali ID3
+    const prevEntry = (typeof drivePreviewCache !== 'undefined') ? drivePreviewCache.get(s.id) : null;
+    if(prevEntry && prevEntry.blob){
+      await applyExtractedSongCoverAndTags(s, prevEntry.blob, getDriveToken());
+      if(coverUrls.has(s.id)) return coverUrls.get(s.id);
+    }
+    // 1. Controlla se l'audio e' gia' in IndexedDB per estrarre la copertina ID3
     let blob = null;
     try{
       const rec = await txAudio('readonly', st => st.get(s.id));
@@ -11159,13 +11231,31 @@ async function fetchDriveCoverOnDemand(s){
     }catch(x){}
     if(blob){
       await applyExtractedSongCoverAndTags(s, blob, getDriveToken());
-      if(coverUrls.has(s.id)) return;
+      if(coverUrls.has(s.id)) return coverUrls.get(s.id);
     }
     // 2. Prova thumbnailLink autenticato da Drive API
     const tok = getDriveToken();
     if(tok && fileId){
       await fetchDriveApiThumbnailFallback(s, fileId, tok);
+      if(coverUrls.has(s.id)) return coverUrls.get(s.id);
+      // 3. Fallback leggero Range 0-256KB per estrarre la copertina ID3/MP4 incorporata
+      if(!_driveCoverAttempted.has(s.id)){
+        _driveCoverAttempted.add(s.id);
+        try{
+          const headRes = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&supportsAllDrives=true`, {
+            headers: { Authorization: `Bearer ${tok}`, Range: 'bytes=0-262143' }
+          });
+          if(headRes.ok){
+            const sliceBlob = await headRes.blob();
+            if(sliceBlob && sliceBlob.size > 512){
+              await applyExtractedSongCoverAndTags(s, sliceBlob, tok);
+              if(coverUrls.has(s.id)) return coverUrls.get(s.id);
+            }
+          }
+        }catch(x){}
+      }
     }
+    return null;
   }finally{
     _driveCoverFetching.delete(s.id);
   }
@@ -11409,16 +11499,131 @@ async function getTrackAudioUrl(id, opts = {}){
   }
 }
 
-const getCover=(s, thumbSize='w400')=>{
+const _failedCoverUrls = new Set();
+
+const getCover=(s, thumbSize='w400', opts={})=>{
   if(!s) return null;
   if(coverUrls.has(s.id)) return coverUrls.get(s.id);
-  if(s.cover && !s.cover.startsWith('data:')) return s.cover;
-  if((s.source==='gdrive' || s.isDrive) && (s.gdriveId || (s.id && String(s.id).startsWith('gdrive_')))){
+  if(s.cover && !s.cover.startsWith('data:') && !_failedCoverUrls.has(s.cover)) return s.cover;
+  if(!opts.cachedOnly && (s.source==='gdrive' || s.isDrive) && (s.gdriveId || (s.id && String(s.id).startsWith('gdrive_')))){
     const fId = s.gdriveId || String(s.id).replace('gdrive_', '');
-    return `https://drive.google.com/thumbnail?id=${fId}&sz=${thumbSize}`;
+    const thumbUrl = `https://drive.google.com/thumbnail?id=${fId}&sz=${thumbSize}`;
+    if(!_failedCoverUrls.has(thumbUrl)) return thumbUrl;
   }
   return null;
 };
+
+function pickBestCollectionCover(songList, primaryArtistLow = ''){
+  const list = (songList || []).filter(Boolean);
+  if(!list.length) return { url: '', songId: '', candIds: [] };
+  const ordered = primaryArtistLow
+    ? [
+        ...list.filter(s => typeof getPrimaryArtistInfo === 'function' && getPrimaryArtistInfo(s).low === primaryArtistLow),
+        ...list.filter(s => typeof getPrimaryArtistInfo !== 'function' || getPrimaryArtistInfo(s).low !== primaryArtistLow)
+      ]
+    : list;
+  const candIds = [];
+  for(const s of ordered){
+    if(s.id && !candIds.includes(s.id)){
+      candIds.push(s.id);
+      if(candIds.length >= 6) break;
+    }
+  }
+  for(const cachedOnly of [true, false]){
+    for(const s of ordered){
+      const cov = getCover(s, 'w256', { cachedOnly }) || (cachedOnly ? null : getCover(s, 'w128', { cachedOnly: false }));
+      if(cov) return { url: cov, songId: s.id || '', candIds };
+    }
+  }
+  return { url: '', songId: candIds[0] || '', candIds };
+}
+
+function renderFeedCoverImgHtml(opts = {}){
+  const url = opts.url || '';
+  const songId = opts.songId || '';
+  const candIds = Array.isArray(opts.candIds) ? opts.candIds : (songId ? [songId] : []);
+  const cls = opts.cls ? ` class="${esc(opts.cls)}"` : '';
+  const extraStyle = opts.style ? String(opts.style).replace(/;$/, '') + ';' : '';
+  const imgStyle = extraStyle + (url ? '' : 'display:none;');
+  const fbDisplay = url ? 'none' : 'flex';
+  const fallbackHtml = opts.fallbackHtml || '';
+  return `<img src="${esc(url)}" alt=""${cls} data-cov-sid="${esc(songId)}" data-cov-cands="${esc(candIds.join(','))}" loading="lazy" decoding="async" style="${imgStyle}" onerror="handleFeedCoverError(this)"><span class="feed-cov-fb" style="display:${fbDisplay}">${fallbackHtml}</span>`;
+}
+
+function handleFeedCoverError(img){
+  if(!img) return;
+  const badUrl = img.getAttribute('src') || '';
+  if(badUrl) _failedCoverUrls.add(badUrl);
+  const cands = (img.dataset.covCands || '').split(',').filter(Boolean);
+  const tried = new Set((img.dataset.covTried || '').split(',').filter(Boolean));
+  if(img.dataset.covSid) tried.add(img.dataset.covSid);
+
+  // Cerca subito una copertina reale in cache tra i brani candidati
+  for(const cachedOnly of [true, false]){
+    for(const sid of cands){
+      if(tried.has(sid)) continue;
+      const s = byId(sid);
+      if(!s) continue;
+      const alt = getCover(s, 'w256', { cachedOnly });
+      if(alt && alt !== badUrl && !_failedCoverUrls.has(alt)){
+        tried.add(sid);
+        img.dataset.covTried = [...tried].join(',');
+        img.dataset.covSid = sid;
+        img.src = alt;
+        img.style.display = 'block';
+        const fb = img.nextElementSibling;
+        if(fb && fb.classList && fb.classList.contains('feed-cov-fb')) fb.style.display = 'none';
+        return;
+      }
+    }
+  }
+
+  img.style.display = 'none';
+  const fb = img.nextElementSibling;
+  if(fb && fb.classList && fb.classList.contains('feed-cov-fb')) fb.style.display = 'flex';
+
+  // Avvia estrazione ID3/Drive API su massimo 2 candidati per aggiornare la foto appena disponibile
+  let fetched = 0;
+  for(const sid of cands){
+    if(fetched >= 2) break;
+    const s = byId(sid);
+    if(s && (s.source === 'gdrive' || s.isDrive) && !coverUrls.has(s.id) && !_driveCoverAttempted.has(s.id)){
+      fetched++;
+      fetchDriveCoverOnDemand(s);
+    }
+  }
+}
+
+let _feedHydrateTimer = null;
+function hydrateVisibleFeedCovers(){
+  clearTimeout(_feedHydrateTimer);
+  _feedHydrateTimer = setTimeout(() => {
+    const slot = g('feed-content-slot');
+    if(!slot || tab !== 'lib') return;
+    let started = 0;
+    const imgs = slot.querySelectorAll('img[data-cov-cands]');
+    for(const img of imgs){
+      if(started >= 6) break;
+      const hidden = img.style.display === 'none' || !img.getAttribute('src');
+      if(!hidden) continue;
+      const cands = (img.dataset.covCands || '').split(',').filter(Boolean);
+      for(const sid of cands){
+        const s = byId(sid);
+        if(!s) continue;
+        const cached = getCover(s, 'w256', { cachedOnly: true });
+        if(cached){
+          updateRowCoverDom(s.id, cached);
+          break;
+        }
+        if((s.source === 'gdrive' || s.isDrive) && !_driveCoverAttempted.has(s.id) && !_driveCoverFetching.has(s.id)){
+          started++;
+          fetchDriveCoverOnDemand(s);
+          break;
+        }
+      }
+    }
+  }, 180);
+}
 
 let dirHandle=null;
 
@@ -12196,7 +12401,8 @@ const art=s=>{
   const ph=isDriveTrack(s)
     ? `<div class="ph-cover ph-gdrive" title="Google Drive" ${c?'style="display:none"':''}>${SVG_GDRIVE_MINI}</div>`
     : `<div class="ph-cover" ${c?'style="display:none"':''}><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div>`;
-  return `<img src="${c||''}" alt="cover" class="row-cov" loading="lazy" decoding="async" style="${c?'':'display:none'}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex'">${ph}`;
+  const onErr=`this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';try{var _u=this.getAttribute('src');if(_u)_failedCoverUrls.add(_u);var _s=byId('${esc(s.id)}');if(_s)fetchDriveCoverOnDemand(_s);}catch(e){}`;
+  return `<img src="${c||''}" alt="cover" class="row-cov" loading="lazy" decoding="async" style="${c?'':'display:none'}" onerror="${onErr}">${ph}`;
 };
 
 let renderedCount = 0, libObserver = null;
@@ -12300,15 +12506,7 @@ async function backgroundScanMissingTags(){
        coverUrls.set(s.id,url);
        s.noCover=false;
        changed=true;
-       const rowEl=document.querySelector(`.row[data-id="${s.id}"]`);
-       if(rowEl){
-        const ph=rowEl.querySelector('.ph-cover');
-        if(ph){
-         const img=document.createElement('img');
-         img.src=url; img.alt='cover'; img.className='row-cov'; img.loading='lazy'; img.decoding='async';
-         ph.replaceWith(img);
-        }
-       }
+       updateRowCoverDom(s.id, url);
        const curSong=byId(ctx.list[ctx.i]);
        if(curSong&&curSong.id===s.id){
         drawMini();
@@ -13740,10 +13938,9 @@ function buildPersonalizedFeedData(seed = feedSeed, forcedHour = null){
     playlistCards.push({ key: sk, title: meta.name, sub: `${cntPl} ${cntPl === 1 ? 'brano' : 'brani'} · ${meta.badge}`, isSys: true });
   }
 
-  // 5. Top Artisti (con priorità alle copertine e ai brani da artista principale)
+  // 5. Top Artisti (con priorità alle copertine reali già in cache e ai brani da artista principale)
   const artMap = new Map();
   for(const s of allSongs){
-    const cov = getCover(s, 'w256') || getCover(s, 'w128');
     const c = Number(cnt[s.id]) || 0;
     const pArtLow = getPrimaryArtistInfo(s).low;
     const rawArts = splitArtists(s.artist);
@@ -13760,8 +13957,8 @@ function buildPersonalizedFeedData(seed = feedSeed, forcedHour = null){
           count: 0,
           score: 0,
           cover: '',
-          primaryCover: '',
-          featCover: '',
+          coverSongId: '',
+          coverCandIds: [],
           songs: [],
           songIds: [],
           playKey: 'art:' + encA,
@@ -13776,14 +13973,13 @@ function buildPersonalizedFeedData(seed = feedSeed, forcedHour = null){
       entry.count = entry.songIds.length;
       const isPrimary = (pArtLow === low);
       entry.score += (isPrimary ? 1.2 : 0.65) + (s.fav ? 2 : 0) + Math.min(4, c * 0.6);
-      if(cov){
-        if(isPrimary && !entry.primaryCover) entry.primaryCover = cov;
-        else if(!entry.featCover) entry.featCover = cov;
-      }
     }
   }
   for(const artEnt of artMap.values()){
-    artEnt.cover = artEnt.primaryCover || artEnt.featCover || '';
+    const picked = pickBestCollectionCover(artEnt.songs, artEnt.low);
+    artEnt.cover = picked.url;
+    artEnt.coverSongId = picked.songId;
+    artEnt.coverCandIds = picked.candIds;
   }
   const topArtists = [...artMap.values()]
     .sort((a, b) => (b.score - a.score) || (b.count - a.count))
@@ -13803,7 +13999,7 @@ function buildPersonalizedFeedData(seed = feedSeed, forcedHour = null){
   for(const s of allSongs){
     const albInfo = getCanonicalAlbumInfo(s);
     if(!albInfo) continue;
-    const cov = getCover(s, 'w256') || getCover(s, 'w128');
+    const hasCachedCov = Boolean(getCover(s, 'w256', { cachedOnly: true }));
     const c = Number(cnt[s.id]) || 0;
     const encAlb = encodeURIComponent(albInfo.albKey);
     let entry = albMap.get(albInfo.albKey);
@@ -13818,8 +14014,8 @@ function buildPersonalizedFeedData(seed = feedSeed, forcedHour = null){
         songs: [],
         songIds: [],
         cover: '',
-        primaryCover: '',
-        featCover: '',
+        coverSongId: '',
+        coverCandIds: [],
         allSelfTitled: true,
         score: 0,
         playKey: 'alb:' + encAlb,
@@ -13834,14 +14030,9 @@ function buildPersonalizedFeedData(seed = feedSeed, forcedHour = null){
     }
     if(!albInfo.isSelfTitledSingle) entry.allSelfTitled = false;
     if(!entry.year && s.year) entry.year = String(s.year);
-    entry.score += (s.fav ? 2.2 : 0.7) + Math.min(3, c * 0.5) + (cov ? 0.5 : 0);
-    if(cov){
-      if(!entry.primaryCover) entry.primaryCover = cov;
-      else if(!entry.featCover) entry.featCover = cov;
-    }
+    entry.score += (s.fav ? 2.2 : 0.7) + Math.min(3, c * 0.5) + (hasCachedCov ? 0.5 : 0);
   }
   const allAlbums = [...albMap.values()].map(al => {
-    al.cover = al.primaryCover || al.featCover || '';
     al.songs.sort((a, b) => {
       const ta = Number(a.track) || 0;
       const tb = Number(b.track) || 0;
@@ -13849,6 +14040,10 @@ function buildPersonalizedFeedData(seed = feedSeed, forcedHour = null){
       return String(a.title || '').localeCompare(String(b.title || ''), 'it');
     });
     al.songIds = al.songs.map(s => s.id);
+    const picked = pickBestCollectionCover(al.songs);
+    al.cover = picked.url;
+    al.coverSongId = picked.songId;
+    al.coverCandIds = picked.candIds;
     return al;
   });
   const multiTrackAlbums = allAlbums.filter(a => a.songIds.length >= 2);
@@ -14537,7 +14732,7 @@ function computeListeningAnalytics(allSongs, allAlbums, artMap, smartMixes, slot
   }
 
   // Genre donut slices (zero viola!)
-  const palette = ['#c8c6c0', '#9b9a96', '#76767a', '#55565b', '#3a3c42'];
+  const palette = ['#f97316', '#10b981', '#8b5cf6', '#f43f5e', '#eab308'];
   const gcounts = genreCounts();
   const sortedG = [...gcounts.entries()].sort((a, b) => b[1] - a[1]);
   const totalTaggedG = sortedG.reduce((s, x) => s + x[1], 0) || 1;
@@ -14601,8 +14796,6 @@ function computeListeningAnalytics(allSongs, allAlbums, artMap, smartMixes, slot
   if(!usedArtMap){
     usedArtMap = new Map();
     for(const s of list){
-      const cov = getCover(s, 'w256') || getCover(s, 'w128');
-      const pArtLow = getPrimaryArtistInfo(s).low;
       for(const rawName of splitArtists(s.artist)){
         const name = String(rawName || '').trim();
         const low = name.toLowerCase();
@@ -14610,13 +14803,18 @@ function computeListeningAnalytics(allSongs, allAlbums, artMap, smartMixes, slot
         const encA = encodeURIComponent(low);
         let ent = usedArtMap.get(low);
         if(!ent){
-          ent = { low, name, count: 0, cover: '', songs: [], songIds: [], playKey: 'art:' + encA, colKey: 'art:' + encA };
+          ent = { low, name, count: 0, cover: '', coverSongId: '', coverCandIds: [], songs: [], songIds: [], playKey: 'art:' + encA, colKey: 'art:' + encA };
           usedArtMap.set(low, ent);
         }
         if(!ent.songIds.includes(s.id)){ ent.songs.push(s); ent.songIds.push(s.id); }
         ent.count = ent.songIds.length;
-        if(cov && (!ent.cover || pArtLow === low)) ent.cover = cov;
       }
+    }
+    for(const ent of usedArtMap.values()){
+      const picked = pickBestCollectionCover(ent.songs, ent.low);
+      ent.cover = picked.url;
+      ent.coverSongId = picked.songId;
+      ent.coverCandIds = picked.candIds;
     }
   }
   const artCands = [...usedArtMap.values()].map(a => {
@@ -14808,13 +15006,13 @@ function renderStatHourlyCurveHtml(an, opts = {}){
     <svg class="stat-area-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="var(--acc)" stop-opacity="0.40"/>
-          <stop offset="100%" stop-color="var(--acc)" stop-opacity="0.02"/>
+          <stop offset="0%" stop-color="#10b981" stop-opacity="0.42"/>
+          <stop offset="100%" stop-color="#10b981" stop-opacity="0.02"/>
         </linearGradient>
       </defs>
       <path d="${areaPath}" fill="url(#${gradId})"/>
-      <path d="${linePath}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round"/>
-      ${pts.map((p, i) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${i === peakIdx ? 4.5 : 2.6}" fill="${i === peakIdx ? '#ecebe8' : 'var(--acc)'}" stroke="#78787c" stroke-width="1.5"/>`).join('')}
+      <path d="${linePath}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
+      ${pts.map((p, i) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${i === peakIdx ? 4.5 : 2.6}" fill="${i === peakIdx ? '#ffffff' : '#10b981'}" stroke="#059669" stroke-width="1.5"/>`).join('')}
     </svg>
     <div class="stat-area-labels">${buckets.map((b, i) => `<span style="${i === peakIdx ? 'color:var(--acc)' : ''}">${esc(b.label)}</span>`).join('')}</div>
   </div>`;
@@ -14847,8 +15045,9 @@ function renderStatTopArtistsBarsHtml(an, opts = {}){
           songIds: a.songIds
         });
         const metricTxt = a.plays > 0 ? `${a.plays} ascolti` : `${a.count} brani`;
+        const pickedCov = a.coverCandIds ? { url: a.cover || '', songId: a.coverSongId || '', candIds: a.coverCandIds } : pickBestCollectionCover((a.songIds || []).map(byId), a.low || '');
         return `<div class="stat-hbar-row" data-feed-stat-type="col" data-feed-stat-val="${esc(a.colKey)}">
-          <div class="stat-hbar-av is-round">${a.cover ? `<img src="${a.cover}" alt="" loading="lazy" decoding="async">` : esc((a.name || '?')[0].toUpperCase())}</div>
+          <div class="stat-hbar-av is-round">${renderFeedCoverImgHtml({ url: pickedCov.url, songId: pickedCov.songId, candIds: pickedCov.candIds, fallbackHtml: esc((a.name || '?')[0].toUpperCase()) })}</div>
           <div class="stat-hbar-body">
             <div class="stat-hbar-top"><span class="stat-hbar-name">${esc(a.name)}</span><span class="stat-hbar-num">${esc(metricTxt)}</span></div>
             <div class="stat-hbar-track"><div class="stat-hbar-fill" style="width:${a.pctOfMax}%"></div></div>
@@ -14877,10 +15076,10 @@ function renderStatTopSongsBarsHtml(an, opts = {}){
         const s = it.song;
         const metricTxt = it.plays > 0 ? `${it.plays}x` : (s.fav ? 'Preferito' : 'In libreria');
         return `<div class="stat-hbar-row" data-feed-stat-type="song" data-feed-stat-val="${esc(s.id)}">
-          <div class="stat-hbar-av">${it.cover ? `<img src="${it.cover}" alt="" loading="lazy" decoding="async">` : SVG_NOTE_SM}</div>
+          <div class="stat-hbar-av">${renderFeedCoverImgHtml({ url: it.cover || '', songId: s.id, candIds: [s.id], fallbackHtml: SVG_NOTE_SM })}</div>
           <div class="stat-hbar-body">
             <div class="stat-hbar-top"><span class="stat-hbar-name">${esc(s.title || 'Brano')}</span><span class="stat-hbar-num">${esc(metricTxt)}</span></div>
-            <div class="stat-hbar-track"><div class="stat-hbar-fill" style="width:${it.pctOfMax}%;background:linear-gradient(90deg, #78787c 0%, var(--acc) 100%)"></div></div>
+            <div class="stat-hbar-track"><div class="stat-hbar-fill" style="width:${it.pctOfMax}%;background:linear-gradient(90deg, #10b981 0%, #f59e0b 100%)"></div></div>
           </div>
         </div>`;
       }).join('')}
@@ -14916,9 +15115,9 @@ function renderStatRingsCardHtml(an, opts = {}){
       ${showAllLink ? `<button type="button" class="stat-all-link" data-open-full-stats="1">Tutte &rsaquo;</button>` : ''}
     </div>
     <div class="stat-rings-row">
-      ${ringItem(r.exploredPct, 'var(--acc)', 'Ascoltati', `${r.playedDistinct}/${r.totalSongs}`)}
-      ${ringItem(r.favPct, '#f59e0b', 'Preferiti', `${r.favCount} cuori`)}
-      ${ringItem(r.offlinePct, '#14b8a6', 'Offline', `${r.offlineCount} pronti`)}
+      ${ringItem(r.exploredPct, '#8b5cf6', 'Ascoltati', `${r.playedDistinct}/${r.totalSongs}`)}
+      ${ringItem(r.favPct, '#f43f5e', 'Preferiti', `${r.favCount} cuori`)}
+      ${ringItem(r.offlinePct, '#10b981', 'Offline', `${r.offlineCount} pronti`)}
     </div>
   </div>`;
 }
@@ -15123,13 +15322,15 @@ function renderTempCollectionHtml(col){
   const durStr = formatCollectionDuration(colSongs);
   const countStr = `${colSongs.length} ${colSongs.length === 1 ? 'brano' : 'brani'}${durStr ? ' · ' + durStr : ''}`;
   let covHtml = '';
+  const pickedHeroCov = pickBestCollectionCover(colSongs, col.kind === 'artist' ? String(col.title || '').toLowerCase() : '');
+  const heroUrl = col.cover || pickedHeroCov.url;
+  const heroSid = col.coverSongId || pickedHeroCov.songId;
+  const heroCands = (Array.isArray(col.coverCandIds) && col.coverCandIds.length) ? col.coverCandIds : pickedHeroCov.candIds;
   if(col.kind === 'artist'){
-    covHtml = col.cover
-      ? `<img src="${col.cover}" alt="">`
-      : `<div class="feed-artist-av" style="width:100%;height:100%">${esc((col.title || '?')[0].toUpperCase())}</div>`;
+    covHtml = renderFeedCoverImgHtml({ url: heroUrl, songId: heroSid, candIds: heroCands, fallbackHtml: `<div class="feed-artist-av" style="width:100%;height:100%">${esc((col.title || '?')[0].toUpperCase())}</div>` });
   } else if(col.kind === 'album'){
-    covHtml = col.cover
-      ? `<img src="${col.cover}" alt="" style="border-radius:16px">`
+    covHtml = heroUrl
+      ? renderFeedCoverImgHtml({ url: heroUrl, songId: heroSid, candIds: heroCands, style: 'border-radius:16px', fallbackHtml: renderCoversMosaicHtml(colSongs, 'pl-mosaic-hero', SVG_DISC, col.accent || '#9b9a96') })
       : renderCoversMosaicHtml(colSongs, 'pl-mosaic-hero', SVG_DISC, col.accent || '#9b9a96');
   } else {
     covHtml = renderCoversMosaicHtml(colSongs, 'pl-mosaic-hero', SVG_DISC, col.accent || '#9b9a96');
@@ -15174,6 +15375,7 @@ function appendFeedMoreChunk(){
   if(typeof syncFeedPlayButtons === 'function') syncFeedPlayButtons(false);
   if(typeof handleStandUpScroll === 'function') handleStandUpScroll();
   if(typeof scheduleDrivePreviewBuffer === 'function') scheduleDrivePreviewBuffer(150);
+  hydrateVisibleFeedCovers();
 }
 
 function renderFeedSearchResultsHtml(){
@@ -15194,36 +15396,40 @@ function renderFeedSearchResultsHtml(){
     const matchedArts = new Map();
     const matchedAlbs = new Map();
     for(const s of view){
-      const cov = getCover(s, 'w256') || getCover(s, 'w128');
-      const pArtLow = getPrimaryArtistInfo(s).low;
       for(const a of splitArtists(s.artist)){
         const an = String(a || '').trim();
         const lowA = an.toLowerCase();
         if(an && lowA.includes(qLow) && lowA !== 'artista sconosciuto' && lowA !== 'unknown artist'){
           let ent = matchedArts.get(lowA);
           if(!ent){
-            ent = { low: lowA, name: an, cover: '', primaryCover: '', featCover: '', songIds: [] };
+            ent = { low: lowA, name: an, cover: '', coverSongId: '', coverCandIds: [], songs: [], songIds: [] };
             matchedArts.set(lowA, ent);
           }
-          if(!ent.songIds.includes(s.id)) ent.songIds.push(s.id);
-          if(cov){
-            if(lowA === pArtLow && !ent.primaryCover) ent.primaryCover = cov;
-            else if(!ent.featCover) ent.featCover = cov;
-          }
+          if(!ent.songIds.includes(s.id)){ ent.songIds.push(s.id); ent.songs.push(s); }
         }
       }
       const albInfo = getCanonicalAlbumInfo(s);
       if(albInfo && albInfo.normAlbLow.includes(qLow)){
         let aEnt = matchedAlbs.get(albInfo.albKey);
         if(!aEnt){
-          aEnt = { albKey: albInfo.albKey, low: albInfo.normAlbLow, album: albInfo.album, artist: albInfo.primaryArt || '', cover: cov, songIds: [] };
+          aEnt = { albKey: albInfo.albKey, low: albInfo.normAlbLow, album: albInfo.album, artist: albInfo.primaryArt || '', cover: '', coverSongId: '', coverCandIds: [], songs: [], songIds: [] };
           matchedAlbs.set(albInfo.albKey, aEnt);
         }
-        if(!aEnt.songIds.includes(s.id)) aEnt.songIds.push(s.id);
-        if(!aEnt.cover && cov) aEnt.cover = cov;
+        if(!aEnt.songIds.includes(s.id)){ aEnt.songIds.push(s.id); aEnt.songs.push(s); }
       }
     }
-    for(const a of matchedArts.values()) a.cover = a.primaryCover || a.featCover || '';
+    for(const a of matchedArts.values()){
+      const picked = pickBestCollectionCover(a.songs, a.low);
+      a.cover = picked.url;
+      a.coverSongId = picked.songId;
+      a.coverCandIds = picked.candIds;
+    }
+    for(const al of matchedAlbs.values()){
+      const picked = pickBestCollectionCover(al.songs);
+      al.cover = picked.url;
+      al.coverSongId = picked.songId;
+      al.coverCandIds = picked.candIds;
+    }
     const artArr = [...matchedArts.values()].slice(0, 8);
     const albArr = [...matchedAlbs.values()].slice(0, 8);
     if(matchingPls.length){
@@ -15249,7 +15455,7 @@ function renderFeedSearchResultsHtml(){
           songIds: a.songIds
         });
         const isPl = isFeedSourcePlaying(sArtKey);
-        return `<div class="feed-artist-card" data-feed-open-col="${esc(colKey)}"><div class="feed-artist-av-wrap"><div class="feed-artist-av">${a.cover ? `<img src="${a.cover}" alt="">` : esc((a.name||'?')[0].toUpperCase())}</div><button type="button" class="feed-artist-play ${isPl?'is-playing':''}" data-feed-col-play="${esc(colKey)}" data-play-key="${esc(sArtKey)}" title="${isPl?'Metti in pausa':'Riproduci artista'}">${isPl?SVG_PAUSE_SM:SVG_PLAY_SM}</button></div><div class="feed-card-title" style="text-align:center">${esc(a.name)}</div><div class="feed-card-sub">${a.songIds.length} ${a.songIds.length===1?'brano':'brani'}</div></div>`;
+        return `<div class="feed-artist-card" data-feed-open-col="${esc(colKey)}"><div class="feed-artist-av-wrap"><div class="feed-artist-av">${renderFeedCoverImgHtml({ url: a.cover, songId: a.coverSongId, candIds: a.coverCandIds, fallbackHtml: esc((a.name||'?')[0].toUpperCase()) })}</div><button type="button" class="feed-artist-play ${isPl?'is-playing':''}" data-feed-col-play="${esc(colKey)}" data-play-key="${esc(sArtKey)}" title="${isPl?'Metti in pausa':'Riproduci artista'}">${isPl?SVG_PAUSE_SM:SVG_PLAY_SM}</button></div><div class="feed-card-title" style="text-align:center">${esc(a.name)}</div><div class="feed-card-sub">${a.songIds.length} ${a.songIds.length===1?'brano':'brani'}</div></div>`;
       }).join('')}</div>`;
     }
     if(albArr.length){
@@ -15267,7 +15473,7 @@ function renderFeedSearchResultsHtml(){
           songIds: al.songIds
         });
         const isPl = isFeedSourcePlaying(sAlbKey);
-        return `<div class="feed-album-card" data-feed-open-col="${esc(colKey)}"><div class="feed-card-cov-box">${al.cover ? `<img src="${al.cover}" alt="">` : `<div class="pl-mosaic pl-ph-neon pl-mosaic-card"><div class="pl-neon-disc">${SVG_DISC}</div></div>`}<button type="button" class="feed-card-play ${isPl?'is-playing':''}" data-feed-col-play="${esc(colKey)}" data-play-key="${esc(sAlbKey)}" title="${isPl?'Metti in pausa':'Riproduci album'}">${isPl?SVG_PAUSE_SM:SVG_PLAY_SM}</button></div><div class="feed-card-title">${esc(al.album)}</div><div class="feed-card-sub">${esc(al.artist || `${al.songIds.length} brani`)}</div></div>`;
+        return `<div class="feed-album-card" data-feed-open-col="${esc(colKey)}"><div class="feed-card-cov-box">${renderFeedCoverImgHtml({ url: al.cover, songId: al.coverSongId, candIds: al.coverCandIds, fallbackHtml: `<div class="pl-mosaic pl-ph-neon pl-mosaic-card"><div class="pl-neon-disc">${SVG_DISC}</div></div>` })}<button type="button" class="feed-card-play ${isPl?'is-playing':''}" data-feed-col-play="${esc(colKey)}" data-play-key="${esc(sAlbKey)}" title="${isPl?'Metti in pausa':'Riproduci album'}">${isPl?SVG_PAUSE_SM:SVG_PLAY_SM}</button></div><div class="feed-card-title">${esc(al.album)}</div><div class="feed-card-sub">${esc(al.artist || `${al.songIds.length} brani`)}</div></div>`;
       }).join('')}</div>`;
     }
   }
@@ -15340,7 +15546,7 @@ function renderFeedArtistCarouselHtml(artistList, title){
         const isPl = isFeedSourcePlaying(a.playKey);
         return `<div class="feed-artist-card" data-feed-open-col="${esc(colKey)}">
         <div class="feed-artist-av-wrap">
-          <div class="feed-artist-av">${a.cover ? `<img src="${a.cover}" alt="" loading="lazy" decoding="async">` : esc((a.name||'?')[0].toUpperCase())}</div>
+          <div class="feed-artist-av">${renderFeedCoverImgHtml({ url: a.cover, songId: a.coverSongId, candIds: a.coverCandIds, fallbackHtml: esc((a.name||'?')[0].toUpperCase()) })}</div>
           <button type="button" class="feed-artist-play ${isPl?'is-playing':''}" data-feed-col-play="${esc(colKey)}" data-play-key="${esc(a.playKey)}" title="${isPl?'Metti in pausa':'Riproduci artista'}">${isPl?SVG_PAUSE_SM:SVG_PLAY_SM}</button>
         </div>
         <div class="feed-card-title" style="text-align:center">${esc(a.name)}</div>
@@ -15368,7 +15574,7 @@ function renderFeedAlbumCarouselHtml(albList){
       const isPl = isFeedSourcePlaying(al.playKey);
       return `<div class="feed-album-card" data-feed-open-col="${esc(colKey)}">
         <div class="feed-card-cov-box">
-          ${al.cover ? `<img src="${al.cover}" alt="" loading="lazy" decoding="async">` : `<div class="pl-mosaic pl-ph-neon pl-mosaic-card"><div class="pl-neon-disc">${SVG_DISC}</div></div>`}
+          ${renderFeedCoverImgHtml({ url: al.cover, songId: al.coverSongId, candIds: al.coverCandIds, fallbackHtml: `<div class="pl-mosaic pl-ph-neon pl-mosaic-card"><div class="pl-neon-disc">${SVG_DISC}</div></div>` })}
           <button type="button" class="feed-card-play ${isPl?'is-playing':''}" data-feed-col-play="${esc(colKey)}" data-play-key="${esc(al.playKey)}" title="${isPl?'Metti in pausa':'Riproduci album'}">${isPl?SVG_PAUSE_SM:SVG_PLAY_SM}</button>
         </div>
         <div class="feed-card-title">${esc(al.album)}</div>
@@ -15444,7 +15650,7 @@ function renderPersonalizedFeedHtml(){
           const isPl = isFeedSourcePlaying(a.playKey);
           return `<div class="feed-artist-card" data-feed-open-col="${esc(a.colKey)}">
             <div class="feed-artist-av-wrap">
-              <div class="feed-artist-av">${a.cover ? `<img src="${a.cover}" alt="" loading="lazy" decoding="async">` : esc((a.name||'?')[0].toUpperCase())}</div>
+              <div class="feed-artist-av">${renderFeedCoverImgHtml({ url: a.cover, songId: a.coverSongId, candIds: a.coverCandIds, fallbackHtml: esc((a.name||'?')[0].toUpperCase()) })}</div>
               <button type="button" class="feed-artist-play ${isPl?'is-playing':''}" data-feed-col-play="${esc(a.colKey)}" data-play-key="${esc(a.playKey)}" title="${isPl?'Metti in pausa':'Riproduci artista'}">${isPl?SVG_PAUSE_SM:SVG_PLAY_SM}</button>
             </div>
             <div class="feed-card-title" style="text-align:center">${esc(a.name)}</div>
@@ -15530,7 +15736,7 @@ function renderPersonalizedFeedHtml(){
       spotlightHtml = `<div class="feed-album-spotlight" data-feed-open-col="${esc(spColKey)}">
         <div class="feed-alb-spot-top">
           <div class="feed-alb-spot-cov">
-            ${sp.cover ? `<img src="${sp.cover}" alt="" loading="lazy" decoding="async">` : renderCoversMosaicHtml(sp.songs, '', SVG_DISC, '#9b9a96')}
+            ${renderFeedCoverImgHtml({ url: sp.cover, songId: sp.coverSongId, candIds: sp.coverCandIds, fallbackHtml: renderCoversMosaicHtml(sp.songs, '', SVG_DISC, '#9b9a96') })}
             <button type="button" class="feed-card-play ${isSpPlaying?'is-playing':''}" data-feed-col-play="${esc(spColKey)}" data-play-key="${esc(sp.playKey)}" title="${isSpPlaying?'Metti in pausa':'Riproduci album'}">${isSpPlaying?SVG_PAUSE_SM:SVG_PLAY_SM}</button>
           </div>
           <div class="feed-alb-spot-info">
@@ -16089,6 +16295,7 @@ function render(dir=''){
   slot.querySelectorAll('.feed-carousel, .feed-quick-chips').forEach(el=>{
    if(!el._dragSt) el._dragSt=bindDrag(el);
   });
+  hydrateVisibleFeedCovers();
  };
  window._bindFeedCarousels=bindFeedCarousels;
  const bindFeedContentEvents=()=>{
@@ -19027,7 +19234,10 @@ function applyTheme(){
  const doChange = () => {
    if(thm==='auto')r.removeAttribute('data-theme');
    else r.dataset.theme=thm;
-   const mth=document.querySelector('meta[name="theme-color"]');if(mth)mth.setAttribute('content',thm==='light'?'#efeeea':'#121316');
+   const isLightNow = (thm === 'light') || (thm === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+   const themeBgHex = isLightNow ? '#ecebe7' : '#0d0e11';
+   r.style.backgroundColor = themeBgHex;
+   const mth=document.querySelector('meta[name="theme-color"]');if(mth)mth.setAttribute('content', themeBgHex);
    const thmIcons={auto:SVG_THEME_AUTO,dark:SVG_MOON,light:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'};
    const thmNames={auto:'Automatico (sistema)',dark:'Scuro',light:'Chiaro'};
    const btn=$('#th');
@@ -25683,7 +25893,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=204').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=205').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
