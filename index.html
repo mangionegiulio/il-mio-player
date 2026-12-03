@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#0d0e11">
 
-<link rel="manifest" href="manifest.json?v=208">
+<link rel="manifest" href="manifest.json?v=209">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=208">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=209">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=208">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=209">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=208">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=209">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=208">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=209">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=208">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=209">
 
 <title>G MUSIC</title>
 
@@ -409,12 +409,12 @@ header.nav-hidden {
   justify-content: center;
   padding: calc(6px + env(safe-area-inset-top, 0px)) 16px 8px;
   border-radius: 0;
-  background: rgba(246, 245, 242, 0.94) !important;
+  background: rgba(16, 17, 22, 0.90) !important;
   backdrop-filter: blur(14px) saturate(160%) !important;
   -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
   border: none !important;
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.65) !important;
-  box-shadow: 0 4px 22px rgba(244, 243, 240, 0.18), 0 12px 44px rgba(244, 243, 240, 0.10), 0 2px 10px rgba(0, 0, 0, 0.22) !important;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.20) !important;
+  box-shadow: 0 4px 24px rgba(246, 245, 242, 0.14), 0 10px 44px rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.14) !important;
   outline: none !important;
   -webkit-tap-highlight-color: transparent !important;
   overflow: hidden;
@@ -456,12 +456,12 @@ header.header-scrolled .unified-header {
   margin: calc(8px + env(safe-area-inset-top, 0px)) auto 4px auto;
   padding: 8px 24px;
   border-radius: 999px !important;
-  background: rgba(248, 247, 244, 0.93) !important;
+  background: rgba(18, 19, 25, 0.88) !important;
   backdrop-filter: blur(32px) saturate(200%) !important;
   -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.90) !important;
-  border-top: 1.5px solid #ffffff !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.30), 0 0 28px rgba(246, 245, 242, 0.24), 0 0 58px rgba(255, 255, 255, 0.11), inset 0 1px 1.5px rgba(255, 255, 255, 0.96) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.22) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.36) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.44), 0 0 28px rgba(246, 245, 242, 0.18), 0 0 58px rgba(255, 255, 255, 0.09), inset 0 1px 1.5px rgba(255, 255, 255, 0.24) !important;
 }
 
 /* Riattacco in cima: da pillola a barra piena, un'unica curva monotona (nessun overshoot) */
@@ -489,8 +489,8 @@ header.header-reattached .unified-header {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  color: #16171b;
-  opacity: 0.08;
+  color: #f5f4f0;
+  opacity: 0.12;
   overflow: hidden;
   border-radius: inherit;
   z-index: 0;
@@ -522,7 +522,8 @@ header.header-reattached .unified-header {
   border-radius: 9px;
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.20);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 2px 12px rgba(245, 244, 240, 0.20);
   transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.1, 1), box-shadow 0.28s ease;
 }
 
@@ -535,7 +536,7 @@ header.header-reattached .unified-header {
 
 .unified-header:hover .unified-logo-badge {
   transform: scale(1.06);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 4px 16px rgba(245, 244, 240, 0.28);
 }
 
 .unified-title {
@@ -543,8 +544,8 @@ header.header-reattached .unified-header {
   font-size: 21px;
   font-weight: 800;
   letter-spacing: -0.2px;
-  color: #16171b !important;
-  text-shadow: none !important;
+  color: #f8f7f4 !important;
+  text-shadow: 0 0 16px rgba(255, 255, 255, 0.30) !important;
   display: flex;
   align-items: center;
 }
@@ -559,7 +560,7 @@ header.header-reattached .unified-header {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  color: #16171b !important;
+  color: #f5f4f0 !important;
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
@@ -575,84 +576,84 @@ header.header-reattached .unified-header {
   box-shadow: none !important;
 }
 
-/* Tema chiaro: barra in nero opaco vellutato con nebula scura morbida */
+/* Tema chiaro: barra chiara con testo scuro e nebula scura ("luce nera") morbida attorno */
 :root[data-theme=light] .unified-header {
-  background: rgba(18, 19, 24, 0.92) !important;
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.10) !important;
-  box-shadow: 0 6px 26px rgba(14, 15, 20, 0.30), 0 14px 48px rgba(14, 15, 20, 0.16), 0 0 36px rgba(18, 19, 26, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.08) !important;
+  background: rgba(246, 245, 242, 0.94) !important;
+  border-bottom: 1.5px solid rgba(20, 21, 26, 0.20) !important;
+  box-shadow: 0 6px 26px rgba(14, 15, 20, 0.24), 0 14px 48px rgba(14, 15, 20, 0.14), 0 0 34px rgba(18, 19, 26, 0.14) !important;
 }
 
 :root[data-theme=light] header.header-scrolled .unified-header {
-  background: rgba(20, 21, 26, 0.90) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.28) !important;
-  box-shadow: 0 10px 28px rgba(12, 13, 18, 0.34), 0 0 38px rgba(18, 19, 26, 0.28), 0 0 68px rgba(22, 23, 30, 0.14), inset 0 1px 1.5px rgba(255, 255, 255, 0.18) !important;
+  background: rgba(248, 247, 244, 0.92) !important;
+  border: 1.5px solid rgba(20, 21, 26, 0.18) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow: 0 10px 28px rgba(12, 13, 18, 0.28), 0 0 36px rgba(18, 19, 26, 0.22), 0 0 64px rgba(22, 23, 30, 0.12), inset 0 1px 1.5px rgba(255, 255, 255, 0.94) !important;
 }
 
 :root[data-theme=light] .unified-title {
-  color: #f3f2ef !important;
-  text-shadow: 0 0 14px rgba(245, 244, 240, 0.20) !important;
+  color: #141519 !important;
+  text-shadow: 0 0 12px rgba(18, 19, 24, 0.12) !important;
 }
 
 :root[data-theme=light] .header-pattern {
-  color: #f3f2ef;
-  opacity: 0.13;
+  color: #16171b;
+  opacity: 0.08;
 }
 
 :root[data-theme=light] .unified-logo-badge {
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 2px 12px rgba(245, 244, 240, 0.18);
+  border: none;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
 }
 
 :root[data-theme=light] .unified-header:hover .unified-logo-badge {
-  box-shadow: 0 4px 16px rgba(245, 244, 240, 0.26);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26);
 }
 
 :root[data-theme=light] .theme-mode-pill {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  color: #f3f2ef !important;
+  color: #141519 !important;
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme=dark]) .unified-header {
-    background: rgba(18, 19, 24, 0.92) !important;
-    border-bottom: 1.5px solid rgba(255, 255, 255, 0.10) !important;
-    box-shadow: 0 6px 26px rgba(14, 15, 20, 0.30), 0 14px 48px rgba(14, 15, 20, 0.16), 0 0 36px rgba(18, 19, 26, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.08) !important;
+    background: rgba(246, 245, 242, 0.94) !important;
+    border-bottom: 1.5px solid rgba(20, 21, 26, 0.20) !important;
+    box-shadow: 0 6px 26px rgba(14, 15, 20, 0.24), 0 14px 48px rgba(14, 15, 20, 0.14), 0 0 34px rgba(18, 19, 26, 0.14) !important;
   }
 
   :root:not([data-theme=dark]) header.header-scrolled .unified-header {
-    background: rgba(20, 21, 26, 0.90) !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
-    border-top: 1.5px solid rgba(255, 255, 255, 0.28) !important;
-    box-shadow: 0 10px 28px rgba(12, 13, 18, 0.34), 0 0 38px rgba(18, 19, 26, 0.28), 0 0 68px rgba(22, 23, 30, 0.14), inset 0 1px 1.5px rgba(255, 255, 255, 0.18) !important;
+    background: rgba(248, 247, 244, 0.92) !important;
+    border: 1.5px solid rgba(20, 21, 26, 0.18) !important;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+    box-shadow: 0 10px 28px rgba(12, 13, 18, 0.28), 0 0 36px rgba(18, 19, 26, 0.22), 0 0 64px rgba(22, 23, 30, 0.12), inset 0 1px 1.5px rgba(255, 255, 255, 0.94) !important;
   }
 
   :root:not([data-theme=dark]) .unified-title {
-    color: #f3f2ef !important;
-    text-shadow: 0 0 14px rgba(245, 244, 240, 0.20) !important;
+    color: #141519 !important;
+    text-shadow: 0 0 12px rgba(18, 19, 24, 0.12) !important;
   }
 
   :root:not([data-theme=dark]) .header-pattern {
-    color: #f3f2ef;
-    opacity: 0.13;
+    color: #16171b;
+    opacity: 0.08;
   }
 
   :root:not([data-theme=dark]) .unified-logo-badge {
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: 0 2px 12px rgba(245, 244, 240, 0.18);
+    border: none;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
   }
 
   :root:not([data-theme=dark]) .unified-header:hover .unified-logo-badge {
-    box-shadow: 0 4px 16px rgba(245, 244, 240, 0.26);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26);
   }
 
   :root:not([data-theme=dark]) .theme-mode-pill {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
-    color: #f3f2ef !important;
+    color: #141519 !important;
   }
 }
 
@@ -9491,7 +9492,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=208" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=209" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -9538,7 +9539,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=208" alt="" width="28" height="28">
+        <img src="icon.svg?v=209" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -26890,7 +26891,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=208').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=209').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
