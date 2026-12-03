@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=213">
+<link rel="manifest" href="manifest.json?v=214">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=213">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=214">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=213">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=214">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=213">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=214">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=213">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=214">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=213">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=214">
 
 <title>G MUSIC</title>
 
@@ -5463,6 +5463,40 @@ body.np-locked-scroll .tabs {
   transform: scale(0.88) !important;
   color: var(--np-c1, #c8c6c0) !important;
 }
+#np-bar.np-state-full #np-shuf:not(.on),
+#np-bar.np-state-sidebar #np-shuf:not(.on),
+#np-bar.np-state-full #np-rep:not(.on),
+#np-bar.np-state-sidebar #np-rep:not(.on) {
+  color: rgba(255, 255, 255, 0.48) !important;
+}
+#np-bar.np-state-full #np-shuf.on,
+#np-bar.np-state-sidebar #np-shuf.on,
+#np-bar.np-state-full #np-rep.on,
+#np-bar.np-state-sidebar #np-rep.on {
+  position: relative;
+  overflow: visible !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #121318 !important;
+  border: 1.5px solid #ffffff !important;
+  border-radius: 15px !important;
+  box-shadow: 0 4px 18px rgba(255, 255, 255, 0.36), 0 0 24px rgba(255, 255, 255, 0.22) !important;
+}
+#np-bar.np-state-full #np-shuf.on::after,
+#np-bar.np-state-sidebar #np-shuf.on::after,
+#np-bar.np-state-full #np-rep.on::after,
+#np-bar.np-state-sidebar #np-rep.on::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.95);
+  pointer-events: none;
+}
 .np-rep-badge {
   position: absolute;
   top: 8px;
@@ -5472,6 +5506,9 @@ body.np-locked-scroll .tabs {
   line-height: 1;
   color: var(--acc, #c8c6c0);
   display: none;
+}
+#np-rep.on .np-rep-badge {
+  color: #121318 !important;
 }
 .np-rep-badge.visible {
   display: block;
@@ -6803,10 +6840,24 @@ body.np-morphing .np-lava-blob {
   color: #6c6d72;
 }
 .lib-cmd-icon-btn#shf.on {
-  color: var(--acc) !important;
-  border-color: rgba(255, 255, 255, 0.55) !important;
-  background: rgba(255, 255, 255, 0.16) !important;
-  box-shadow: 0 0 14px rgba(255, 255, 255, 0.25) !important;
+  background: #f2f1ee !important;
+  color: #121318 !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.28), inset 0 1px 1px #ffffff !important;
+}
+:root[data-theme=light] .lib-cmd-icon-btn#shf.on {
+  background: #18191e !important;
+  color: #f6f5f2 !important;
+  border-color: #18191e !important;
+  box-shadow: 0 4px 14px rgba(20, 21, 26, 0.24) !important;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme=dark]) .lib-cmd-icon-btn#shf.on {
+    background: #18191e !important;
+    color: #f6f5f2 !important;
+    border-color: #18191e !important;
+    box-shadow: 0 4px 14px rgba(20, 21, 26, 0.24) !important;
+  }
 }
 .lib-cmd-icon-btn#fv.on {
   color: #ef4444 !important;
@@ -9597,7 +9648,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=213" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=214" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -9644,7 +9695,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=213" alt="" width="28" height="28">
+        <img src="icon.svg?v=214" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -27133,7 +27184,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=213').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=214').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
