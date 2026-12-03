@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#0d0e11">
 
-<link rel="manifest" href="manifest.json?v=205">
+<link rel="manifest" href="manifest.json?v=207">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=205">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=207">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=205">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=207">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=205">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=207">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=205">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=207">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=205">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=207">
 
 <title>G MUSIC</title>
 
@@ -409,12 +409,12 @@ header.nav-hidden {
   justify-content: center;
   padding: calc(6px + env(safe-area-inset-top, 0px)) 16px 8px;
   border-radius: 0;
-  background: var(--glass) !important;
+  background: rgba(244, 243, 240, 0.94) !important;
   backdrop-filter: blur(14px) saturate(160%) !important;
   -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
   border: none !important;
-  border-bottom: 1.5px solid var(--bd) !important;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.20) !important;
+  border-bottom: 1.5px solid rgba(22, 23, 27, 0.14) !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16) !important;
   outline: none !important;
   -webkit-tap-highlight-color: transparent !important;
   overflow: hidden;
@@ -457,12 +457,12 @@ header.header-scrolled .unified-header {
   margin: calc(8px + env(safe-area-inset-top, 0px)) auto 4px auto;
   padding: 8px 24px;
   border-radius: 999px !important;
-  background: var(--glass) !important;
+  background: rgba(246, 245, 242, 0.92) !important;
   backdrop-filter: blur(32px) saturate(200%) !important;
   -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
-  border: 1.5px solid var(--bd) !important;
-  border-top: 1.5px solid var(--border-highlight) !important;
-  box-shadow: var(--specular), var(--sh-lg), 0 10px 32px rgba(0, 0, 0, 0.40), 0 0 20px var(--glow, rgba(255, 255, 255, 0.25)) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24), inset 0 1px 1.5px rgba(255, 255, 255, 0.96) !important;
 }
 
 /* Riattacco in cima: da pillola a barra piena, un'unica curva monotona (nessun overshoot) */
@@ -487,28 +487,28 @@ header.header-reattached .unified-header {
 }
 
 :root[data-theme=light] .unified-header {
-  background: rgba(255, 255, 255, 0.90) !important;
-  border-bottom: 1.5px solid rgba(52, 54, 60, 0.22) !important;
-  box-shadow: 0 4px 24px rgba(52, 54, 60, 0.08) !important;
+  background: rgba(246, 245, 242, 0.94) !important;
+  border-bottom: 1.5px solid rgba(37, 38, 43, 0.14) !important;
+  box-shadow: 0 4px 20px rgba(22, 23, 27, 0.08) !important;
 }
 
 :root[data-theme=light] header.header-scrolled .unified-header {
-  background: rgba(255, 255, 255, 0.88) !important;
-  border: 1.5px solid rgba(52, 54, 60, 0.38) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.98) !important;
-  box-shadow: 0 12px 36px rgba(52, 54, 60, 0.12), 0 0 20px rgba(52, 54, 60, 0.22), inset 0 1px 1.5px rgba(255, 255, 255, 0.95) !important;
+  background: rgba(248, 247, 244, 0.92) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow: 0 10px 30px rgba(22, 23, 27, 0.14), inset 0 1px 1.5px rgba(255, 255, 255, 0.96) !important;
 }
 
 :root[data-theme=light] .unified-title {
-  color: #3a3c42 !important;
+  color: #16171b !important;
 }
 
 .header-pattern {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  color: var(--acc, #dfddd8);
-  opacity: 0.18;
+  color: #16171b;
+  opacity: 0.08;
   overflow: hidden;
   border-radius: inherit;
   z-index: 0;
@@ -540,7 +540,7 @@ header.header-reattached .unified-header {
   border-radius: 9px;
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: 0 2px 12px rgba(216, 214, 208, 0.26);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.20);
   transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.1, 1), box-shadow 0.28s ease;
 }
 
@@ -553,12 +553,12 @@ header.header-reattached .unified-header {
 
 .unified-header:hover .unified-logo-badge {
   transform: scale(1.06);
-  box-shadow: 0 4px 18px rgba(216, 214, 208, 0.42);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
 }
 
 :root[data-theme=light] .unified-logo-badge {
   border: none;
-  box-shadow: 0 2px 10px rgba(52, 54, 60, 0.22);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
 }
 
 .unified-title {
@@ -566,38 +566,41 @@ header.header-reattached .unified-header {
   font-size: 21px;
   font-weight: 800;
   letter-spacing: -0.2px;
-  color: #c8c6c0;
-  text-shadow: 0 0 16px rgba(216, 214, 208, 0.26);
+  color: #16171b !important;
+  text-shadow: none !important;
   display: flex;
   align-items: center;
 }
 
 :root[data-theme=light] .unified-title {
-  color: #3a3c42 !important;
-  text-shadow: 0 0 14px rgba(52, 54, 60, 0.18) !important;
+  color: #16171b !important;
+  text-shadow: none !important;
 }
 
 .theme-mode-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 8px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
-  color: var(--fg);
-  transition: all 0.25s ease;
+  padding: 0;
+  margin-left: 2px;
+  border-radius: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #16171b !important;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .theme-mode-pill:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.4);
+  background: transparent !important;
+  border: none !important;
+  opacity: 0.72;
 }
 
 .theme-mode-pill.auto-theme {
-  border-color: var(--acc);
-  box-shadow: 0 0 8px var(--glow);
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 h1 {
@@ -5910,10 +5913,13 @@ body.np-full-active #main {
   pointer-events: none !important;
   z-index: 99999999;
   opacity: 0;
-  transform: translate3d(-200px, -200px, 0) translate(-50%, -50%);
+  transform: translate3d(-200px, -200px, 0);
   background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.09) 28%, rgba(255, 255, 255, 0.025) 55%, rgba(255, 255, 255, 0) 75%);
-  transition: opacity 0.18s ease-out;
+  transition: opacity 0.16s ease-out;
   will-change: transform, opacity;
+  contain: layout style paint;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 .touch-aura.active {
   opacity: 1;
@@ -8735,21 +8741,21 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 :root[data-theme=light] .stat-chart-eyebrow {
   color: #3a3c42;
 }
-.stat-chart-card[data-stat-chart="weekly"] .stat-chart-eyebrow { color: #fb923c; }
-.stat-chart-card[data-stat-chart="genres"] .stat-chart-eyebrow { color: #a78bfa; }
-.stat-chart-card[data-stat-chart="hourly"] .stat-chart-eyebrow { color: #34d399; }
+.stat-chart-card[data-stat-chart="weekly_hist"] .stat-chart-eyebrow { color: #fb923c; }
+.stat-chart-card[data-stat-chart="genre_donut"] .stat-chart-eyebrow { color: #a78bfa; }
+.stat-chart-card[data-stat-chart="hourly_curve"] .stat-chart-eyebrow { color: #34d399; }
 .stat-chart-card[data-stat-chart="top_artists"] .stat-chart-eyebrow { color: #f472b6; }
 .stat-chart-card[data-stat-chart="top_songs"] .stat-chart-eyebrow { color: #fbbf24; }
 .stat-chart-card[data-stat-chart="rings"] .stat-chart-eyebrow { color: #a78bfa; }
-.stat-chart-card[data-stat-chart="heatmap"] .stat-chart-eyebrow { color: #34d399; }
+.stat-chart-card[data-stat-chart="heatmap_14"] .stat-chart-eyebrow { color: #34d399; }
 .stat-chart-card[data-stat-chart="decades"] .stat-chart-eyebrow { color: #fb7185; }
-:root[data-theme=light] .stat-chart-card[data-stat-chart="weekly"] .stat-chart-eyebrow { color: #ea580c; }
-:root[data-theme=light] .stat-chart-card[data-stat-chart="genres"] .stat-chart-eyebrow { color: #7c3aed; }
-:root[data-theme=light] .stat-chart-card[data-stat-chart="hourly"] .stat-chart-eyebrow { color: #059669; }
+:root[data-theme=light] .stat-chart-card[data-stat-chart="weekly_hist"] .stat-chart-eyebrow { color: #ea580c; }
+:root[data-theme=light] .stat-chart-card[data-stat-chart="genre_donut"] .stat-chart-eyebrow { color: #7c3aed; }
+:root[data-theme=light] .stat-chart-card[data-stat-chart="hourly_curve"] .stat-chart-eyebrow { color: #059669; }
 :root[data-theme=light] .stat-chart-card[data-stat-chart="top_artists"] .stat-chart-eyebrow { color: #db2777; }
 :root[data-theme=light] .stat-chart-card[data-stat-chart="top_songs"] .stat-chart-eyebrow { color: #d97706; }
 :root[data-theme=light] .stat-chart-card[data-stat-chart="rings"] .stat-chart-eyebrow { color: #7c3aed; }
-:root[data-theme=light] .stat-chart-card[data-stat-chart="heatmap"] .stat-chart-eyebrow { color: #059669; }
+:root[data-theme=light] .stat-chart-card[data-stat-chart="heatmap_14"] .stat-chart-eyebrow { color: #059669; }
 :root[data-theme=light] .stat-chart-card[data-stat-chart="decades"] .stat-chart-eyebrow { color: #e11d48; }
 .stat-chart-title {
   margin: 2px 0 0;
@@ -9246,6 +9252,132 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   gap: 12px;
   box-sizing: border-box;
 }
+.stats-archive-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--card-grad);
+  border: 1px solid var(--bd);
+}
+.stats-archive-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--fg-dim);
+  min-width: 0;
+}
+.stats-archive-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.55);
+  flex-shrink: 0;
+}
+.stats-archive-btn {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--bd);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--fg);
+  font-size: 11.5px;
+  font-weight: 750;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+:root[data-theme=light] .stats-archive-btn {
+  background: rgba(37, 38, 43, 0.07);
+}
+.bk-section {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--bd);
+  background: rgba(255, 255, 255, 0.035);
+}
+:root[data-theme=light] .bk-section {
+  background: rgba(37, 38, 43, 0.035);
+}
+.bk-sec-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.55px;
+  color: var(--mut);
+  margin: 0 0 8px;
+}
+.bk-summary-pill {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--fg-dim);
+  padding: 8px 11px;
+  border-radius: 11px;
+  background: rgba(16, 185, 129, 0.10);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  margin-bottom: 10px;
+}
+.bk-check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.bk-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--fg);
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--bd);
+  background: var(--card);
+  cursor: pointer;
+}
+.bk-check input { accent-color: #10b981; width: 15px; height: 15px; margin: 0; }
+.bk-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.bk-btn-grid .bk-full { grid-column: 1 / -1; }
+.bk-disclosure {
+  margin-top: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--bd);
+  padding: 9px 11px;
+}
+.bk-disclosure > summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 750;
+  color: var(--fg);
+  list-style: none;
+}
+.bk-disclosure > summary::-webkit-details-marker { display: none; }
+.bk-file-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px dashed var(--bd-glow);
+  background: var(--card);
+  color: var(--fg);
+  font-size: 12.5px;
+  font-weight: 750;
+  cursor: pointer;
+  box-sizing: border-box;
+  margin-top: 8px;
+}
 .stats-kpi-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -9306,7 +9438,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=205" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=207" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -9353,7 +9485,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=205" alt="" width="28" height="28">
+        <img src="icon.svg?v=207" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -9647,21 +9779,262 @@ let _feedDeferredActsHtml = '';
 let _feedMoreObserver = null;
 let statsWeekMetric = 'mins';
 
+const LISTEN_ARCHIVE_KEY = 'gmusic_listen_archive';
+const STATS_VAULT_IDB_KEY = 'gmusic_stats_vault';
+let _statsVaultTimer = null;
+
+function createEmptyListenArchive(){
+  return {
+    daily: {},
+    hourly: Array.from({ length: 6 }, () => ({ p: 0, s: 0 })),
+    totalPlays: 0,
+    totalSec: 0,
+    firstTs: 0,
+    migratedUpToTs: 0,
+    updatedAt: 0
+  };
+}
+
+function normalizeListenArchive(raw){
+  const out = createEmptyListenArchive();
+  if(!raw || typeof raw !== 'object') return out;
+  if(raw.daily && typeof raw.daily === 'object'){
+    for(const [k, v] of Object.entries(raw.daily)){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(k) || !v || typeof v !== 'object') continue;
+      const p = Math.max(0, Math.round(Number(v.p) || 0));
+      const s = Math.max(0, Math.round(Number(v.s) || 0));
+      if(p > 0 || s > 0) out.daily[k] = { p, s };
+    }
+  }
+  if(Array.isArray(raw.hourly)){
+    for(let i = 0; i < 6; i++){
+      const h = raw.hourly[i];
+      if(h && typeof h === 'object'){
+        out.hourly[i] = {
+          p: Math.max(0, Math.round(Number(h.p) || 0)),
+          s: Math.max(0, Math.round(Number(h.s) || 0))
+        };
+      }
+    }
+  }
+  out.totalPlays = Math.max(0, Math.round(Number(raw.totalPlays) || 0));
+  out.totalSec = Math.max(0, Math.round(Number(raw.totalSec) || 0));
+  out.firstTs = Number.isFinite(Number(raw.firstTs)) && Number(raw.firstTs) > 0 ? Number(raw.firstTs) : 0;
+  out.migratedUpToTs = Number.isFinite(Number(raw.migratedUpToTs)) && Number(raw.migratedUpToTs) > 0 ? Number(raw.migratedUpToTs) : 0;
+  out.updatedAt = Number.isFinite(Number(raw.updatedAt)) && Number(raw.updatedAt) > 0 ? Number(raw.updatedAt) : 0;
+  return out;
+}
+
+function toLocalDayKey(ts){
+  const dt = new Date(ts);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
 let listenLog = [];
 try{
   const rawLog = JSON.parse(localStorage.getItem('gmusic_listen_log') || '[]');
-  if(Array.isArray(rawLog)) listenLog = rawLog.filter(x => x && x.id && Number.isFinite(x.ts));
+  if(Array.isArray(rawLog)){
+    listenLog = rawLog
+      .filter(x => x && x.id && Number.isFinite(Number(x.ts)))
+      .map(x => ({ id: String(x.id), ts: Number(x.ts), sec: Math.max(15, Math.min(1800, Math.round(Number(x.sec) || 195))) }));
+  }
 }catch(x){ listenLog = []; }
+
+let listenArchive = createEmptyListenArchive();
+try{
+  listenArchive = normalizeListenArchive(JSON.parse(localStorage.getItem(LISTEN_ARCHIVE_KEY) || '{}'));
+}catch(x){ listenArchive = createEmptyListenArchive(); }
+
+function saveListenDataLocal(){
+  try{ localStorage.setItem('gmusic_listen_log', JSON.stringify(listenLog)); }catch(x){}
+  try{ localStorage.setItem(LISTEN_ARCHIVE_KEY, JSON.stringify(listenArchive)); }catch(x){}
+}
+
+function addEventToListenArchive(ts, cleanSec){
+  if(!Number.isFinite(ts) || ts <= 0) return;
+  const dk = toLocalDayKey(ts);
+  if(!listenArchive.daily[dk]) listenArchive.daily[dk] = { p: 0, s: 0 };
+  listenArchive.daily[dk].p += 1;
+  listenArchive.daily[dk].s += cleanSec;
+  const slotIdx = Math.min(5, Math.max(0, Math.floor(new Date(ts).getHours() / 4)));
+  listenArchive.hourly[slotIdx].p += 1;
+  listenArchive.hourly[slotIdx].s += cleanSec;
+  listenArchive.totalPlays += 1;
+  listenArchive.totalSec += cleanSec;
+  if(!listenArchive.firstTs || ts < listenArchive.firstTs) listenArchive.firstTs = ts;
+  if(ts > listenArchive.migratedUpToTs) listenArchive.migratedUpToTs = ts;
+  listenArchive.updatedAt = Date.now();
+}
+
+function syncArchiveFromListenLog(){
+  if(!Array.isArray(listenLog) || !listenLog.length) return false;
+  let changed = false;
+  const cutoff = listenArchive.migratedUpToTs || 0;
+  let maxSeen = cutoff;
+  for(const entry of listenLog){
+    if(!entry || !Number.isFinite(entry.ts) || entry.ts <= cutoff) continue;
+    addEventToListenArchive(entry.ts, Math.max(15, Math.min(1800, Math.round(Number(entry.sec) || 195))));
+    if(entry.ts > maxSeen) maxSeen = entry.ts;
+    changed = true;
+  }
+  if(changed){
+    listenArchive.migratedUpToTs = maxSeen;
+    saveListenDataLocal();
+  }
+  return changed;
+}
+syncArchiveFromListenLog();
+
+function buildStatsVaultSnapshot(){
+  return {
+    v: 2,
+    updatedAt: Date.now(),
+    cnt: (typeof cnt === 'object' && cnt) ? cnt : {},
+    rec: Array.isArray(rec) ? rec : [],
+    listenLog: Array.isArray(listenLog) ? listenLog : [],
+    listenArchive,
+    shuffleStats: (typeof shuffleStats === 'object' && shuffleStats) ? shuffleStats : {},
+    pls: (typeof pls === 'object' && pls) ? pls : {},
+    pinnedPls: Array.isArray(pinnedPls) ? pinnedPls : []
+  };
+}
+
+async function persistStatsVaultNow(){
+  try{
+    if(typeof txHandles !== 'function') return false;
+    await txHandles('readwrite', st => st.put({ key: STATS_VAULT_IDB_KEY, data: buildStatsVaultSnapshot() }));
+    return true;
+  }catch(e){ return false; }
+}
+
+function scheduleStatsVaultBackup(){
+  clearTimeout(_statsVaultTimer);
+  _statsVaultTimer = setTimeout(() => { persistStatsVaultNow(); }, 700);
+}
+
+async function restoreStatsVaultFromIdb(){
+  try{
+    if(typeof txHandles !== 'function') return false;
+    const recVault = await txHandles('readonly', st => st.get(STATS_VAULT_IDB_KEY));
+    const snap = recVault && recVault.data;
+    if(!snap || typeof snap !== 'object') return false;
+    let changed = false;
+
+    if(snap.cnt && typeof snap.cnt === 'object'){
+      for(const [k, v] of Object.entries(snap.cnt)){
+        const nv = Math.max(0, Math.round(Number(v) || 0));
+        if(nv > (Number(cnt[k]) || 0)){ cnt[k] = nv; changed = true; }
+      }
+      if(changed) try{ localStorage.setItem('cnt', JSON.stringify(cnt)); }catch(x){}
+    }
+
+    if(Array.isArray(snap.rec) && snap.rec.length && (!Array.isArray(rec) || !rec.length)){
+      rec = snap.rec.slice(0, 90);
+      try{ localStorage.setItem('rec', JSON.stringify(rec)); }catch(x){}
+      changed = true;
+    }
+
+    if(snap.pls && typeof snap.pls === 'object' && Object.keys(snap.pls).length && Object.keys(pls || {}).length === 0){
+      for(const [n, ids] of Object.entries(snap.pls)){
+        if(Array.isArray(ids)) pls[n] = [...ids];
+      }
+      try{ localStorage.setItem('pl', JSON.stringify(pls)); }catch(x){}
+      changed = true;
+    }
+
+    if(Array.isArray(snap.pinnedPls) && snap.pinnedPls.length && (!Array.isArray(pinnedPls) || !pinnedPls.length)){
+      pinnedPls = [...snap.pinnedPls];
+      try{ localStorage.setItem('pinned_pls', JSON.stringify(pinnedPls)); }catch(x){}
+      changed = true;
+    }
+
+    if(snap.shuffleStats && typeof snap.shuffleStats === 'object'){
+      let shChanged = false;
+      for(const [id, st] of Object.entries(snap.shuffleStats)){
+        if(!st || typeof st !== 'object') continue;
+        const curSt = shuffleStats[id];
+        if(!curSt || typeof curSt !== 'object'){
+          shuffleStats[id] = { lp: Number(st.lp) || 0, sk: Number(st.sk) || 0, cp: Number(st.cp) || 0 };
+          shChanged = true;
+        } else {
+          const nextLp = Math.max(Number(curSt.lp) || 0, Number(st.lp) || 0);
+          const nextSk = Math.max(Number(curSt.sk) || 0, Number(st.sk) || 0);
+          const nextCp = Math.max(Number(curSt.cp) || 0, Number(st.cp) || 0);
+          if(nextLp !== curSt.lp || nextSk !== curSt.sk || nextCp !== curSt.cp){
+            shuffleStats[id] = { lp: nextLp, sk: nextSk, cp: nextCp };
+            shChanged = true;
+          }
+        }
+      }
+      if(shChanged){
+        try{ localStorage.setItem('gmusic_shuffle_stats', JSON.stringify(shuffleStats)); }catch(x){}
+        changed = true;
+      }
+    }
+
+    if(Array.isArray(snap.listenLog) && snap.listenLog.length){
+      const existingKeys = new Set(listenLog.map(x => `${x.ts}|${x.id}`));
+      let logChanged = false;
+      for(const e of snap.listenLog){
+        if(!e || !e.id || !Number.isFinite(Number(e.ts))) continue;
+        const ek = `${Number(e.ts)}|${String(e.id)}`;
+        if(!existingKeys.has(ek)){
+          existingKeys.add(ek);
+          listenLog.push({ id: String(e.id), ts: Number(e.ts), sec: Math.max(15, Math.min(1800, Math.round(Number(e.sec) || 195))) });
+          logChanged = true;
+        }
+      }
+      if(logChanged){
+        listenLog.sort((a, b) => a.ts - b.ts);
+        if(listenLog.length > 5000) listenLog = listenLog.slice(listenLog.length - 5000);
+        changed = true;
+      }
+    }
+
+    if(snap.listenArchive && typeof snap.listenArchive === 'object'){
+      const sa = normalizeListenArchive(snap.listenArchive);
+      let archChanged = false;
+      for(const [dk, dv] of Object.entries(sa.daily)){
+        const curD = listenArchive.daily[dk];
+        if(!curD || dv.p > curD.p || dv.s > curD.s){
+          listenArchive.daily[dk] = {
+            p: Math.max(curD ? curD.p : 0, dv.p),
+            s: Math.max(curD ? curD.s : 0, dv.s)
+          };
+          archChanged = true;
+        }
+      }
+      for(let i = 0; i < 6; i++){
+        if(sa.hourly[i].p > listenArchive.hourly[i].p || sa.hourly[i].s > listenArchive.hourly[i].s){
+          listenArchive.hourly[i] = {
+            p: Math.max(listenArchive.hourly[i].p, sa.hourly[i].p),
+            s: Math.max(listenArchive.hourly[i].s, sa.hourly[i].s)
+          };
+          archChanged = true;
+        }
+      }
+      if(sa.totalPlays > listenArchive.totalPlays){ listenArchive.totalPlays = sa.totalPlays; archChanged = true; }
+      if(sa.totalSec > listenArchive.totalSec){ listenArchive.totalSec = sa.totalSec; archChanged = true; }
+      if(sa.firstTs && (!listenArchive.firstTs || sa.firstTs < listenArchive.firstTs)){ listenArchive.firstTs = sa.firstTs; archChanged = true; }
+      if(sa.migratedUpToTs > listenArchive.migratedUpToTs){ listenArchive.migratedUpToTs = sa.migratedUpToTs; archChanged = true; }
+      if(archChanged) changed = true;
+    }
+
+    syncArchiveFromListenLog();
+    if(changed) saveListenDataLocal();
+    return changed;
+  }catch(e){ return false; }
+}
 
 function recordListenLog(songId, sec){
   if(!songId) return;
   const now = Date.now();
-  const cutoff = now - 30 * 86400000;
   const cleanSec = Math.max(15, Math.min(1800, Math.round(Number(sec) || 195)));
   listenLog.push({ id: String(songId), ts: now, sec: cleanSec });
-  listenLog = listenLog.filter(x => x && x.ts >= cutoff);
-  if(listenLog.length > 350) listenLog = listenLog.slice(listenLog.length - 350);
-  try{ localStorage.setItem('gmusic_listen_log', JSON.stringify(listenLog)); }catch(x){}
+  if(listenLog.length > 5000) listenLog = listenLog.slice(listenLog.length - 5000);
+  addEventToListenArchive(now, cleanSec);
+  saveListenDataLocal();
+  scheduleStatsVaultBackup();
 }
 
 function isFeedSourcePlaying(sourceKey){
@@ -9786,7 +10159,7 @@ try{pinnedPls=JSON.parse(localStorage.getItem('pinned_pls')||'[]')}catch(e){}
 
 const savePlsCovers=()=>{try{localStorage.setItem('pls_covers',JSON.stringify(plsCovers))}catch(e){}};
 
-const savePinnedPls=()=>{try{localStorage.setItem('pinned_pls',JSON.stringify(pinnedPls))}catch(e){}};
+const savePinnedPls=()=>{try{localStorage.setItem('pinned_pls',JSON.stringify(pinnedPls))}catch(e){} if(typeof scheduleStatsVaultBackup==='function')scheduleStatsVaultBackup();};
 
 function togglePinPlaylist(name, e){
   if(e && e.stopPropagation) e.stopPropagation();
@@ -9940,7 +10313,7 @@ try{
 
 const _sessionPlayedIds=new Set();
 
-const saveShuffleStats=()=>{try{localStorage.setItem('gmusic_shuffle_stats',JSON.stringify(shuffleStats));}catch(e){}};
+const saveShuffleStats=()=>{try{localStorage.setItem('gmusic_shuffle_stats',JSON.stringify(shuffleStats));}catch(e){} if(typeof scheduleStatsVaultBackup==='function')scheduleStatsVaultBackup();};
 
 function _ensureShuffleStat(id){
  if(!id)return null;
@@ -9982,7 +10355,7 @@ function pruneShuffleStats(){
  if(changed)saveShuffleStats();
 }
 
-const savePl=()=>{try{localStorage.setItem('pl',JSON.stringify(pls))}catch(e){}};
+const savePl=()=>{try{localStorage.setItem('pl',JSON.stringify(pls))}catch(e){} if(typeof scheduleStatsVaultBackup==='function')scheduleStatsVaultBackup();};
 
 const byId=id=>songs.find(s=>s.id===id);
 
@@ -11650,6 +12023,9 @@ async function init(){
    });
   }
   db=await openDbInstance();
+  if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(()=>{}); }
+  if(typeof restoreStatsVaultFromIdb === 'function'){ await restoreStatsVaultFromIdb(); }
+  else if(typeof scheduleStatsVaultBackup === 'function'){ scheduleStatsVaultBackup(); }
   if(db&&db.objectStoreNames.contains('s')){
    // Streaming lazy-loading cursor: carica solo metadati testuali a 0 RAM, migrando i vecchi Blob se necessario
    songs=await new Promise(res=>{
@@ -14684,6 +15060,30 @@ function computeListeningAnalytics(allSongs, allAlbums, artMap, smartMixes, slot
     }
   }
 
+  // Integra archivio permanente giornaliero e orario (mai cancellato dopo 30 giorni)
+  if(typeof listenArchive === 'object' && listenArchive){
+    if(listenArchive.daily){
+      for(const cell of days14){
+        const ad = listenArchive.daily[cell.key];
+        if(ad){
+          if((Number(ad.p) || 0) > cell.plays) cell.plays = Number(ad.p) || 0;
+          if((Number(ad.s) || 0) > cell.sec) cell.sec = Number(ad.s) || 0;
+        }
+      }
+    }
+    if(Array.isArray(listenArchive.hourly)){
+      for(let hi = 0; hi < 6; hi++){
+        const ah = listenArchive.hourly[hi];
+        if(ah && ((Number(ah.p) || 0) > 0 || (Number(ah.s) || 0) > 0)){
+          const ahMins = Math.round((Number(ah.s) || 0) / 60);
+          if((Number(ah.p) || 0) > hourBuckets[hi].plays) hourBuckets[hi].plays = Number(ah.p) || 0;
+          if(ahMins > hourBuckets[hi].mins) hourBuckets[hi].mins = ahMins;
+          hourlyFromLog = true;
+        }
+      }
+    }
+  }
+
   let maxPlays14 = 0;
   for(const d of days14){
     d.mins = d.sec > 0 ? Math.max(1, Math.round(d.sec / 60)) : 0;
@@ -14851,6 +15251,12 @@ function computeListeningAnalytics(allSongs, allAlbums, artMap, smartMixes, slot
     offlineCount
   };
 
+  const archPlays = (typeof listenArchive === 'object' && listenArchive) ? (Number(listenArchive.totalPlays) || 0) : 0;
+  const archSec = (typeof listenArchive === 'object' && listenArchive) ? (Number(listenArchive.totalSec) || 0) : 0;
+  const trackedDays = (typeof listenArchive === 'object' && listenArchive && listenArchive.daily) ? Object.keys(listenArchive.daily).length : 0;
+  totalPlays = Math.max(totalPlays, archPlays);
+  totalListenSec = Math.max(totalListenSec, archSec);
+
   return {
     days7,
     days14,
@@ -14868,6 +15274,8 @@ function computeListeningAnalytics(allSongs, allAlbums, artMap, smartMixes, slot
       weekMins,
       weekPlays,
       totalListenMins: Math.round(totalListenSec / 60),
+      allTimeMins: Math.round(archSec / 60),
+      trackedDays,
       totalPlays,
       totalLibDurStr: formatCollectionDuration(list),
       totalCompletions,
@@ -15207,7 +15615,15 @@ function renderFullStatsDashboardHtml(){
     : `${tot.totalListenMins} min`;
   const spotlightCards = (feed.statsPool || []).filter(st => st && st.kind !== 'chart' && (st.id === 'album_day' || st.id === 'hidden_gem' || st.id === 'artist_week')).slice(0, 2);
 
+  const trackedDays = Math.max(tot.trackedDays || 0, an.activeDays14 || 0);
   return `<div class="stats-dash">
+    <div class="stats-archive-bar">
+      <div class="stats-archive-info">
+        <span class="stats-archive-dot" aria-hidden="true"></span>
+        <span>Archivio permanente attivo · ${trackedDays} ${trackedDays === 1 ? 'giorno salvato' : 'giorni salvati'}</span>
+      </div>
+      <button type="button" class="stats-archive-btn" data-open-backup="1">Backup &amp; Esporta</button>
+    </div>
     <div class="stats-kpi-strip">
       <div class="stats-kpi-box"><b>${esc(totalTimeStr)}</b><span>Tempo ascoltato</span></div>
       <div class="stats-kpi-box"><b>${tot.totalPlays}</b><span>Riproduzioni totali</span></div>
@@ -16699,6 +17115,12 @@ function render(dir=''){
  const statsDashEl=m.querySelector('.stats-dash');
  if(statsDashEl){
   statsDashEl.onclick=e=>{
+   const openBackupBtn=e.target.closest('[data-open-backup]');
+   if(openBackupBtn){
+    e.stopPropagation();
+    backupMenu();
+    return;
+   }
    const metricBtn=e.target.closest('[data-stat-metric]');
    if(metricBtn){
     e.stopPropagation();
@@ -22378,6 +22800,7 @@ function tick(){
     if(!byId(k)) delete cnt[k];
    }
    try{localStorage.setItem('cnt',JSON.stringify(cnt))}catch(x){}
+   if(typeof scheduleStatsVaultBackup==='function') scheduleStatsVaultBackup();
    const st=_ensureShuffleStat(id);
    if(st){
     st.lp=Date.now();
@@ -24029,31 +24452,552 @@ function spotifyImportModal(){
  };
 }
 
+function songIdentityRecord(s){
+  if(!s) return null;
+  return {
+    f: s.file || '',
+    g: (typeof extractDriveFileId === 'function' ? extractDriveFileId(s) : (s.gdriveId || '')) || '',
+    t: s.title || '',
+    a: s.artist || ''
+  };
+}
+
+function findSongByIdentity(rec, library = songs){
+  if(!rec) return null;
+  const list = Array.isArray(library) ? library : [];
+  if(typeof rec === 'string'){
+    return list.find(s => s && (s.file === rec || s.id === rec)) || null;
+  }
+  if(typeof rec !== 'object') return null;
+  const gid = String(rec.g || '').trim();
+  if(gid){
+    const byGid = list.find(s => s && ((typeof extractDriveFileId === 'function' ? extractDriveFileId(s) : s.gdriveId) === gid));
+    if(byGid) return byGid;
+  }
+  const f = String(rec.f || '').trim();
+  if(f){
+    const byFile = list.find(s => s && s.file === f);
+    if(byFile) return byFile;
+  }
+  const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const nt = norm(rec.t);
+  const na = norm(rec.a);
+  if(nt){
+    const byTa = list.find(s => s && norm(s.title) === nt && (!na || norm(s.artist) === na));
+    if(byTa) return byTa;
+  }
+  return null;
+}
+
+function triggerTextDownload(filename, content, mime = 'application/json;charset=utf-8'){
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    try{ document.body.removeChild(a); }catch(x){}
+    try{ URL.revokeObjectURL(url); }catch(x){}
+  }, 5000);
+}
+
+function buildPersonalBackupPayload(opts = {}){
+  const incPl = opts.playlists !== false;
+  const incStats = opts.stats !== false;
+  const incMeta = opts.meta !== false;
+  const incPrefs = opts.prefs !== false;
+  const payload = {
+    version: 2,
+    app: 'G MUSIC',
+    exportedAt: new Date().toISOString()
+  };
+
+  if(incPl){
+    payload.playlists = Object.fromEntries(
+      Object.entries(pls || {}).map(([n, ids]) => [
+        n,
+        (ids || []).map(id => {
+          const s = byId(id);
+          return s ? songIdentityRecord(s) : null;
+        }).filter(Boolean)
+      ])
+    );
+    payload.pinnedPls = Array.isArray(pinnedPls) ? [...pinnedPls] : [];
+    payload.fav = (songs || []).filter(s => s && s.fav).map(songIdentityRecord).filter(Boolean);
+  }
+
+  if(incStats){
+    const cntList = [];
+    for(const [id, count] of Object.entries(cnt || {})){
+      const c = Math.max(0, Math.round(Number(count) || 0));
+      if(c <= 0) continue;
+      const s = byId(id);
+      if(s) cntList.push({ s: songIdentityRecord(s), c });
+    }
+    const shList = [];
+    for(const [id, st] of Object.entries(shuffleStats || {})){
+      if(!st || typeof st !== 'object') continue;
+      const s = byId(id);
+      if(s && ((st.lp || 0) > 0 || (st.cp || 0) > 0 || (st.sk || 0) > 0)){
+        shList.push({ s: songIdentityRecord(s), lp: Number(st.lp) || 0, sk: Number(st.sk) || 0, cp: Number(st.cp) || 0 });
+      }
+    }
+    const logOut = (Array.isArray(listenLog) ? listenLog : []).map(e => {
+      const s = byId(e.id);
+      return {
+        ts: Number(e.ts) || 0,
+        sec: Number(e.sec) || 195,
+        id: e.id,
+        s: s ? songIdentityRecord(s) : null
+      };
+    });
+    const recOut = (Array.isArray(rec) ? rec : []).map(id => {
+      const s = byId(id);
+      return s ? songIdentityRecord(s) : null;
+    }).filter(Boolean);
+    payload.stats = {
+      cntBySong: cntList,
+      rec: recOut,
+      listenArchive: typeof listenArchive === 'object' && listenArchive ? listenArchive : createEmptyListenArchive(),
+      listenLog: logOut,
+      shuffleStatsBySong: shList
+    };
+  }
+
+  if(incMeta){
+    const metaOut = [];
+    for(const s of (songs || [])){
+      if(!s) continue;
+      const hasCustom = Boolean(s.genre || (Array.isArray(s.genres) && s.genres.length) || s.aiTagged || (Array.isArray(s.aiMoods) && s.aiMoods.length) || s.lyrics || s.year);
+      if(!hasCustom) continue;
+      const recObj = { s: songIdentityRecord(s) };
+      if(s.title) recObj.title = s.title;
+      if(s.artist) recObj.artist = s.artist;
+      if(s.album) recObj.album = s.album;
+      if(s.year) recObj.year = s.year;
+      if(s.genre) recObj.genre = s.genre;
+      if(Array.isArray(s.genres) && s.genres.length) recObj.genres = [...s.genres];
+      if(Array.isArray(s.aiMoods) && s.aiMoods.length) recObj.aiMoods = [...s.aiMoods];
+      if(Number.isFinite(Number(s.aiEnergy))) recObj.aiEnergy = Number(s.aiEnergy);
+      if(s.aiLang) recObj.aiLang = s.aiLang;
+      if(s.aiTagged) recObj.aiTagged = true;
+      if(s.lyrics) recObj.lyrics = s.lyrics;
+      if(Number.isFinite(Number(s.lyricsOffset))) recObj.lyricsOffset = Number(s.lyricsOffset);
+      metaOut.push(recObj);
+    }
+    payload.songMeta = metaOut;
+  }
+
+  if(incPrefs){
+    payload.prefs = {
+      theme: typeof thm !== 'undefined' ? thm : 'auto',
+      shuffle: typeof shuffle !== 'undefined' ? Boolean(shuffle) : false,
+      sourceFilter: typeof sourceFilter !== 'undefined' ? sourceFilter : 'all',
+      statsWeekMetric: typeof statsWeekMetric !== 'undefined' ? statsWeekMetric : 'mins',
+      eqV: Array.isArray(eqV) ? [...eqV] : [0, 0, 0]
+    };
+  }
+
+  return payload;
+}
+
+function buildReadableStatsReportText(){
+  const allSongs = getAllDeduplicatedSongs();
+  const an = computeListeningAnalytics(allSongs);
+  const tot = an.totals || {};
+  const totalMins = tot.totalListenMins || 0;
+  const hrs = Math.floor(totalMins / 60);
+  const remMins = totalMins % 60;
+  const linesOut = [
+    '====================================================',
+    '  G MUSIC — REPORT STATISTICHE & DATI DI ASCOLTO',
+    '====================================================',
+    `Esportato il: ${new Date().toLocaleString('it-IT')}`,
+    `Libreria totale: ${allSongs.length} brani (${tot.artCount || 0} artisti, ${tot.albCount || 0} album)`,
+    `Giorni nell'archivio permanente: ${tot.trackedDays || 0}`,
+    `Tempo totale ascoltato: ${hrs > 0 ? `${hrs} h ${remMins} min` : `${remMins} min`}`,
+    `Riproduzioni totali: ${tot.totalPlays || 0}`,
+    `Brani ascoltati almeno una volta: ${an.rings.playedDistinct || 0}/${an.rings.totalSongs || 0} (${an.rings.exploredPct || 0}%)`,
+    `Preferiti: ${an.rings.favCount || 0} · Serie attiva (14g): ${an.currentStreak || 0} giorni`,
+    '',
+    '--- TOP ARTISTI ---'
+  ];
+  (an.topArtistsRanked || []).slice(0, 10).forEach((a, i) => {
+    linesOut.push(`${i + 1}. ${a.name} — ${a.plays} ascolti (${a.count} brani)`);
+  });
+  linesOut.push('', '--- TOP BRANI ---');
+  (an.topSongsRanked || []).slice(0, 10).forEach((it, i) => {
+    linesOut.push(`${i + 1}. ${it.song.title || 'Brano'} · ${it.song.artist || 'Artista sconosciuto'} — ${it.plays}x`);
+  });
+  linesOut.push('', '--- DISTRIBUZIONE GENERI ---');
+  (an.genreSlices || []).forEach(g => {
+    linesOut.push(`• ${g.name}: ${g.pct}% (${g.count} brani)`);
+  });
+  linesOut.push('', '--- ULTIMI 14 GIORNI ---');
+  (an.days14 || []).forEach(d => {
+    linesOut.push(`${d.key} (${d.label}): ${d.plays} brani · ${d.mins} min`);
+  });
+  return linesOut.join('\n');
+}
+
+async function applyPersonalBackupPayload(rawOrObj, mode = 'merge'){
+  const data = (typeof rawOrObj === 'string') ? JSON.parse(rawOrObj) : rawOrObj;
+  if(!data || typeof data !== 'object') throw new Error('Formato non valido');
+  const isReplace = mode === 'replace';
+  const summary = { plsAdded: 0, favAdded: 0, statsMerged: 0, daysMerged: 0, metaUpdated: 0 };
+  const touchedSongs = new Map();
+
+  // 1. Playlists, pinned & favorites (supporta sia v1 [stringa file] che v2 [oggetto identity])
+  if(data.playlists && typeof data.playlists === 'object'){
+    if(isReplace){
+      for(const k of Object.keys(pls)) delete pls[k];
+    }
+    for(const [name, entries] of Object.entries(data.playlists)){
+      if(!Array.isArray(entries)) continue;
+      const target = pls[name] = pls[name] || [];
+      for(const item of entries){
+        const matched = findSongByIdentity(item);
+        if(matched && !target.includes(matched.id)){
+          target.push(matched.id);
+          summary.plsAdded++;
+        }
+      }
+    }
+    savePl();
+  }
+
+  if(Array.isArray(data.pinnedPls)){
+    if(isReplace) pinnedPls = [...data.pinnedPls];
+    else {
+      for(const n of data.pinnedPls){ if(!pinnedPls.includes(n)) pinnedPls.push(n); }
+    }
+    savePinnedPls();
+  }
+
+  if(Array.isArray(data.fav)){
+    if(isReplace){
+      for(const s of (songs || [])){
+        if(s && s.fav){ s.fav = false; touchedSongs.set(s.id, s); }
+      }
+    }
+    for(const item of data.fav){
+      const matched = findSongByIdentity(item);
+      if(matched && !matched.fav){
+        matched.fav = true;
+        touchedSongs.set(matched.id, matched);
+        summary.favAdded++;
+      }
+    }
+  }
+
+  // 2. Statistiche & Cronologia ascolti
+  if(data.stats && typeof data.stats === 'object'){
+    const stObj = data.stats;
+    if(Array.isArray(stObj.cntBySong)){
+      if(isReplace){
+        for(const k of Object.keys(cnt)) delete cnt[k];
+      }
+      for(const row of stObj.cntBySong){
+        const matched = findSongByIdentity(row && row.s);
+        const val = Math.max(0, Math.round(Number(row && row.c) || 0));
+        if(matched && val > 0){
+          cnt[matched.id] = isReplace ? val : Math.max(Number(cnt[matched.id]) || 0, val);
+          summary.statsMerged++;
+        }
+      }
+      try{ localStorage.setItem('cnt', JSON.stringify(cnt)); }catch(x){}
+    }
+
+    if(Array.isArray(stObj.rec)){
+      const restoredRec = stObj.rec.map(item => findSongByIdentity(item)?.id).filter(Boolean);
+      if(isReplace) rec = restoredRec.slice(0, 90);
+      else {
+        const mergedRec = [...rec];
+        for(const id of restoredRec){ if(!mergedRec.includes(id)) mergedRec.push(id); }
+        rec = mergedRec.slice(0, 90);
+      }
+      try{ localStorage.setItem('rec', JSON.stringify(rec)); }catch(x){}
+    }
+
+    if(Array.isArray(stObj.shuffleStatsBySong)){
+      if(isReplace){
+        for(const k of Object.keys(shuffleStats)) delete shuffleStats[k];
+      }
+      for(const row of stObj.shuffleStatsBySong){
+        const matched = findSongByIdentity(row && row.s);
+        if(!matched) continue;
+        const curSt = shuffleStats[matched.id] || { lp: 0, sk: 0, cp: 0 };
+        shuffleStats[matched.id] = isReplace
+          ? { lp: Number(row.lp) || 0, sk: Number(row.sk) || 0, cp: Number(row.cp) || 0 }
+          : {
+              lp: Math.max(Number(curSt.lp) || 0, Number(row.lp) || 0),
+              sk: Math.max(Number(curSt.sk) || 0, Number(row.sk) || 0),
+              cp: Math.max(Number(curSt.cp) || 0, Number(row.cp) || 0)
+            };
+      }
+      saveShuffleStats();
+    }
+
+    if(stObj.listenArchive && typeof stObj.listenArchive === 'object'){
+      const incArch = normalizeListenArchive(stObj.listenArchive);
+      if(isReplace){
+        listenArchive = incArch;
+        summary.daysMerged = Object.keys(incArch.daily).length;
+      } else {
+        for(const [dk, dv] of Object.entries(incArch.daily)){
+          const curD = listenArchive.daily[dk];
+          listenArchive.daily[dk] = {
+            p: Math.max(curD ? curD.p : 0, dv.p),
+            s: Math.max(curD ? curD.s : 0, dv.s)
+          };
+          summary.daysMerged++;
+        }
+        for(let i = 0; i < 6; i++){
+          listenArchive.hourly[i] = {
+            p: Math.max(listenArchive.hourly[i].p, incArch.hourly[i].p),
+            s: Math.max(listenArchive.hourly[i].s, incArch.hourly[i].s)
+          };
+        }
+        listenArchive.totalPlays = Math.max(listenArchive.totalPlays, incArch.totalPlays);
+        listenArchive.totalSec = Math.max(listenArchive.totalSec, incArch.totalSec);
+        if(incArch.firstTs && (!listenArchive.firstTs || incArch.firstTs < listenArchive.firstTs)) listenArchive.firstTs = incArch.firstTs;
+        if(incArch.migratedUpToTs > listenArchive.migratedUpToTs) listenArchive.migratedUpToTs = incArch.migratedUpToTs;
+        listenArchive.updatedAt = Date.now();
+      }
+    }
+
+    if(Array.isArray(stObj.listenLog)){
+      const nextEntries = [];
+      for(const e of stObj.listenLog){
+        if(!e || !Number.isFinite(Number(e.ts))) continue;
+        const matched = findSongByIdentity(e.s) || (e.id ? byId(e.id) : null);
+        const sid = matched ? matched.id : (e.id ? String(e.id) : '');
+        if(!sid) continue;
+        nextEntries.push({ id: sid, ts: Number(e.ts), sec: Math.max(15, Math.min(1800, Math.round(Number(e.sec) || 195))) });
+      }
+      if(isReplace) listenLog = nextEntries;
+      else {
+        const seenKeys = new Set(listenLog.map(x => `${x.ts}|${x.id}`));
+        for(const ne of nextEntries){
+          const k = `${ne.ts}|${ne.id}`;
+          if(!seenKeys.has(k)){ seenKeys.add(k); listenLog.push(ne); }
+        }
+      }
+      listenLog.sort((a, b) => a.ts - b.ts);
+      if(listenLog.length > 5000) listenLog = listenLog.slice(listenLog.length - 5000);
+    }
+
+    syncArchiveFromListenLog();
+    saveListenDataLocal();
+  }
+
+  // 3. Metadati personalizzati (Generi, Mood, Tag, Testi)
+  if(Array.isArray(data.songMeta)){
+    for(const m of data.songMeta){
+      const matched = findSongByIdentity(m && m.s);
+      if(!matched) continue;
+      let changed = false;
+      for(const k of ['title', 'artist', 'album', 'year', 'genre', 'aiLang', 'lyrics']){
+        if(m[k] && (isReplace || !matched[k])){ matched[k] = m[k]; changed = true; }
+      }
+      if(Array.isArray(m.genres) && m.genres.length && (isReplace || !(Array.isArray(matched.genres) && matched.genres.length))){
+        matched.genres = [...m.genres];
+        changed = true;
+      }
+      if(Array.isArray(m.aiMoods) && m.aiMoods.length && (isReplace || !(Array.isArray(matched.aiMoods) && matched.aiMoods.length))){
+        matched.aiMoods = [...m.aiMoods];
+        changed = true;
+      }
+      if(Number.isFinite(Number(m.aiEnergy)) && (isReplace || !Number.isFinite(Number(matched.aiEnergy)))){
+        matched.aiEnergy = Number(m.aiEnergy);
+        changed = true;
+      }
+      if(m.aiTagged && !matched.aiTagged){ matched.aiTagged = true; changed = true; }
+      if(Number.isFinite(Number(m.lyricsOffset)) && (isReplace || !matched.lyricsOffset)){
+        matched.lyricsOffset = Number(m.lyricsOffset);
+        changed = true;
+      }
+      if(changed){
+        touchedSongs.set(matched.id, matched);
+        summary.metaUpdated++;
+      }
+    }
+  }
+
+  for(const s of touchedSongs.values()){
+    try{ await tx('readwrite', st => st.put(s)); }catch(x){}
+  }
+
+  // 4. Preferenze
+  if(data.prefs && typeof data.prefs === 'object'){
+    if(data.prefs.theme && typeof applyTheme === 'function'){
+      thm = data.prefs.theme;
+      try{ localStorage.setItem('theme', thm); }catch(x){}
+      applyTheme();
+    }
+    if(typeof data.prefs.shuffle === 'boolean'){
+      shuffle = data.prefs.shuffle;
+      try{ localStorage.setItem('shuf', shuffle ? '1' : '0'); }catch(x){}
+    }
+    if(data.prefs.statsWeekMetric === 'plays' || data.prefs.statsWeekMetric === 'mins'){
+      statsWeekMetric = data.prefs.statsWeekMetric;
+    }
+  }
+
+  await persistStatsVaultNow();
+  return summary;
+}
+
 function backupMenu(){
- const d={playlists:Object.fromEntries(Object.entries(pls).map(([n,l])=>[n,l.map(id=>byId(id)?.file).filter(Boolean)])),fav:songs.filter(s=>s.fav).map(s=>s.file)};
- const e=sheet(`<h3>Backup playlist e preferiti</h3><textarea id="bt">${esc(JSON.stringify(d))}</textarea><button id="bc">Copia</button><button id="bi">Ripristina dal testo qui sopra</button><button id="b-rescan" style="background:var(--btn-pri-bg);color:var(--btn-pri-fg);font-weight:700;margin-top:6px">🔄 Riscansiona tutte le copertine</button><button id="b-refresh" style="background:var(--g);color:var(--btn-pri-fg);font-weight:700;margin-top:6px">Forza aggiornamento / Svuota cache PWA</button><button id="bx">Chiudi</button>`);
- const ta=$('#bt');
- const bRescan=$('#b-rescan');if(bRescan)bRescan.onclick=()=>{songs.forEach(s=>{s.hasReadTags=false;delete s.noCover});dirPermissionDenied=false;toast('Riscansione copertine avviata in background...',3000);backgroundScanMissingTags();$('#sheet').style.display='none';};
- const bCleanLyr=document.createElement('button');
- bCleanLyr.style.cssText='background:linear-gradient(135deg,#f59e0b,#d97706);color:#1b1c20;font-weight:700;margin-top:6px;width:100%;';
- bCleanLyr.textContent='🔄 Resetta tutti i testi (riscarica con corrispondenza esatta)';
- bCleanLyr.onclick=async()=>{
-   songs.forEach(s=>{delete s.lyrics;delete s.lyricsOffset;});
-   for(const s of songs){await tx('readwrite',st=>st.put(s)).catch(()=>{});}
-   toast('Testi reimpostati: verranno riscaricati con corrispondenza e durata esatta',3500);
-   $('#sheet').style.display='none';
-   lastActiveLyricIdx=-1;
-   const lc=$('#full-lyrics-container');
-   if(lc)lc.dataset.lyricsKey='';
-   drawFull();
- };
- if(bRescan && bRescan.parentElement) bRescan.parentElement.insertBefore(bCleanLyr, bRescan.nextSibling);
- $('#bc').onclick=async()=>{try{await navigator.clipboard.writeText(ta.value)}catch(x){ta.select();document.execCommand('copy')}$('#bc').textContent='Copiato'};
- $('#bi').onclick=async()=>{try{const j=JSON.parse(ta.value),fid=f=>songs.find(s=>s.file===f)?.id;
-  for(const n in j.playlists||{}){const l=pls[n]=pls[n]||[];j.playlists[n].map(fid).filter(Boolean).forEach(i=>{if(!l.includes(i))l.push(i)})}
-  for(const f of j.fav||[]){const s=songs.find(x=>x.file===f);if(s&&!s.fav){s.fav=true;await tx('readwrite',st=>st.put(s))}}
-  savePl();e.style.display='none';render()}catch(x){$('#bi').textContent='Testo non valido'}};
- const brf=$('#b-refresh');if(brf)brf.onclick=async()=>{if('caches' in window){try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(x){}}if('serviceWorker' in navigator){try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(x){}}window.location.reload(true)};$('#bx').onclick=()=>e.style.display='none'}
+  const getOpts = () => ({
+    playlists: Boolean($('#bk-opt-pl')?.checked ?? true),
+    stats: Boolean($('#bk-opt-stats')?.checked ?? true),
+    meta: Boolean($('#bk-opt-meta')?.checked ?? true),
+    prefs: Boolean($('#bk-opt-prefs')?.checked ?? true)
+  });
+  const initialPayload = buildPersonalBackupPayload();
+  const initialJson = JSON.stringify(initialPayload, null, 2);
+  const plCnt = Object.keys(pls || {}).length;
+  const favCnt = (songs || []).filter(s => s && s.fav).length;
+  const daysCnt = Object.keys((listenArchive && listenArchive.daily) || {}).length;
+  const playsCnt = Math.max(Number(listenArchive && listenArchive.totalPlays) || 0, Object.values(cnt || {}).reduce((a, b) => a + (Number(b) || 0), 0));
+
+  const e = sheet(`
+    <h3>Backup e Dati Personali</h3>
+    <div class="bk-summary-pill" id="bk-summary-pill">
+      <b>Pronto per l'esportazione:</b> ${plCnt} playlist · ${favCnt} preferiti · ${playsCnt} ascolti · ${daysCnt} giorni in archivio (${Math.max(1, Math.round(initialJson.length / 1024))} KB)
+    </div>
+    <div class="bk-section">
+      <div class="bk-sec-title">Esporta dati personali</div>
+      <div class="bk-check-grid">
+        <label class="bk-check"><input type="checkbox" id="bk-opt-pl" checked><span>Playlist &amp; Preferiti</span></label>
+        <label class="bk-check"><input type="checkbox" id="bk-opt-stats" checked><span>Statistiche &amp; Storico</span></label>
+        <label class="bk-check"><input type="checkbox" id="bk-opt-meta" checked><span>Generi, Mood &amp; Testi</span></label>
+        <label class="bk-check"><input type="checkbox" id="bk-opt-prefs" checked><span>Preferenze app</span></label>
+      </div>
+      <div class="bk-btn-grid">
+        <button type="button" id="bk-dl-json" class="pri bk-full">Scarica Backup (.json)</button>
+        <button type="button" id="bk-dl-txt">Report Statistiche (.txt)</button>
+        <button type="button" id="bc">Copia JSON</button>
+      </div>
+    </div>
+    <div class="bk-section">
+      <div class="bk-sec-title">Ripristina backup</div>
+      <div class="ai-field" style="margin-bottom:4px">
+        <label for="bk-restore-mode">Modalità ripristino</label>
+        <select id="bk-restore-mode" class="ai-select">
+          <option value="merge" selected>Unisci ai dati attuali (Consigliato)</option>
+          <option value="replace">Sostituisci dati esistenti</option>
+        </select>
+      </div>
+      <label class="bk-file-btn" for="bk-file-in">Carica file di backup (.json)</label>
+      <input type="file" id="bk-file-in" accept=".json,application/json,text/plain" style="display:none">
+      <details class="bk-disclosure">
+        <summary>Visualizza / Incolla JSON manualmente &rsaquo;</summary>
+        <textarea id="bt" style="margin-top:8px">${esc(initialJson)}</textarea>
+        <button type="button" id="bi" style="margin-top:6px">Ripristina dal testo qui sopra</button>
+      </details>
+    </div>
+    <details class="bk-disclosure">
+      <summary>Strumenti manutenzione libreria &rsaquo;</summary>
+      <button type="button" id="b-rescan" style="background:var(--btn-pri-bg);color:var(--btn-pri-fg);font-weight:700;margin-top:8px">🔄 Riscansiona tutte le copertine</button>
+      <button type="button" id="b-refresh" style="background:var(--g);color:var(--btn-pri-fg);font-weight:700;margin-top:6px">Forza aggiornamento / Svuota cache PWA</button>
+    </details>
+    <button type="button" id="bx" style="margin-top:10px">Chiudi</button>
+  `);
+
+  const ta = $('#bt');
+  const sumPill = $('#bk-summary-pill');
+  const refreshPreview = () => {
+    const str = JSON.stringify(buildPersonalBackupPayload(getOpts()), null, 2);
+    if(ta) ta.value = str;
+    if(sumPill) sumPill.innerHTML = `<b>Pronto per l'esportazione:</b> ${plCnt} playlist · ${favCnt} preferiti · ${playsCnt} ascolti · ${daysCnt} giorni in archivio (${Math.max(1, Math.round(str.length / 1024))} KB)`;
+    return str;
+  };
+  ['#bk-opt-pl', '#bk-opt-stats', '#bk-opt-meta', '#bk-opt-prefs'].forEach(sel => {
+    const el = $(sel);
+    if(el) el.onchange = refreshPreview;
+  });
+
+  const dateStamp = new Date().toISOString().slice(0, 10);
+  const dlJsonBtn = $('#bk-dl-json');
+  if(dlJsonBtn){
+    dlJsonBtn.onclick = () => {
+      const jsonStr = refreshPreview();
+      triggerTextDownload(`gmusic-backup-${dateStamp}.json`, jsonStr, 'application/json;charset=utf-8');
+      toast(`Backup scaricato (gmusic-backup-${dateStamp}.json)`, 2600, 'ok');
+    };
+  }
+  const dlTxtBtn = $('#bk-dl-txt');
+  if(dlTxtBtn){
+    dlTxtBtn.onclick = () => {
+      const txtReport = buildReadableStatsReportText();
+      triggerTextDownload(`gmusic-statistiche-${dateStamp}.txt`, txtReport, 'text/plain;charset=utf-8');
+      toast(`Report statistiche scaricato (gmusic-statistiche-${dateStamp}.txt)`, 2600, 'ok');
+    };
+  }
+
+  const bRescan = $('#b-rescan');
+  if(bRescan) bRescan.onclick = () => { songs.forEach(s => { s.hasReadTags = false; delete s.noCover; }); dirPermissionDenied = false; toast('Riscansione copertine avviata in background...', 3000); backgroundScanMissingTags(); $('#sheet').style.display = 'none'; };
+  const bCleanLyr = document.createElement('button');
+  bCleanLyr.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706);color:#1b1c20;font-weight:700;margin-top:6px;width:100%;';
+  bCleanLyr.textContent = '🔄 Resetta tutti i testi (riscarica con corrispondenza esatta)';
+  bCleanLyr.onclick = async () => {
+    songs.forEach(s => { delete s.lyrics; delete s.lyricsOffset; });
+    for(const s of songs){ await tx('readwrite', st => st.put(s)).catch(() => {}); }
+    toast('Testi reimpostati: verranno riscaricati con corrispondenza e durata esatta', 3500);
+    $('#sheet').style.display = 'none';
+    lastActiveLyricIdx = -1;
+    const lc = $('#full-lyrics-container');
+    if(lc) lc.dataset.lyricsKey = '';
+    drawFull();
+  };
+  if(bRescan && bRescan.parentElement) bRescan.parentElement.insertBefore(bCleanLyr, bRescan.nextSibling);
+
+  $('#bc').onclick = async () => {
+    const jsonStr = refreshPreview();
+    try{ await navigator.clipboard.writeText(jsonStr); }
+    catch(x){ if(ta){ ta.select(); document.execCommand('copy'); } }
+    $('#bc').textContent = 'Copiato!';
+    toast('Backup JSON copiato negli appunti', 2000, 'ok');
+  };
+
+  const runRestore = async (rawStr) => {
+    const mode = $('#bk-restore-mode')?.value === 'replace' ? 'replace' : 'merge';
+    const res = await applyPersonalBackupPayload(rawStr, mode);
+    e.style.display = 'none';
+    render();
+    toast(`Backup ripristinato! ${res.plsAdded} brani playlist, ${res.favAdded} preferiti, ${res.daysMerged} giorni storico, ${res.metaUpdated} tag`, 3600, 'ok');
+  };
+
+  $('#bi').onclick = async () => {
+    try{ await runRestore(ta ? ta.value : ''); }
+    catch(x){ toast('JSON del backup non valido', 2600, 'err'); $('#bi').textContent = 'Testo non valido'; }
+  };
+
+  const fileIn = $('#bk-file-in');
+  if(fileIn){
+    fileIn.onchange = async () => {
+      const file = fileIn.files && fileIn.files[0];
+      if(!file) return;
+      try{
+        const txt = await file.text();
+        if(ta) ta.value = txt;
+        await runRestore(txt);
+      }catch(x){
+        toast('Impossibile leggere il file di backup JSON', 2800, 'err');
+      }
+      fileIn.value = '';
+    };
+  }
+
+  const brf = $('#b-refresh');
+  if(brf) brf.onclick = async () => { if('caches' in window){ try{ const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }catch(x){} } if('serviceWorker' in navigator){ try{ const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); }catch(x){} } window.location.reload(true); };
+  $('#bx').onclick = () => e.style.display = 'none';
+}
 
 // isIOS initialized at top
 
@@ -25893,7 +26837,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=205').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=207').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
@@ -25915,92 +26859,145 @@ function updateSourceToggleButton(){
   }
 }
 
-// Aura luminosa bianca sottile che segue il dito/cursore (compositor-only, batched via RAF)
+// Aura luminosa bianca sottile che segue il dito/cursore (compositor-only, smooth RAF chase & zero layout thrashing)
 (function initTouchAura(){
   const aura = document.getElementById('touch-aura');
   if(!aura) return;
+  const HALF = 60;
   let auraRaf = null;
-  let pendingX = 0, pendingY = 0, pendingDown = false;
-  function updateLavaInteraction(x, y, isDown){
+  let isDown = false;
+  let curX = -200, curY = -200, targetX = -200, targetY = -200;
+  let lastTouchTs = 0;
+  let lastLavaTs = 0;
+  let cachedBlobCenters = [];
+
+  function cacheBlobPositions(){
+    cachedBlobCenters = [];
     if(typeof npState === 'undefined' || npState !== 'full') return;
     if(typeof npMorphBusy !== 'undefined' && (npMorphBusy || npMorphInteractive)) return;
     const allBlobs = document.querySelectorAll('.np-lava-blob');
-    if(!allBlobs || !allBlobs.length) return;
-    if(isDown){
-      // Letture geometriche prima delle scritture per zero layout thrashing
-      const rects = Array.from(allBlobs, b => b.getBoundingClientRect());
-      for(let i = 0; i < allBlobs.length; i++){
-        const b = allBlobs[i];
-        const bRect = rects[i];
-        const bx = bRect.left + bRect.width / 2;
-        const by = bRect.top + bRect.height / 2;
-        const dist = Math.hypot(x - bx, y - by);
-        if(dist < 110){
-          b.classList.add('np-blob-illuminated');
-          const factor = (1 - dist / 110) * 4;
-          const angle = Math.atan2(by - y, bx - x);
-          b.style.setProperty('transform', `translate3d(${Math.cos(angle) * factor}px, ${Math.sin(angle) * factor}px, 0) scale(1.02)`, 'important');
-        } else {
-          b.classList.remove('np-blob-illuminated');
-          b.style.removeProperty('transform');
-        }
-      }
-    } else {
-      allBlobs.forEach(b => {
+    for(let i = 0; i < allBlobs.length; i++){
+      const b = allBlobs[i];
+      const r = b.getBoundingClientRect();
+      cachedBlobCenters.push({ el: b, bx: r.left + r.width * 0.5, by: r.top + r.height * 0.5 });
+    }
+  }
+
+  function updateLavaInteraction(x, y, down){
+    if(!down){
+      if(!cachedBlobCenters.length) return;
+      for(let i = 0; i < cachedBlobCenters.length; i++){
+        const b = cachedBlobCenters[i].el;
         b.classList.remove('np-blob-illuminated');
         b.style.removeProperty('transform');
-      });
+      }
+      cachedBlobCenters = [];
+      return;
+    }
+    if(typeof npState === 'undefined' || npState !== 'full') return;
+    if(typeof npMorphBusy !== 'undefined' && (npMorphBusy || npMorphInteractive)) return;
+    if(!cachedBlobCenters.length) return;
+    for(let i = 0; i < cachedBlobCenters.length; i++){
+      const item = cachedBlobCenters[i];
+      const dx = item.bx - x;
+      const dy = item.by - y;
+      const dist = Math.hypot(dx, dy);
+      if(dist < 110){
+        item.el.classList.add('np-blob-illuminated');
+        const factor = (1 - dist / 110) * 4;
+        const angle = Math.atan2(dy, dx);
+        item.el.style.setProperty('transform', `translate3d(${(Math.cos(angle) * factor).toFixed(1)}px, ${(Math.sin(angle) * factor).toFixed(1)}px, 0) scale(1.02)`, 'important');
+      } else {
+        item.el.classList.remove('np-blob-illuminated');
+        item.el.style.removeProperty('transform');
+      }
     }
   }
-  function flushAura(){
+
+  function stepAura(now){
     auraRaf = null;
-    if(pendingDown){
-      aura.style.transform = `translate3d(${pendingX}px, ${pendingY}px, 0) translate(-50%, -50%)`;
-      if(!aura.classList.contains('active')) aura.classList.add('active');
-      updateLavaInteraction(pendingX, pendingY, true);
+    if(!isDown) return;
+    const dx = targetX - curX;
+    const dy = targetY - curY;
+    if(Math.abs(dx) < 0.35 && Math.abs(dy) < 0.35){
+      curX = targetX;
+      curY = targetY;
     } else {
-      aura.classList.remove('active');
-      updateLavaInteraction(0, 0, false);
+      curX += dx * 0.48;
+      curY += dy * 0.48;
+      auraRaf = window.requestAnimationFrame(stepAura);
+    }
+    aura.style.transform = `translate3d(${(curX - HALF).toFixed(1)}px, ${(curY - HALF).toFixed(1)}px, 0)`;
+    if(cachedBlobCenters.length && now - lastLavaTs >= 32){
+      lastLavaTs = now;
+      updateLavaInteraction(curX, curY, true);
     }
   }
-  function scheduleAura(x, y, down){
-    pendingX = x;
-    pendingY = y;
-    pendingDown = down;
-    if(!auraRaf) auraRaf = window.requestAnimationFrame(flushAura);
+
+  function startAt(x, y){
+    isDown = true;
+    curX = targetX = x;
+    curY = targetY = y;
+    aura.style.transform = `translate3d(${(curX - HALF).toFixed(1)}px, ${(curY - HALF).toFixed(1)}px, 0)`;
+    if(!aura.classList.contains('active')) aura.classList.add('active');
+    cacheBlobPositions();
+    if(cachedBlobCenters.length){
+      lastLavaTs = performance.now();
+      updateLavaInteraction(curX, curY, true);
+    }
   }
-  const onTouchStart = (e) => {
-    if(e.touches && e.touches[0]){
-      scheduleAura(e.touches[0].clientX, e.touches[0].clientY, true);
-    }
-  };
-  const onTouchMove = (e) => {
-    if(e.touches && e.touches[0]){
-      scheduleAura(e.touches[0].clientX, e.touches[0].clientY, true);
-    }
-  };
-  const onTouchEnd = (e) => {
-    if(!e.touches || e.touches.length === 0){
-      scheduleAura(pendingX, pendingY, false);
-    }
-  };
-  window.addEventListener('touchstart', onTouchStart, { passive: true, capture: true });
-  window.addEventListener('touchmove', onTouchMove, { passive: true, capture: true });
-  window.addEventListener('touchend', onTouchEnd, { passive: true, capture: true });
-  window.addEventListener('touchcancel', () => scheduleAura(pendingX, pendingY, false), { passive: true, capture: true });
+
+  function moveTo(x, y){
+    targetX = x;
+    targetY = y;
+    if(!isDown) startAt(x, y);
+    else if(!auraRaf) auraRaf = window.requestAnimationFrame(stepAura);
+  }
+
+  function endAll(){
+    isDown = false;
+    if(auraRaf){ window.cancelAnimationFrame(auraRaf); auraRaf = null; }
+    aura.classList.remove('active');
+    updateLavaInteraction(0, 0, false);
+  }
+
+  window.addEventListener('touchstart', (e) => {
+    lastTouchTs = performance.now();
+    if(e.touches && e.touches[0]) startAt(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true, capture: true });
+
+  window.addEventListener('touchmove', (e) => {
+    lastTouchTs = performance.now();
+    if(e.touches && e.touches[0]) moveTo(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true, capture: true });
+
+  window.addEventListener('touchend', (e) => {
+    lastTouchTs = performance.now();
+    if(!e.touches || e.touches.length === 0) endAll();
+  }, { passive: true, capture: true });
+
+  window.addEventListener('touchcancel', () => {
+    lastTouchTs = performance.now();
+    endAll();
+  }, { passive: true, capture: true });
+
   let isMouseDown = false;
   window.addEventListener('mousedown', (e) => {
+    if(performance.now() - lastTouchTs < 700) return;
     isMouseDown = true;
-    scheduleAura(e.clientX, e.clientY, true);
+    startAt(e.clientX, e.clientY);
   }, { passive: true, capture: true });
+
   window.addEventListener('mousemove', (e) => {
-    if(isMouseDown){
-      scheduleAura(e.clientX, e.clientY, true);
-    }
+    if(!isMouseDown || (performance.now() - lastTouchTs < 700)) return;
+    moveTo(e.clientX, e.clientY);
   }, { passive: true, capture: true });
+
   window.addEventListener('mouseup', () => {
+    if(!isMouseDown) return;
     isMouseDown = false;
-    scheduleAura(pendingX, pendingY, false);
+    if(performance.now() - lastTouchTs < 700) return;
+    endAll();
   }, { passive: true, capture: true });
 })();
 
