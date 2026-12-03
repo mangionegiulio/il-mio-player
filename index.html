@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=211">
+<link rel="manifest" href="manifest.json?v=212">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=211">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=212">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=211">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=212">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=211">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=212">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=211">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=212">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=211">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=212">
 
 <title>G MUSIC</title>
 
@@ -5006,6 +5006,7 @@ body {
   opacity: 0.75;
   pointer-events: none;
   overflow: hidden;
+  transition: opacity 0.48s ease;
 }
 .np-lava-goo-stage {
   position: absolute;
@@ -6536,12 +6537,9 @@ body.np-morphing #np-bar * {
 body.np-morphing #np-bar {
   animation: none !important;
 }
-body.np-morphing #np-bar .np-mini-bg {
-  opacity: 1 !important;
-}
-body.np-morphing .np-lava-goo-stage {
-  filter: none !important;
-  -webkit-filter: none !important;
+body.np-morphing .np-lava-wrap {
+  opacity: 0 !important;
+  transition: none !important;
 }
 body.np-morphing .np-lava-blob {
   animation-play-state: paused !important;
@@ -9557,7 +9555,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=211" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=212" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -9604,7 +9602,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=211" alt="" width="28" height="28">
+        <img src="icon.svg?v=212" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -21099,11 +21097,14 @@ function searchFromNowPlaying(queryVal){
 }
 
 // Funzione principale di rendering del riproduttore
+let _npRenderedSongKey = '';
+
 function renderNpBar(){
   const s = cur();
   const bar = $('#np-bar');
   if(!bar) return;
   if(!s){
+    _npRenderedSongKey = '';
     npState = 'none';
     bar.className = 'np-state-none';
     document.body.classList.remove('has-mini', 'np-locked-scroll');
@@ -21128,116 +21129,121 @@ function renderNpBar(){
     document.body.classList.toggle('np-sidebar-left', npState === 'sidebar' && npDockSide === 'left');
     syncStatusBarThemeColor();
   }
-  // Aggiorna copertina
+  // Aggiorna copertina e metadati solo quando cambia brano/copertina/metadati (evita ricarichi nei cambi di stato mini/full/sidebar)
   const coverImg = $('#np-cover');
   const coverFallback = $('#np-cover-fallback');
   const bgCover = $('#np-bg-cover');
   const coverSrc = getCover(s);
-  if(coverSrc){
-    if(coverImg){
-      const prevCoverSrc = coverImg.src;
-      delete coverImg.dataset.errHandled;
-      delete coverImg.dataset.idbRetried;
-      coverImg.onerror = async () => {
-        if(coverImg.dataset.errHandled) return;
-        if(!coverImg.dataset.idbRetried && s){
-          coverImg.dataset.idbRetried = '1';
-          try{
-            const oldUrl = coverUrls.get(s.id);
-            if(oldUrl && oldUrl.startsWith('blob:')){ try{ URL.revokeObjectURL(oldUrl); }catch(x){} }
-            coverUrls.delete(s.id);
-            const blob = await txCover('readonly', st => st.get(s.id));
-            if(blob && blob.size > 0 && cur() && cur().id === s.id){
-              const freshUrl = URL.createObjectURL(blob);
-              coverUrls.set(s.id, freshUrl);
-              coverImg.src = freshUrl;
-              coverImg.style.display = 'block';
-              if(coverFallback) coverFallback.style.display = 'none';
-              if(bgCover) bgCover.style.backgroundImage = `url("${freshUrl}")`;
-              applyLavaCoverColors(freshUrl);
-              return;
-            }
-          }catch(x){}
-        }
-        coverImg.dataset.errHandled = '1';
-        coverImg.style.display = 'none';
-        if(coverFallback) coverFallback.style.display = 'flex';
-        if(bgCover) bgCover.style.backgroundImage = 'none';
-        setLavaVars(getSongFallbackColors(s));
-        if(s && isDriveTrack(s)) fetchDriveCoverOnDemand(s);
-      };
-      coverImg.src = coverSrc;
-      coverImg.style.display = 'block';
-      if(prevCoverSrc === coverSrc && coverImg.complete && coverImg.naturalWidth === 0 && typeof coverImg.onerror === 'function'){
-        coverImg.onerror();
-      }
-    }
-    if(coverFallback) coverFallback.style.display = 'none';
-    if(bgCover) bgCover.style.backgroundImage = `url("${coverSrc}")`;
-    applyLavaCoverColors(coverSrc);
-  } else {
-    if(coverImg){
-      coverImg.onerror = null;
-      coverImg.style.display = 'none';
-    }
-    if(coverFallback) coverFallback.style.display = 'flex';
-    if(bgCover) bgCover.style.backgroundImage = 'none';
-    setLavaVars(getSongFallbackColors(s));
-    if(s && isDriveTrack(s)) fetchDriveCoverOnDemand(s);
-  }
-  // Aggiorna metadati
   const titleText = $('#np-title-text');
   const subText = $('#np-sub-text');
   const titleVp = $('#np-title-vp');
   const subVp = $('#np-sub-vp');
-  if(titleText){
-    titleText.textContent = s.title || s.file || 'Brano senza titolo';
-    titleText.classList.add('np-title-link');
-    titleText.title = 'Tocca per trovare questo brano nella lista brani';
-  }
-  if(subText){
-    const artistStr = (s.artist || '').trim();
-    const albumStr = (s.album || '').trim();
-    subText.textContent = '';
-    const addMetaNode = (text, searchable) => {
-      if(searchable){
-        const span = document.createElement('span');
-        span.className = 'np-meta-link';
-        span.dataset.searchVal = text;
-        span.textContent = text;
-        span.title = `Cerca "${text}" nella libreria`;
-        span.onclick = (ev) => triggerMetaLinkSearch(text, ev);
-        subText.appendChild(span);
-      } else {
-        subText.appendChild(document.createTextNode(text));
-      }
-    };
-    const arts = artistStr && artistStr !== 'Artista sconosciuto' ? splitArtists(artistStr) : [];
-    let renderedMulti = false;
-    if(arts.length > 1){
-      let cursor = 0;
-      renderedMulti = true;
-      for(const part of arts){
-        const idx = artistStr.indexOf(part, cursor);
-        if(idx === -1){
-          renderedMulti = false;
-          subText.textContent = '';
-          break;
+  const songKey = `${s.id || ''}|${coverSrc || ''}|${s.title || ''}|${s.artist || ''}|${s.album || ''}`;
+  const needsMediaUpdate = (songKey !== _npRenderedSongKey) || (coverImg && coverImg.dataset.errHandled === '1');
+  if(needsMediaUpdate){
+    _npRenderedSongKey = songKey;
+    if(coverSrc){
+      if(coverImg){
+        const prevCoverSrc = coverImg.src;
+        delete coverImg.dataset.errHandled;
+        delete coverImg.dataset.idbRetried;
+        coverImg.onerror = async () => {
+          if(coverImg.dataset.errHandled) return;
+          if(!coverImg.dataset.idbRetried && s){
+            coverImg.dataset.idbRetried = '1';
+            try{
+              const oldUrl = coverUrls.get(s.id);
+              if(oldUrl && oldUrl.startsWith('blob:')){ try{ URL.revokeObjectURL(oldUrl); }catch(x){} }
+              coverUrls.delete(s.id);
+              const blob = await txCover('readonly', st => st.get(s.id));
+              if(blob && blob.size > 0 && cur() && cur().id === s.id){
+                const freshUrl = URL.createObjectURL(blob);
+                coverUrls.set(s.id, freshUrl);
+                coverImg.src = freshUrl;
+                coverImg.style.display = 'block';
+                if(coverFallback) coverFallback.style.display = 'none';
+                if(bgCover) bgCover.style.backgroundImage = `url("${freshUrl}")`;
+                applyLavaCoverColors(freshUrl);
+                return;
+              }
+            }catch(x){}
+          }
+          coverImg.dataset.errHandled = '1';
+          coverImg.style.display = 'none';
+          if(coverFallback) coverFallback.style.display = 'flex';
+          if(bgCover) bgCover.style.backgroundImage = 'none';
+          setLavaVars(getSongFallbackColors(s));
+          if(s && isDriveTrack(s)) fetchDriveCoverOnDemand(s);
+        };
+        coverImg.src = coverSrc;
+        coverImg.style.display = 'block';
+        if(prevCoverSrc === coverSrc && coverImg.complete && coverImg.naturalWidth === 0 && typeof coverImg.onerror === 'function'){
+          coverImg.onerror();
         }
-        if(idx > cursor) subText.appendChild(document.createTextNode(artistStr.slice(cursor, idx)));
-        addMetaNode(part, part !== 'Artista sconosciuto');
-        cursor = idx + part.length;
       }
-      if(renderedMulti && cursor < artistStr.length){
-        subText.appendChild(document.createTextNode(artistStr.slice(cursor)));
+      if(coverFallback) coverFallback.style.display = 'none';
+      if(bgCover) bgCover.style.backgroundImage = `url("${coverSrc}")`;
+      applyLavaCoverColors(coverSrc);
+    } else {
+      if(coverImg){
+        coverImg.onerror = null;
+        coverImg.style.display = 'none';
       }
+      if(coverFallback) coverFallback.style.display = 'flex';
+      if(bgCover) bgCover.style.backgroundImage = 'none';
+      setLavaVars(getSongFallbackColors(s));
+      if(s && isDriveTrack(s)) fetchDriveCoverOnDemand(s);
     }
-    if(!renderedMulti){
-      addMetaNode(artistStr || 'Artista sconosciuto', !!artistStr && artistStr !== 'Artista sconosciuto');
+    // Aggiorna metadati
+    if(titleText){
+      titleText.textContent = s.title || s.file || 'Brano senza titolo';
+      titleText.classList.add('np-title-link');
+      titleText.title = 'Tocca per trovare questo brano nella lista brani';
     }
-    if(albumStr){
-      subText.appendChild(document.createTextNode(' • '));
-      addMetaNode(albumStr, albumStr !== 'Album sconosciuto');
+    if(subText){
+      const artistStr = (s.artist || '').trim();
+      const albumStr = (s.album || '').trim();
+      subText.textContent = '';
+      const addMetaNode = (text, searchable) => {
+        if(searchable){
+          const span = document.createElement('span');
+          span.className = 'np-meta-link';
+          span.dataset.searchVal = text;
+          span.textContent = text;
+          span.title = `Cerca "${text}" nella libreria`;
+          span.onclick = (ev) => triggerMetaLinkSearch(text, ev);
+          subText.appendChild(span);
+        } else {
+          subText.appendChild(document.createTextNode(text));
+        }
+      };
+      const arts = artistStr && artistStr !== 'Artista sconosciuto' ? splitArtists(artistStr) : [];
+      let renderedMulti = false;
+      if(arts.length > 1){
+        let cursor = 0;
+        renderedMulti = true;
+        for(const part of arts){
+          const idx = artistStr.indexOf(part, cursor);
+          if(idx === -1){
+            renderedMulti = false;
+            subText.textContent = '';
+            break;
+          }
+          if(idx > cursor) subText.appendChild(document.createTextNode(artistStr.slice(cursor, idx)));
+          addMetaNode(part, part !== 'Artista sconosciuto');
+          cursor = idx + part.length;
+        }
+        if(renderedMulti && cursor < artistStr.length){
+          subText.appendChild(document.createTextNode(artistStr.slice(cursor)));
+        }
+      }
+      if(!renderedMulti){
+        addMetaNode(artistStr || 'Artista sconosciuto', !!artistStr && artistStr !== 'Artista sconosciuto');
+      }
+      if(albumStr){
+        subText.appendChild(document.createTextNode(' • '));
+        addMetaNode(albumStr, albumStr !== 'Album sconosciuto');
+      }
     }
   }
   // Gestione marquee fluido per titoli lunghi
@@ -21329,6 +21335,8 @@ let npMorphGhost = null;
 let npMorphShell = null;
 let npMorphDim = null;
 let npMorphTimer = null;
+let npMorphFinishRaf = null;
+let npMorphRemoveClassRaf = null;
 let npMorphToken = 0;
 let _npJustDraggedTime = 0;
 // Durate e curve: decelerazione marcata (parte veloce, atterra morbida) + leggero rimbalzo sulla copertina
@@ -21346,9 +21354,11 @@ function npPrefersReducedMotion(){
 }
 
 function npRectToInset(r, radius){
-  const vw = window.innerWidth, vh = window.innerHeight;
+  const bar = $('#np-bar');
+  const bw = (bar && bar.offsetWidth) || window.innerWidth;
+  const bh = (bar && bar.offsetHeight) || window.innerHeight;
   const t = Math.max(0, r.top), l = Math.max(0, r.left);
-  const b = Math.max(0, vh - r.bottom), rt = Math.max(0, vw - r.right);
+  const b = Math.max(0, bh - r.bottom), rt = Math.max(0, bw - r.right);
   return `inset(${t}px ${rt}px ${b}px ${l}px round ${radius}px)`;
 }
 
@@ -21371,6 +21381,8 @@ function npPlainRect(r){
 // Avvia una transizione: blocca le transition CSS interne (evita che le misure leggano valori intermedi)
 function npBeginMorph(){
   npMorphToken++;
+  if(npMorphFinishRaf){ cancelAnimationFrame(npMorphFinishRaf); npMorphFinishRaf = null; }
+  if(npMorphRemoveClassRaf){ cancelAnimationFrame(npMorphRemoveClassRaf); npMorphRemoveClassRaf = null; }
   document.body.classList.add('np-morphing');
   const bar = $('#np-bar');
   if(bar) bar.style.setProperty('animation', 'none', 'important');
@@ -21402,21 +21414,12 @@ function npSyncBodyState(){
 function npCleanupMorph(finalizeTarget = false){
   clearTimeout(npMorphTimer);
   npMorphTimer = null;
+  if(npMorphFinishRaf){ cancelAnimationFrame(npMorphFinishRaf); npMorphFinishRaf = null; }
+  if(npMorphRemoveClassRaf){ cancelAnimationFrame(npMorphRemoveClassRaf); npMorphRemoveClassRaf = null; }
   npMorphToken++;
   const target = npMorphTargetState;
   npMorphTargetState = null;
   npMorphInteractive = false;
-  npMorphAnims.forEach(a => { try { a.onfinish = null; a.cancel(); } catch(e){} });
-  npMorphAnims = [];
-  [npMorphGhost, npMorphShell, npMorphDim].forEach(el => { if(el){ try { el.remove(); } catch(e){} } });
-  npMorphGhost = null; npMorphShell = null; npMorphDim = null;
-  const coverBox = $('#np-cover-box');
-  if(coverBox) coverBox.style.removeProperty('opacity');
-  const bar = $('#np-bar');
-  if(bar){
-    bar.style.removeProperty('clip-path');
-    bar.style.removeProperty('animation');
-  }
   npMorphBusy = false;
   if(finalizeTarget && target){
     const changed = (npState !== target);
@@ -21424,9 +21427,23 @@ function npCleanupMorph(finalizeTarget = false){
     if(changed) renderNpBar();
     npSyncBodyState();
   }
-  // Applica lo stato finale con le transition ancora disattivate, poi le riattiva (nessun "rimbalzo" CSS a fine morph)
+  const coverBox = $('#np-cover-box');
+  if(coverBox) coverBox.style.removeProperty('opacity');
+  npMorphAnims.forEach(a => { try { a.onfinish = null; a.cancel(); } catch(e){} });
+  npMorphAnims = [];
+  const bar = $('#np-bar');
+  if(bar){
+    bar.style.removeProperty('clip-path');
+    bar.style.removeProperty('animation');
+  }
+  [npMorphGhost, npMorphShell, npMorphDim].forEach(el => { if(el){ try { el.remove(); } catch(e){} } });
+  npMorphGhost = null; npMorphShell = null; npMorphDim = null;
+  // Applica lo stato finale con le transition ancora disattivate, poi le riattiva al frame successivo senza scatti
   if(bar) void bar.offsetWidth;
-  document.body.classList.remove('np-morphing');
+  npMorphRemoveClassRaf = requestAnimationFrame(() => {
+    npMorphRemoveClassRaf = null;
+    document.body.classList.remove('np-morphing');
+  });
 }
 
 function npCreateCoverGhost(fromRect, radius){
@@ -21518,20 +21535,8 @@ function npStaggerOut(els, dur, opts = {}){
   return out;
 }
 
-// Piccola comparsa dei contenuti della mini barra appena atterrata
-function npPopInMini(){
-  if(npState !== 'mini') return;
-  ['np-meta', 'np-controls'].forEach((id, i) => {
-    const el = document.getElementById(id);
-    if(!el || typeof el.animate !== 'function') return;
-    try {
-      el.animate([
-        { filter: 'opacity(0)', translate: '0px 6px' },
-        { filter: 'opacity(1)', translate: '0px 0px' }
-      ], { duration: 260, delay: i * 45, easing: NP_MORPH_EASE_FADE, fill: 'backwards' });
-    } catch(e){}
-  });
-}
+// La mini barra mantiene subito visibili testo e controlli senza lampeggiare al termine della chiusura
+function npPopInMini(){}
 
 function npAnimateExpBg(kfOpacity, dur, scaleFrom, scaleTo){
   const expBg = $('#np-exp-bg');
@@ -21551,7 +21556,7 @@ function npRunMorph(dur, done){
   npMorphTimer = setTimeout(fin, dur + 90);
 }
 
-// Controller per la transizione guidata dal dito (progresso 1:1, rilascio con velocità)
+// Controller per la transizione guidata dal dito (progresso 1:1, rilascio con decelerazione fluida ease-out)
 function npInteractiveCtrl(DUR, fwdState, backState, onDone = null){
   npMorphInteractive = true;
   let curP = 0;
@@ -21585,24 +21590,47 @@ function npInteractiveCtrl(DUR, fwdState, backState, onDone = null){
       }
       const tok = npMorphToken;
       const targetSt = forward ? fwdState : backState;
+      let finished = false;
       const doneTo = (st) => () => {
+        if(finished) return;
+        finished = true;
+        if(npMorphFinishRaf){ cancelAnimationFrame(npMorphFinishRaf); npMorphFinishRaf = null; }
         if(!npMorphBusy || tok !== npMorphToken) return;
         npMorphTargetState = st;
         npCleanupMorph(true);
         if(st === 'mini') npPopInMini();
         if(typeof onDone === 'function'){ try { onDone(st); } catch(x){} }
       };
-      const main = npMorphAnims[0];
-      if(!main || (forward && curP >= 0.995) || (!forward && curP <= 0.005)){
+      const startP = curP;
+      const targetP = forward ? 1 : 0;
+      const dist = Math.abs(targetP - startP);
+      if(!npMorphAnims.length || dist < 0.005){
         doneTo(targetSt)();
         return;
       }
-      const boost = Math.min(2.6, Math.max(1.35, Math.abs(velocity) * 1.4));
+      const speedFactor = Math.min(1.65, Math.max(0.75, 0.92 + Math.abs(velocity) * 0.55));
+      const finishDur = Math.round(Math.max(150, Math.min(340, (DUR * dist) / speedFactor + 55)));
       const d = doneTo(targetSt);
-      main.onfinish = d;
-      const rate = forward ? boost : -Math.max(1.6, boost);
-      npMorphAnims.forEach(a => { try { a.playbackRate = rate; a.play(); } catch(e){} });
-      npMorphTimer = setTimeout(d, Math.round(DUR / (forward ? boost : 1.4)) + 90);
+      const t0 = performance.now();
+      const step = (now) => {
+        if(!npMorphBusy || tok !== npMorphToken){
+          npMorphFinishRaf = null;
+          return;
+        }
+        const u = Math.min(1, (now - t0) / finishDur);
+        const eased = 1 - Math.pow(1 - u, 3);
+        const p = startP + (targetP - startP) * eased;
+        const t = p * DUR;
+        npMorphAnims.forEach(a => { try { a.currentTime = t; } catch(e){} });
+        if(u < 1){
+          npMorphFinishRaf = requestAnimationFrame(step);
+        } else {
+          npMorphFinishRaf = null;
+          d();
+        }
+      };
+      npMorphFinishRaf = requestAnimationFrame(step);
+      npMorphTimer = setTimeout(d, finishDur + 120);
     }
   };
 }
@@ -21644,6 +21672,7 @@ function expandNpBar(opts = {}){
 
   // 1. Misura barra e copertina mini PRIMA del cambio di stato
   npBeginMorph();
+  const miniRadius = window.innerWidth <= 768 ? 22 : 24;
   const miniRect = npPlainRect(bar.getBoundingClientRect());
   const cb = $('#np-cover-box');
   const miniCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
@@ -21669,12 +21698,22 @@ function expandNpBar(opts = {}){
 
   // 3. Il contenitore si allarga dal rettangolo della barra a tutto schermo (deve restare il primo: guida la fine)
   npMorphAnims.push(bar.animate([
-    { clipPath: npRectToInset(miniRect, 22) },
+    { clipPath: npRectToInset(miniRect, miniRadius) },
     { clipPath: 'inset(0px 0px 0px 0px round 0px)' }
   ], { duration: DUR, easing: ease, fill: 'both' }));
 
-  // 4. La libreria dietro si scurisce, lo sfondo sfocato emerge dal gradiente della mini barra e si "assesta"
+  // 4. La libreria dietro si scurisce, lo sfondo mini sfuma via e lo sfondo espanso emerge dolcemente
   npAddDim(0, 0.55, DUR, ease);
+  const miniBg = $('#np-mini-bg');
+  if(miniBg){
+    try {
+      npMorphAnims.push(miniBg.animate([
+        { opacity: 1, offset: 0, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
+        { opacity: 0, offset: 0.55 },
+        { opacity: 0, offset: 1 }
+      ], { duration: DUR, easing: 'linear', fill: 'both' }));
+    } catch(e){}
+  }
   npAnimateExpBg([
     { opacity: 0, offset: 0, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
     { opacity: 1, offset: 0.6 },
@@ -21686,7 +21725,7 @@ function expandNpBar(opts = {}){
 
   // 6. La copertina vola dalla mini alla grande con un leggero rimbalzo
   const fullCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
-  npFlyCover(miniCoverRect, 14, fullCoverRect, 24, DUR, interactive ? 'linear' : NP_MORPH_EASE_SPRING);
+  npFlyCover(miniCoverRect, 16, fullCoverRect, 24, DUR, interactive ? 'linear' : NP_MORPH_EASE_SPRING);
 
   if(interactive) return npInteractiveCtrl(DUR, 'full', 'mini');
   npRunMorph(DUR, () => npCleanupMorph(true));
@@ -21726,6 +21765,7 @@ function collapseNpBar(opts = {}){
 
   npBeginMorph();
   npMorphInteractive = interactive;
+  const miniRadius = window.innerWidth <= 768 ? 22 : 24;
   const cb = $('#np-cover-box');
   const fullCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
   // Misura esatta della mini barra di destinazione (fallback al rettangolo standard)
@@ -21754,11 +21794,21 @@ function collapseNpBar(opts = {}){
   // Contenitore: si restringe dal pieno schermo al rettangolo della barra
   npMorphAnims.push(bar.animate([
     { clipPath: 'inset(0px 0px 0px 0px round 0px)' },
-    { clipPath: npRectToInset(miniRect, 22) }
+    { clipPath: npRectToInset(miniRect, miniRadius) }
   ], { duration: DUR, easing: ease, fill: 'both' }));
 
   npAddDim(0.55, 0, DUR, ease);
-  // Lo sfondo sfocato svanisce lasciando riemergere il gradiente della mini barra
+  // Lo sfondo espanso svanisce mentre riemerge dolcemente lo sfondo della mini barra
+  const miniBg = $('#np-mini-bg');
+  if(miniBg){
+    try {
+      npMorphAnims.push(miniBg.animate([
+        { opacity: 0, offset: 0 },
+        { opacity: 0, offset: 0.35, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
+        { opacity: 1, offset: 1 }
+      ], { duration: DUR, easing: 'linear', fill: 'both' }));
+    } catch(e){}
+  }
   npAnimateExpBg([
     { opacity: 1, offset: 0 },
     { opacity: 1, offset: 0.25, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
@@ -21770,7 +21820,7 @@ function collapseNpBar(opts = {}){
   npMorphAnims.push(...npStaggerOut(npContentEls(), DUR, { start: 0, step: 0.03, span: 0.32, dist: 22, ease: interactive ? 'linear' : NP_MORPH_EASE_OUT }));
 
   // Copertina: torna nella posizione della barra
-  npFlyCover(fullCoverRect, 24, miniCoverRect, 14, DUR, ease, 0, 1, '0 20px 50px rgba(0,0,0,0.6)', '0 4px 14px rgba(0,0,0,0.4)');
+  npFlyCover(fullCoverRect, 24, miniCoverRect, 16, DUR, ease, 0, 1, '0 20px 50px rgba(0,0,0,0.6)', '0 4px 14px rgba(0,0,0,0.4)');
 
   if(interactive) return npInteractiveCtrl(DUR, 'mini', 'full');
   npRunMorph(DUR, finishToMini);
@@ -27037,7 +27087,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=211').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=212').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
