@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#070b14">
 
-<link rel="manifest" href="manifest.json?v=202">
+<link rel="manifest" href="manifest.json?v=203">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=202">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=203">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=202">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=203">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=202">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=203">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=202">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=203">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=202">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=203">
 
 <title>G MUSIC</title>
 
@@ -4689,6 +4689,8 @@ body.np-locked-scroll {
    ========================================================================== */
 
 #main {
+  position: relative;
+  z-index: 1;
   width: 100% !important;
   max-width: 100% !important;
   margin: 0 auto !important;
@@ -4795,7 +4797,9 @@ body {
   color: #ffffff !important;
   background-color: #030712 !important; /* Base 100% opaca */
   pointer-events: auto !important; /* Blocca tocchi sul sottofondo */
-  will-change: transform, width, height, top, left, border-radius, opacity;
+  will-change: clip-path, transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7), 0 0 24px var(--np-c1, rgba(255, 255, 255, 0.1));
 }
 
@@ -5664,7 +5668,7 @@ body.np-full-active #main {
   width: 100% !important;
   height: 100% !important;
   max-height: 100% !important;
-  padding: 68px 10px 92px !important;
+  padding: 46% 10px 46% !important;
   box-sizing: border-box !important;
   overflow-y: auto !important;
   scroll-behavior: auto !important;
@@ -5675,6 +5679,8 @@ body.np-full-active #main {
   -webkit-user-select: text !important;
   scrollbar-width: thin !important;
   scrollbar-color: rgba(255, 255, 255, 0.28) transparent !important;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.35) 12%, #000 26%, #000 74%, rgba(0, 0, 0, 0.35) 88%, transparent 100%) !important;
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.35) 12%, #000 26%, #000 74%, rgba(0, 0, 0, 0.35) 88%, transparent 100%) !important;
 }
 #np-bar.np-state-sidebar #full-lyrics-container::-webkit-scrollbar,
 #full-lyrics-container::-webkit-scrollbar {
@@ -5695,10 +5701,10 @@ body.np-full-active #main {
 }
 #np-bar.np-state-sidebar .lyrics-line {
   font-size: 15.5px !important;
-  line-height: 1.42 !important;
-  padding: 7px 12px !important;
-  margin: 3px 0 !important;
-  text-align: center !important;
+  line-height: 1.38 !important;
+  padding: 6px 10px 6px 8px !important;
+  margin: 2px 0 !important;
+  text-align: left !important;
   max-width: 100% !important;
   word-wrap: break-word !important;
   white-space: normal !important;
@@ -5707,8 +5713,8 @@ body.np-full-active #main {
   user-select: text !important;
   -webkit-user-select: text !important;
   border-radius: 12px !important;
-  transform-origin: center center !important;
-  transition: color 0.25s ease, opacity 0.25s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.25s ease, background 0.25s ease !important;
+  transform-origin: left center !important;
+  transition: color 0.25s ease, opacity 0.28s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.25s ease, background 0.25s ease !important;
 }
 #np-bar.np-state-sidebar .lyrics-line:hover {
   color: #ffffff !important;
@@ -5717,12 +5723,13 @@ body.np-full-active #main {
   transform: scale(1.02) translateZ(0) !important;
   cursor: pointer !important;
 }
-#np-bar.np-state-sidebar .lyrics-line.active {
+#np-bar.np-state-sidebar .lyrics-line.active,
+#np-bar.np-state-sidebar .lyrics-line[data-ldist="0"] {
   color: var(--np-lyric-active, #ffffff) !important;
   opacity: 1 !important;
   font-weight: 800 !important;
   filter: none !important;
-  transform: scale(1.06) translateZ(0) !important;
+  transform: scale(1.04) translateZ(0) !important;
   background: rgba(255, 255, 255, 0.06) !important;
   text-shadow:
     0 1px 10px rgba(0, 0, 0, 0.58),
@@ -6108,9 +6115,9 @@ body.np-full-active #main {
   bottom: auto !important;
   left: auto !important;
   right: auto !important;
-  width: min(88vw, 420px) !important;
-  height: min(72vw, 32vh, 300px) !important;
-  flex: 0 0 min(72vw, 32vh, 300px) !important;
+  width: min(88vw, 440px) !important;
+  height: min(80vw, 36vh, 340px) !important;
+  flex: 0 0 min(80vw, 36vh, 340px) !important;
   margin: auto auto !important;
   border-radius: 24px !important;
   background: transparent !important;
@@ -6128,12 +6135,14 @@ body.np-full-active #main {
   position: relative !important;
   width: 100% !important;
   height: 100% !important;
-  padding: 28vh 14px 38vh !important;
+  padding: 46% 14px 46% !important;
   box-sizing: border-box !important;
   overflow-y: auto !important;
   scroll-behavior: auto !important;
   -webkit-overflow-scrolling: touch !important;
   touch-action: pan-y !important;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.35) 12%, #000 26%, #000 74%, rgba(0, 0, 0, 0.35) 88%, transparent 100%) !important;
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.35) 12%, #000 26%, #000 74%, rgba(0, 0, 0, 0.35) 88%, transparent 100%) !important;
 }
 
 /* TITOLO E ARTISTA: Slidano morbidamente verso la posizione zen sotto la copertina */
@@ -6308,29 +6317,60 @@ body.np-full-active #main {
   pointer-events: auto !important;
 }
 
-/* Colori testi sincronizzati con la copertina */
+/* Colori testi sincronizzati con la copertina: allineati a sinistra, centrati verticalmente, 3 fasi */
 .lyrics-line {
   color: var(--np-lyric-idle, #dbeafe) !important;
-  opacity: 0.78 !important;
+  opacity: 0.72 !important;
+  font-size: clamp(18px, 2.2vw + 10px, 24px) !important;
+  line-height: 1.38 !important;
+  text-align: left !important;
   cursor: pointer !important;
   pointer-events: auto !important;
   user-select: none !important;
   -webkit-tap-highlight-color: transparent !important;
-  padding: 8px 12px !important;
+  padding: 7px 12px 7px 8px !important;
+  margin: 3px 0 !important;
   border-radius: 12px !important;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72), 0 0 2px rgba(0, 0, 0, 0.48) !important;
-  transform-origin: center center !important;
-  transition: color 0.25s ease, opacity 0.25s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.25s ease !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65) !important;
+  transform-origin: left center !important;
+  transition: color 0.25s ease, opacity 0.28s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.25s ease !important;
 }
-.lyrics-line.past {
-  opacity: 0.58 !important;
+.lyrics-line[data-ldist="1"] {
+  color: var(--np-lyric-idle, #dbeafe) !important;
+  opacity: 0.80 !important;
+  font-weight: 650 !important;
+  transform: scale(0.985) translateZ(0) !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65) !important;
 }
-.lyrics-line.active {
+.lyrics-line[data-ldist="2"] {
+  color: var(--np-lyric-idle, #dbeafe) !important;
+  opacity: 0.66 !important;
+  font-weight: 600 !important;
+  transform: scale(0.97) translateZ(0) !important;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.58) !important;
+}
+.lyrics-line[data-ldist="3"] {
+  color: var(--np-lyric-idle, #dbeafe) !important;
+  opacity: 0.28 !important;
+  transform: scale(0.955) translateZ(0) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.42) !important;
+}
+.lyrics-line[data-ldist="4"] {
+  color: var(--np-lyric-idle, #dbeafe) !important;
+  opacity: 0.13 !important;
+  transform: scale(0.94) translateZ(0) !important;
+  text-shadow: none !important;
+}
+.full-lyrics-container.lyrics-browsing .lyrics-line:not(.active) {
+  opacity: 0.78 !important;
+}
+.lyrics-line.active,
+.lyrics-line[data-ldist="0"] {
   color: var(--np-lyric-active, #ffffff) !important;
   opacity: 1 !important;
   font-weight: 800 !important;
   filter: none !important;
-  transform: scale(1.06) translateZ(0) !important;
+  transform: scale(1.04) translateZ(0) !important;
   text-shadow:
     0 1px 10px rgba(0, 0, 0, 0.58),
     0 0 16px color-mix(in srgb, var(--np-lyric-glow, #7dd3fc) 82%, transparent),
@@ -6338,7 +6378,9 @@ body.np-full-active #main {
 }
 .lyrics-plain-line {
   color: var(--np-lyric-idle, #e2e8f0) !important;
-  opacity: 0.92 !important;
+  opacity: 0.90 !important;
+  text-align: left !important;
+  padding: 6px 12px 6px 8px !important;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72) !important;
 }
 
@@ -6354,6 +6396,13 @@ body.np-morphing #np-bar {
 }
 body.np-morphing #np-bar .np-mini-bg {
   opacity: 1 !important;
+}
+body.np-morphing .np-lava-goo-stage {
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+body.np-morphing .np-lava-blob {
+  animation-play-state: paused !important;
 }
 
 .np-morph-shell {
@@ -6379,8 +6428,6 @@ body.np-morphing #np-bar .np-mini-bg {
   z-index: 99988 !important;
   pointer-events: none !important;
   background: rgba(2, 6, 17, 0.72) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
   will-change: opacity;
 }
 
@@ -7281,6 +7328,32 @@ body.np-morphing #np-bar .np-mini-bg {
 :root[data-theme=light] .ai-log-entry.warn { color: #b45309; }
 :root[data-theme=light] .ai-log-entry.err { color: #dc2626; }
 :root[data-theme=light] .ai-log-entry.info { color: #334155; }
+.ai-step-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.ai-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  background: rgba(var(--acc-rgb, 29, 185, 84), 0.16);
+  border: 1px solid rgba(var(--acc-rgb, 29, 185, 84), 0.38);
+  color: var(--acc);
+  flex-shrink: 0;
+}
+.ai-step-sub {
+  font-size: 12.5px;
+  color: var(--mut);
+  line-height: 1.48;
+  margin: 0 0 12px;
+}
 .ai-disclosure > summary {
   list-style: none;
   cursor: pointer;
@@ -7613,68 +7686,42 @@ body.np-morphing #np-bar .np-mini-bg {
 /* Personalized Feed View (tab === 'lib') */
 .feed-view {
   position: relative;
-  isolation: isolate;
   max-width: 820px;
   width: 100%;
   margin: 0 auto;
   padding-bottom: 18px;
   box-sizing: border-box;
 }
-.feed-view > :not(.feed-ambient-bg) {
-  position: relative;
-  z-index: 1;
-}
-.feed-ambient-bg {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
+#feed-ambient-fixed.feed-ambient-bg {
+  position: fixed;
+  inset: 0;
   width: 100vw;
-  transform: translateX(-50%);
+  height: 100vh;
+  height: 100dvh;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.78) 82%, rgba(0, 0, 0, 0.30) 100%);
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.78) 82%, rgba(0, 0, 0, 0.30) 100%);
+  opacity: 0;
+  contain: strict;
+  transition: opacity 0.25s ease;
+}
+body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
+  opacity: 1;
 }
 .feed-amb-pattern {
   position: absolute;
-  inset: -140px;
+  inset: 0;
   opacity: 0.24;
   background-repeat: repeat;
-  background-size: 120px 120px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='%2356b4e9' stroke-width='1.1' stroke-linecap='round'%3E%3Cline x1='-20' y1='120' x2='120' y2='-20'/%3E%3Cline x1='0' y1='140' x2='140' y2='0'/%3E%3Cline x1='40' y1='140' x2='140' y2='40' opacity='0.55'/%3E%3Cline x1='-20' y1='80' x2='80' y2='-20' opacity='0.55'/%3E%3C/svg%3E");
-  will-change: transform;
-  animation: feedAmbDrift 72s linear infinite;
-}
-.feed-amb-lines-alt {
-  position: absolute;
-  inset: -180px;
-  opacity: 0.16;
-  background-repeat: repeat;
   background-size: 180px 180px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180' fill='none' stroke='%237dd3fc' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M0 30 Q45 12 90 30 T180 30'/%3E%3Cpath d='M0 90 Q45 72 90 90 T180 90' opacity='0.75'/%3E%3Cpath d='M0 150 Q45 132 90 150 T180 150'/%3E%3C/svg%3E");
-  will-change: transform;
-  animation: feedAmbDriftAlt 95s linear infinite;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180' fill='none' stroke-linecap='round'%3E%3Cg stroke='%2356b4e9' stroke-width='1.05'%3E%3Cline x1='-20' y1='180' x2='180' y2='-20'/%3E%3Cline x1='40' y1='180' x2='180' y2='40' opacity='0.6'/%3E%3Cline x1='-20' y1='120' x2='120' y2='-20' opacity='0.6'/%3E%3C/g%3E%3Cg stroke='%237dd3fc' stroke-width='0.95' opacity='0.65'%3E%3Cpath d='M0 30 Q45 12 90 30 T180 30'/%3E%3Cpath d='M0 90 Q45 72 90 90 T180 90'/%3E%3Cpath d='M0 150 Q45 132 90 150 T180 150'/%3E%3C/g%3E%3C/svg%3E");
 }
 :root[data-theme=light] .feed-amb-pattern {
-  opacity: 0.20;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='%232563eb' stroke-width='1.1' stroke-linecap='round'%3E%3Cline x1='-20' y1='120' x2='120' y2='-20'/%3E%3Cline x1='0' y1='140' x2='140' y2='0'/%3E%3Cline x1='40' y1='140' x2='140' y2='40' opacity='0.55'/%3E%3Cline x1='-20' y1='80' x2='80' y2='-20' opacity='0.55'/%3E%3C/svg%3E");
-}
-:root[data-theme=light] .feed-amb-lines-alt {
-  opacity: 0.13;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180' fill='none' stroke='%230284c7' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M0 30 Q45 12 90 30 T180 30'/%3E%3Cpath d='M0 90 Q45 72 90 90 T180 90' opacity='0.75'/%3E%3Cpath d='M0 150 Q45 132 90 150 T180 150'/%3E%3C/svg%3E");
-}
-@keyframes feedAmbDrift {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(120px, 120px, 0); }
-}
-@keyframes feedAmbDriftAlt {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-180px, 180px, 0); }
+  opacity: 0.19;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180' fill='none' stroke-linecap='round'%3E%3Cg stroke='%232563eb' stroke-width='1.05'%3E%3Cline x1='-20' y1='180' x2='180' y2='-20'/%3E%3Cline x1='40' y1='180' x2='180' y2='40' opacity='0.6'/%3E%3Cline x1='-20' y1='120' x2='120' y2='-20' opacity='0.6'/%3E%3C/g%3E%3Cg stroke='%230284c7' stroke-width='0.95' opacity='0.65'%3E%3Cpath d='M0 30 Q45 12 90 30 T180 30'/%3E%3Cpath d='M0 90 Q45 72 90 90 T180 90'/%3E%3Cpath d='M0 150 Q45 132 90 150 T180 150'/%3E%3C/g%3E%3C/svg%3E");
 }
 @media (prefers-reduced-motion: reduce) {
-  .feed-amb-pattern, .feed-amb-lines-alt, .feed-time-doodle { animation: none !important; }
+  .feed-time-doodle { animation: none !important; }
 }
 .feed-top-deck {
   max-width: 820px;
@@ -9180,7 +9227,8 @@ body.np-morphing #np-bar .np-mini-bg {
   width: 100%;
   margin: 0;
 }
-</style></head><body>
+</style></head><body data-tab="lib">
+  <div id="feed-ambient-fixed" class="feed-ambient-bg" aria-hidden="true"><div class="feed-amb-pattern"></div></div>
   <div id="touch-aura" class="touch-aura"></div>
 
 <div id="splash-screen" class="splash-screen" onclick="dismissSplash()">
@@ -9189,7 +9237,7 @@ body.np-morphing #np-bar .np-mini-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=201" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=203" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -9236,7 +9284,7 @@ body.np-morphing #np-bar .np-mini-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=201" alt="" width="28" height="28">
+        <img src="icon.svg?v=203" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -13008,7 +13056,17 @@ const TIME_SLOT_DATA = {
       'Ti senti carico oggi?',
       'Cosa ascoltiamo stamattina?',
       'Con che ritmo partiamo oggi?',
-      'Pronto a dare carica alla giornata?'
+      'Pronto a dare carica alla giornata?',
+      'Umore del risveglio da uno a dieci?',
+      'Esci subito o resti un po\' in casa?',
+      'Hai dormito quanto volevi stanotte?',
+      'Sole o nuvole dalla finestra?',
+      'Hai già un obiettivo per oggi?',
+      'Ti serve una marcia in più adesso?',
+      'Cuffie pronte per iniziare?',
+      'Che aria tira stamattina?',
+      'Prima cosa bella che farai oggi?',
+      'Andiamo piano o premiamo subito l\'acceleratore?'
     ],
     statements: [
       'Un passo alla volta.',
@@ -13024,7 +13082,17 @@ const TIME_SLOT_DATA = {
       'Prenditi cinque minuti per te.',
       'Un buon caffè sistema quasi tutto.',
       'Concentrato su ciò che conta oggi.',
-      'La musica giusta aiuta a carburare.'
+      'La musica giusta aiuta a carburare.',
+      'Oggi conta stare bene con il proprio passo.',
+      'Poche parole, tanta voglia di fare bene.',
+      'Il bello della mattina è che è ancora tutta da scrivere.',
+      'Scegli l\'energia che ti serve adesso.',
+      'Testa leggera e passi sicuri.',
+      'Anche i giorni normali sanno sorprendere.',
+      'Prima di correre, goditi l\'inizio.',
+      'Un respiro profondo vale più di mille notifiche.',
+      'Stamattina si parte dal lato giusto.',
+      'Buona luce e buone vibrazioni.'
     ]
   },
   afternoon: {
@@ -13052,7 +13120,17 @@ const TIME_SLOT_DATA = {
       'Hai già deciso cosa fare stasera?',
       'Cosa ascoltiamo oggi?',
       'Qualcosa di nuovo o un tuo classico?',
-      'Che mood scegliamo adesso?'
+      'Che mood scegliamo adesso?',
+      'Ti resta molta strada oggi o sei a buon punto?',
+      'Hai mangiato qualcosa di buono a pranzo?',
+      'In giro, al lavoro o sul divano?',
+      'Ti va di cambiare ritmo per un\'ora?',
+      'C\'è qualcosa che ti ha fatto sorridere oggi?',
+      'Pomeriggio intenso o tranquillo?',
+      'Meglio focus totale o relax leggero?',
+      'Un brano che ti rimetta in moto?',
+      'Come stai di energie a quest\'ora?',
+      'Stai andando avanti al tuo ritmo?'
     ],
     statements: [
       'Piccola pausa meritata.',
@@ -13068,7 +13146,17 @@ const TIME_SLOT_DATA = {
       'Mantieni il focus, poi ci si riposa.',
       'Il pomeriggio ha il suo ritmo.',
       'Qui si va avanti senza pensieri.',
-      'Qualche minuto di musica ricarica subito.'
+      'Qualche minuto di musica ricarica subito.',
+      'Cinque minuti senza guardare l\'orologio fanno miracoli.',
+      'Anche oggi stai portando a casa il tuo.',
+      'Lascia andare quello che non serve adesso.',
+      'Il bello del pomeriggio è trovare la propria scia.',
+      'Un buon flow trasforma anche le ore lunghe.',
+      'Piccoli traguardi valgono quanto i grandi.',
+      'Se rallenti un attimo non perdi tempo, prendi slancio.',
+      'Resta leggero, il resto viene dopo.',
+      'Tra un impegno e l\'altro, respira.',
+      'Metà strada fatta, il resto scivola via.'
     ]
   },
   evening: {
@@ -13096,7 +13184,17 @@ const TIME_SLOT_DATA = {
       'Ti va di rallentare un momento?',
       'Cosa ascoltiamo stasera?',
       'Qualcosa di tranquillo per la sera?',
-      'Rallentiamo un po\' il ritmo?'
+      'Rallentiamo un po\' il ritmo?',
+      'Serata sul divano o ancora in giro?',
+      'Ti meriti un po\' di calma adesso?',
+      'Qual è il momento migliore della tua giornata?',
+      'C\'è un disco che sa proprio di sera?',
+      'Hai voglia di compagnia o di silenzio?',
+      'Stasera luci soffuse o aria di festa?',
+      'Ti sei già tolto tutti i pensieri di oggi?',
+      'Come chiudiamo questa giornata?',
+      'Ti va una pausa senza fretta?',
+      'Qualche canzone morbida per staccare?'
     ],
     statements: [
       'Finalmente un po\' di pace.',
@@ -13112,7 +13210,17 @@ const TIME_SLOT_DATA = {
       'Domani ci si pensa domani.',
       'Respira piano, la corsa è finita.',
       'Una serata tranquilla vale oro.',
-      'Atmosfera morbida per chiudere bene.'
+      'Atmosfera morbida per chiudere bene.',
+      'Quando scende la sera tutto cambia colore.',
+      'Non devi dimostrare niente a nessuno stasera.',
+      'La parte migliore del giorno è questa tregua.',
+      'Metti comodo il corpo e svuota la testa.',
+      'Il rumore di oggi può aspettare fuori.',
+      'Stasera basta stare dove ti senti bene.',
+      'Calma piena, zero urgenze.',
+      'Anche la stanchezza merita dolcezza.',
+      'Qui il tempo può scorrere più piano.',
+      'Chiudi bene il cerchio di oggi.'
     ]
   },
   night: {
@@ -13140,7 +13248,17 @@ const TIME_SLOT_DATA = {
       'Ancora qualche minuto prima di chiudere gli occhi?',
       'Cosa ascoltiamo stanotte?',
       'Qualcosa di morbido per staccare?',
-      'Note calme per le ore piccole?'
+      'Note calme per le ore piccole?',
+      'La notte ti porta idee o solo sonno?',
+      'Hai già spento le luci intorno a te?',
+      'Ultimo brano e poi a riposare?',
+      'Stai leggendo, pensando o semplicemente ascoltando?',
+      'Che suono ha il silenzio adesso?',
+      'Ti senti in pace stanotte?',
+      'Preferisci restare leggero o perderti in un ricordo?',
+      'Quante cose cambiano dopo mezzanotte?',
+      'Ti accompagno per gli ultimi minuti della giornata?',
+      'Un brano lento prima della buonanotte?'
     ],
     statements: [
       'Il mondo dorme, qui è tutto calmo.',
@@ -13156,7 +13274,17 @@ const TIME_SLOT_DATA = {
       'Un ultimo respiro lungo e poi notte.',
       'Stanotte conta solo stare comodi.',
       'Ore lente, pensieri morbidi.',
-      'Note basse per accompagnare il sonno.'
+      'Note basse per accompagnare il sonno.',
+      'Fuori non succede niente, puoi staccare davvero.',
+      'Di notte anche i pensieri fanno meno rumore.',
+      'Solo il blu scuro e una melodia gentile.',
+      'Lascia scivolare via i dettagli di oggi.',
+      'Il silenzio notturno rimette tutto a posto.',
+      'Non c\'è nessun posto dove devi correre adesso.',
+      'Un soffio di musica e poi riposo.',
+      'La quiete della notte è tutta tua.',
+      'Spegni il resto del mondo per un po\'.',
+      'Buonanotte alle cose lasciate in sospeso.'
     ]
   }
 };
@@ -13208,11 +13336,24 @@ function humanizeFeedGenre(g){
   return raw.split('/')[0].trim().toLowerCase();
 }
 
+function hashFeedSlotSeed(seed, hr){
+  const now = new Date();
+  const dayOfYear = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000);
+  let h = ((seed | 0) ^ Math.imul(dayOfYear, 374761393) ^ Math.imul((hr | 0) + 11, 668265263)) >>> 0;
+  h ^= h >>> 16;
+  h = Math.imul(h, 2246822519) >>> 0;
+  h ^= h >>> 13;
+  h = Math.imul(h, 3266489917) >>> 0;
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
 function pickFeedVibePrompt(slotProf, genreAffinity, seed, hr){
   const qList = Array.isArray(slotProf.questions) && slotProf.questions.length ? [...slotProf.questions] : ['Come va la vita?'];
   const sList = Array.isArray(slotProf.statements) && slotProf.statements.length ? [...slotProf.statements] : ['Un passo alla volta.'];
-  // Aggiunge al massimo 1 domanda sul genere ogni tanto nel pool domande (~15% di probabilità)
-  if(genreAffinity && genreAffinity.size && Math.abs((seed | 0)) % 7 === 0){
+  const h = hashFeedSlotSeed(seed, hr);
+  // Aggiunge al massimo 1 domanda sul genere ogni tanto (~14% di probabilità)
+  if(genreAffinity && genreAffinity.size && (h % 7) === 0){
     const avoid = new Set(slotProf.avoidGenres || []);
     const pref = new Set(slotProf.preferGenres || []);
     const sortedG = [...genreAffinity.entries()]
@@ -13223,9 +13364,8 @@ function pickFeedVibePrompt(slotProf, genreAffinity, seed, hr){
       if(hg1) return `Ti va un po' di ${hg1}?`;
     }
   }
-  const mixParity = Math.abs((seed | 0) + (hr | 0)) % 2;
-  const chosenPool = (mixParity === 0) ? qList : sList;
-  const idx = Math.abs(((seed | 0) * 7) + ((hr | 0) * 3)) % chosenPool.length;
+  const chosenPool = ((h & 1) === 0) ? qList : sList;
+  const idx = (h >>> 1) % chosenPool.length;
   return chosenPool[idx] || chosenPool[0];
 }
 
@@ -13236,10 +13376,11 @@ function getTimeSlotProfile(seed = feedSeed, forcedHour = null){
   else if(hr >= 12 && hr < 18) cfg = TIME_SLOT_DATA.afternoon;
   else if(hr >= 18 && hr < 23) cfg = TIME_SLOT_DATA.evening;
   else cfg = TIME_SLOT_DATA.night;
+  const h = hashFeedSlotSeed(seed, hr);
   const qList = cfg.questions || [];
   const sList = cfg.statements || [];
-  const pool = (Math.abs((seed | 0) + hr) % 2 === 0) ? qList : sList;
-  const qIdx = pool.length ? Math.abs(((seed | 0) * 7) + hr) % pool.length : 0;
+  const pool = ((h & 1) === 0) ? qList : sList;
+  const qIdx = pool.length ? ((h >>> 1) % pool.length) : 0;
   return Object.assign({}, cfg, { vibeQuote: pool[qIdx] || 'Come va la vita?', hour: hr });
 }
 
@@ -14895,10 +15036,7 @@ function renderFeedStatCardHtml(st, analytics){
 }
 
 function renderFeedAmbientBgHtml(){
-  return `<div class="feed-ambient-bg" aria-hidden="true">
-    <div class="feed-amb-pattern"></div>
-    <div class="feed-amb-lines-alt"></div>
-  </div>`;
+  return '';
 }
 
 function renderFeedExtendedRowHtml(s, idx, opts = {}){
@@ -15522,6 +15660,7 @@ function render(dir=''){
  if(_feedMoreObserver){_feedMoreObserver.disconnect();_feedMoreObserver=null;}
  const tabsEl = $('.tabs');
  if(tabsEl) tabsEl.dataset.active = tab;
+ if(document.body) document.body.dataset.tab = tab;
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  if(typeof syncTabsIndicator === 'function') syncTabsIndicator(Boolean(dir));
  const m=$('#main');let h='';
@@ -16792,6 +16931,7 @@ function switchTab(newTab, forcedDir){
  }
  const tabsEl = $('.tabs');
  if(tabsEl) tabsEl.dataset.active = tab;
+ if(document.body) document.body.dataset.tab = tab;
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  // Priorita assoluta alla fluidita a 120fps della barra Liquid Glass:
  // 1. Muovi subito l'indicatore e mostra lo skeleton direzionale leggero nello stesso frame (<1ms)
@@ -18809,11 +18949,14 @@ function updateLyricsProgress(curTime, opts = {}){
   if(changed || opts.forceScroll){
     lastActiveLyricIdx = activeIdx;
     const allLines = container.querySelectorAll('.lyrics-line');
+    const refIdx = activeIdx >= 0 ? activeIdx : 0;
     for(let i = 0; i < allLines.length; i++){
       const el = allLines[i];
       const idx = Number(el.dataset.idx);
       const isAct = (activeIdx >= 0 && idx === activeIdx);
       const isPast = (activeIdx >= 0 && idx < activeIdx);
+      const dist = Math.min(4, Math.abs(idx - refIdx));
+      el.dataset.ldist = String(dist);
       el.classList.toggle('active', isAct);
       el.classList.toggle('past', isPast);
     }
@@ -18843,7 +18986,7 @@ function renderLyricsHtml(s){
   // noticeHtml soppresso su richiesta utente
   if(hasTimestamps){
     return noticeHtml + parsedLyrics.map((l, i) => `
-      <div class="lyrics-line" data-time="${l.time !== null ? l.time : ''}" data-idx="${i}">
+      <div class="lyrics-line" data-time="${l.time !== null ? l.time : ''}" data-idx="${i}" data-ldist="${Math.min(4, i)}">
         ${esc(l.text || '...')}
       </div>
     `).join('');
@@ -20558,15 +20701,34 @@ function npRunMorph(dur, done){
 function npInteractiveCtrl(DUR, fwdState, backState, onDone = null){
   npMorphInteractive = true;
   let curP = 0;
+  let pendingP = null;
+  let progRaf = null;
   npMorphAnims.forEach(a => { try { a.pause(); a.currentTime = 0; } catch(e){} });
+  const flushProgress = () => {
+    progRaf = null;
+    if(pendingP === null) return;
+    curP = pendingP;
+    pendingP = null;
+    const t = curP * DUR;
+    npMorphAnims.forEach(a => { try { a.currentTime = t; } catch(e){} });
+  };
   return {
     dur: DUR,
     setProgress(p){
-      curP = Math.max(0, Math.min(1, p));
-      const t = curP * DUR;
-      npMorphAnims.forEach(a => { try { a.currentTime = t; } catch(e){} });
+      pendingP = Math.max(0, Math.min(1, p));
+      if(!progRaf) progRaf = requestAnimationFrame(flushProgress);
     },
     finish(forward, velocity = 0){
+      if(progRaf){
+        cancelAnimationFrame(progRaf);
+        progRaf = null;
+      }
+      if(pendingP !== null){
+        curP = pendingP;
+        pendingP = null;
+        const t = curP * DUR;
+        npMorphAnims.forEach(a => { try { a.currentTime = t; } catch(e){} });
+      }
       const tok = npMorphToken;
       const targetSt = forward ? fwdState : backState;
       const doneTo = (st) => () => {
@@ -21240,6 +21402,7 @@ function initNpPlayerEngine(){
           if(au.paused && au.src) au.play().catch(()=>{});
           lastActiveLyricIdx = -1;
           isUserScrollingLyrics = false;
+          lyrCont.classList.remove('lyrics-browsing');
           if(syncBackBtn) syncBackBtn.style.display = 'none';
           updateLyricsProgress(targetSec, { forceScroll: true, smooth: true });
           updateNpProgress();
@@ -21288,10 +21451,12 @@ function initNpPlayerEngine(){
     const markUserScrollingLyrics = () => {
       if(typeof cancelLyricAutoScroll === 'function') cancelLyricAutoScroll();
       isUserScrollingLyrics = true;
+      lyrCont.classList.add('lyrics-browsing');
       if(syncBackBtn) syncBackBtn.style.display = 'inline-flex';
       clearTimeout(userLyricScrollTimeout);
       userLyricScrollTimeout = setTimeout(() => {
         isUserScrollingLyrics = false;
+        lyrCont.classList.remove('lyrics-browsing');
         if(syncBackBtn) syncBackBtn.style.display = 'none';
         scrollToActiveLyricLine(true);
       }, 4500);
@@ -21322,6 +21487,7 @@ function initNpPlayerEngine(){
         e.stopPropagation();
         triggerBtnPop(syncBackBtn);
         isUserScrollingLyrics = false;
+        lyrCont.classList.remove('lyrics-browsing');
         syncBackBtn.style.display = 'none';
         scrollToActiveLyricLine(true);
       };
@@ -21553,7 +21719,7 @@ function scrollToActiveLyricLine(smooth = true, customTargetTop = null){
     if(!activeLine) return;
     const cRect = container.getBoundingClientRect();
     const lRect = activeLine.getBoundingClientRect();
-    targetTop = container.scrollTop + (lRect.top - cRect.top) - (container.clientHeight * 0.42) + (lRect.height * 0.5);
+    targetTop = container.scrollTop + (lRect.top - cRect.top) - (container.clientHeight * 0.50) + (lRect.height * 0.5);
   }
   const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
   targetTop = Math.max(0, Math.min(maxScroll, targetTop));
@@ -21587,7 +21753,7 @@ let _cardSlideOutTimer = null;
 let _cardSlideInTimer = null;
 let _miniFadeTimer = null;
 
-function triggerCardSlideAnim(dir){
+function triggerCardSlideAnim(dir, opts = {}){
   clearTimeout(_cardSlideOutTimer);
   clearTimeout(_cardSlideInTimer);
   clearTimeout(_miniFadeTimer);
@@ -21619,6 +21785,14 @@ function triggerCardSlideAnim(dir){
   if(!card) return;
   const outClass = dir === 'next' ? 'np-card-slide-out-left' : 'np-card-slide-out-right';
   const inClass = dir === 'next' ? 'np-card-slide-in-right' : 'np-card-slide-in-left';
+  if(opts.inOnly){
+    void card.offsetWidth;
+    card.classList.add(inClass);
+    _cardSlideInTimer = setTimeout(() => {
+      card.classList.remove(inClass);
+    }, 280);
+    return;
+  }
   card.classList.add(outClass);
   _cardSlideOutTimer = setTimeout(() => {
     card.classList.remove(outClass);
@@ -21863,19 +22037,21 @@ function setupNpGestures(){
         activeCard.style.transform = 'translateX(-120%)';
         activeCard.style.opacity = '0';
         setTimeout(() => {
+          activeCard.classList.remove('np-swipe-card-anim');
           activeCard.style.transform = '';
           activeCard.style.opacity = '';
           next();
-          triggerCardSlideAnim('next');
+          triggerCardSlideAnim('next', { inOnly: true });
         }, 140);
       } else if(dx > 55){ // Swipe destra -> Brano precedente
         activeCard.style.transform = 'translateX(120%)';
         activeCard.style.opacity = '0';
         setTimeout(() => {
+          activeCard.classList.remove('np-swipe-card-anim');
           activeCard.style.transform = '';
           activeCard.style.opacity = '';
           prev();
-          triggerCardSlideAnim('prev');
+          triggerCardSlideAnim('prev', { inOnly: true });
         }, 140);
       } else {
         activeCard.style.transform = '';
@@ -21895,6 +22071,7 @@ function setupNpLavaBass(){
   function lavaLoop(){
     requestAnimationFrame(lavaLoop);
     if(npState !== 'full' && npState !== 'sidebar') return;
+    if(typeof npMorphBusy !== 'undefined' && (npMorphBusy || npMorphInteractive)) return;
     if(au.paused) return;
     let bassEnergy = 0;
     if(typeof audioAnalyser !== 'undefined' && audioAnalyser && typeof analyserData !== 'undefined' && analyserData){
@@ -22078,9 +22255,12 @@ async function fetchSpotifyPlaylistData(url){
      const nd=JSON.parse(m[1]);
      const entity=nd?.props?.pageProps?.state?.data?.entity;
      if(entity&&entity.trackList){
+      const tracks=entity.trackList.map(t=>({title:t.title||'',artist:t.subtitle||'',duration:Math.round((Number(t.duration)||0)/1000)}));
       return {
        title: entity.title||'Spotify Playlist',
-       tracks: entity.trackList.map(t=>({title:t.title||'',artist:t.subtitle||''}))
+       tracks,
+       total: tracks.length,
+       truncated: tracks.length>=100
       };
      }
     }
@@ -22098,34 +22278,127 @@ async function fetchSpotifyPlaylistData(url){
 }
 
 function matchSongInLibrary(trackItem, librarySongs){
- const norm=s=>String(s||'').toLowerCase()
-  .replace(/\(feat\.[^)]*\)/gi,'')
-  .replace(/\(ft\.[^)]*\)/gi,'')
-  .replace(/\(remaster[^)]*\)/gi,'')
-  .replace(/\(official[^)]*\)/gi,'')
-  .replace(/\[[^\]]*\]/g,'')
-  .replace(/[^a-z0-9]/g,'');
- const trTitle=norm(trackItem.title);
- const trArtist=norm(trackItem.artist);
- const trFull=norm(trackItem.artist+' '+trackItem.title);
- for(const s of librarySongs){
-  const locTitle=norm(s.title);
-  const locArtist=norm(s.artist);
-  const locFile=norm(s.file);
-  if(trTitle&&locTitle&&(trTitle===locTitle||(trTitle.length>3&&locTitle.includes(trTitle)))){
-   if(!trArtist||!locArtist||locArtist.includes(trArtist)||trArtist.includes(locArtist)||locFile.includes(trArtist)){
-    return s;
-   }
-   if(locFile.includes(trTitle))return s;
+  const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const JUNK_TAG_RX = /\b(feat\.?|ft\.?|featuring|with|prod\.?|remaster(?:ed)?(?:\s*\d{2,4})?|official\s*(?:video|audio|lyric|music)?|lyric\s*video|audio|video|radio\s*edit|single\s*version|album\s*version|version|live(?:\s+at\b[^)\]-]*)?|acoustic|unplugged|deluxe|bonus\s*track|explicit|clean|mono|stereo|from\s+"[^"]+"|from\s+'[^']+')\b/i;
+  const cleanTitle = (raw, isFilename = false) => {
+    let txt = fold(raw);
+    if(isFilename){
+      txt = txt.replace(/\.(mp3|m4a|flac|wav|aac|ogg|opus|wma|aiff|alac|webm|m4b)$/i, '');
+      txt = txt.replace(/^\d{1,3}\s*[-._)]\s+/, '');
+    }
+    txt = txt.replace(/\(([^)]*)\)|\[([^\]]*)\]/g, (full, p1, p2) => {
+      const inner = (p1 || p2 || '');
+      return JUNK_TAG_RX.test(inner) ? ' ' : (' ' + inner + ' ');
+    });
+    txt = txt.replace(/\s+[-–—]\s+([^–—-]+)$/, (full, tail) => {
+      return JUNK_TAG_RX.test(tail) ? '' : full;
+    });
+    const tokens = txt.replace(/[^a-z0-9\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+    const compact = tokens.join('');
+    return { compact, tokens, text: tokens.join(' ') };
+  };
+  const extractArtists = (raw) => {
+    const f = fold(raw).trim();
+    if(!f || /^(artista sconosciuto|unknown artist|various artists|artisti vari|unknown|sconosciuto|<unknown>)$/.test(f)) return [];
+    const parts = f.split(/\s*(?:,|&|\bfeat\.?\b|\bft\.?\b|\bfeaturing\b|\bx\b|\bvs\.?\b|;|\/|\be\b|\band\b|\bwith\b|\bcon\b|·|•)\s*/i);
+    const out = [];
+    for(const p of parts){
+      const clean = p.replace(/[^a-z0-9\s]/g, ' ').trim().replace(/\s+/g, ' ');
+      const compact = clean.replace(/\s+/g, '');
+      if(compact.length >= 2 && !out.some(x => x.compact === compact)){
+        out.push({ compact, tokens: clean.split(' ').filter(Boolean) });
+      }
+    }
+    return out;
+  };
+  const tokenDice = (aToks, bToks) => {
+    if(!aToks.length || !bToks.length) return 0;
+    const setB = new Set(bToks);
+    let hit = 0;
+    for(const t of aToks){ if(setB.has(t)) hit++; }
+    return (2 * hit) / (aToks.length + bToks.length);
+  };
+  const artistMatchScore = (spArts, locArts, locFileCompact) => {
+    if(!spArts.length) return 10;
+    let best = 0;
+    for(let i = 0; i < spArts.length; i++){
+      const sa = spArts[i];
+      if(!sa.compact) continue;
+      if(locArts.length){
+        for(let j = 0; j < locArts.length; j++){
+          const la = locArts[j];
+          if(sa.compact === la.compact){
+            best = Math.max(best, (i === 0 && j === 0) ? 57 : 48);
+          } else {
+            const minL = Math.min(sa.compact.length, la.compact.length);
+            const maxL = Math.max(sa.compact.length, la.compact.length);
+            if(minL >= 4 && (sa.compact.includes(la.compact) || la.compact.includes(sa.compact)) && (minL / maxL) >= 0.60){
+              best = Math.max(best, 44);
+            } else {
+              const d = tokenDice(sa.tokens, la.tokens);
+              if(d >= 0.72) best = Math.max(best, 40);
+            }
+          }
+        }
+      }
+      if(best < 40 && locFileCompact && sa.compact.length >= 4 && locFileCompact.includes(sa.compact)){
+        best = Math.max(best, 38);
+      }
+    }
+    if(best > 0) return best;
+    if(!locArts.length) return 10;
+    return -48;
+  };
+  const titleMatchScore = (spT, locT, locFileT) => {
+    const scorePair = (a, b) => {
+      if(!a.compact || !b.compact) return 0;
+      if(a.compact === b.compact) return 100;
+      const minL = Math.min(a.compact.length, b.compact.length);
+      const maxL = Math.max(a.compact.length, b.compact.length);
+      if(minL >= 4 && (a.compact.includes(b.compact) || b.compact.includes(a.compact)) && (minL / maxL) >= 0.55){
+        return 78;
+      }
+      const d = tokenDice(a.tokens, b.tokens);
+      if(d >= 0.72) return Math.round(62 + d * 26);
+      return 0;
+    };
+    let best = scorePair(spT, locT);
+    if(locFileT.compact){
+      best = Math.max(best, scorePair(spT, locFileT));
+      if(best < 64 && spT.compact.length >= 5 && locFileT.compact.includes(spT.compact)){
+        best = 64;
+      }
+    }
+    return best;
+  };
+
+  const spTitle = cleanTitle(trackItem.title || '', false);
+  if(!spTitle.compact) return null;
+  const spArts = extractArtists(trackItem.artist || '');
+  const spDur = Number(trackItem.duration) || 0;
+
+  let bestSong = null;
+  let bestScore = 0;
+  for(const s of (librarySongs || [])){
+    if(!s) continue;
+    const locTitle = cleanTitle(s.title || '', false);
+    const locFileTitle = cleanTitle(s.file || '', true);
+    const tScore = titleMatchScore(spTitle, locTitle, locFileTitle);
+    if(tScore <= 0) continue;
+
+    const locArts = extractArtists(s.artist || '');
+    const aScore = artistMatchScore(spArts, locArts, locFileTitle.compact);
+    let durBonus = 0;
+    const locDur = Number(s.duration) || 0;
+    if(spDur > 0 && locDur > 0 && Math.abs(spDur - locDur) <= 6) durBonus = 15;
+
+    const total = tScore + aScore + durBonus;
+    if(total > bestScore){
+      bestScore = total;
+      bestSong = s;
+    }
   }
-  if(locFile&&trTitle&&trTitle.length>3&&locFile.includes(trTitle)){
-   return s;
-  }
-  if(trFull&&locFile&&(locFile.includes(trFull)||trFull.includes(locFile))){
-   return s;
-  }
- }
- return null;
+  return bestScore >= 70 ? bestSong : null;
 }
 
 /* ==========================================================
@@ -23394,24 +23667,97 @@ function googleDriveImportModal(){
 }
 
 function spotifyImportModal(){
- const e=sheet(`<h3 style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="22" height="22" fill="#1db954"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424c-.18.295-.563.387-.857.207-2.35-1.435-5.308-1.76-8.793-.963-.335.077-.67-.133-.746-.468-.077-.334.132-.67.467-.746 3.808-.87 7.076-.496 9.722 1.115.294.18.386.562.207.855zm1.225-2.723c-.226.367-.706.482-1.072.257-2.687-1.652-6.785-2.131-9.965-1.166-.413.127-.85-.107-.976-.52-.126-.414.108-.851.52-.977 3.632-1.102 8.147-.568 11.236 1.332.366.226.481.707.257 1.074zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71c-.494.15-1.016-.129-1.165-.623-.15-.494.129-1.017.623-1.167 3.532-1.073 9.404-.866 13.115 1.337.445.264.59.838.327 1.282-.264.443-.838.59-1.281.326z"/></svg>Importa da Spotify</h3><p style="color:var(--mut);font-size:13px;margin:6px 0 14px;line-height:1.45">Incolla qui il link di una playlist o album Spotify (es. <code>https://open.spotify.com/playlist/...</code>), oppure incolla l'elenco dei brani. G MUSIC cercherà e aggiungerà automaticamente i brani corrispondenti dalla tua libreria locale!</p><input id="sp-url" type="text" placeholder="https://open.spotify.com/playlist/..." style="margin-bottom:10px"><textarea id="sp-txt" placeholder="Oppure incolla brani (es. Artista - Titolo, uno per riga, o CSV Exportify)" rows="3" style="margin-bottom:12px"></textarea><div style="display:flex;gap:8px"><button class="pri spotify-btn" id="sp-ok" style="flex:1">Importa e Unisci</button><button id="sp-no" style="flex:1">Annulla</button></div>`);
+ const parseCsvLine=(line)=>{
+  const out=[];
+  let cur='',inQ=false;
+  for(let i=0;i<line.length;i++){
+   const ch=line[i];
+   if(ch==='"'){
+    if(inQ&&line[i+1]==='"'){cur+='"';i++;}
+    else inQ=!inQ;
+   }else if(ch===','&&!inQ){
+    out.push(cur.trim());cur='';
+   }else cur+=ch;
+  }
+  out.push(cur.trim());
+  return out;
+ };
+ const parseTrackListText=(rawText)=>{
+  const list=[];
+  const lines=String(rawText||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  if(!lines.length) return list;
+  let titleCol=-1,artistCol=-1,durCol=-1,startIdx=0;
+  if(lines[0].includes(',')){
+   const hdr=parseCsvLine(lines[0]).map(h=>h.toLowerCase().replace(/^["']|["']$/g,''));
+   const tIdx=hdr.findIndex(h=>h==='track name'||h==='title'||h==='titolo'||h==='song'||h==='name');
+   const aIdx=hdr.findIndex(h=>h.startsWith('artist name')||h==='artist'||h==='artists'||h==='artista');
+   const dIdx=hdr.findIndex(h=>h==='duration (ms)'||h==='duration_ms'||h==='duration');
+   if(tIdx>=0){
+    titleCol=tIdx;artistCol=aIdx;durCol=dIdx;startIdx=1;
+   }
+  }
+  for(let i=startIdx;i<lines.length;i++){
+   const line=lines[i];
+   if(titleCol>=0){
+    const cols=parseCsvLine(line);
+    const tName=cols[titleCol]||'';
+    const aName=artistCol>=0?(cols[artistCol]||''):'';
+    const dMs=durCol>=0?(Number(cols[durCol])||0):0;
+    if(tName) list.push({title:tName,artist:aName,duration:dMs>1000?Math.round(dMs/1000):dMs});
+    continue;
+   }
+   if(line.includes(',')&&!line.includes(' - ')){
+    const parts=parseCsvLine(line).map(p=>p.replace(/^["']|["']$/g,'').trim());
+    if(parts.length>=2&&parts[0].toLowerCase()!=='track name'){
+     list.push({title:parts[0],artist:parts[1]});
+     continue;
+    }
+   }
+   if(line.includes(' - ')){
+    const idxSep=line.indexOf(' - ');
+    list.push({title:line.slice(idxSep+3).trim(),artist:line.slice(0,idxSep).trim()});
+   }else{
+    list.push({title:line,artist:''});
+   }
+  }
+  return list;
+ };
+ const e=sheet(`<h3 style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="22" height="22" fill="#1db954"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424c-.18.295-.563.387-.857.207-2.35-1.435-5.308-1.76-8.793-.963-.335.077-.67-.133-.746-.468-.077-.334.132-.67.467-.746 3.808-.87 7.076-.496 9.722 1.115.294.18.386.562.207.855zm1.225-2.723c-.226.367-.706.482-1.072.257-2.687-1.652-6.785-2.131-9.965-1.166-.413.127-.85-.107-.976-.52-.126-.414.108-.851.52-.977 3.632-1.102 8.147-.568 11.236 1.332.366.226.481.707.257 1.074zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71c-.494.15-1.016-.129-1.165-.623-.15-.494.129-1.017.623-1.167 3.532-1.073 9.404-.866 13.115 1.337.445.264.59.838.327 1.282-.264.443-.838.59-1.281.326z"/></svg>Importa da Spotify</h3><p style="color:var(--mut);font-size:13px;margin:6px 0 12px;line-height:1.45">Incolla il link di una playlist o album Spotify, oppure carica/incolla l'elenco o un CSV Exportify (per playlist con oltre 100 brani).</p><input id="sp-url" type="text" placeholder="https://open.spotify.com/playlist/..." style="margin-bottom:8px"><input id="sp-pl-name" type="text" placeholder="Nome playlist (opzionale)" style="margin-bottom:8px"><textarea id="sp-txt" placeholder="Oppure incolla brani (Artista - Titolo, uno per riga, o CSV Exportify)" rows="3" style="margin-bottom:8px"></textarea><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px"><label style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:10px;border:1px solid var(--bd);background:var(--card);font-size:12px;font-weight:700;cursor:pointer"><span>Carica file CSV (Exportify)</span><input type="file" id="sp-csv-file" accept=".csv,.txt" style="display:none"></label><span id="sp-csv-lbl" style="font-size:11.5px;color:var(--mut)"></span></div><div style="display:flex;gap:8px"><button class="pri spotify-btn" id="sp-ok" style="flex:1">Importa e Unisci</button><button id="sp-no" style="flex:1">Annulla</button></div>`);
+ const csvInp=$('#sp-csv-file');
+ if(csvInp){
+  csvInp.onchange=()=>{
+   const f=csvInp.files&&csvInp.files[0];
+   if(!f) return;
+   const rdr=new FileReader();
+   rdr.onload=()=>{
+    $('#sp-txt').value=String(rdr.result||'');
+    if(!$('#sp-pl-name').value.trim()) $('#sp-pl-name').value=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ');
+    const lbl=$('#sp-csv-lbl');
+    if(lbl) lbl.textContent=f.name;
+   };
+   rdr.readAsText(f);
+  };
+ }
  $('#sp-no').onclick=()=>e.style.display='none';
  $('#sp-ok').onclick=async()=>{
   const u=$('#sp-url').value.trim();
+  const customPlName=$('#sp-pl-name').value.trim();
   const rawTxt=$('#sp-txt').value.trim();
   if(!u&&!rawTxt){
-   toast('Inserisci un link Spotify o una lista di brani',3000);
+   toast('Inserisci un link Spotify, un CSV o una lista di brani',3000,'err');
    return;
   }
   e.style.display='none';
-  toast('Recupero tracce e verifica libreria in corso…',0);
-  let plName='Playlist Spotify';
+  toast('Recupero tracce e abbinamento libreria in corso…',0,'loading');
+  let plName=customPlName||'Playlist Spotify';
+  let wasTruncated=false;
   const targetTracks=[];
   if(u){
    try{
     const data=await fetchSpotifyPlaylistData(u);
     if(data){
-     if(data.title)plName=data.title;
+     if(data.title&&!customPlName)plName=data.title;
+     if(data.truncated)wasTruncated=true;
      if(data.tracks&&data.tracks.length){
       data.tracks.forEach(t=>targetTracks.push(t));
      }
@@ -23421,25 +23767,10 @@ function spotifyImportModal(){
    }
   }
   if(rawTxt){
-   const lines=rawTxt.split('\n').map(l=>l.trim()).filter(Boolean);
-   for(const line of lines){
-    if(line.includes(',')&&!line.includes(' - ')){
-     const parts=line.split(',').map(p=>p.replace(/^["']|["']$/g,'').trim());
-     if(parts.length>=2&&parts[0].toLowerCase()!=='track name'){
-      targetTracks.push({title:parts[0],artist:parts[1]});
-      continue;
-     }
-    }
-    if(line.includes(' - ')){
-     const parts=line.split(' - ').map(p=>p.trim());
-     targetTracks.push({title:parts[1]||parts[0],artist:parts[0]});
-    }else{
-     targetTracks.push({title:line,artist:''});
-    }
-   }
+   parseTrackListText(rawTxt).forEach(t=>targetTracks.push(t));
   }
   if(!targetTracks.length&&!u){
-   toast('Nessuna traccia trovata da importare',3500);
+   toast('Nessuna traccia trovata da importare',3500,'err');
    return;
   }
   const matchedIds=[];
@@ -23450,21 +23781,18 @@ function spotifyImportModal(){
    }
   }
   pls[plName]=pls[plName]||[];
-  let addedCount=0;
   matchedIds.forEach(id=>{
-   if(!pls[plName].includes(id)){
-    pls[plName].push(id);
-    addedCount++;
-   }
+   if(!pls[plName].includes(id)) pls[plName].push(id);
   });
   savePl();
   render();
   if(matchedIds.length>0){
-   toast(`Playlist "${plName}" creata: ${matchedIds.length} brani trovati e aggiunti dalla tua libreria!`,4500);
+   const extra=wasTruncated?' (Spotify pubblico limita a 100 brani: usa Exportify CSV per playlist più lunghe)':'';
+   toast(`Playlist "${plName}": ${matchedIds.length}/${targetTracks.length} brani abbinati dalla libreria!${extra}`,wasTruncated?6000:4500,'ok');
   }else if(targetTracks.length>0){
-   toast(`Trovate ${targetTracks.length} tracce in "${plName}", ma nessuna corrisponde ai file audio attualmente nella tua libreria.`,5000);
+   toast(`Lette ${targetTracks.length} tracce in "${plName}", ma nessuna corrisponde ai file presenti in libreria.`,5000,'err');
   }else{
-   toast(`Creata playlist vuota "${plName}". Incolla l'elenco dei brani per abbinarli!`,4000);
+   toast(`Creata playlist vuota "${plName}". Carica un CSV Exportify o incolla i brani!`,4200,'err');
   }
  };
 }
@@ -23862,18 +24190,16 @@ function handleStandUpScroll(){
       if(isMiniVisible){
         if(top >= emergenceCutoff - span && top <= emergenceCutoff + 40){
           const progress = Math.max(0, Math.min(1, (emergenceCutoff - top) / span));
-          const scale = 0.92 + 0.08 * progress;
-          const rotX = (1 - progress) * 6;
-          const transZ = (1 - progress) * -12;
-          const op = 0.72 + 0.28 * progress;
-          r.style.transform = `perspective(850px) scale3d(${scale.toFixed(3)}, ${scale.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
+          const scale = 0.94 + 0.06 * progress;
+          const op = 0.78 + 0.22 * progress;
+          r.style.transform = `scale3d(${scale.toFixed(3)}, ${scale.toFixed(3)}, 1)`;
           r.style.opacity = op.toFixed(2);
           r.style.transformOrigin = 'center center';
           r._is3DStandUp = true;
           _activeStandUpRows.add(r);
         } else if(top > emergenceCutoff + 40){
-          r.style.transform = 'perspective(850px) scale3d(0.90, 0.90, 1) rotateX(6deg) translateZ(-12px)';
-          r.style.opacity = '0.68';
+          r.style.transform = 'scale3d(0.94, 0.94, 1)';
+          r.style.opacity = '0.75';
           r.style.transformOrigin = 'center center';
           r._is3DStandUp = true;
           _activeStandUpRows.add(r);
@@ -23883,18 +24209,16 @@ function handleStandUpScroll(){
       } else {
         if(top >= emergenceCutoff && top <= winH + 40){
           const progress = Math.max(0, Math.min(1, (winH - top) / span));
-          const scale = 0.93 + 0.07 * progress;
-          const rotX = (1 - progress) * 5;
-          const transZ = (1 - progress) * -10;
-          const op = 0.78 + 0.22 * progress;
-          r.style.transform = `perspective(850px) scale3d(${scale.toFixed(3)}, ${scale.toFixed(3)}, 1) rotateX(${rotX.toFixed(1)}deg) translateZ(${transZ.toFixed(1)}px)`;
+          const scale = 0.95 + 0.05 * progress;
+          const op = 0.82 + 0.18 * progress;
+          r.style.transform = `scale3d(${scale.toFixed(3)}, ${scale.toFixed(3)}, 1)`;
           r.style.opacity = op.toFixed(2);
           r.style.transformOrigin = 'center center';
           r._is3DStandUp = true;
           _activeStandUpRows.add(r);
         } else if(top > winH + 40){
-          r.style.transform = 'perspective(850px) scale3d(0.92, 0.92, 1) rotateX(5deg) translateZ(-10px)';
-          r.style.opacity = '0.74';
+          r.style.transform = 'scale3d(0.94, 0.94, 1)';
+          r.style.opacity = '0.78';
           r.style.transformOrigin = 'center center';
           r._is3DStandUp = true;
           _activeStandUpRows.add(r);
@@ -25086,12 +25410,8 @@ function updateAiTabProgressUI(){
 function renderAiTabHtml(){
   const cfg = loadAiConfig();
   const stats = getAiLibraryStats();
-  const prov = AI_PROVIDERS[cfg.provider] || AI_PROVIDERS.gemini;
-  const keysCount = parseAiKeys(cfg.apiKeysRaw).length;
-  const pct = aiRunState.total > 0 ? Math.min(100, Math.round((aiRunState.processed / aiRunState.total) * 100)) : 0;
   const targetMissingCount = selectAiTargetSongs('missing').length;
   const targetUntaggedCount = selectAiTargetSongs('untagged').length;
-  const hasModelInList = prov.models.some(m => m.id === cfg.model);
 
   const curScopeTargets = selectAiTargetSongs(cfg.scope);
   const manualChunksCount = Math.max(1, Math.ceil(curScopeTargets.length / AI_MANUAL_CHUNK_SIZE));
@@ -25106,24 +25426,22 @@ function renderAiTabHtml(){
   }
 
   const covPct = stats.total > 0 ? Math.round((stats.aiTagged / stats.total) * 100) : 0;
-  const hasSavedKeys = Boolean(keysCount > 0 || (cfg.customUrl && cfg.customUrl.trim()));
-  const icoSliders = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/></svg>`;
   const icoCopy = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
-  const icoKey = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>`;
-  const icoPlayBtn = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+  const icoPaste = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>`;
+  const icoCheck = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
 
   return `<div class="ai-view">
     <div class="ai-hero">
       <div class="ai-hero-top">
         <div>
-          <h2 class="ai-hero-title">Organizzazione Libreria</h2>
-          <p class="ai-hero-sub">Sistema generi, mood e metadati mancanti in blocco automatico oppure con copia/incolla manuale.</p>
+          <h2 class="ai-hero-title">Organizza Libreria</h2>
+          <p class="ai-hero-sub">Sistema generi, mood e dettagli mancanti in 3 semplici passaggi, senza chiavi o abbonamenti.</p>
         </div>
         <span class="ai-badge-free">${covPct}% ordinata</span>
       </div>
       <div class="ai-coverage-wrap">
         <div class="ai-coverage-head">
-          <span>Copertura tag &amp; mood</span>
+          <span>Copertura generi &amp; mood</span>
           <span>${stats.aiTagged} / ${stats.total} brani</span>
         </div>
         <div class="ai-coverage-track"><div class="ai-coverage-fill" style="width:${covPct}%"></div></div>
@@ -25137,211 +25455,115 @@ function renderAiTabHtml(){
     </div>
 
     <div class="ai-card">
-      <div class="ai-card-title">
-        <h3>${icoSliders}<span>Opzioni di catalogazione</span></h3>
-        <span class="ai-badge-free">Elaborazione a blocchi</span>
+      <div class="ai-step-head">
+        <span class="ai-step-num">1</span>
+        <h3 style="margin:0;font-size:15px;font-weight:800">Scegli quali brani preparare</h3>
       </div>
-      <div class="ai-check-list">
-        <label class="ai-check-item">
-          <input type="checkbox" id="ai-opt-gm" ${cfg.organizeGenresMoods ? 'checked' : ''} ${aiRunState.running ? 'disabled' : ''}>
-          <div>
-            <b>Assegna generi e mood</b>
-            <span>Imposta genere canonico, mood reali (Energia, Chill, Festa, Notte...) e lingua per ogni brano.</span>
-          </div>
-        </label>
-        <label class="ai-check-item">
-          <input type="checkbox" id="ai-opt-fix" ${cfg.fixMissingMeta ? 'checked' : ''} ${aiRunState.running ? 'disabled' : ''}>
-          <div>
-            <b>Completa informazioni mancanti</b>
-            <span>Compila Artista, Album, Anno o Titolo pulito solo quando il riconoscimento è certo.</span>
-          </div>
-        </label>
-        <label class="ai-check-item" id="ai-opt-empty-wrap" style="${cfg.fixMissingMeta ? '' : 'opacity:0.5;pointer-events:none'}">
-          <input type="checkbox" id="ai-opt-empty" ${cfg.onlyFillEmpty ? 'checked' : ''} ${aiRunState.running ? 'disabled' : ''}>
-          <div>
-            <b>Solo campi vuoti o sconosciuti</b>
-            <span>Modifica esclusivamente campi vuoti, "Artista/Album sconosciuto" o nomi file grezzi.</span>
-          </div>
-        </label>
-      </div>
-      <div class="ai-form-row" style="margin-bottom:12px">
+      <p class="ai-step-sub">Seleziona il gruppo di canzoni da sistemare e, se sono tante, lavorale un blocco alla volta.</p>
+      <div class="ai-form-row" style="margin-bottom:10px">
         <div class="ai-field" style="margin-bottom:0">
           <label for="ai-scope">Brani da includere</label>
-          <select id="ai-scope" class="ai-select" ${aiRunState.running ? 'disabled' : ''}>
-            <option value="missing" ${cfg.scope === 'missing' ? 'selected' : ''}>Solo brani da sistemare (${targetMissingCount})</option>
-            <option value="untagged" ${cfg.scope === 'untagged' ? 'selected' : ''}>Solo senza genere o mood (${targetUntaggedCount})</option>
+          <select id="ai-scope" class="ai-select">
+            <option value="missing" ${cfg.scope === 'missing' ? 'selected' : ''}>Da sistemare (${targetMissingCount})</option>
+            <option value="untagged" ${cfg.scope === 'untagged' ? 'selected' : ''}>Senza genere o mood (${targetUntaggedCount})</option>
             <option value="all" ${cfg.scope === 'all' ? 'selected' : ''}>Tutta la libreria (${stats.total})</option>
           </select>
         </div>
         <div class="ai-field" style="margin-bottom:0">
-          <label for="ai-batch-size">Dimensione blocco API</label>
-          <select id="ai-batch-size" class="ai-select" ${aiRunState.running ? 'disabled' : ''}>
-            <option value="40" ${Number(cfg.batchSize) === 40 ? 'selected' : ''}>40 brani / blocco</option>
-            <option value="80" ${(!cfg.batchSize || Number(cfg.batchSize) === 80) ? 'selected' : ''}>80 brani / blocco (Consigliato)</option>
-            <option value="150" ${Number(cfg.batchSize) === 150 ? 'selected' : ''}>150 brani / blocco</option>
-            <option value="300" ${Number(cfg.batchSize) === 300 ? 'selected' : ''}>300 brani / blocco (Unico)</option>
+          <label for="ai-manual-chunk">Blocco da copiare</label>
+          <select id="ai-manual-chunk" class="ai-select">
+            ${manualChunkOptions.join('')}
           </select>
         </div>
       </div>
-      <div class="ai-actions-row">
-        ${aiRunState.running
-          ? `<button type="button" id="ai-stop-btn" class="ai-btn-stop">Ferma elaborazione</button>`
-          : `<button type="button" id="ai-start-btn" class="ai-btn-primary">${icoPlayBtn}<span>Avvia analisi (${curScopeTargets.length} brani)</span></button>`}
-        <button type="button" id="ai-test-btn" class="ai-btn-sec" ${(aiRunState.running || aiRunState.testing) ? 'disabled' : ''}>${aiRunState.testing ? 'Verifica...' : 'Verifica chiave'}</button>
-        ${aiLastUndoSnapshot.length && !aiRunState.running
-          ? `<button type="button" id="ai-undo-btn" class="ai-btn-sec">Annulla ultima (${aiLastUndoSnapshot.length})</button>` : ''}
+      <details class="ai-disclosure" style="padding:10px 12px;margin-top:4px">
+        <summary style="font-size:13px;font-weight:700">
+          <span>Opzioni su cosa aggiornare</span>
+          <span class="ai-badge-free">${cfg.organizeGenresMoods && cfg.fixMissingMeta ? 'Generi + Info' : (cfg.organizeGenresMoods ? 'Solo Generi/Mood' : (cfg.fixMissingMeta ? 'Solo Info' : 'Nessuna'))}</span>
+        </summary>
+        <div class="ai-check-list" style="margin-bottom:0">
+          <label class="ai-check-item">
+            <input type="checkbox" id="ai-opt-gm" ${cfg.organizeGenresMoods ? 'checked' : ''}>
+            <div>
+              <b>Assegna generi e mood</b>
+              <span>Imposta genere, mood (Energia, Chill, Festa, Notte...) e lingua per i mix del Feed.</span>
+            </div>
+          </label>
+          <label class="ai-check-item">
+            <input type="checkbox" id="ai-opt-fix" ${cfg.fixMissingMeta ? 'checked' : ''}>
+            <div>
+              <b>Completa info mancanti</b>
+              <span>Pulisce titolo o completa artista, album e anno quando il riconoscimento è sicuro.</span>
+            </div>
+          </label>
+          <label class="ai-check-item" id="ai-opt-empty-wrap" style="${cfg.fixMissingMeta ? '' : 'opacity:0.5;pointer-events:none'}">
+            <input type="checkbox" id="ai-opt-empty" ${cfg.onlyFillEmpty ? 'checked' : ''}>
+            <div>
+              <b>Non sovrascrivere info già presenti</b>
+              <span>Compila solo campi vuoti, "Sconosciuto" o nomi file grezzi.</span>
+            </div>
+          </label>
+        </div>
+      </details>
+    </div>
+
+    <div class="ai-card">
+      <div class="ai-step-head">
+        <span class="ai-step-num">2</span>
+        <h3 style="margin:0;font-size:15px;font-weight:800">Copia la lista su un assistente</h3>
       </div>
-      <div class="ai-progress-wrap">
-        <div class="ai-progress-track"><div class="ai-progress-fill" id="ai-prog-fill" style="width:${pct}%"></div></div>
-        <div class="ai-progress-meta">
-          <span id="ai-prog-text">${esc(aiRunState.statusText)}</span>
-          <span id="ai-prog-meta">${aiRunState.running ? `${aiRunState.processed}/${aiRunState.total} · ${aiRunState.activeKeyLabel}` : (aiRunState.total ? `${aiRunState.processed}/${aiRunState.total}` : '')}</span>
-        </div>
-        <div class="ai-log-box" id="ai-log-box">
-          ${aiRunState.logs.length ? aiRunState.logs.map(l => `<div class="ai-log-entry ${esc(l.level)}">${esc(l.text)}</div>`).join('') : '<div class="ai-hint">Il registro delle modifiche comparirà qui durante l\'elaborazione.</div>'}
-        </div>
+      <p class="ai-step-sub">Premi il pulsante qui sotto per copiare istruzioni + lista brani, poi incolla tutto in una chat gratuita (ChatGPT, Claude o Gemini) e attendi la risposta JSON.</p>
+      <div class="ai-actions-row">
+        <button type="button" id="ai-manual-copy-btn" class="ai-btn-primary">${icoCopy}<span>Copia istruzioni e lista (${curScopeTargets.length} brani)</span></button>
+      </div>
+      <div class="ai-field" id="ai-manual-prompt-wrap" style="margin-top:12px;margin-bottom:0;${aiRunState.manualPromptPreview ? '' : 'display:none'}">
+        <label for="ai-manual-prompt-out"><span>Testo copiato</span><span>Puoi anche copiarlo da qui</span></label>
+        <textarea id="ai-manual-prompt-out" class="ai-textarea" readonly style="min-height:84px;font-size:11px">${esc(aiRunState.manualPromptPreview)}</textarea>
       </div>
     </div>
 
     <div class="ai-card">
-      <div class="ai-card-title">
-        <h3>${icoCopy}<span>Esporta / Incolla manuale</span></h3>
-        <span class="ai-badge-free">Senza chiavi API</span>
+      <div class="ai-step-head">
+        <span class="ai-step-num">3</span>
+        <h3 style="margin:0;font-size:15px;font-weight:800">Incolla la risposta e salva</h3>
       </div>
-      <div class="ai-privacy-pill">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <span>Copia la lista compatta dei brani su un assistente esterno a tua scelta e incolla qui sotto il JSON ricevuto per aggiornare la libreria all'istante.</span>
-      </div>
-      <div class="ai-form-row" style="align-items:flex-end;margin-bottom:10px">
-        <div class="ai-field" style="margin-bottom:0">
-          <label for="ai-manual-chunk">Blocco da esportare</label>
-          <select id="ai-manual-chunk" class="ai-select" ${aiRunState.running ? 'disabled' : ''}>
-            ${manualChunkOptions.join('')}
-          </select>
-        </div>
-        <div class="ai-field" style="margin-bottom:0">
-          <button type="button" id="ai-manual-copy-btn" class="ai-btn-sec" style="width:100%" ${aiRunState.running ? 'disabled' : ''}>${icoCopy}<span>Genera e copia lista</span></button>
-        </div>
-      </div>
-      <div class="ai-field" id="ai-manual-prompt-wrap" style="${aiRunState.manualPromptPreview ? '' : 'display:none'}">
-        <label for="ai-manual-prompt-out"><span>Testo generato (copiato)</span><span>Pronto da incollare</span></label>
-        <textarea id="ai-manual-prompt-out" class="ai-textarea" readonly style="min-height:84px;font-size:11px">${esc(aiRunState.manualPromptPreview)}</textarea>
-      </div>
+      <p class="ai-step-sub">Copia la risposta JSON dell'assistente, incollala qui sotto e premi Applica per aggiornare subito la libreria.</p>
       <div class="ai-field" style="margin-bottom:10px">
-        <label for="ai-manual-paste-in"><span>Incolla la risposta JSON</span><span>Formato {"items":[...]}</span></label>
-        <textarea id="ai-manual-paste-in" class="ai-textarea" placeholder='Incolla qui la risposta JSON (es. {"items":[{"i":0,"g":[0],"m":["en"],"l":"en","e":4,"c":"h"}]})...' spellcheck="false" style="min-height:92px" ${aiRunState.running ? 'disabled' : ''}></textarea>
+        <label for="ai-manual-paste-in"><span>Risposta JSON</span><button type="button" id="ai-manual-paste-btn" class="ai-mini-btn" style="display:inline-flex;align-items:center;gap:5px">${icoPaste}<span>Incolla dagli appunti</span></button></label>
+        <textarea id="ai-manual-paste-in" class="ai-textarea" placeholder='Incolla qui il JSON ricevuto (es. {"items":[{"i":0,"g":[0],"m":["en"],"l":"en","e":4,"c":"h"}]})...' spellcheck="false" style="min-height:96px"></textarea>
       </div>
       <div class="ai-actions-row">
-        <button type="button" id="ai-manual-apply-btn" class="ai-btn-primary" ${aiRunState.running ? 'disabled' : ''}>Applica modifiche incollate</button>
+        <button type="button" id="ai-manual-apply-btn" class="ai-btn-primary">${icoCheck}<span>Applica modifiche</span></button>
+        ${aiLastUndoSnapshot.length
+          ? `<button type="button" id="ai-undo-btn" class="ai-btn-sec">Annulla ultima (${aiLastUndoSnapshot.length})</button>` : ''}
+      </div>
+      <div class="ai-progress-wrap" style="margin-top:12px">
+        <div class="ai-progress-meta" style="margin-top:0">
+          <span id="ai-prog-text">${esc(aiRunState.statusText)}</span>
+          <span id="ai-prog-meta">${aiRunState.total ? `${aiRunState.processed}/${aiRunState.total} brani · Aggiornati: ${aiRunState.updated}` : ''}</span>
+        </div>
+        <div class="ai-log-box" id="ai-log-box" style="margin-top:8px">
+          ${aiRunState.logs.length ? aiRunState.logs.map(l => `<div class="ai-log-entry ${esc(l.level)}">${esc(l.text)}</div>`).join('') : '<div class="ai-hint">Qui comparirà il riepilogo dopo aver applicato le modifiche.</div>'}
+        </div>
       </div>
     </div>
-
-    <details class="ai-card ai-disclosure" ${hasSavedKeys ? 'open' : ''}>
-      <summary>
-        <span style="display:inline-flex;align-items:center;gap:8px">${icoKey}<span>Connessione API (opzionale)</span></span>
-        <span class="ai-badge-free">${keysCount > 0 ? `${keysCount} ${keysCount === 1 ? 'chiave attiva' : 'chiavi attive'}` : 'Non configurata'}</span>
-      </summary>
-      <div class="ai-form-row">
-        <div class="ai-field">
-          <label for="ai-provider">Servizio</label>
-          <select id="ai-provider" class="ai-select" ${aiRunState.running ? 'disabled' : ''}>
-            ${Object.entries(AI_PROVIDERS).map(([k, v]) => `<option value="${k}" ${cfg.provider === k ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}
-          </select>
-        </div>
-        <div class="ai-field">
-          <label for="ai-model">Modello</label>
-          ${prov.models.length
-            ? `<select id="ai-model" class="ai-select" ${aiRunState.running ? 'disabled' : ''}>
-                ${prov.models.map(m => `<option value="${esc(m.id)}" ${cfg.model === m.id ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}
-                ${(!hasModelInList && cfg.model) ? `<option value="${esc(cfg.model)}" selected>${esc(cfg.model)}</option>` : ''}
-              </select>`
-            : `<input id="ai-model" class="ai-input" type="text" placeholder="es. gpt-4o-mini" value="${esc(cfg.model)}" ${aiRunState.running ? 'disabled' : ''}>`
-          }
-        </div>
-      </div>
-      ${cfg.provider === 'custom' ? `
-        <div class="ai-field">
-          <label for="ai-custom-url">Endpoint compatibile OpenAI</label>
-          <input id="ai-custom-url" class="ai-input" type="url" placeholder="https://.../v1/chat/completions" value="${esc(cfg.customUrl)}" ${aiRunState.running ? 'disabled' : ''}>
-        </div>` : ''}
-      <div class="ai-field">
-        <label for="ai-custom-model">Override nome modello (opzionale)</label>
-        <input id="ai-custom-model" class="ai-input" type="text" placeholder="Lascia vuoto per usare il modello selezionato" value="${esc(cfg.customModel)}" autocomplete="off" ${aiRunState.running ? 'disabled' : ''}>
-      </div>
-      <div class="ai-field">
-        <label for="ai-keys-input"><span>Chiavi API (una per riga)</span><span>${keysCount} ${keysCount === 1 ? 'chiave pronta' : 'chiavi pronte'}</span></label>
-        <textarea id="ai-keys-input" class="ai-textarea ${aiRunState.keysVisible ? '' : 'masked'}" placeholder="Incolla una o più chiavi API (una per riga)..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" ${aiRunState.running ? 'disabled' : ''}>${esc(cfg.apiKeysRaw)}</textarea>
-        <div class="ai-key-tools">
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" id="ai-toggle-keys-vis" class="ai-mini-btn">${aiRunState.keysVisible ? 'Nascondi' : 'Mostra'}</button>
-            <button type="button" id="ai-clear-keys" class="ai-mini-btn danger" ${aiRunState.running ? 'disabled' : ''}>Cancella chiavi</button>
-          </div>
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);cursor:pointer">
-            <input type="checkbox" id="ai-session-only" ${cfg.sessionOnly ? 'checked' : ''} style="accent-color:var(--acc)"> Solo questa sessione
-          </label>
-        </div>
-        <div class="ai-hint" style="margin-top:4px">${esc(prov.hint)}</div>
-      </div>
-    </details>
   </div>`;
 }
 
 function bindAiTabEvents(){
   const readDomAndSave = () => {
     const curCfg = loadAiConfig();
-    const provEl = $('#ai-provider');
-    const modEl = $('#ai-model');
-    const custModEl = $('#ai-custom-model');
-    const custUrlEl = $('#ai-custom-url');
-    const keysEl = $('#ai-keys-input');
-    const sessEl = $('#ai-session-only');
     const gmEl = $('#ai-opt-gm');
     const fixEl = $('#ai-opt-fix');
     const emptyEl = $('#ai-opt-empty');
     const scopeEl = $('#ai-scope');
-    const batchSzEl = $('#ai-batch-size');
-    if(provEl) curCfg.provider = provEl.value;
-    if(modEl) curCfg.model = modEl.value;
-    if(custModEl) curCfg.customModel = custModEl.value;
-    if(custUrlEl) curCfg.customUrl = custUrlEl.value;
-    if(keysEl) curCfg.apiKeysRaw = keysEl.value;
-    if(sessEl) curCfg.sessionOnly = sessEl.checked;
     if(gmEl) curCfg.organizeGenresMoods = gmEl.checked;
     if(fixEl) curCfg.fixMissingMeta = fixEl.checked;
     if(emptyEl) curCfg.onlyFillEmpty = emptyEl.checked;
     if(scopeEl) curCfg.scope = scopeEl.value;
-    if(batchSzEl) curCfg.batchSize = Number(batchSzEl.value) || AI_BATCH_SIZE;
     return saveAiConfig(curCfg);
   };
 
-  const provEl = $('#ai-provider');
-  if(provEl){
-    provEl.onchange = () => {
-      const nextP = provEl.value;
-      const curCfg = readDomAndSave();
-      curCfg.provider = nextP;
-      curCfg.model = (AI_PROVIDERS[nextP] && AI_PROVIDERS[nextP].defaultModel) || '';
-      saveAiConfig(curCfg);
-      render();
-    };
-  }
-  const modEl = $('#ai-model');
-  if(modEl) modEl.onchange = readDomAndSave;
-  const custModEl = $('#ai-custom-model');
-  if(custModEl) custModEl.oninput = readDomAndSave;
-  const custUrlEl = $('#ai-custom-url');
-  if(custUrlEl) custUrlEl.oninput = readDomAndSave;
-  const keysEl = $('#ai-keys-input');
-  if(keysEl){
-    keysEl.oninput = () => {
-      const saved = readDomAndSave();
-      const n = parseAiKeys(saved.apiKeysRaw).length;
-      const lbl = keysEl.closest('.ai-field')?.querySelector('label span:last-child');
-      if(lbl) lbl.textContent = `${n} ${n === 1 ? 'chiave pronta' : 'chiavi pronte'}`;
-    };
-  }
-  const sessEl = $('#ai-session-only');
-  if(sessEl) sessEl.onchange = readDomAndSave;
   const gmEl = $('#ai-opt-gm');
   if(gmEl) gmEl.onchange = readDomAndSave;
   const fixEl = $('#ai-opt-fix');
@@ -25357,8 +25579,6 @@ function bindAiTabEvents(){
   }
   const emptyEl = $('#ai-opt-empty');
   if(emptyEl) emptyEl.onchange = readDomAndSave;
-  const batchSzEl = $('#ai-batch-size');
-  if(batchSzEl) batchSzEl.onchange = readDomAndSave;
   const scopeEl = $('#ai-scope');
   if(scopeEl){
     scopeEl.onchange = () => {
@@ -25395,9 +25615,29 @@ function bindAiTabEvents(){
           copied = document.execCommand('copy');
         }catch(x){}
       }
-      pushAiLog(`Generato prompt manuale per ${aiRunState.manualIds.length} brani (${copied ? 'copiato negli appunti' : 'pronto nel riquadro'}).`, 'info');
+      pushAiLog(`Lista copiata per ${aiRunState.manualIds.length} brani (${copied ? 'pronta negli appunti' : 'visibile nel riquadro'}).`, 'info');
       updateAiTabProgressUI();
-      toast(copied ? `Prompt + ${aiRunState.manualIds.length} brani copiati negli appunti!` : 'Prompt generato nel riquadro: copialo manualmente', 2600);
+      toast(copied ? `Copiati ${aiRunState.manualIds.length} brani negli appunti! Ora incollali nella chat` : 'Lista generata nel riquadro: copiala manualmente', 2600);
+    };
+  }
+  const manPasteBtn = $('#ai-manual-paste-btn');
+  if(manPasteBtn){
+    manPasteBtn.onclick = async () => {
+      const pasteTa = $('#ai-manual-paste-in');
+      if(!pasteTa) return;
+      try{
+        if(!navigator.clipboard || !navigator.clipboard.readText) throw new Error('no-clipboard');
+        const clipTxt = await navigator.clipboard.readText();
+        if(!String(clipTxt || '').trim()){
+          toast('Appunti vuoti: copia prima la risposta JSON', 2200);
+          return;
+        }
+        pasteTa.value = clipTxt;
+        toast('Risposta incollata! Premi "Applica modifiche"', 2200);
+      }catch(x){
+        pasteTa.focus();
+        toast('Tieni premuto nel riquadro sotto e scegli Incolla', 2400);
+      }
     };
   }
   const manApplyBtn = $('#ai-manual-apply-btn');
@@ -25408,33 +25648,6 @@ function bindAiTabEvents(){
       applyManualAiResponse(pasteTa ? pasteTa.value : '');
     };
   }
-
-  const visBtn = $('#ai-toggle-keys-vis');
-  if(visBtn){
-    visBtn.onclick = () => {
-      aiRunState.keysVisible = !aiRunState.keysVisible;
-      const ta = $('#ai-keys-input');
-      if(ta) ta.classList.toggle('masked', !aiRunState.keysVisible);
-      visBtn.textContent = aiRunState.keysVisible ? 'Nascondi' : 'Mostra';
-    };
-  }
-  const clrBtn = $('#ai-clear-keys');
-  if(clrBtn){
-    clrBtn.onclick = () => {
-      clearAiKeys();
-      const ta = $('#ai-keys-input');
-      if(ta) ta.value = '';
-      readDomAndSave();
-      toast('Chiavi rimosse dal dispositivo', 1800);
-      render();
-    };
-  }
-  const testBtn = $('#ai-test-btn');
-  if(testBtn) testBtn.onclick = () => { readDomAndSave(); testAiConnection(); };
-  const startBtn = $('#ai-start-btn');
-  if(startBtn) startBtn.onclick = () => { readDomAndSave(); runAiLibraryOrganizer(); };
-  const stopBtn = $('#ai-stop-btn');
-  if(stopBtn) stopBtn.onclick = stopAiLibraryOrganizer;
   const undoBtn = $('#ai-undo-btn');
   if(undoBtn) undoBtn.onclick = undoLastAiRun;
   updateAiTabProgressUI();
@@ -25448,7 +25661,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=202').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=203').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
@@ -25478,6 +25691,7 @@ function updateSourceToggleButton(){
   let pendingX = 0, pendingY = 0, pendingDown = false;
   function updateLavaInteraction(x, y, isDown){
     if(typeof npState === 'undefined' || npState !== 'full') return;
+    if(typeof npMorphBusy !== 'undefined' && (npMorphBusy || npMorphInteractive)) return;
     const allBlobs = document.querySelectorAll('.np-lava-blob');
     if(!allBlobs || !allBlobs.length) return;
     if(isDown){
