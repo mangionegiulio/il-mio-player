@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=217">
+<link rel="manifest" href="manifest.json?v=218">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=217">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=218">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=217">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=218">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=217">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=218">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=217">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=218">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=217">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=218">
 
 <title>G MUSIC</title>
 
@@ -4960,7 +4960,7 @@ body {
   color: #ffffff !important;
   background-color: #16171b !important; /* Base 100% opaca */
   pointer-events: auto !important; /* Blocca tocchi sul sottofondo */
-  will-change: transform, opacity;
+  will-change: clip-path, transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7), 0 0 24px var(--np-c1, rgba(255, 255, 255, 0.1));
@@ -9801,7 +9801,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=217" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=218" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -9848,7 +9848,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=217" alt="" width="28" height="28">
+        <img src="icon.svg?v=218" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -19131,7 +19131,7 @@ function updateMediaSessionMetadata(s, customCover){
   bindMediaSessionActions();
   const coverUrl=customCover||getCover(s);
   const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
-  const fallbackIcon=new URL('icon-512.png?v=217', window.location.href).href;
+  const fallbackIcon=new URL('icon-512.png?v=218', window.location.href).href;
   const artUrl=coverUrl||fallbackIcon;
   const artMime=coverUrl?mime:'image/png';
   const art=[
@@ -19229,11 +19229,11 @@ function load(id){
       au.currentTime = Math.min(seekTo, maxPos);
      }catch(x){}
     };
-    if(au.readyState >= 1) applySeek();
-    else au.addEventListener('loadedmetadata', applySeek, { once: true });
+    au.addEventListener('loadedmetadata', applySeek, { once: true });
    }
   }
   clearFade();
+  au.muted = false;
   setAudioVol(1);
   if(!isIOS && eqCtx && eqCtx.state === 'suspended'){
    try{ eqCtx.resume(); }catch(x){}
@@ -19403,18 +19403,57 @@ function load(id){
  })();
 }
 
-// Sblocco audio immediato su iPhone / iOS per evitare NotAllowedError
+// Sblocco audio immediato su iPhone / iOS e pre-sblocco secondo deck per Auto-Mix
+let _auBPrimed = false;
+let _iosMixCtxPrimed = false;
 function primeIOSAudio(){
+  const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
   if(isIOS && au && au.paused && !au.src){
     try {
-      au.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+      au.src = SILENT_WAV;
       au.play().catch(()=>{});
+    } catch(e){}
+  }
+  if(isIOS && !_iosMixCtxPrimed){
+    _iosMixCtxPrimed = true;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if(Ctx){
+        if(!_iosMixCtx) _iosMixCtx = new Ctx();
+        if(_iosMixCtx.state === 'suspended') _iosMixCtx.resume().catch(()=>{});
+        const b = _iosMixCtx.createBuffer(1, 1, 22050);
+        const s = _iosMixCtx.createBufferSource();
+        s.buffer = b;
+        s.connect(_iosMixCtx.destination);
+        s.start(0);
+      }
+    } catch(e){}
+  }
+  if(!isIOS && !_auBPrimed && typeof auB !== 'undefined' && auB && auB !== au && auB.paused && !auB.src && !auB.currentSrc){
+    _auBPrimed = true;
+    try {
+      auB.muted = false;
+      auB.volume = 0.01;
+      auB.src = SILENT_WAV;
+      const p = auB.play();
+      if(p && p.then){
+        p.then(() => {
+          if(typeof _activeMix !== 'undefined' && !_activeMix && !_mixStarting && au !== auB){
+            try{ auB.pause(); auB.removeAttribute('src'); auB.load(); auB.volume = 1; auB.muted = false; }catch(x){}
+          }
+        }).catch(() => {
+          if(typeof _activeMix !== 'undefined' && !_activeMix && !_mixStarting && au !== auB){
+            try{ auB.removeAttribute('src'); auB.volume = 1; auB.muted = false; }catch(x){}
+          }
+        });
+      }
     } catch(e){}
   }
 }
 if(typeof document !== 'undefined'){
   document.addEventListener('touchstart', primeIOSAudio, { once: true, passive: true });
   document.addEventListener('pointerdown', primeIOSAudio, { once: true, passive: true });
+  document.addEventListener('click', primeIOSAudio, { once: true, passive: true });
 }
 
 function play(list,i,sourceKey=''){
@@ -21962,133 +22001,6 @@ function npInteractiveCtrl(DUR, fwdState, backState, onDone = null){
   };
 }
 
-// Controller GPU puro (translate3d + border-radius + dim): zero clip-path CPU, zero ghost clone, zero scatti finali
-function npSheetCtrl(bar, mode, opts = {}){
-  const interactive = !!(opts && opts.interactive);
-  const DUR = mode === 'open' ? 340 : 300;
-  npMorphInteractive = interactive;
-  npMorphBusy = true;
-  const tok = npMorphToken;
-  const d = document.createElement('div');
-  d.className = 'np-morph-dim';
-  d.style.opacity = mode === 'open' ? '0' : '0.55';
-  document.body.appendChild(d);
-  npMorphDim = d;
-
-  const applyFrame = (p) => {
-    const clamped = Math.max(0, Math.min(1, p));
-    const vh = bar.offsetHeight || window.innerHeight || 720;
-    if(mode === 'open'){
-      const y = (1 - clamped) * vh;
-      const rad = Math.round((1 - clamped) * 26);
-      bar.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
-      bar.style.borderRadius = rad > 0 ? `${rad}px ${rad}px 0 0` : '0px';
-      bar.style.opacity = '1';
-      if(npMorphDim) npMorphDim.style.opacity = (clamped * 0.55).toFixed(3);
-    } else {
-      const y = clamped * (vh * 0.92);
-      const rad = Math.round(Math.min(1, clamped * 2.2) * 26);
-      const alpha = clamped > 0.68 ? Math.max(0, 1 - (clamped - 0.68) / 0.32) : 1;
-      bar.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
-      bar.style.borderRadius = rad > 0 ? `${rad}px ${rad}px 0 0` : '0px';
-      bar.style.opacity = alpha.toFixed(3);
-      if(npMorphDim) npMorphDim.style.opacity = ((1 - clamped) * 0.55).toFixed(3);
-    }
-  };
-
-  let curP = 0;
-  let pendingP = null;
-  let progRaf = null;
-  const flushProgress = () => {
-    progRaf = null;
-    if(pendingP === null) return;
-    curP = pendingP;
-    pendingP = null;
-    applyFrame(curP);
-  };
-
-  const finish = (forward, velocity = 0) => {
-    if(progRaf){
-      cancelAnimationFrame(progRaf);
-      progRaf = null;
-    }
-    if(pendingP !== null){
-      curP = pendingP;
-      pendingP = null;
-      applyFrame(curP);
-    }
-    const targetSt = forward
-      ? (mode === 'open' ? 'full' : 'mini')
-      : (mode === 'open' ? 'mini' : 'full');
-    if(forward && mode === 'open'){
-      npSyncBodyState();
-    } else if(forward && mode === 'close'){
-      document.documentElement.classList.remove('np-locked-scroll');
-      document.body.classList.remove('np-locked-scroll', 'np-full-active');
-      document.body.classList.add('has-mini');
-      syncStatusBarThemeColor();
-    }
-    const startP = curP;
-    const targetP = forward ? 1 : 0;
-    const dist = Math.abs(targetP - startP);
-    let finished = false;
-    const done = () => {
-      if(finished) return;
-      finished = true;
-      if(npMorphFinishRaf){ cancelAnimationFrame(npMorphFinishRaf); npMorphFinishRaf = null; }
-      if(!npMorphBusy || tok !== npMorphToken) return;
-      npMorphTargetState = targetSt;
-      npCleanupMorph(true);
-    };
-    if(dist < 0.004){
-      applyFrame(targetP);
-      done();
-      return;
-    }
-    const speedFactor = Math.min(1.65, Math.max(0.80, 0.96 + Math.abs(velocity) * 0.55));
-    const finishDur = Math.round(Math.max(140, Math.min(300, (DUR * dist) / speedFactor + 45)));
-    const t0 = performance.now();
-    let lastP = startP;
-    const step = () => {
-      if(!npMorphBusy || tok !== npMorphToken){
-        npMorphFinishRaf = null;
-        return;
-      }
-      const elapsed = Math.max(0, performance.now() - t0);
-      const u = Math.min(1, elapsed / finishDur);
-      const eased = 1 - Math.pow(1 - u, 3);
-      const rawP = startP + (targetP - startP) * eased;
-      const p = forward ? Math.max(lastP, rawP) : Math.min(lastP, rawP);
-      lastP = p;
-      applyFrame(p);
-      if(u < 1){
-        npMorphFinishRaf = requestAnimationFrame(step);
-      } else {
-        npMorphFinishRaf = null;
-        done();
-      }
-    };
-    npMorphFinishRaf = requestAnimationFrame(step);
-    npMorphTimer = setTimeout(done, finishDur + 120);
-  };
-
-  applyFrame(0);
-
-  if(!interactive){
-    finish(true, 0.3);
-    return null;
-  }
-
-  return {
-    dur: DUR,
-    setProgress(p){
-      pendingP = Math.max(0, Math.min(1, p));
-      if(!progRaf) progRaf = requestAnimationFrame(flushProgress);
-    },
-    finish
-  };
-}
-
 // --------------------------------------------------------------------------
 // MINI BARRA -> SCHERMATA INTERA / BARRA LATERALE
 // --------------------------------------------------------------------------
@@ -22116,21 +22028,74 @@ function expandNpBar(opts = {}){
     return null;
   }
 
-  if(npState !== 'mini'){
+  const canMorph = npState === 'mini' && !npPrefersReducedMotion() && typeof bar.animate === 'function';
+  if(!canMorph){
     npState = 'full';
     renderNpBar();
     npSyncBodyState();
     return null;
   }
 
+  // 1. Misura barra e copertina mini PRIMA del cambio di stato
   npBeginMorph();
+  const miniRadius = window.innerWidth <= 768 ? 22 : 24;
+  const miniRect = npPlainRect(bar.getBoundingClientRect());
+  const cb = $('#np-cover-box');
+  const miniCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
+  npLastMiniRect = miniRect;
+  npLastMiniCoverRect = miniCoverRect;
+
+  // 2. Passa allo stato schermata intera
   npMorphInteractive = interactive;
   npState = 'full';
   npMorphTargetState = 'full';
   renderNpBar();
   if(!interactive) npSyncBodyState();
 
-  return npSheetCtrl(bar, 'open', { interactive });
+  if(!miniRect || miniRect.width < 10){
+    npMorphTargetState = null;
+    npCleanupMorph(false);
+    return null;
+  }
+
+  npMorphBusy = true;
+  const DUR = NP_MORPH_DUR_OPEN;
+  const ease = interactive ? 'linear' : NP_MORPH_EASE_OPEN;
+
+  // 3. Il contenitore si allarga dal rettangolo della barra a tutto schermo (deve restare il primo: guida la fine)
+  npMorphAnims.push(bar.animate([
+    { clipPath: npRectToInset(miniRect, miniRadius) },
+    { clipPath: 'inset(0px 0px 0px 0px round 0px)' }
+  ], { duration: DUR, easing: ease, fill: 'both' }));
+
+  // 4. La libreria dietro si scurisce, lo sfondo mini sfuma via e lo sfondo espanso emerge dolcemente
+  npAddDim(0, 0.55, DUR, ease);
+  const miniBg = $('#np-mini-bg');
+  if(miniBg){
+    try {
+      npMorphAnims.push(miniBg.animate([
+        { opacity: 1, offset: 0, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
+        { opacity: 0, offset: 0.55 },
+        { opacity: 0, offset: 1 }
+      ], { duration: DUR, easing: 'linear', fill: 'both' }));
+    } catch(e){}
+  }
+  npAnimateExpBg([
+    { opacity: 0, offset: 0, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
+    { opacity: 1, offset: 0.6 },
+    { opacity: 1, offset: 1 }
+  ], DUR, 1.18, 1);
+
+  // 5. I contenuti entrano a cascata (barra superiore, titolo, progresso, controlli, sotto-barra)
+  npMorphAnims.push(...npStaggerIn(npContentEls(), DUR, { start: 0.14, step: 0.055, span: 0.5, dist: 30, ease: interactive ? 'linear' : NP_MORPH_EASE_FADE }));
+
+  // 6. La copertina vola dalla mini alla grande con un leggero rimbalzo
+  const fullCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
+  npFlyCover(miniCoverRect, 16, fullCoverRect, 24, DUR, interactive ? 'linear' : NP_MORPH_EASE_SPRING, 0, 1, '0 4px 14px rgba(0,0,0,0.4)', '0 16px 48px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, #c8c6c0)');
+
+  if(interactive) return npInteractiveCtrl(DUR, 'full', 'mini');
+  npRunMorph(DUR, () => npCleanupMorph(true));
+  return null;
 }
 
 // --------------------------------------------------------------------------
@@ -22145,30 +22110,87 @@ function collapseNpBar(opts = {}){
   if(bar) bar.classList.remove('np-zen-active', 'np-zen-anim');
   if(!interactive){
     document.documentElement.classList.remove('np-locked-scroll');
-    document.body.classList.remove('np-locked-scroll', 'np-full-active');
-    document.body.classList.add('has-mini');
-    syncStatusBarThemeColor();
+    document.body.classList.remove('np-locked-scroll');
   }
   if(npMorphBusy) npCleanupMorph(true);
 
-  if(!bar){
+  const finishToMini = () => {
     npMorphTargetState = 'mini';
     npCleanupMorph(true);
-    return null;
-  }
+    npPopInMini();
+  };
+
+  if(!bar){ finishToMini(); return null; }
   if(npState === 'sidebar' && typeof bar.animate === 'function'){
     return npMorphSidebarToMini({ interactive });
   }
-  if(npState !== 'full'){
-    npMorphTargetState = 'mini';
-    npCleanupMorph(true);
+  if(npState !== 'full' || typeof bar.animate !== 'function' || npPrefersReducedMotion()){
+    finishToMini();
     return null;
   }
 
   npBeginMorph();
   npMorphInteractive = interactive;
+  const miniRadius = window.innerWidth <= 768 ? 22 : 24;
+  const cb = $('#np-cover-box');
+  const fullCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
+  // Misura esatta della mini barra di destinazione (fallback al rettangolo standard)
+  const m = npMeasureLayout('mini');
+  let miniRect = m.rect, miniCoverRect = m.cover;
+  if(!miniRect || miniRect.width < 10){
+    miniRect = npLastMiniRect;
+    miniCoverRect = npNormalizeSquareRect(npLastMiniCoverRect);
+  }
+  if(!miniRect || miniRect.width < 10){
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const mw = Math.min(vw - 24, 560);
+    const ml = Math.round((vw - mw) / 2);
+    const mb = vh - 96;
+    miniRect = { left: ml, right: ml + mw, top: mb - 78, bottom: mb, width: mw, height: 78 };
+    miniCoverRect = { left: ml + 10, top: mb - 66, width: 54, height: 54 };
+  }
+  npLastMiniRect = miniRect;
+  npLastMiniCoverRect = miniCoverRect;
+
+  npMorphBusy = true;
   npMorphTargetState = 'mini';
-  return npSheetCtrl(bar, 'close', { interactive });
+  const DUR = NP_MORPH_DUR_CLOSE;
+  const ease = interactive ? 'linear' : NP_MORPH_EASE_CLOSE;
+
+  // Contenitore: si restringe dal pieno schermo al rettangolo della barra
+  npMorphAnims.push(bar.animate([
+    { clipPath: 'inset(0px 0px 0px 0px round 0px)' },
+    { clipPath: npRectToInset(miniRect, miniRadius) }
+  ], { duration: DUR, easing: ease, fill: 'both' }));
+
+  npAddDim(0.55, 0, DUR, ease);
+  // Lo sfondo espanso svanisce mentre riemerge dolcemente lo sfondo della mini barra
+  const miniBg = $('#np-mini-bg');
+  if(miniBg){
+    try {
+      npMorphAnims.push(miniBg.animate([
+        { opacity: 0, offset: 0 },
+        { opacity: 0, offset: 0.35, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
+        { opacity: 1, offset: 1 }
+      ], { duration: DUR, easing: 'linear', fill: 'both' }));
+    } catch(e){}
+  }
+  npAnimateExpBg([
+    { opacity: 1, offset: 0 },
+    { opacity: 1, offset: 0.25, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
+    { opacity: 0, offset: 0.85 },
+    { opacity: 0, offset: 1 }
+  ], DUR, 1, 1.12);
+
+  // Contenuti: escono velocemente a cascata
+  npMorphAnims.push(...npStaggerOut(npContentEls(), DUR, { start: 0, step: 0.03, span: 0.32, dist: 22, ease: interactive ? 'linear' : NP_MORPH_EASE_OUT }));
+
+  // Copertina: torna nella posizione della barra
+  npFlyCover(fullCoverRect, 24, miniCoverRect, 16, DUR, ease, 0, 1, '0 16px 48px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, #c8c6c0)', '0 4px 14px rgba(0,0,0,0.4)');
+
+  if(interactive) return npInteractiveCtrl(DUR, 'mini', 'full');
+  npRunMorph(DUR, finishToMini);
+  return null;
 }
 
 // --------------------------------------------------------------------------
@@ -23411,7 +23433,7 @@ function tick(){
   }
  }
  const activeSong = cur();
- if(typeof autoMixCfg !== 'undefined' && autoMixCfg.enabled && rep !== 2 && !au.paused && !seeking && !_activeMix && activeSong && !activeSong._isPlayingFromPreview && dur > 8){
+ if(typeof autoMixCfg !== 'undefined' && autoMixCfg.enabled && rep !== 2 && !au.paused && !seeking && !_activeMix && !_mixStarting && activeSong && !activeSong._isPlayingFromPreview && dur > 8){
   if(_preparedMix && _preparedMix.forSongId === activeSong.id){
    const triggerAt = _preparedMix.mixStartSec > 0 ? _preparedMix.mixStartSec : Math.max(5, dur - (_preparedMix.mixDur || 8));
    if(curTime >= triggerAt && curTime < dur - 0.12 && _mixTriggeredForToken !== currentPlayToken){
@@ -25628,6 +25650,9 @@ let eqMixBus=null;
 function ensureDeckWebAudioNode(deck){
  if(isIOS || !deck || !eqCtx || !eqMixBus) return null;
  if(_deckNodes.has(deck)) return _deckNodes.get(deck);
+ const srcUrl = deck.currentSrc || deck.src || '';
+ const isSameOriginMedia = srcUrl.startsWith('blob:') || srcUrl.startsWith('data:');
+ if(!srcUrl || !isSameOriginMedia) return null;
  try{
   const src=eqCtx.createMediaElementSource(deck);
   const g=eqCtx.createGain();
@@ -25647,8 +25672,7 @@ function eqInit(){
  if(isIOS)return false;
  if(eqCtx){
   if(eqCtx.state==='suspended')try{eqCtx.resume()}catch(e){}
-  ensureDeckWebAudioNode(auA);
-  ensureDeckWebAudioNode(auB);
+  ensureDeckWebAudioNode(au);
   fadeGain=_deckNodes.get(au)?.gain||fadeGain;
   return true;
  }
@@ -25668,8 +25692,7 @@ function eqInit(){
   }catch(x){}
   fs.reduce((a,b)=>(a.connect(b),b),eqMixBus).connect(eqCtx.destination);
   eqF=fs;
-  ensureDeckWebAudioNode(auA);
-  ensureDeckWebAudioNode(auB);
+  ensureDeckWebAudioNode(au);
   fadeGain=_deckNodes.get(au)?.gain||null;
   return true;
  }catch(x){
@@ -25681,8 +25704,10 @@ function eqInit(){
 function setDeckVol(deck,v){
  if(!deck)return;
  const clamped=Math.max(0,Math.min(1,v));
+ try{deck.muted=false}catch(e){}
  const node=_deckNodes.get(deck);
  if(node && node.gain){
+  if(eqCtx && eqCtx.state==='suspended') try{eqCtx.resume()}catch(e){}
   try{deck.volume=1}catch(e){}
   try{
    node.gain.gain.value=clamped;
@@ -26283,6 +26308,7 @@ function scheduleSaveMixProfiles() {
 const _mixDeferCounts = new Map();
 let _preparedMix = null;
 let _activeMix = null;
+let _mixStarting = false;
 let _mixAnalyzeToken = 0;
 let _mixAnalyzingForToken = 0;
 let _mixPromotedForToken = -1;
@@ -26318,6 +26344,7 @@ function invalidateAutoMixPrep(reprepare = true) {
 }
 
 function cancelActiveMix() {
+  _mixStarting = false;
   const act = _activeMix;
   _activeMix = null;
   if (!act) {
@@ -27022,7 +27049,7 @@ function startIosOutroTailBridge(fromSongId, currentPosSec, mixDurSec) {
     src.buffer = buf;
     const gain = _iosMixCtx.createGain();
     const now = _iosMixCtx.currentTime;
-    gain.gain.setValueAtTime(1.0, now);
+    gain.gain.setValueAtTime(0.85, now);
     gain.gain.linearRampToValueAtTime(0.0001, now + Math.max(1, mixDurSec));
     src.connect(gain);
     gain.connect(_iosMixCtx.destination);
@@ -27035,52 +27062,74 @@ function startIosOutroTailBridge(fromSongId, currentPosSec, mixDurSec) {
 }
 
 async function executeAutoMixTransition(prep) {
-  if (!prep || _activeMix || _mixTriggeredForToken === currentPlayToken) return;
+  if (!prep || _activeMix || _mixStarting || _mixTriggeredForToken === currentPlayToken) return;
   const fromSong = cur();
+  const startPlayToken = currentPlayToken;
   if (!fromSong || fromSong.id !== prep.forSongId) return;
 
-  _mixTriggeredForToken = currentPlayToken;
-
-  // Avanza la coda (uq o ctx.list) individuando il brano target
+  _mixStarting = true;
   let targetId = prep.nextId;
-  if (uq.length) {
-    const qIdx = uq.indexOf(targetId);
-    if (qIdx >= 0) uq.splice(qIdx, 1);
-    else targetId = uq.shift();
-    if (!ctx.origList) ctx.origList = [...ctx.list];
-    ctx.origList.splice(ctx.i + 1, 0, targetId);
-    ctx.list.splice(ctx.i + 1, 0, targetId);
-    ctx.i++;
-  } else if (ctx.list && ctx.list.length > 1) {
-    const nextIdx = (ctx.i + 1) % ctx.list.length;
-    if (ctx.list[nextIdx] !== targetId) {
-      const found = ctx.list.indexOf(targetId);
-      if (found >= 0) {
-        ctx.list.splice(found, 1);
-        if (found < ctx.i) ctx.i--;
-        ctx.list.splice(ctx.i + 1, 0, targetId);
-      }
-    }
-    ctx.i = (ctx.i + 1) % ctx.list.length;
-    targetId = ctx.list[ctx.i];
-  } else {
+  const toSongCandidate = byId(targetId) || (uq.length ? byId(uq[0]) : null);
+  if (!toSongCandidate) {
+    _mixStarting = false;
+    next({ autoEnd: true });
     return;
   }
+  targetId = toSongCandidate.id;
 
-  const toSong = byId(targetId);
-  if (!toSong) {
+  // Risolviamo l'URL audio della seconda canzone PRIMA di mutare coda o sfumare la prima
+  const toUrl = getTrackAudioUrlSync(targetId) || await getTrackAudioUrl(targetId).catch(() => null);
+  if (startPlayToken !== currentPlayToken || !cur() || cur().id !== fromSong.id) {
+    _mixStarting = false;
+    return;
+  }
+  if (!toUrl) {
+    _mixStarting = false;
+    _mixTriggeredForToken = startPlayToken;
     next({ autoEnd: true });
     return;
   }
 
-  recordTrackCompletion(fromSong.id);
-  _mixDeferCounts.delete(toSong.id);
-  _preparedMix = null;
+  const advanceMixQueue = () => {
+    if (uq.length) {
+      const qIdx = uq.indexOf(targetId);
+      if (qIdx >= 0) uq.splice(qIdx, 1);
+      else targetId = uq.shift();
+      if (!ctx.origList) ctx.origList = [...ctx.list];
+      ctx.origList.splice(ctx.i + 1, 0, targetId);
+      ctx.list.splice(ctx.i + 1, 0, targetId);
+      ctx.i++;
+    } else if (ctx.list && ctx.list.length > 1) {
+      const nextIdx = (ctx.i + 1) % ctx.list.length;
+      if (ctx.list[nextIdx] !== targetId) {
+        const found = ctx.list.indexOf(targetId);
+        if (found >= 0) {
+          ctx.list.splice(found, 1);
+          if (found < ctx.i) ctx.i--;
+          ctx.list.splice(ctx.i + 1, 0, targetId);
+        }
+      }
+      ctx.i = (ctx.i + 1) % ctx.list.length;
+      targetId = ctx.list[ctx.i];
+    }
+    return byId(targetId);
+  };
 
-  // Su iOS: in foreground usiamo il ponte Web Audio sulla coda PCM uscente lasciando intatto auA; in background handoff silenzio-trimmed pulito
+  // Su iOS: in foreground dissolvenza coda PCM + load() immediato su auA con URL già in cache
   if (isIOS) {
-    if (!document.hidden && prep.mode === 'smart-mix') {
-      const bridge = startIosOutroTailBridge(fromSong.id, au.currentTime || 0, prep.mixDur);
+    const outPos = au.currentTime || 0;
+    const toSong = advanceMixQueue();
+    if (!toSong) {
+      _mixStarting = false;
+      next({ autoEnd: true });
+      return;
+    }
+    _mixTriggeredForToken = startPlayToken;
+    recordTrackCompletion(fromSong.id);
+    _mixDeferCounts.delete(toSong.id);
+    _preparedMix = null;
+    if (!document.hidden) {
+      const bridge = startIosOutroTailBridge(fromSong.id, outPos, prep.mixDur);
       if (bridge) {
         _activeMix = {
           fromId: fromSong.id,
@@ -27100,71 +27149,121 @@ async function executeAutoMixTransition(prep) {
     }
     toSong._pendingSeekTime = prep.introStart || 0;
     _keepIosMixTail = true;
-    try { load(toSong.id); } finally { _keepIosMixTail = false; }
+    try { load(toSong.id); } finally { _keepIosMixTail = false; _mixStarting = false; }
+    setTimeout(() => {
+      if (cur() && cur().id === toSong.id && au.paused && au.src) {
+        au.muted = false;
+        au.volume = 1;
+        au.play().catch(() => {});
+      }
+    }, 220);
     if (tab === 'q' && typeof render === 'function') render();
     return;
   }
 
-  // Desktop & Android: vero doppio deck sovrapposto con equal-power crossfade
-  const toUrl = getTrackAudioUrlSync(toSong.id) || await getTrackAudioUrl(toSong.id).catch(() => null);
-  if (!toUrl) {
-    load(toSong.id);
-    if (tab === 'q' && typeof render === 'function') render();
-    return;
-  }
-
+  // Desktop & Android: vero doppio deck sovrapposto con garanzia che la 2ª traccia sia udibile
   const fromDeck = au;
   const toDeck = (au === auA) ? auB : auA;
   if (!toDeck) {
-    toSong._pendingSeekTime = prep.introStart || 0;
-    load(toSong.id);
+    const toSong = advanceMixQueue();
+    _mixStarting = false;
+    _mixTriggeredForToken = startPlayToken;
+    if (toSong) {
+      toSong._pendingSeekTime = prep.introStart || 0;
+      load(toSong.id);
+    }
     return;
   }
 
   clearFade();
   clearLockPlayWatchdog();
-  if (eqCtx || eqV.some(Boolean)) eqInit();
   if (eqCtx && eqCtx.state === 'suspended') {
     try { await eqCtx.resume(); } catch (e) {}
   }
 
-  _outgoingDeckUrl = fromDeck.src || curUrl || '';
+  try { toDeck.pause(); } catch (e) {}
+  toDeck.muted = false;
   toDeck.loop = false;
   toDeck.defaultPlaybackRate = toDeck.playbackRate = spd;
-  setDeckVol(toDeck, 0);
   toDeck.src = toUrl;
+  try { toDeck.load(); } catch (e) {}
 
-  const introStart = prep.introStart || 0;
-  if (introStart > 0.2) {
-    await new Promise(resolve => {
-      let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        if (Number.isFinite(toDeck.duration) && toDeck.duration > introStart + 2) {
-          try { toDeck.currentTime = Math.min(introStart, toDeck.duration - 2); } catch (e) {}
-        }
-        resolve();
-      };
-      if (toDeck.readyState >= 1) finish();
-      else {
-        toDeck.addEventListener('loadedmetadata', finish, { once: true });
-        setTimeout(finish, 450);
-      }
-    });
+  // Collega al bus EQ solo se eqCtx è già attivo e la sorgente è locale (blob/data)
+  if (eqCtx && (toUrl.startsWith('blob:') || toUrl.startsWith('data:'))) {
+    ensureDeckWebAudioNode(toDeck);
   }
 
-  try {
-    await toDeck.play();
-  } catch (err) {
-    setDeckVol(toDeck, 1);
-    toSong._pendingSeekTime = introStart;
-    _outgoingDeckUrl = '';
-    load(toSong.id);
+  const introStart = prep.introStart || 0;
+  await new Promise(resolve => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      toDeck.removeEventListener('loadedmetadata', finish);
+      toDeck.removeEventListener('canplay', finish);
+      if (introStart > 0.2 && Number.isFinite(toDeck.duration) && toDeck.duration > introStart + 2) {
+        try { toDeck.currentTime = Math.min(introStart, toDeck.duration - 2); } catch (e) {}
+      }
+      resolve();
+    };
+    toDeck.addEventListener('loadedmetadata', finish, { once: true });
+    toDeck.addEventListener('canplay', finish, { once: true });
+    setTimeout(finish, 1000);
+  });
+
+  if (startPlayToken !== currentPlayToken || !cur() || cur().id !== fromSong.id) {
+    try { toDeck.pause(); toDeck.removeAttribute('src'); toDeck.load(); } catch (e) {}
+    _mixStarting = false;
     return;
   }
 
-  // Promuovi toDeck a deck principale attivo
+  setDeckVol(toDeck, 0.08);
+  let playStarted = false;
+  try {
+    await toDeck.play();
+    if (toDeck.readyState < 2) {
+      await new Promise(resolve => {
+        let done = false;
+        const ok = () => { if (!done) { done = true; resolve(); } };
+        toDeck.addEventListener('playing', ok, { once: true });
+        toDeck.addEventListener('canplay', ok, { once: true });
+        setTimeout(ok, 250);
+      });
+    }
+    playStarted = !toDeck.paused;
+  } catch (err) {
+    playStarted = false;
+  }
+
+  if (!playStarted || startPlayToken !== currentPlayToken) {
+    try { toDeck.pause(); toDeck.removeAttribute('src'); toDeck.load(); } catch (e) {}
+    setDeckVol(toDeck, 1);
+    _outgoingDeckUrl = '';
+    const toSong = advanceMixQueue();
+    _mixStarting = false;
+    _mixTriggeredForToken = startPlayToken;
+    if (toSong && startPlayToken === currentPlayToken) {
+      toSong._pendingSeekTime = introStart;
+      load(toSong.id);
+    }
+    if (tab === 'q' && typeof render === 'function') render();
+    return;
+  }
+
+  const toSong = advanceMixQueue();
+  if (!toSong) {
+    try { toDeck.pause(); toDeck.removeAttribute('src'); toDeck.load(); } catch (e) {}
+    _mixStarting = false;
+    next({ autoEnd: true });
+    return;
+  }
+
+  _mixTriggeredForToken = startPlayToken;
+  recordTrackCompletion(fromSong.id);
+  _mixDeferCounts.delete(toSong.id);
+  _preparedMix = null;
+
+  _outgoingDeckUrl = fromDeck.currentSrc || fromDeck.src || curUrl || '';
   fromDeck.loop = false;
   toDeck.loop = (rep === 2);
   au = toDeck;
@@ -27202,6 +27301,7 @@ async function executeAutoMixTransition(prep) {
     bgTimer: null
   };
   _activeMix = mixState;
+  _mixStarting = false;
   updateAutoMixUI();
 
   const finalizeMix = () => {
@@ -27222,10 +27322,14 @@ async function executeAutoMixTransition(prep) {
 
   const stepMix = () => {
     if (_activeMix !== mixState) return;
+    if (toDeck.paused && toDeck.src) {
+      toDeck.play().catch(() => {});
+    }
+    toDeck.muted = false;
     const elapsed = performance.now() - startTs;
     const p = Math.min(1, elapsed / durMs);
     const volOut = Math.cos(p * Math.PI * 0.5);
-    const volIn = Math.sin(p * Math.PI * 0.5);
+    const volIn = Math.min(1, 0.08 + 0.92 * Math.pow(Math.sin(p * Math.PI * 0.5), 0.72));
     setDeckVol(fromDeck, volOut);
     setDeckVol(toDeck, volIn);
     curVol = volIn;
@@ -27240,8 +27344,8 @@ async function executeAutoMixTransition(prep) {
 
   mixState.bgTimer = setInterval(() => {
     if (_activeMix !== mixState) return;
-    if (document.hidden || performance.now() - startTs >= durMs) stepMix();
-  }, 50);
+    stepMix();
+  }, 30);
   mixState.rafId = requestAnimationFrame(stepMix);
 }
 
@@ -28639,7 +28743,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=217').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=218').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
