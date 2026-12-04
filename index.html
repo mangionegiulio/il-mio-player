@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=219">
+<link rel="manifest" href="manifest.json?v=220">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=219">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=220">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=219">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=220">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=219">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=220">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=219">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=220">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=219">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=220">
 
 <title>G MUSIC</title>
 
@@ -9811,7 +9811,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=219" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=220" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -9858,7 +9858,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=219" alt="" width="28" height="28">
+        <img src="icon.svg?v=220" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -19156,7 +19156,7 @@ function updateMediaSessionMetadata(s, customCover){
   bindMediaSessionActions();
   const coverUrl=customCover||getCover(s);
   const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
-  const fallbackIcon=new URL('icon-512.png?v=219', window.location.href).href;
+  const fallbackIcon=new URL('icon-512.png?v=220', window.location.href).href;
   const artUrl=coverUrl||fallbackIcon;
   const artMime=coverUrl?mime:'image/png';
   const art=[
@@ -19211,6 +19211,8 @@ function load(id){
  if(typeof _preparedMix !== 'undefined') _preparedMix = null;
  if(typeof _mixTriggeredForToken !== 'undefined') _mixTriggeredForToken = -1;
  if(typeof _mixPromotedForToken !== 'undefined') _mixPromotedForToken = -1;
+ if(typeof _mixEmptyForToken !== 'undefined') _mixEmptyForToken = -1;
+ if(typeof _dj85ScanStatus !== 'undefined') _dj85ScanStatus = null;
  clearFade();
  setAudioVol(1);
  const s=byId(id);if(!s){const k=ctx.list.indexOf(id);if(k>=0){ctx.list.splice(k,1);ctx.i=k-1;if(ctx.list.length)next()}return}
@@ -23473,8 +23475,8 @@ function tick(){
     executeAutoMixTransition(_preparedMix);
     return;
    }
-  } else if((dur - curTime) <= 35 && !_mixAnalyzingForToken && !_mixPrepareTimer){
-   scheduleAutoMixPrepare(activeSong.id, currentPlayToken, 50);
+  } else if(!_mixAnalyzingForToken && !_mixPrepareTimer && _mixEmptyForToken !== currentPlayToken){
+   scheduleAutoMixPrepare(activeSong.id, currentPlayToken, 80);
   }
  }
  if(!(typeof autoMixCfg !== 'undefined' && autoMixCfg.enabled) && !isIOS&&xfade>0&&!fadingOut&&!au.paused&&!document.hidden&&au.duration&&au.duration>(xfade*1.5)){
@@ -23501,7 +23503,7 @@ function tick(){
   }
  }
  // SEAMLESS BACKGROUND AUDIO HANDOFF (FONDAMENTALE PER iOS / DISPLAY BLOCCATO):
- if(dur > 2 && !au.paused && !seeking && !fadingOut){
+ if(dur > 2 && !au.paused && !seeking && !fadingOut && !(typeof _mixStarting !== 'undefined' && _mixStarting)){
   if(rep === 2){
    // Ripetizione singolo brano attiva: su iOS continua loop hardware; altrove gestito da au.loop / onended
   }else if(activeSong && activeSong._isPlayingFromPreview){
@@ -26290,13 +26292,14 @@ const AUTOMIX_CFG_KEY = 'gmusic_automix_cfg';
 const AUTOMIX_PROFILE_KEY = 'gmusic_mix_profiles_v1';
 const AUTOMIX_MAX_PROFILES = 350;
 const AUTOMIX_MAX_CANDIDATES = 12;
-const AUTOMIX_DJ85_MAX_CANDIDATES = 28;
+const AUTOMIX_DJ85_MAX_SCAN = 100;
 
 let autoMixCfg = {
   enabled: false,
   mixDur: 10,
   minScore: 60,
   maxDefers: 3,
+  dj85QueueSize: 8,
   trimSilence: true
 };
 try {
@@ -26310,6 +26313,7 @@ try {
     else if (sc === 62) autoMixCfg.minScore = 60;
     else if (sc === 72) autoMixCfg.minScore = 70;
     if ([2, 3, 4].includes(+rawAm.maxDefers)) autoMixCfg.maxDefers = +rawAm.maxDefers;
+    if ([5, 8, 12].includes(+rawAm.dj85QueueSize)) autoMixCfg.dj85QueueSize = +rawAm.dj85QueueSize;
     if (typeof rawAm.trimSilence === 'boolean') autoMixCfg.trimSilence = rawAm.trimSilence;
   }
 } catch (e) {}
@@ -26357,8 +26361,21 @@ let _curOutroPcmTail = null;
 let _iosMixCtx = null;
 let _keepIosMixTail = false;
 let _mixPre85QueueBackup = null;
+let _mixEmptyForToken = -1;
+const _dj85ChainMeta = new Map();
+let _dj85ScanStatus = null;
+
+function withTimeout(promise, ms, fallback = null) {
+  let tm = null;
+  return Promise.race([
+    Promise.resolve(promise).catch(() => fallback),
+    new Promise(res => { tm = setTimeout(() => res(fallback), ms); })
+  ]).finally(() => { if (tm) clearTimeout(tm); });
+}
 
 function restorePre85Queue(force = false) {
+  _dj85ChainMeta.clear();
+  _dj85ScanStatus = null;
   if (!_mixPre85QueueBackup) return false;
   const bk = _mixPre85QueueBackup;
   _mixPre85QueueBackup = null;
@@ -26409,6 +26426,8 @@ function invalidateAutoMixPrep(reprepare = true) {
   _preparedMix = null;
   _mixTriggeredForToken = -1;
   _mixPromotedForToken = -1;
+  _mixEmptyForToken = -1;
+  _dj85ScanStatus = null;
   if (tab === 'q' && typeof render === 'function') render();
   if (reprepare && autoMixCfg.enabled && cur() && rep !== 2) {
     scheduleAutoMixPrepare(cur().id, currentPlayToken, 220);
@@ -26441,9 +26460,6 @@ function cancelActiveMix() {
   }
   if (act.iosGain) {
     try { act.iosGain.disconnect(); } catch (e) {}
-  }
-  if (_iosMixCtx && _iosMixCtx.state === 'running') {
-    try { _iosMixCtx.suspend().catch(() => {}); } catch (e) {}
   }
   _outgoingDeckUrl = '';
   try { if (au) { au.muted = false; au.volume = 1; } } catch (e) {}
@@ -26552,9 +26568,9 @@ function radix2FftMagnitude(re, im) {
   return mag;
 }
 
-const _hann1024 = (() => {
-  const w = new Float32Array(1024);
-  for (let i = 0; i < 1024; i++) w[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / 1023));
+const _hann2048 = (() => {
+  const w = new Float32Array(2048);
+  for (let i = 0; i < 2048; i++) w[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / 2047));
   return w;
 })();
 
@@ -26563,7 +26579,7 @@ function extractWindowFeatures(mono, sr, winStartSec, winEndSec) {
   const startSamp = Math.max(0, Math.floor(winStartSec * sr));
   const endSamp = Math.min(mono.length, Math.floor(winEndSec * sr));
   const winLen = endSamp - startSamp;
-  if (winLen < 2048) return null;
+  if (winLen < 4096) return null;
 
   let sumSq = 0;
   for (let i = startSamp; i < endSamp; i++) {
@@ -26572,7 +26588,7 @@ function extractWindowFeatures(mono, sr, winStartSec, winEndSec) {
   }
   const rms = Math.sqrt(sumSq / winLen);
 
-  const fftSize = 1024;
+  const fftSize = 2048;
   const numSpectralFrames = 16;
   const step = Math.max(fftSize, Math.floor((winLen - fftSize) / Math.max(1, numSpectralFrames - 1)));
   const bands = [0, 0, 0, 0];
@@ -26587,7 +26603,7 @@ function extractWindowFeatures(mono, sr, winStartSec, winEndSec) {
     const pos = startSamp + f * step;
     if (pos + fftSize > endSamp) break;
     for (let i = 0; i < fftSize; i++) {
-      re[i] = mono[pos + i] * _hann1024[i];
+      re[i] = mono[pos + i] * _hann2048[i];
       im[i] = 0;
     }
     const mag = radix2FftMagnitude(re, im);
@@ -26802,6 +26818,20 @@ function buildDj85MixQueue(evaluated, threshold = 85) {
   return { mixable, discardedIds, bestFallback };
 }
 
+function findFirstMixableCandidateIndex(items, threshold = 85, maxScan = 100) {
+  if (!Array.isArray(items) || !items.length) {
+    return { foundIndex: -1, foundItem: null, scannedCount: 0 };
+  }
+  const limit = Math.min(items.length, Math.max(1, maxScan));
+  for (let i = 0; i < limit; i++) {
+    const it = items[i];
+    if (it && it.hasAudio && it.rawScore >= threshold) {
+      return { foundIndex: i, foundItem: it, scannedCount: i + 1 };
+    }
+  }
+  return { foundIndex: -1, foundItem: null, scannedCount: limit };
+}
+
 function selectNextMixCandidate(candidates, cfg) {
   if (!Array.isArray(candidates) || !candidates.length) return null;
   const minScore = Number(cfg?.minScore) || 62;
@@ -26949,12 +26979,14 @@ async function analyzeTrackWindow(songId, mode, captureTail = false) {
     return cached[mode];
   }
 
-  const blobInfo = await getBlobForMixAnalysis(songId, mode);
+  const blobInfo = await withTimeout(getBlobForMixAnalysis(songId, mode), 2500, null);
   if (!blobInfo || !blobInfo.primary) return null;
 
-  let audioBuf = await decodeAudioBufferOffline(await blobInfo.primary.arrayBuffer());
+  const primaryBuf = await withTimeout(blobInfo.primary.arrayBuffer(), 2000, null);
+  let audioBuf = primaryBuf ? await withTimeout(decodeAudioBufferOffline(primaryBuf), 2500, null) : null;
   if (!audioBuf && blobInfo.full && blobInfo.full !== blobInfo.primary) {
-    audioBuf = await decodeAudioBufferOffline(await blobInfo.full.arrayBuffer());
+    const fullBuf = await withTimeout(blobInfo.full.arrayBuffer(), 2000, null);
+    if (fullBuf) audioBuf = await withTimeout(decodeAudioBufferOffline(fullBuf), 2500, null);
   }
   if (!audioBuf || !audioBuf.duration || audioBuf.duration < 4) return null;
 
@@ -27024,13 +27056,15 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
 
   const myAnalyzeToken = ++_mixAnalyzeToken;
   _mixAnalyzingForToken = expectedPlayToken;
+  _mixEmptyForToken = -1;
 
   try {
     const isDj85 = autoMixCfg.minScore >= 85;
-    let queueSource = null;
-    const rawQueue = [];
-    const seenIds = new Set([songId]);
+    const liveDur = (Number.isFinite(au.duration) && au.duration > 5) ? au.duration : (s.duration || 0);
 
+    // ====================================================================
+    // MODALITÀ DJ 85+: scansione iterativa fino a 100 brani per slot fino a N
+    // ====================================================================
     if (isDj85) {
       if (!_mixPre85QueueBackup) {
         _mixPre85QueueBackup = {
@@ -27041,42 +27075,268 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
           sourceKey: ctx.sourceKey || ''
         };
       }
-      queueSource = uq.length > 0 ? 'uq' : 'ctx';
-      if (Array.isArray(uq)) {
-        for (const qid of uq) {
-          if (qid && !seenIds.has(qid)) {
-            seenIds.add(qid);
-            rawQueue.push({ id: qid, ctxIdx: -1 });
+
+      const totalAvail = Array.isArray(songs) ? songs.length : 0;
+      const targetN = Math.min(autoMixCfg.dj85QueueSize || 8, Math.max(1, totalAvail - 1));
+      if (targetN < 1) {
+        _mixEmptyForToken = expectedPlayToken;
+        _preparedMix = null;
+        return;
+      }
+
+      // Preserva eventuali slot già validati dalla catena 85+ precedente
+      const chainIds = [];
+      let expectedPrev = songId;
+      if (ctx.list && ctx.i >= 0) {
+        for (let step = 1; step < ctx.list.length && chainIds.length < targetN; step++) {
+          const cid = ctx.list[ctx.i + step];
+          if (!cid) break;
+          const meta = _dj85ChainMeta.get(cid);
+          if (meta && meta.fromId === expectedPrev && byId(cid)) {
+            chainIds.push(cid);
+            expectedPrev = cid;
+          } else {
+            break;
           }
         }
       }
-      if (ctx.list && ctx.list.length > 1 && ctx.i >= 0) {
-        for (let step = 1; step < ctx.list.length && rawQueue.length < AUTOMIX_DJ85_MAX_CANDIDATES; step++) {
-          const idx = (ctx.i + step) % ctx.list.length;
-          const cid = ctx.list[idx];
-          if (cid && !seenIds.has(cid)) {
-            seenIds.add(cid);
-            rawQueue.push({ id: cid, ctxIdx: idx });
+
+      const usedIds = new Set([songId, ...chainIds]);
+      let anchorId = chainIds.length ? chainIds[chainIds.length - 1] : songId;
+
+      const curOutroFeat = await analyzeTrackWindow(songId, 'outro', true);
+      if (myAnalyzeToken !== _mixAnalyzeToken || expectedPlayToken !== currentPlayToken) return;
+      const curLiveDur = (Number.isFinite(au.duration) && au.duration > 5) ? au.duration : (s.duration || curOutroFeat?.totalDur || 0);
+      const curOutroEnd = curOutroFeat ? Math.min(curLiveDur || curOutroFeat.end, curOutroFeat.end) : curLiveDur;
+
+      const applySlotZeroPrep = (firstId, meta) => {
+        const effDur = Math.min(autoMixCfg.mixDur, Math.max(5, Math.min(meta.outroWinDur || 12, meta.introWinDur || 12)));
+        const safeEnd = curLiveDur > 0 ? Math.min(curLiveDur, curOutroEnd || curLiveDur) : (curOutroEnd || 0);
+        const mixStartSec = safeEnd > 0
+          ? Math.min(Math.max(5, safeEnd - effDur), Math.max(5, safeEnd - 1.2))
+          : 0;
+        _preparedMix = {
+          forSongId: songId,
+          forToken: expectedPlayToken,
+          nextId: firstId,
+          queueSource: 'ctx',
+          score: meta.score,
+          hasAudio: true,
+          mode: 'smart-mix',
+          dj85Mode: true,
+          mixableCount: chainIds.length,
+          targetCount: targetN,
+          deferredForced: false,
+          reason: `Coda 85+ (${chainIds.length}/${targetN}) · Match ${meta.score}%`,
+          outroEnd: safeEnd,
+          introStart: meta.introStart || 0,
+          mixDur: effDur,
+          mixStartSec
+        };
+        if (!getTrackAudioUrlSync(firstId)) {
+          getTrackAudioUrl(firstId, { isPreload: true }).catch(() => {});
+        }
+      };
+
+      if (chainIds.length > 0) {
+        const firstMeta = _dj85ChainMeta.get(chainIds[0]);
+        if (firstMeta) applySlotZeroPrep(chainIds[0], firstMeta);
+        updateAutoMixUI();
+        if (tab === 'q' && typeof render === 'function') render();
+      }
+
+      const buildDj85ScanPool = (excludeSet) => {
+        const recentSkip = new Set((rec || []).slice(0, 4));
+        const pool = [];
+        const added = new Set();
+        const pushId = (id) => {
+          if (!id || excludeSet.has(id) || added.has(id) || !byId(id)) return false;
+          added.add(id);
+          pool.push(id);
+          return pool.length >= AUTOMIX_DJ85_MAX_SCAN;
+        };
+        // 1. Prima i brani della coda originale salvata
+        if (_mixPre85QueueBackup) {
+          if (Array.isArray(_mixPre85QueueBackup.uq)) {
+            for (const id of _mixPre85QueueBackup.uq) if (pushId(id)) return pool;
+          }
+          if (Array.isArray(_mixPre85QueueBackup.list)) {
+            const st = Math.max(0, (_mixPre85QueueBackup.i || 0) + 1);
+            for (let off = 0; off < _mixPre85QueueBackup.list.length; off++) {
+              const id = _mixPre85QueueBackup.list[(st + off) % _mixPre85QueueBackup.list.length];
+              if (pushId(id)) return pool;
+            }
           }
         }
-      }
-      // Se la coda ha pochi candidati in modalità 85+, pesca dal catalogo preferendo brani già profilati/locali
-      if (rawQueue.length < AUTOMIX_DJ85_MAX_CANDIDATES && Array.isArray(songs)) {
-        const recentSkip = new Set((rec || []).slice(0, 5));
-        const extraPool = songs
-          .filter(cand => cand && cand.id && !seenIds.has(cand.id) && !recentSkip.has(cand.id))
-          .sort((a, b) => {
-            const aReady = (_mixProfiles.has(a.id) ? 4 : 0) + ((!isDriveTrack(a) || a.isDownloaded) ? 2 : 0) + (drivePreviewCache.has(a.id) ? 1 : 0);
-            const bReady = (_mixProfiles.has(b.id) ? 4 : 0) + ((!isDriveTrack(b) || b.isDownloaded) ? 2 : 0) + (drivePreviewCache.has(b.id) ? 1 : 0);
-            return bReady - aReady;
-          });
-        for (const cand of extraPool) {
-          if (rawQueue.length >= AUTOMIX_DJ85_MAX_CANDIDATES) break;
-          seenIds.add(cand.id);
-          rawQueue.push({ id: cand.id, ctxIdx: -1 });
+        // 2. Poi il resto del catalogo (prima profilati/locali/preview in RAM)
+        if (Array.isArray(songs)) {
+          const rest = songs
+            .filter(cand => cand && cand.id && !excludeSet.has(cand.id) && !added.has(cand.id) && !recentSkip.has(cand.id))
+            .sort((a, b) => {
+              const aReady = (_mixProfiles.has(a.id) ? 4 : 0) + ((!isDriveTrack(a) || a.isDownloaded) ? 2 : 0) + (drivePreviewCache.has(a.id) ? 1 : 0);
+              const bReady = (_mixProfiles.has(b.id) ? 4 : 0) + ((!isDriveTrack(b) || b.isDownloaded) ? 2 : 0) + (drivePreviewCache.has(b.id) ? 1 : 0);
+              return bReady - aReady;
+            });
+          for (const cand of rest) {
+            if (pushId(cand.id)) return pool;
+          }
+          // Se mancano ancora candidati per arrivare a 100, includi anche i recenti (esclusi quelli già in coda)
+          for (const cand of songs) {
+            if (cand && cand.id && pushId(cand.id)) return pool;
+          }
+        }
+        return pool;
+      };
+
+      while (chainIds.length < targetN) {
+        if (myAnalyzeToken !== _mixAnalyzeToken || expectedPlayToken !== currentPlayToken) return;
+        const anchorSong = byId(anchorId);
+        let anchorOutro = (anchorId === songId) ? curOutroFeat : await analyzeTrackWindow(anchorId, 'outro', false);
+        if (!anchorOutro && anchorId !== songId) {
+          anchorOutro = await analyzeTrackWindow(anchorId, 'intro', false);
+        }
+        if (myAnalyzeToken !== _mixAnalyzeToken || expectedPlayToken !== currentPlayToken) return;
+
+        const scanPool = buildDj85ScanPool(usedIds);
+        if (!scanPool.length) break;
+
+        let matchedThisSlot = false;
+        let lastBestCand = null;
+
+        for (let k = 0; k < scanPool.length; k++) {
+          if (myAnalyzeToken !== _mixAnalyzeToken || expectedPlayToken !== currentPlayToken) return;
+          const candId = scanPool[k];
+          const candSong = byId(candId);
+          if (!candSong) continue;
+
+          _dj85ScanStatus = {
+            active: true,
+            slot: chainIds.length + 1,
+            targetSlots: targetN,
+            scanned: k + 1,
+            maxScan: scanPool.length,
+            foundCount: chainIds.length,
+            noMatchMsg: ''
+          };
+          if (k === 0 || (k + 1) % 5 === 0) updateAutoMixStatusCardDom();
+
+          const introFeat = await analyzeTrackWindow(candId, 'intro', false);
+          if (myAnalyzeToken !== _mixAnalyzeToken || expectedPlayToken !== currentPlayToken) return;
+
+          const comp = computeMixCompatibility(anchorOutro, introFeat, anchorSong, candSong);
+          if (!lastBestCand || (comp.hasAudio && comp.score > lastBestCand.score)) {
+            lastBestCand = {
+              id: candId,
+              score: comp.score,
+              hasAudio: comp.hasAudio,
+              introStart: introFeat ? introFeat.start : 0,
+              introWinDur: introFeat ? introFeat.winDur : 12,
+              outroWinDur: anchorOutro ? anchorOutro.winDur : 12
+            };
+          }
+
+          if (comp.hasAudio && comp.score >= 85) {
+            matchedThisSlot = true;
+            chainIds.push(candId);
+            usedIds.add(candId);
+            const meta = {
+              fromId: anchorId,
+              score: comp.score,
+              introStart: introFeat ? introFeat.start : 0,
+              introWinDur: introFeat ? introFeat.winDur : 12,
+              outroWinDur: anchorOutro ? anchorOutro.winDur : 12,
+              outroEnd: anchorOutro ? anchorOutro.end : 0
+            };
+            _dj85ChainMeta.set(candId, meta);
+            uq = [];
+            const head = (ctx.list && ctx.i >= 0 && ctx.i < ctx.list.length) ? ctx.list.slice(0, ctx.i + 1) : [songId];
+            if (ctx.i < 0 || !ctx.list || !ctx.list.length) ctx.i = 0;
+            ctx.list = [...head, ...chainIds];
+            _mixDeferCounts.clear();
+
+            if (chainIds.length === 1) {
+              applySlotZeroPrep(candId, meta);
+            } else if (_preparedMix && _preparedMix.forSongId === songId) {
+              _preparedMix.mixableCount = chainIds.length;
+              _preparedMix.reason = `Coda 85+ (${chainIds.length}/${targetN}) · Match ${_preparedMix.score}%`;
+            }
+
+            anchorId = candId;
+            updateAutoMixUI();
+            if (tab === 'q' && typeof render === 'function') render();
+            break;
+          }
+
+          await new Promise(r => setTimeout(r, 8));
+        }
+
+        if (!matchedThisSlot) {
+          const msg = chainIds.length === 0
+            ? `Nessuna canzone mixabile (85+) trovata dopo ${scanPool.length} brani analizzati`
+            : `Coda 85+ fermata a ${chainIds.length}/${targetN} brani: nessun altro match dopo ${scanPool.length} brani`;
+          _dj85ScanStatus = {
+            active: false,
+            slot: Math.max(1, chainIds.length),
+            targetSlots: targetN,
+            scanned: scanPool.length,
+            maxScan: scanPool.length,
+            foundCount: chainIds.length,
+            noMatchMsg: msg
+          };
+          toast(msg, 3600);
+          if (chainIds.length === 0 && lastBestCand) {
+            const fbMode = (lastBestCand.hasAudio && lastBestCand.score >= 60) ? 'smart-mix' : 'simple-fade';
+            const fbDur = fbMode === 'smart-mix'
+              ? Math.min(autoMixCfg.mixDur, Math.max(5, Math.min(lastBestCand.outroWinDur, lastBestCand.introWinDur)))
+              : Math.min(5, autoMixCfg.mixDur);
+            const safeEnd = curLiveDur > 0 ? Math.min(curLiveDur, curOutroEnd || curLiveDur) : (curOutroEnd || 0);
+            _preparedMix = {
+              forSongId: songId,
+              forToken: expectedPlayToken,
+              nextId: lastBestCand.id,
+              queueSource: 'ctx',
+              score: lastBestCand.score,
+              hasAudio: lastBestCand.hasAudio,
+              mode: fbMode,
+              dj85Mode: true,
+              mixableCount: 0,
+              targetCount: targetN,
+              deferredForced: false,
+              reason: msg,
+              outroEnd: safeEnd,
+              introStart: lastBestCand.introStart || 0,
+              mixDur: fbDur,
+              mixStartSec: safeEnd > 0 ? Math.min(Math.max(5, safeEnd - fbDur), Math.max(5, safeEnd - 1.2)) : 0
+            };
+          }
+          updateAutoMixUI();
+          if (tab === 'q' && typeof render === 'function') render();
+          break;
         }
       }
-    } else if (uq.length > 0) {
+
+      if (_dj85ScanStatus && _dj85ScanStatus.active) {
+        _dj85ScanStatus = {
+          active: false,
+          slot: chainIds.length,
+          targetSlots: targetN,
+          scanned: 0,
+          maxScan: AUTOMIX_DJ85_MAX_SCAN,
+          foundCount: chainIds.length,
+          noMatchMsg: ''
+        };
+        updateAutoMixUI();
+        if (tab === 'q' && typeof render === 'function') render();
+      }
+      return;
+    }
+
+    // ====================================================================
+    // MODALITÀ NORMALI (50+ / 60+ / 70+): coda pesata + anti-starvation
+    // ====================================================================
+    let queueSource = null;
+    const rawQueue = [];
+    if (uq.length > 0) {
       queueSource = 'uq';
       for (let k = 0; k < Math.min(AUTOMIX_MAX_CANDIDATES, uq.length); k++) {
         if (uq[k]) rawQueue.push({ id: uq[k], ctxIdx: -1 });
@@ -27094,26 +27354,52 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
     }
 
     if (!rawQueue.length) {
+      _mixEmptyForToken = expectedPlayToken;
       _preparedMix = null;
-      _mixAnalyzingForToken = 0;
       return;
+    }
+
+    // Baseline immediata su rawQueue[0] così il mix parte sempre anche se si salta subito alla fine
+    const baseFadeDur = Math.min(5, autoMixCfg.mixDur);
+    if (!_preparedMix || _preparedMix.forSongId !== songId) {
+      _preparedMix = {
+        forSongId: songId,
+        forToken: expectedPlayToken,
+        nextId: rawQueue[0].id,
+        queueSource,
+        score: 0,
+        hasAudio: false,
+        mode: 'simple-fade',
+        dj85Mode: false,
+        deferredForced: false,
+        reason: 'Analisi coda in corso…',
+        outroEnd: liveDur,
+        introStart: 0,
+        mixDur: baseFadeDur,
+        mixStartSec: liveDur > 0 ? Math.min(Math.max(5, liveDur - baseFadeDur), Math.max(5, liveDur - 1.2)) : 0
+      };
+      if (!getTrackAudioUrlSync(rawQueue[0].id)) {
+        getTrackAudioUrl(rawQueue[0].id, { isPreload: true }).catch(() => {});
+      }
     }
 
     const outroFeat = await analyzeTrackWindow(songId, 'outro', true);
     if (myAnalyzeToken !== _mixAnalyzeToken || expectedPlayToken !== currentPlayToken) return;
 
-    const liveDur = (Number.isFinite(au.duration) && au.duration > 5) ? au.duration : (s.duration || outroFeat?.totalDur || 0);
-    const outroEnd = outroFeat ? Math.min(liveDur || outroFeat.end, outroFeat.end) : liveDur;
+    const curDur = (Number.isFinite(au.duration) && au.duration > 5) ? au.duration : (s.duration || outroFeat?.totalDur || 0);
+    const outroEnd = outroFeat ? Math.min(curDur || outroFeat.end, outroFeat.end) : curDur;
     const outroWinDur = outroFeat ? outroFeat.winDur : 12;
 
     const evaluated = [];
     const firstId = rawQueue[0].id;
     const firstDefer = _mixDeferCounts.get(firstId) || 0;
+    const scanLimit = (firstDefer >= autoMixCfg.maxDefers) ? 1 : rawQueue.length;
 
-    // In modalità normale (<85+), rispetta anti-starvation se il primo brano ha raggiunto maxDefers
-    const scanLimit = (!isDj85 && firstDefer >= autoMixCfg.maxDefers) ? 1 : rawQueue.length;
     for (let k = 0; k < scanLimit; k++) {
       if (myAnalyzeToken !== _mixAnalyzeToken || expectedPlayToken !== currentPlayToken) return;
+      if (k > 0 && curDur > 8 && ((outroEnd || curDur) - (au.currentTime || 0)) <= (autoMixCfg.mixDur + 2.5)) {
+        break;
+      }
       const item = rawQueue[k];
       const candSong = byId(item.id);
       if (!candSong) continue;
@@ -27137,94 +27423,35 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
 
     if (!evaluated.length || myAnalyzeToken !== _mixAnalyzeToken || expectedPlayToken !== currentPlayToken) return;
 
-    let chosen = null;
-    let mode = 'smart-mix';
-    let effectiveMixDur = autoMixCfg.mixDur;
-    let deferredForced = false;
-    let reason = '';
-    let dj85MixableCount = 0;
-    let dj85DiscardedCount = 0;
+    const decision = selectNextMixCandidate(evaluated, autoMixCfg);
+    if (!decision || !decision.selected) return;
 
-    if (isDj85) {
-      const djPlan = buildDj85MixQueue(evaluated, 85);
-      dj85MixableCount = djPlan.mixable.length;
-      dj85DiscardedCount = djPlan.discardedIds.length;
-      if (djPlan.mixable.length > 0) {
-        chosen = djPlan.mixable[0];
-        mode = 'smart-mix';
-        const maxAvail = Math.max(5, Math.min(chosen.outroWinDur || 12, chosen.introWinDur || 12));
-        effectiveMixDur = Math.min(autoMixCfg.mixDur, maxAvail);
-        reason = `Modalità DJ 85+ · ${dj85MixableCount} mixabili (${dj85DiscardedCount} scartati)`;
-        if (_mixPromotedForToken !== expectedPlayToken) {
-          _mixPromotedForToken = expectedPlayToken;
-          // Ricostruisce la coda successiva solo con i brani mixabili (>=85%)
-          uq = [];
-          const head = (ctx.list && ctx.i >= 0 && ctx.i < ctx.list.length) ? ctx.list.slice(0, ctx.i + 1) : [songId];
-          if (!ctx.i || ctx.i < 0) ctx.i = 0;
-          ctx.list = [...head, ...djPlan.mixable.map(m => m.id)];
-          _mixDeferCounts.clear();
+    const chosen = decision.selected;
+    if (decision.promoteFromIndex > 0 && _mixPromotedForToken !== expectedPlayToken) {
+      _mixPromotedForToken = expectedPlayToken;
+      if (queueSource === 'uq') {
+        const curPos = uq.indexOf(chosen.id);
+        if (curPos > 0) {
+          uq.splice(curPos, 1);
+          uq.unshift(chosen.id);
         }
-      } else if (djPlan.bestFallback) {
-        chosen = djPlan.bestFallback;
-        mode = (chosen.hasAudio && chosen.rawScore >= 60) ? 'smart-mix' : 'simple-fade';
-        effectiveMixDur = mode === 'smart-mix'
-          ? Math.min(autoMixCfg.mixDur, Math.max(5, Math.min(chosen.outroWinDur || 12, chosen.introWinDur || 12)))
-          : Math.min(5, autoMixCfg.mixDur);
-        reason = `Nessun 85+ nella scansione · Miglior match (${chosen.rawScore}%)`;
-        if (_mixPromotedForToken !== expectedPlayToken) {
-          _mixPromotedForToken = expectedPlayToken;
-          if (queueSource === 'uq') {
-            const pos = uq.indexOf(chosen.id);
-            if (pos > 0) { uq.splice(pos, 1); uq.unshift(chosen.id); }
-          } else if (ctx.list && ctx.list.length > 1) {
-            const fromIdx = ctx.list.indexOf(chosen.id, ctx.i + 1);
-            const targetIdx = fromIdx >= 0 ? fromIdx : ctx.list.indexOf(chosen.id);
-            if (targetIdx >= 0 && targetIdx !== ctx.i && targetIdx !== ((ctx.i + 1) % ctx.list.length)) {
-              ctx.list.splice(targetIdx, 1);
-              if (targetIdx < ctx.i) ctx.i--;
-              ctx.list.splice(ctx.i + 1, 0, chosen.id);
-            } else if (targetIdx < 0) {
-              ctx.list.splice(ctx.i + 1, 0, chosen.id);
-            }
-          }
+      } else if (queueSource === 'ctx' && ctx.list && ctx.list.length > 1) {
+        const fromIdx = ctx.list.indexOf(chosen.id, ctx.i + 1);
+        const targetIdx = fromIdx >= 0 ? fromIdx : ctx.list.indexOf(chosen.id);
+        if (targetIdx >= 0 && targetIdx !== ctx.i && targetIdx !== ((ctx.i + 1) % ctx.list.length)) {
+          ctx.list.splice(targetIdx, 1);
+          if (targetIdx < ctx.i) ctx.i--;
+          ctx.list.splice(ctx.i + 1, 0, chosen.id);
         }
-      } else {
-        return;
       }
-    } else {
-      const decision = selectNextMixCandidate(evaluated, autoMixCfg);
-      if (!decision || !decision.selected) return;
-      chosen = decision.selected;
-      mode = decision.mode;
-      effectiveMixDur = decision.mixDur;
-      deferredForced = decision.deferredForced;
-      reason = decision.reason;
-
-      if (decision.promoteFromIndex > 0 && _mixPromotedForToken !== expectedPlayToken) {
-        _mixPromotedForToken = expectedPlayToken;
-        if (queueSource === 'uq') {
-          const curPos = uq.indexOf(chosen.id);
-          if (curPos > 0) {
-            uq.splice(curPos, 1);
-            uq.unshift(chosen.id);
-          }
-        } else if (queueSource === 'ctx' && ctx.list && ctx.list.length > 1) {
-          const fromIdx = ctx.list.indexOf(chosen.id, ctx.i + 1);
-          const targetIdx = fromIdx >= 0 ? fromIdx : ctx.list.indexOf(chosen.id);
-          if (targetIdx >= 0 && targetIdx !== ctx.i && targetIdx !== ((ctx.i + 1) % ctx.list.length)) {
-            ctx.list.splice(targetIdx, 1);
-            if (targetIdx < ctx.i) ctx.i--;
-            ctx.list.splice(ctx.i + 1, 0, chosen.id);
-          }
-        }
-        for (const skippedId of decision.skippedIds) {
-          _mixDeferCounts.set(skippedId, (_mixDeferCounts.get(skippedId) || 0) + 1);
-        }
-        _mixDeferCounts.delete(chosen.id);
+      for (const skippedId of decision.skippedIds) {
+        _mixDeferCounts.set(skippedId, (_mixDeferCounts.get(skippedId) || 0) + 1);
       }
+      _mixDeferCounts.delete(chosen.id);
     }
 
-    const safeEnd = liveDur > 0 ? Math.min(liveDur, outroEnd || liveDur) : (outroEnd || 0);
+    const effectiveMixDur = decision.mixDur;
+    const safeEnd = curDur > 0 ? Math.min(curDur, outroEnd || curDur) : (outroEnd || 0);
     const mixStartSec = safeEnd > 0
       ? Math.min(Math.max(5, safeEnd - effectiveMixDur), Math.max(5, safeEnd - 1.2))
       : 0;
@@ -27233,15 +27460,13 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
       forSongId: songId,
       forToken: expectedPlayToken,
       nextId: chosen.id,
-      queueSource: isDj85 ? 'ctx' : queueSource,
+      queueSource,
       score: chosen.rawScore,
       hasAudio: chosen.hasAudio,
-      mode,
-      dj85Mode: isDj85,
-      mixableCount: dj85MixableCount,
-      discardedCount: dj85DiscardedCount,
-      deferredForced,
-      reason,
+      mode: decision.mode,
+      dj85Mode: false,
+      deferredForced: decision.deferredForced,
+      reason: decision.reason,
       outroEnd: safeEnd,
       introStart: chosen.introStart || 0,
       mixDur: effectiveMixDur,
@@ -27363,11 +27588,8 @@ async function executeAutoMixTransition(prep) {
           iosSrc: bridge.iosSrc,
           iosGain: bridge.iosGain,
           bgTimer: setTimeout(() => {
-            try { if (bridge.iosSrc) bridge.iosSrc.disconnect(); } catch (e) {}
+            try { if (bridge.iosSrc) { bridge.iosSrc.stop(); bridge.iosSrc.disconnect(); } } catch (e) {}
             try { if (bridge.iosGain) bridge.iosGain.disconnect(); } catch (e) {}
-            if (_iosMixCtx && _iosMixCtx.state === 'running') {
-              try { _iosMixCtx.suspend().catch(() => {}); } catch (e) {}
-            }
             if (_activeMix && _activeMix.toId === toSong.id) {
               _activeMix = null;
               updateAutoMixUI();
@@ -27521,7 +27743,10 @@ async function executeAutoMixTransition(prep) {
   prioritizedLyricsLoad(toSong);
   if (tab === 'q' && typeof render === 'function') render();
 
-  const durMs = Math.max(1500, (prep.mixDur || 8) * 1000);
+  const remainingFromSec = (Number.isFinite(fromDeck.duration) && fromDeck.duration > 0)
+    ? Math.max(1.5, (prep.outroEnd || fromDeck.duration) - (fromDeck.currentTime || 0))
+    : (prep.mixDur || 8);
+  const durMs = Math.max(1500, Math.min(prep.mixDur || 8, remainingFromSec) * 1000);
   let effectiveDurMs = durMs;
   const startTs = performance.now();
   const mixState = {
@@ -27583,12 +27808,23 @@ async function executeAutoMixTransition(prep) {
   stepMix();
 }
 
+function updateAutoMixStatusCardDom() {
+  const card = $('#automix-status-card');
+  if (!card || !_dj85ScanStatus) return;
+  const sub = card.querySelector('.automix-status-sub');
+  const badge = card.querySelector('.automix-badge');
+  if (_dj85ScanStatus.active) {
+    if (badge) badge.textContent = `DJ 85+ · Slot ${_dj85ScanStatus.slot}/${_dj85ScanStatus.targetSlots}`;
+    if (sub) sub.textContent = `Scansione brano ${_dj85ScanStatus.scanned}/${_dj85ScanStatus.maxScan} (trovati ${_dj85ScanStatus.foundCount})…`;
+  }
+}
+
 function renderAutoMixQueueStatusHtml() {
   if (!autoMixCfg.enabled) return '';
   const cs = cur();
   if (!cs) return '';
   if (rep === 2) {
-    return `<div class="automix-status-card">
+    return `<div id="automix-status-card" class="automix-status-card">
       <div class="automix-status-main">
         <div class="automix-status-title">Auto-Mix in pausa <span class="automix-badge is-fade">Ripeti 1 attivo</span></div>
         <div class="automix-status-sub">Disattiva "Ripeti brano" per mixare il brano successivo.</div>
@@ -27596,22 +27832,38 @@ function renderAutoMixQueueStatusHtml() {
       <button id="btn-automix-settings" class="automix-mini-btn">Imposta</button>
     </div>`;
   }
+  const restoreBtnHtml = _mixPre85QueueBackup
+    ? `<button id="btn-automix-restore" class="automix-mini-btn" style="margin-right:4px">Ripristina</button>`
+    : '';
   const p = (_preparedMix && _preparedMix.forSongId === cs.id) ? _preparedMix : null;
   if (!p) {
+    const isDj85Scan = _dj85ScanStatus && _dj85ScanStatus.active;
     const busy = _mixAnalyzingForToken === currentPlayToken;
-    return `<div class="automix-status-card">
+    const titleHtml = isDj85Scan
+      ? `Coda DJ 85+ <span class="automix-badge is-dj85">DJ 85+ · Slot ${_dj85ScanStatus.slot}/${_dj85ScanStatus.targetSlots}</span>`
+      : (_dj85ScanStatus && _dj85ScanStatus.noMatchMsg
+        ? `DJ 85+ <span class="automix-badge is-fade">Nessun match</span>`
+        : `Auto-Mix attivo <span class="automix-badge">${busy ? 'Analisi 10–15s…' : 'In attesa'}</span>`);
+    const subMsg = isDj85Scan
+      ? `Scansione brano ${_dj85ScanStatus.scanned}/${_dj85ScanStatus.maxScan} (trovati ${_dj85ScanStatus.foundCount})…`
+      : (_dj85ScanStatus && _dj85ScanStatus.noMatchMsg
+        ? _dj85ScanStatus.noMatchMsg
+        : (busy ? 'Controllo silenzi e compatibilità sui prossimi brani in coda…' : 'Aggiungi almeno 1 brano dopo quello attuale.'));
+    return `<div id="automix-status-card" class="automix-status-card">
       <div class="automix-status-main">
-        <div class="automix-status-title">Auto-Mix attivo <span class="automix-badge">${busy ? 'Analisi 10–15s…' : 'In attesa'}</span></div>
-        <div class="automix-status-sub">${busy ? 'Controllo silenzi e compatibilità sui prossimi brani in coda…' : 'Aggiungi almeno 1 brano dopo quello attuale.'}</div>
+        <div class="automix-status-title">${titleHtml}</div>
+        <div class="automix-status-sub">${esc(subMsg)}</div>
       </div>
-      <button id="btn-automix-settings" class="automix-mini-btn">Imposta</button>
+      ${restoreBtnHtml}<button id="btn-automix-settings" class="automix-mini-btn">Imposta</button>
     </div>`;
   }
   const nxt = byId(p.nextId);
   const nxtTitle = nxt ? esc(nxt.title || 'Brano') : 'Brano successivo';
   const badgeCls = p.dj85Mode ? 'automix-badge is-dj85' : (p.mode === 'smart-mix' ? 'automix-badge' : 'automix-badge is-fade');
   const badgeTxt = p.dj85Mode
-    ? `DJ 85+ · ${p.score}% · ${p.mixDur}s`
+    ? (_dj85ScanStatus && _dj85ScanStatus.active
+      ? `DJ 85+ · Slot ${_dj85ScanStatus.slot}/${_dj85ScanStatus.targetSlots} · ${p.score}%`
+      : `DJ 85+ · ${p.score}% · ${p.mixDur}s`)
     : (p.mode === 'smart-mix'
       ? (p.hasAudio ? `Mix ${p.score}% · ${p.mixDur}s` : `Mix ${p.mixDur}s`)
       : `Fade semplice · ${p.mixDur}s`);
@@ -27621,11 +27873,11 @@ function renderAutoMixQueueStatusHtml() {
   if (durCur > 0 && p.outroEnd > 0 && (durCur - p.outroEnd) > 0.8) {
     trimNotes.push(`taglia ${(durCur - p.outroEnd).toFixed(1)}s coda silenziosa`);
   }
-  const subText = `${p.reason}${trimNotes.length ? ' · ' + trimNotes.join(' · ') : ''}`;
-  const restoreBtnHtml = _mixPre85QueueBackup
-    ? `<button id="btn-automix-restore" class="automix-mini-btn" style="margin-right:4px">Ripristina</button>`
-    : '';
-  return `<div class="automix-status-card">
+  const scanNote = (_dj85ScanStatus && _dj85ScanStatus.active)
+    ? ` · scansione ${_dj85ScanStatus.scanned}/${_dj85ScanStatus.maxScan}`
+    : (_dj85ScanStatus && _dj85ScanStatus.noMatchMsg ? ` · ${_dj85ScanStatus.noMatchMsg}` : '');
+  const subText = `${p.reason}${scanNote}${trimNotes.length ? ' · ' + trimNotes.join(' · ') : ''}`;
+  return `<div id="automix-status-card" class="automix-status-card">
     <div class="automix-status-main">
       <div class="automix-status-title">Prossimo: ${nxtTitle} <span class="${badgeCls}">${badgeTxt}</span></div>
       <div class="automix-status-sub">${esc(subText)}</div>
@@ -27660,8 +27912,11 @@ function autoMixMenu() {
       </div>
       ${isDj85 ? `
       <div class="automix-sheet-row" style="display:block">
-        <div class="automix-sheet-lbl" style="color:#34d399">Esperienza DJ 85+ Smooth</div>
-        <div class="automix-sheet-desc">Crea una coda dedicata solo con i brani mixabili (compatibilità ≥85%) scartando automaticamente quelli incompatibili per transizioni sempre fluide.</div>
+        <div class="automix-sheet-lbl" style="color:#34d399">Esperienza DJ 85+ Smooth (fino a 100 brani)</div>
+        <div class="automix-sheet-desc">Scansiona iterativamente fino a 100 brani per ogni posizione e concatena una coda di N brani tutti mixabili (≥85%). Se non trova match al 100° brano mostra un avviso.</div>
+        <div class="automix-chip-group" style="margin-top:8px">
+          ${[5, 8, 12].map(v => `<button class="automix-chip is-dj85 ${(autoMixCfg.dj85QueueSize || 8) === v ? 'on' : ''}" data-amdjn="${v}">${v} brani</button>`).join('')}
+        </div>
         ${_mixPre85QueueBackup ? `<button id="am-restore-q" class="automix-mini-btn" style="margin-top:8px;width:100%!important">Ripristina coda originale</button>` : ''}
       </div>` : `
       <div class="automix-sheet-row" style="display:block">
@@ -27718,6 +27973,12 @@ function autoMixMenu() {
     });
     e.querySelectorAll('[data-amdef]').forEach(b => b.onclick = () => {
       autoMixCfg.maxDefers = +b.dataset.amdef;
+      saveAutoMixCfg();
+      invalidateAutoMixPrep(autoMixCfg.enabled);
+      renderSheetContent();
+    });
+    e.querySelectorAll('[data-amdjn]').forEach(b => b.onclick = () => {
+      autoMixCfg.dj85QueueSize = +b.dataset.amdjn;
       saveAutoMixCfg();
       invalidateAutoMixPrep(autoMixCfg.enabled);
       renderSheetContent();
@@ -29010,7 +29271,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=219').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=220').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
