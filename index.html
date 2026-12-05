@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=222">
+<link rel="manifest" href="manifest.json?v=223">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=222">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=223">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=222">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=223">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=222">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=223">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=222">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=223">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=222">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=223">
 
 <title>G MUSIC</title>
 
@@ -774,12 +774,12 @@ body.light .tabs button.on {
 
 .tabs button {
   flex: 1;
-  padding: 12px 10px !important;
+  padding: 15px 10px !important;
   border: 0;
   border-radius: 16px;
   background: transparent;
   color: var(--mut);
-  font-size: 15px !important;
+  font-size: 15.5px !important;
   font-weight: 600;
   cursor: pointer;
   position: relative;
@@ -3874,7 +3874,7 @@ header.nav-hidden {
   border: 1px solid rgba(255, 255, 255, 0.22) !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.48) !important;
   border-radius: 999px !important;
-  padding: 5px !important;
+  padding: 7px 6px !important;
   box-shadow: 0 16px 42px rgba(0, 0, 0, 0.48),
               0 4px 14px rgba(0, 0, 0, 0.28),
               inset 0 1.5px 2.5px rgba(255, 255, 255, 0.44),
@@ -5054,73 +5054,38 @@ body {
 }
 .np-lava-blob {
   position: absolute;
+  top: 0;
+  left: 0;
   border-radius: 50%;
-  background: radial-gradient(closest-side, var(--blob-c, var(--np-avg, #78787c)) 0%, var(--blob-c, var(--np-avg, #78787c)) 64%, rgba(0, 0, 0, 0) 100%);
-  opacity: 0.85;
+  background: radial-gradient(closest-side, var(--blob-c, var(--np-avg, #78787c)) 0%, var(--blob-c, var(--np-avg, #78787c)) 58%, rgba(0, 0, 0, 0) 100%);
+  opacity: 0.88;
   will-change: transform;
   pointer-events: none;
 }
 .np-blob-1 {
   --blob-c: var(--np-c1, var(--np-avg, #78787c));
-  width: 320px;
-  height: 320px;
-  top: 10%;
-  left: 15%;
-  animation: npBlobMorph1 18s ease-in-out infinite alternate;
+  width: 300px;
+  height: 300px;
 }
 .np-blob-2 {
   --blob-c: var(--np-c2, var(--np-avg, #78787c));
-  width: 280px;
-  height: 280px;
-  top: 45%;
-  right: 12%;
-  animation: npBlobMorph2 22s ease-in-out infinite alternate;
+  width: 270px;
+  height: 270px;
 }
 .np-blob-3 {
   --blob-c: var(--np-c3, var(--np-avg, #78787c));
-  width: 250px;
-  height: 250px;
-  bottom: 15%;
-  left: 20%;
-  animation: npBlobMorph3 16s ease-in-out infinite alternate;
+  width: 240px;
+  height: 240px;
 }
 .np-blob-4 {
   --blob-c: var(--np-avg, #78787c);
-  width: 300px;
-  height: 300px;
-  top: 25%;
-  left: 45%;
-  animation: npBlobMorph4 24s ease-in-out infinite alternate;
+  width: 285px;
+  height: 285px;
 }
 .np-blob-5 {
   --blob-c: var(--np-c1, var(--np-avg, #78787c));
-  width: 240px;
-  height: 240px;
-  bottom: 25%;
-  right: 25%;
-  animation: npBlobMorph5 20s ease-in-out infinite alternate;
-}
-
-@keyframes npBlobMorph1 {
-  0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; transform: translate(0, 0) rotate(0deg); }
-  34% { border-radius: 40% 60% 70% 30% / 50% 60% 30% 60%; transform: translate(35px, -25px) rotate(120deg); }
-  67% { border-radius: 70% 30% 50% 50% / 30% 40% 60% 70%; transform: translate(-25px, 30px) rotate(240deg); }
-}
-@keyframes npBlobMorph2 {
-  0%, 100% { border-radius: 40% 60% 60% 40% / 40% 50% 60% 50%; transform: translate(0, 0) rotate(0deg); }
-  50% { border-radius: 60% 40% 40% 60% / 60% 40% 50% 50%; transform: translate(-40px, 30px) rotate(180deg); }
-}
-@keyframes npBlobMorph3 {
-  0%, 100% { border-radius: 50% 50% 40% 60% / 40% 60% 50% 50%; transform: translate(0, 0) scale(1); }
-  50% { border-radius: 70% 30% 60% 40% / 50% 40% 60% 50%; transform: translate(30px, -35px) scale(1.12); }
-}
-@keyframes npBlobMorph4 {
-  0%, 100% { border-radius: 55% 45% 65% 35% / 45% 55% 35% 65%; transform: translate(0, 0) rotate(0deg); }
-  50% { border-radius: 35% 65% 45% 55% / 65% 35% 55% 45%; transform: translate(-30px, -25px) rotate(-180deg); }
-}
-@keyframes npBlobMorph5 {
-  0%, 100% { border-radius: 45% 55% 35% 65% / 55% 45% 65% 35%; transform: translate(0, 0) scale(1); }
-  50% { border-radius: 65% 35% 55% 45% / 35% 65% 45% 55%; transform: translate(25px, 35px) scale(1.15); }
+  width: 225px;
+  height: 225px;
 }
 
 .np-exp-overlay {
@@ -5594,7 +5559,7 @@ body.np-locked-scroll .tabs {
   display: block !important;
   position: fixed !important;
   /* Posizionato con netto stacco sopra la barra delle schede senza mai toccarla */
-  bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
   left: 10px !important;
   right: 10px !important;
   max-width: 860px !important;
@@ -5611,12 +5576,12 @@ body.np-locked-scroll .tabs {
 /* Clearance inferiore per la libreria quando la mini bar o il player fullscreen sono attivi */
 body.has-mini #main,
 body.np-full-active #main {
-  padding-bottom: calc(188px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-bottom: calc(196px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 @media (max-width: 768px) {
   #np-bar.np-state-mini {
-    bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
     left: 8px !important;
     right: 8px !important;
     height: 78px !important;
@@ -6039,7 +6004,7 @@ body.np-full-active #main {
 /* Safe area adaptations */
 @media (max-width: 768px) {
   #np-bar.np-state-mini {
-    bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
     left: 8px !important;
     right: 8px !important;
     height: 78px !important;
@@ -6734,8 +6699,8 @@ body.np-morphing .np-lava-blob {
 .tabs button.tab-ai {
   flex: 0 0 auto !important;
   min-width: 56px !important;
-  padding: 10px 12px !important;
-  font-size: 12.5px !important;
+  padding: 13px 13px !important;
+  font-size: 13px !important;
   font-weight: 700 !important;
   letter-spacing: 0.2px;
   display: inline-flex !important;
@@ -9817,7 +9782,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=222" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=223" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -9864,7 +9829,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=222" alt="" width="28" height="28">
+        <img src="icon.svg?v=223" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -9902,8 +9867,8 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 <svg id="np-lava-svg-defs" style="position:fixed;width:0;height:0;pointer-events:none;z-index:-1" aria-hidden="true">
   <filter id="np-lava-goo">
     <feGaussianBlur in="SourceGraphic" stdDeviation="20" result="blur" />
-    <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -9" result="goo" />
-    <feBlend in="SourceGraphic" in2="goo" />
+    <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -8" result="goo" />
+    <feComposite in="SourceGraphic" in2="goo" operator="atop" />
   </filter>
 </svg>
 
@@ -10061,6 +10026,7 @@ const $=s=>document.querySelector(s),auA=$('#au'),auB=$('#au2');
 let au=auA;
 
 const isIOS=typeof navigator!=='undefined'&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+const isAndroid=typeof navigator!=='undefined'&&/Android/i.test(navigator.userAgent);
 
 const SVG_GDRIVE = `<svg viewBox="0 0 87.3 78" width="18" height="18" style="display:inline-block;vertical-align:middle;margin-right:4px;flex-shrink:0"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44c-.8 1.4-1.2 2.95-1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg>`;
 
@@ -10089,6 +10055,8 @@ const SVG_HOUT = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" st
 const SVG_QUEUE_ADD = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="16" y2="18"/><circle cx="4" cy="6" r="1.5" fill="currentColor"/><circle cx="4" cy="12" r="1.5" fill="currentColor"/><circle cx="4" cy="18" r="1.5" fill="currentColor"/><line x1="19" y1="16" x2="19" y2="22"/><line x1="16" y1="19" x2="22" y2="19"/></svg>`;
 
 const SVG_PL = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.5" fill="currentColor"/><circle cx="4" cy="12" r="1.5" fill="currentColor"/><circle cx="4" cy="18" r="1.5" fill="currentColor"/></svg>`;
+
+const SVG_PLUS = `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
 
 const SVG_TM = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
 
@@ -19162,7 +19130,7 @@ function updateMediaSessionMetadata(s, customCover){
   bindMediaSessionActions();
   const coverUrl=customCover||getCover(s);
   const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
-  const fallbackIcon=new URL('icon-512.png?v=222', window.location.href).href;
+  const fallbackIcon=new URL('icon-512.png?v=223', window.location.href).href;
   const artUrl=coverUrl||fallbackIcon;
   const artMime=coverUrl?mime:'image/png';
   const art=[
@@ -19480,6 +19448,12 @@ function primeIOSAudio(){
           } catch(e){}
         }, 60);
       }
+    } catch(e){}
+  }
+  if(!isIOS && typeof autoMixCfg !== 'undefined' && autoMixCfg.enabled && typeof eqInit === 'function'){
+    try {
+      eqInit();
+      if(typeof eqCtx !== 'undefined' && eqCtx && eqCtx.state === 'suspended') eqCtx.resume().catch(()=>{});
     } catch(e){}
   }
   if(!isIOS && !_auBPrimed && typeof auB !== 'undefined' && auB && auB !== au && auB.paused && !auB.src && !auB.currentSrc){
@@ -21354,7 +21328,7 @@ function updateSubBar(s){
   const fq = $('#fq');
   if(fq && !fq.innerHTML.trim()) fq.innerHTML = SVG_QUEUE_ADD;
   const fl = $('#fl');
-  if(fl && !fl.innerHTML.trim()) fl.innerHTML = SVG_PL;
+  if(fl && !fl.innerHTML.trim()) fl.innerHTML = SVG_PLUS;
   const fsp = $('#fsp');
   if(fsp){
     let lbl = fsp.querySelector('.speed-label');
@@ -22187,7 +22161,7 @@ function collapseNpBar(opts = {}){
     const vw = window.innerWidth, vh = window.innerHeight;
     const mw = Math.min(vw - 24, 560);
     const ml = Math.round((vw - mw) / 2);
-    const mb = vh - 96;
+    const mb = vh - 104;
     miniRect = { left: ml, right: ml + mw, top: mb - 78, bottom: mb, width: mw, height: 78 };
     miniCoverRect = { left: ml + 10, top: mb - 66, width: 54, height: 54 };
   }
@@ -23384,17 +23358,180 @@ function setupNpGestures(){
   bar.addEventListener('touchcancel', finishGesture, { passive: true });
 }
 
+function stepLavaPhysics(blobs, dt, stageW, stageH, bassEnergy, pointer, paused, tSec, stageOffX = 0, stageOffY = 0){
+  if(!blobs || !blobs.length || !stageW || !stageH) return;
+  const speedMult = paused ? 0.35 : (1.0 + bassEnergy * 1.1);
+  const effDt = dt * speedMult;
+
+  // 1. Convezione termica + correnti incrociate + molle morbide ai bordi
+  for(let i = 0; i < blobs.length; i++){
+    const b = blobs[i];
+    const convX = Math.sin(tSec * (0.42 + i * 0.09) + b.phase) * 34 + Math.cos(tSec * 0.25 + i * 1.7) * 20;
+    const convY = Math.cos(tSec * (0.36 + i * 0.11) + b.phase * 1.3) * 42 + Math.sin(tSec * 0.21 - i * 1.2) * 24;
+    b.vx += convX * effDt;
+    b.vy += convY * effDt;
+
+    const minX = b.r * 0.35;
+    const maxX = Math.max(minX + 10, stageW - b.r * 0.35);
+    const minY = b.r * 0.35;
+    const maxY = Math.max(minY + 10, stageH - b.r * 0.35);
+    if(b.x < minX) b.vx += (minX - b.x) * 3.8 * dt;
+    else if(b.x > maxX) b.vx -= (b.x - maxX) * 3.8 * dt;
+    if(b.y < minY) b.vy += (minY - b.y) * 3.8 * dt;
+    else if(b.y > maxY) b.vy -= (b.y - maxY) * 3.8 * dt;
+  }
+
+  // 2. Interazione reciproca tra gocce: attrazione a media distanza (fusione metaball) + repulsione/vortice da vicino
+  for(let i = 0; i < blobs.length; i++){
+    for(let j = i + 1; j < blobs.length; j++){
+      const b1 = blobs[i];
+      const b2 = blobs[j];
+      const dx = b2.x - b1.x;
+      const dy = b2.y - b1.y;
+      const dist = Math.hypot(dx, dy) || 0.001;
+      const nx = dx / dist;
+      const ny = dy / dist;
+      const rSum = b1.r + b2.r;
+      const attractMax = rSum * 1.35;
+      const repelMin = rSum * 0.48;
+
+      if(dist < attractMax && dist >= repelMin){
+        const pull = 48 * (1 - (dist - repelMin) / Math.max(1, attractMax - repelMin));
+        b1.vx += nx * pull * effDt;
+        b1.vy += ny * pull * effDt;
+        b2.vx -= nx * pull * effDt;
+        b2.vy -= ny * pull * effDt;
+      } else if(dist < repelMin){
+        const k = 1 - dist / Math.max(1, repelMin);
+        const push = -85 * k;
+        const swirl = 42 * k;
+        const tx = -ny;
+        const ty = nx;
+        b1.vx += (nx * push + tx * swirl) * effDt;
+        b1.vy += (ny * push + ty * swirl) * effDt;
+        b2.vx -= (nx * push + tx * swirl) * effDt;
+        b2.vy -= (ny * push + ty * swirl) * effDt;
+      }
+    }
+  }
+
+  // 3. Interazione diretta con dito/puntatore + smorzamento + integrazione GPU
+  const hasPtr = !!(pointer && pointer.active);
+  const ptrX = hasPtr ? (pointer.x + stageOffX) : 0;
+  const ptrY = hasPtr ? (pointer.y + stageOffY) : 0;
+  const damp = Math.pow(0.985, effDt * 60);
+  const maxSpd = hasPtr ? 135 : 85;
+
+  for(let i = 0; i < blobs.length; i++){
+    const b = blobs[i];
+    let illuminated = false;
+    if(hasPtr){
+      const dx = b.x - ptrX;
+      const dy = b.y - ptrY;
+      const dist = Math.hypot(dx, dy) || 0.001;
+      if(dist < 190){
+        illuminated = true;
+        const prox = 1 - dist / 190;
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const tx = -ny;
+        const ty = nx;
+        b.vx += (nx * 155 * prox + tx * 95 * prox) * dt;
+        b.vy += (ny * 155 * prox + ty * 95 * prox) * dt;
+      }
+    }
+    if(b.el) b.el.classList.toggle('np-blob-illuminated', illuminated);
+
+    b.vx *= damp;
+    b.vy *= damp;
+    const spdNow = Math.hypot(b.vx, b.vy);
+    if(spdNow > maxSpd){
+      const sc = maxSpd / spdNow;
+      b.vx *= sc;
+      b.vy *= sc;
+    }
+    b.x += b.vx * effDt;
+    b.y += b.vy * effDt;
+
+    if(b.el){
+      const ang = (Math.atan2(b.vy, b.vx) * 180) / Math.PI;
+      const stretch = Math.min(0.14, (spdNow / 140) * 0.14);
+      const pulse = 1 + bassEnergy * 0.10 + Math.sin(tSec * b.wobbleSpeed + b.phase) * 0.04;
+      const sx = pulse * (1 + stretch);
+      const sy = pulse * (1 - stretch * 0.65);
+      b.el.style.transform = `translate3d(${(b.x - b.r).toFixed(1)}px, ${(b.y - b.r).toFixed(1)}px, 0) rotate(${ang.toFixed(1)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+    }
+  }
+}
+
 function setupNpLavaBass(){
-  function lavaLoop(){
+  const radii = [150, 135, 120, 142.5, 112.5];
+  const initPos = [[0.22, 0.25], [0.76, 0.28], [0.28, 0.72], [0.68, 0.74], [0.50, 0.50]];
+  const initVel = [[32, -26], [-29, 34], [36, 22], [-34, -30], [26, 38]];
+  let stageW = 0, stageH = 0, lastVw = 0, lastVh = 0;
+  let stageEl = null;
+  let blobs = [];
+  let lastTs = 0;
+
+  function syncStageSize(force = false){
+    const vw = (typeof window !== 'undefined' && window.innerWidth) || 390;
+    const vh = (typeof window !== 'undefined' && window.innerHeight) || 844;
+    if(!force && vw === lastVw && vh === lastVh && stageW > 0) return;
+    const newW = Math.round(vw * 1.2);
+    const newH = Math.round(vh * 1.2);
+    if(blobs.length && stageW > 0 && stageH > 0){
+      const rx = newW / stageW;
+      const ry = newH / stageH;
+      for(let i = 0; i < blobs.length; i++){
+        blobs[i].x *= rx;
+        blobs[i].y *= ry;
+      }
+    }
+    lastVw = vw;
+    lastVh = vh;
+    stageW = newW;
+    stageH = newH;
+  }
+
+  function ensureBlobs(){
+    if(blobs.length) return true;
+    const els = document.querySelectorAll('.np-lava-blob');
+    stageEl = document.querySelector('.np-lava-goo-stage');
+    if(!els || !els.length) return false;
+    syncStageSize(true);
+    blobs = Array.from(els).map((el, i) => {
+      const p = initPos[i % initPos.length];
+      const v = initVel[i % initVel.length];
+      return {
+        el,
+        x: stageW * p[0],
+        y: stageH * p[1],
+        vx: v[0],
+        vy: v[1],
+        r: radii[i % radii.length],
+        phase: i * 1.37,
+        wobbleSpeed: 0.9 + i * 0.22
+      };
+    });
+    return true;
+  }
+
+  function lavaLoop(now){
     requestAnimationFrame(lavaLoop);
-    if(npState !== 'full' && npState !== 'sidebar') return;
-    if(typeof npMorphBusy !== 'undefined' && (npMorphBusy || npMorphInteractive)) return;
-    if(au.paused) return;
+    if(typeof document !== 'undefined' && document.hidden){ lastTs = 0; return; }
+    if(npState !== 'full' && npState !== 'sidebar'){ lastTs = 0; return; }
+    if(typeof npMorphBusy !== 'undefined' && (npMorphBusy || npMorphInteractive)){ lastTs = 0; return; }
+    if(!ensureBlobs()) return;
+
+    syncStageSize(false);
+    const ts = now || performance.now();
+    const dt = lastTs ? Math.min(0.05, Math.max(0.008, (ts - lastTs) / 1000)) : 0.016;
+    lastTs = ts;
+
     let bassEnergy = 0;
     if(typeof audioAnalyser !== 'undefined' && audioAnalyser && typeof analyserData !== 'undefined' && analyserData){
       try {
         audioAnalyser.getByteFrequencyData(analyserData);
-        // Bass bins (0 - 4)
         const b0 = analyserData[0] || 0;
         const b1 = analyserData[1] || 0;
         const b2 = analyserData[2] || 0;
@@ -23402,12 +23539,16 @@ function setupNpLavaBass(){
         bassEnergy = (b0 + b1 + b2 + b3) / (4 * 255);
       } catch(x){}
     }
-    const scale = 1 + bassEnergy * 0.18;
-    const opacity = 0.65 + bassEnergy * 0.30;
-    const stage = document.querySelector('.np-lava-goo-stage');
-    if(stage){
-      stage.style.transform = `scale(${scale})`;
-      stage.style.opacity = opacity;
+
+    const paused = typeof au !== 'undefined' && au ? !!au.paused : false;
+    const ptr = (typeof window !== 'undefined' && window._lavaPointer) ? window._lavaPointer : null;
+    stepLavaPhysics(blobs, dt, stageW, stageH, bassEnergy, ptr, paused, ts * 0.001, lastVw * 0.1, lastVh * 0.1);
+
+    if(stageEl){
+      const scale = 1 + (paused ? 0 : bassEnergy * 0.14);
+      const opacity = paused ? 0.62 : (0.70 + bassEnergy * 0.26);
+      stageEl.style.transform = `scale(${scale.toFixed(3)}) translateZ(0)`;
+      stageEl.style.opacity = opacity.toFixed(3);
     }
   }
   requestAnimationFrame(lavaLoop);
@@ -27741,7 +27882,20 @@ async function executeAutoMixTransition(prep) {
 
   clearFade();
   clearLockPlayWatchdog();
-  if (eqCtx && eqCtx.state === 'suspended') {
+
+  // Su Android / Desktop: instrada entrambi i deck su un unico AudioContext per evitare calo volume / ducking OS
+  const fromUrlNow = fromDeck.currentSrc || fromDeck.src || curUrl || '';
+  const isSameOriginFrom = fromUrlNow.startsWith('blob:') || fromUrlNow.startsWith('data:');
+  const isSameOriginTo = toUrl.startsWith('blob:') || toUrl.startsWith('data:');
+  if (isSameOriginFrom && isSameOriginTo && typeof eqInit === 'function') {
+    if (!eqCtx) eqInit();
+    if (eqCtx && eqCtx.state !== 'running') {
+      try { await withTimeout(eqCtx.resume().catch(() => {}), 180, null); } catch (e) {}
+    }
+    if (eqCtx && eqCtx.state === 'running') {
+      ensureDeckWebAudioNode(fromDeck);
+    }
+  } else if (eqCtx && eqCtx.state === 'suspended') {
     try { await eqCtx.resume(); } catch (e) {}
   }
 
@@ -27752,8 +27906,8 @@ async function executeAutoMixTransition(prep) {
   toDeck.src = toUrl;
   try { toDeck.load(); } catch (e) {}
 
-  // Collega al bus EQ solo se eqCtx è già attivo e la sorgente è locale (blob/data)
-  if (eqCtx && (toUrl.startsWith('blob:') || toUrl.startsWith('data:'))) {
+  // Collega al bus EQ solo se eqCtx è attivo e la sorgente è locale (blob/data)
+  if (eqCtx && isSameOriginTo) {
     ensureDeckWebAudioNode(toDeck);
   }
 
@@ -27906,16 +28060,30 @@ async function executeAutoMixTransition(prep) {
     try { fromDeck.removeAttribute('src'); fromDeck.load(); } catch (e) {}
     try { fromDeck.muted = false; fromDeck.volume = 1; } catch (e) {}
     setDeckVol(fromDeck, 1);
+    if (typeof eqMixBus !== 'undefined' && eqMixBus && eqMixBus.gain) {
+      try { eqMixBus.gain.value = 1; } catch (e) {}
+    }
     try { toDeck.muted = false; toDeck.volume = 1; } catch (e) {}
     setDeckVol(toDeck, 1);
     curVol = 1;
     fadeGain = _deckNodes.get(au)?.gain || null;
     _outgoingDeckUrl = '';
     _activeMix = null;
+    if (isAndroid && !_deckNodes.has(toDeck) && !toDeck.paused) {
+      try {
+        toDeck.pause();
+        toDeck.muted = false;
+        toDeck.volume = 1;
+        toDeck.play().catch(() => {});
+      } catch (e) {}
+    }
     updateAutoMixUI();
     setTimeout(() => {
       if (!_activeMix && !_mixStarting && au === toDeck && cur() && cur().id === toSong.id) {
         try {
+          if (typeof eqMixBus !== 'undefined' && eqMixBus && eqMixBus.gain && eqMixBus.gain.value < 0.99) {
+            eqMixBus.gain.value = 1;
+          }
           if (!fromDeck.paused) {
             fromDeck.pause();
             fromDeck.muted = true;
@@ -28077,8 +28245,14 @@ function autoMixMenu() {
       if (!autoMixCfg.enabled) {
         cancelActiveMix();
         restorePre85Queue(false);
-      } else if (isIOS && typeof primeIOSAudio === 'function') {
-        primeIOSAudio();
+      } else {
+        if (isIOS && typeof primeIOSAudio === 'function') primeIOSAudio();
+        if (!isIOS && typeof eqInit === 'function') {
+          try {
+            eqInit();
+            if (typeof eqCtx !== 'undefined' && eqCtx && eqCtx.state === 'suspended') eqCtx.resume().catch(() => {});
+          } catch (e) {}
+        }
       }
       invalidateAutoMixPrep(autoMixCfg.enabled);
       updateAutoMixUI();
@@ -29394,7 +29568,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=222').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=223').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
@@ -29416,7 +29590,7 @@ function updateSourceToggleButton(){
   }
 }
 
-// Aura luminosa bianca sottile che segue il dito/cursore (compositor-only, smooth RAF chase & zero layout thrashing)
+// Aura luminosa bianca sottile che segue il dito/cursore e alimenta la fisica lava (zero layout thrashing)
 (function initTouchAura(){
   const aura = document.getElementById('touch-aura');
   if(!aura) return;
@@ -29425,53 +29599,15 @@ function updateSourceToggleButton(){
   let isDown = false;
   let curX = -200, curY = -200, targetX = -200, targetY = -200;
   let lastTouchTs = 0;
-  let lastLavaTs = 0;
-  let cachedBlobCenters = [];
+  window._lavaPointer = { active: false, x: 0, y: 0 };
 
-  function cacheBlobPositions(){
-    cachedBlobCenters = [];
-    if(typeof npState === 'undefined' || npState !== 'full') return;
-    if(typeof npMorphBusy !== 'undefined' && (npMorphBusy || npMorphInteractive)) return;
-    const allBlobs = document.querySelectorAll('.np-lava-blob');
-    for(let i = 0; i < allBlobs.length; i++){
-      const b = allBlobs[i];
-      const r = b.getBoundingClientRect();
-      cachedBlobCenters.push({ el: b, bx: r.left + r.width * 0.5, by: r.top + r.height * 0.5 });
-    }
+  function syncLavaPointer(x, y, down){
+    window._lavaPointer.active = !!down;
+    window._lavaPointer.x = x;
+    window._lavaPointer.y = y;
   }
 
-  function updateLavaInteraction(x, y, down){
-    if(!down){
-      if(!cachedBlobCenters.length) return;
-      for(let i = 0; i < cachedBlobCenters.length; i++){
-        const b = cachedBlobCenters[i].el;
-        b.classList.remove('np-blob-illuminated');
-        b.style.removeProperty('transform');
-      }
-      cachedBlobCenters = [];
-      return;
-    }
-    if(typeof npState === 'undefined' || npState !== 'full') return;
-    if(typeof npMorphBusy !== 'undefined' && (npMorphBusy || npMorphInteractive)) return;
-    if(!cachedBlobCenters.length) return;
-    for(let i = 0; i < cachedBlobCenters.length; i++){
-      const item = cachedBlobCenters[i];
-      const dx = item.bx - x;
-      const dy = item.by - y;
-      const dist = Math.hypot(dx, dy);
-      if(dist < 110){
-        item.el.classList.add('np-blob-illuminated');
-        const factor = (1 - dist / 110) * 4;
-        const angle = Math.atan2(dy, dx);
-        item.el.style.setProperty('transform', `translate3d(${(Math.cos(angle) * factor).toFixed(1)}px, ${(Math.sin(angle) * factor).toFixed(1)}px, 0) scale(1.02)`, 'important');
-      } else {
-        item.el.classList.remove('np-blob-illuminated');
-        item.el.style.removeProperty('transform');
-      }
-    }
-  }
-
-  function stepAura(now){
+  function stepAura(){
     auraRaf = null;
     if(!isDown) return;
     const dx = targetX - curX;
@@ -29485,10 +29621,7 @@ function updateSourceToggleButton(){
       auraRaf = window.requestAnimationFrame(stepAura);
     }
     aura.style.transform = `translate3d(${(curX - HALF).toFixed(1)}px, ${(curY - HALF).toFixed(1)}px, 0)`;
-    if(cachedBlobCenters.length && now - lastLavaTs >= 32){
-      lastLavaTs = now;
-      updateLavaInteraction(curX, curY, true);
-    }
+    syncLavaPointer(curX, curY, true);
   }
 
   function startAt(x, y){
@@ -29497,16 +29630,13 @@ function updateSourceToggleButton(){
     curY = targetY = y;
     aura.style.transform = `translate3d(${(curX - HALF).toFixed(1)}px, ${(curY - HALF).toFixed(1)}px, 0)`;
     if(!aura.classList.contains('active')) aura.classList.add('active');
-    cacheBlobPositions();
-    if(cachedBlobCenters.length){
-      lastLavaTs = performance.now();
-      updateLavaInteraction(curX, curY, true);
-    }
+    syncLavaPointer(curX, curY, true);
   }
 
   function moveTo(x, y){
     targetX = x;
     targetY = y;
+    syncLavaPointer(x, y, true);
     if(!isDown) startAt(x, y);
     else if(!auraRaf) auraRaf = window.requestAnimationFrame(stepAura);
   }
@@ -29515,7 +29645,7 @@ function updateSourceToggleButton(){
     isDown = false;
     if(auraRaf){ window.cancelAnimationFrame(auraRaf); auraRaf = null; }
     aura.classList.remove('active');
-    updateLavaInteraction(0, 0, false);
+    syncLavaPointer(0, 0, false);
   }
 
   window.addEventListener('touchstart', (e) => {
