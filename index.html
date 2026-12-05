@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=224">
+<link rel="manifest" href="manifest.json?v=225">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=224">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=225">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=224">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=225">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=224">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=225">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=224">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=225">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=224">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=225">
 
 <title>G MUSIC</title>
 
@@ -5033,7 +5033,7 @@ body {
   position: absolute;
   inset: 0;
   mix-blend-mode: screen;
-  opacity: 0.75;
+  opacity: 0.68;
   pointer-events: none;
   overflow: hidden;
   transition: opacity 0.48s ease;
@@ -5057,23 +5057,23 @@ body {
   top: 0;
   left: 0;
   border-radius: 50%;
-  background: radial-gradient(closest-side, var(--blob-c, var(--np-avg, #78787c)) 0%, var(--blob-c, var(--np-avg, #78787c)) 56%, rgba(0, 0, 0, 0) 100%);
-  opacity: 0.90;
+  background: radial-gradient(closest-side, var(--blob-c, #9aa4ff) 0%, var(--blob-c, #9aa4ff) 60%, rgba(0, 0, 0, 0) 100%);
+  opacity: 0.96;
   will-change: transform;
   pointer-events: none;
 }
 .np-blob-1 {
-  --blob-c: var(--np-c1, var(--np-avg, #78787c));
+  --blob-c: var(--np-lava-1, #9aa4ff);
   width: 165px;
   height: 165px;
 }
 .np-blob-2 {
-  --blob-c: var(--np-c2, var(--np-avg, #78787c));
+  --blob-c: var(--np-lava-2, #ff8ab8);
   width: 145px;
   height: 145px;
 }
 .np-blob-3 {
-  --blob-c: var(--np-c3, var(--np-avg, #78787c));
+  --blob-c: var(--np-lava-3, #6ad7ff);
   width: 130px;
   height: 130px;
 }
@@ -9772,7 +9772,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=224" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=225" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -9819,7 +9819,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=224" alt="" width="28" height="28">
+        <img src="icon.svg?v=225" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -19118,7 +19118,7 @@ function updateMediaSessionMetadata(s, customCover){
   bindMediaSessionActions();
   const coverUrl=customCover||getCover(s);
   const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
-  const fallbackIcon=new URL('icon-512.png?v=224', window.location.href).href;
+  const fallbackIcon=new URL('icon-512.png?v=225', window.location.href).href;
   const artUrl=coverUrl||fallbackIcon;
   const artMime=coverUrl?mime:'image/png';
   const art=[
@@ -21134,12 +21134,45 @@ function setLavaVars(colors){
   const targets = bar && bar !== root ? [bar, root] : [root];
   const readableAccent = computeReadableAccentPair(colors.avg || colors.c1);
   const readableLyrics = computeReadableLyricColors(colors);
+  const toLavaSolid = (cssCol, defRgb) => {
+    let r = defRgb[0], g = defRgb[1], b = defRgb[2];
+    if(typeof cssCol === 'string'){
+      const m = cssCol.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
+      if(m){
+        r = Math.round(+m[1]); g = Math.round(+m[2]); b = Math.round(+m[3]);
+      } else {
+        const hm = cssCol.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+        if(hm){
+          let h = hm[1];
+          if(h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+          r = parseInt(h.slice(0, 2), 16);
+          g = parseInt(h.slice(2, 4), 16);
+          b = parseInt(h.slice(4, 6), 16);
+        }
+      }
+    }
+    const mx = Math.max(r, g, b);
+    if(mx < 135){
+      if(mx > 8){
+        const gain = 140 / mx;
+        r = Math.min(255, Math.round(r * gain));
+        g = Math.min(255, Math.round(g * gain));
+        b = Math.min(255, Math.round(b * gain));
+      } else {
+        r = defRgb[0]; g = defRgb[1]; b = defRgb[2];
+      }
+    }
+    return `rgb(${r}, ${g}, ${b})`;
+  };
   const vars = [
     ['--np-c1', colors.c1],
     ['--np-c2', colors.c2],
     ['--np-c3', colors.c3],
     ['--np-c4', colors.c4],
     ['--np-avg', colors.avg || colors.c1],
+    ['--np-lava-1', toLavaSolid(colors.c1, [154, 164, 255])],
+    ['--np-lava-2', toLavaSolid(colors.c2, [255, 138, 184])],
+    ['--np-lava-3', toLavaSolid(colors.c3, [106, 215, 255])],
     ['--np-title-dark', readableAccent.dark],
     ['--np-title-light', readableAccent.light],
     ['--np-lyric-idle', readableLyrics.idle],
@@ -26624,6 +26657,13 @@ function cancelActiveMix() {
     if (act.iosGain) {
       try { act.iosGain.disconnect(); } catch (e) {}
     }
+    if (act.outroSrc) {
+      try { act.outroSrc.onended = null; act.outroSrc.stop(); } catch (e) {}
+      try { act.outroSrc.disconnect(); } catch (e) {}
+    }
+    if (act.outroGain) {
+      try { act.outroGain.disconnect(); } catch (e) {}
+    }
   }
   if (_iosMixCtx) {
     closeIosMixCtxAndRestoreSession().catch(() => {});
@@ -27155,7 +27195,7 @@ async function getBlobForMixAnalysis(songId, mode, fastLocalOnly = false) {
 async function analyzeTrackWindow(songId, mode, captureTail = false, fastLocalOnly = false) {
   const trim = true;
   const cached = _mixProfiles.get(songId);
-  const needTail = captureTail && isIOS;
+  const needTail = captureTail;
   if (cached && cached.v === 2 && cached.trim === trim && cached[mode] && (!needTail || (_curOutroPcmTail && _curOutroPcmTail.songId === songId))) {
     return cached[mode];
   }
@@ -27203,10 +27243,14 @@ async function analyzeTrackWindow(songId, mode, captureTail = false, fastLocalOn
       const s0 = Math.floor(tailStartSec * sr);
       const s1 = Math.min(mono.length, Math.floor(end * sr));
       if (s1 > s0) {
+        const ch0Slice = audioBuf.getChannelData(0).slice(s0, s1);
+        const ch1Slice = (audioBuf.numberOfChannels > 1) ? audioBuf.getChannelData(1).slice(s0, s1) : null;
         _curOutroPcmTail = {
           songId,
           sampleRate: sr,
           pcm: mono.slice(s0, s1),
+          ch0: ch0Slice,
+          ch1: ch1Slice,
           startSec: tailStartSec,
           endSec: end
         };
@@ -27732,6 +27776,44 @@ async function startIosOutroTailBridge(fromSongId, currentPosSec, mixDurSec) {
   }
 }
 
+function startDesktopOutroTailPlayer(fromSongId, currentPosSec, mixDurSec) {
+  if (isIOS || !eqCtx || eqCtx.state !== 'running' || !eqMixBus) return null;
+  if (!_curOutroPcmTail || _curOutroPcmTail.songId !== fromSongId) return null;
+  const tail = _curOutroPcmTail;
+  const relOffset = currentPosSec - tail.startSec;
+  const ch0Data = tail.ch0 || tail.pcm;
+  const availSec = (ch0Data.length / tail.sampleRate) - relOffset;
+  const fadeSec = Math.max(1.5, Math.min(mixDurSec || 8, availSec));
+  if (relOffset < 0 || availSec < 1.2) return null;
+  try {
+    const channels = tail.ch1 ? 2 : 1;
+    const buf = eqCtx.createBuffer(channels, ch0Data.length, tail.sampleRate);
+    buf.getChannelData(0).set(ch0Data);
+    if (tail.ch1 && channels > 1) buf.getChannelData(1).set(tail.ch1);
+    const src = eqCtx.createBufferSource();
+    src.buffer = buf;
+    const outroGain = eqCtx.createGain();
+    const now = eqCtx.currentTime;
+    const curve = new Float32Array(64);
+    for (let i = 0; i < 64; i++) {
+      curve[i] = Math.max(0.0001, 0.95 * Math.pow(Math.cos((i / 63) * Math.PI * 0.5), 1.75));
+    }
+    try {
+      outroGain.gain.setValueCurveAtTime(curve, now, fadeSec);
+    } catch (curveErr) {
+      outroGain.gain.setValueAtTime(0.95, now);
+      outroGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
+    }
+    src.connect(outroGain);
+    outroGain.connect(eqMixBus);
+    src.start(now, relOffset);
+    src.stop(now + fadeSec + 0.04);
+    return { outroSrc: src, outroGain, fadeSec, startedAt: now };
+  } catch (e) {
+    return null;
+  }
+}
+
 async function executeAutoMixTransition(prep) {
   if (!prep || _activeMix || _mixStarting || _mixTriggeredForToken === currentPlayToken) return;
   const fromSong = cur();
@@ -27859,8 +27941,159 @@ async function executeAutoMixTransition(prep) {
     return;
   }
 
-  // Desktop & Android: vero doppio deck sovrapposto con garanzia che la 2ª traccia sia udibile
+  // Desktop & Android: lettore outro stereo Web Audio indipendente + un solo <audio> principale (zero AudioFocus ducking)
   const fromDeck = au;
+  const fromUrlNowPcm = fromDeck ? (fromDeck.currentSrc || fromDeck.src || curUrl || '') : '';
+  const isSameOriginTo = toUrl.startsWith('blob:') || toUrl.startsWith('data:');
+  const introStartPcm = prep.introStart || 0;
+
+  if (fromDeck && isSameOriginTo && _curOutroPcmTail && _curOutroPcmTail.songId === fromSong.id && typeof eqInit === 'function') {
+    if (!eqCtx) eqInit();
+    if (eqCtx && eqCtx.state !== 'running') {
+      try { await withTimeout(eqCtx.resume().catch(() => {}), 180, null); } catch (e) {}
+    }
+    if (startPlayToken !== currentPlayToken || !cur() || cur().id !== fromSong.id) {
+      _mixStarting = false;
+      return;
+    }
+    const mainNode = ensureDeckWebAudioNode(fromDeck);
+    const outPos = fromDeck.currentTime || 0;
+    const tailPlayer = (eqCtx && eqCtx.state === 'running' && eqMixBus)
+      ? startDesktopOutroTailPlayer(fromSong.id, outPos, prep.mixDur)
+      : null;
+
+    if (tailPlayer) {
+      clearFade();
+      clearLockPlayWatchdog();
+      const toSong = advanceMixQueue();
+      if (!toSong) {
+        try { tailPlayer.outroSrc.onended = null; tailPlayer.outroSrc.stop(); tailPlayer.outroSrc.disconnect(); } catch (e) {}
+        try { tailPlayer.outroGain.disconnect(); } catch (e) {}
+        _mixStarting = false;
+        next({ autoEnd: true });
+        return;
+      }
+
+      _mixTriggeredForToken = startPlayToken;
+      recordTrackCompletion(fromSong.id);
+      _mixDeferCounts.delete(toSong.id);
+      _preparedMix = null;
+
+      let pcmClosed = false;
+      const newToken = ++currentPlayToken;
+      const pcmMixState = {
+        fromId: fromSong.id,
+        toId: toSong.id,
+        outroSrc: tailPlayer.outroSrc,
+        outroGain: tailPlayer.outroGain,
+        bgTimer: null,
+        hardTimer: null
+      };
+      const finalizePcmMix = () => {
+        if (pcmClosed) return;
+        pcmClosed = true;
+        if (pcmMixState.bgTimer) { clearTimeout(pcmMixState.bgTimer); pcmMixState.bgTimer = null; }
+        if (pcmMixState.hardTimer) { clearTimeout(pcmMixState.hardTimer); pcmMixState.hardTimer = null; }
+        try { tailPlayer.outroSrc.onended = null; tailPlayer.outroSrc.stop(); tailPlayer.outroSrc.disconnect(); } catch (e) {}
+        try { tailPlayer.outroGain.disconnect(); } catch (e) {}
+        if (typeof eqMixBus !== 'undefined' && eqMixBus && eqMixBus.gain) {
+          try { eqMixBus.gain.value = 1; } catch (e) {}
+        }
+        try { au.muted = false; au.volume = 1; } catch (e) {}
+        setDeckVol(au, 1);
+        curVol = 1;
+        fadeGain = _deckNodes.get(au)?.gain || null;
+        _outgoingDeckUrl = '';
+        if (_activeMix === pcmMixState) _activeMix = null;
+        updateAutoMixUI();
+        if (typeof pruneUnusedAudioMemory === 'function') pruneUnusedAudioMemory();
+        scheduleAutoMixPrepare(toSong.id, newToken, 120);
+      };
+
+      tailPlayer.outroSrc.onended = finalizePcmMix;
+      const totalFadeMs = Math.round(tailPlayer.fadeSec * 1000);
+      pcmMixState.bgTimer = setTimeout(finalizePcmMix, totalFadeMs + 120);
+      pcmMixState.hardTimer = setTimeout(finalizePcmMix, totalFadeMs + 350);
+      _activeMix = pcmMixState;
+
+      if (mainNode && mainNode.gain && eqCtx) {
+        const nowFade = eqCtx.currentTime;
+        try {
+          mainNode.gain.gain.cancelScheduledValues(nowFade);
+          mainNode.gain.gain.setValueAtTime(0.22, nowFade);
+        } catch (e) { mainNode.gain.gain.value = 0.22; }
+        curVol = 0.22;
+      }
+
+      fromDeck.loop = (rep === 2);
+      fromDeck.defaultPlaybackRate = fromDeck.playbackRate = spd;
+      fromDeck.muted = false;
+      fromDeck.volume = 1;
+      curUrl = toUrl;
+      fadeGain = _deckNodes.get(au)?.gain || fadeGain;
+
+      cntDone = false;
+      _listenAccumSec = 0;
+      preloadedNextTrackForCur = false;
+      lastTickTime = 0;
+      rec = [toSong.id, ...rec.filter(x => x !== toSong.id)].slice(0, 90);
+      try { localStorage.setItem('rec', JSON.stringify(rec)); } catch (e) {}
+
+      fromDeck.src = toUrl;
+      try { fromDeck.load(); } catch (e) {}
+
+      await new Promise(resolve => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          fromDeck.removeEventListener('loadedmetadata', finish);
+          fromDeck.removeEventListener('canplay', finish);
+          if (introStartPcm > 0.2 && Number.isFinite(fromDeck.duration) && fromDeck.duration > introStartPcm + 2) {
+            try { fromDeck.currentTime = Math.min(introStartPcm, fromDeck.duration - 2); } catch (e) {}
+          }
+          resolve();
+        };
+        fromDeck.addEventListener('loadedmetadata', finish, { once: true });
+        fromDeck.addEventListener('canplay', finish, { once: true });
+        setTimeout(finish, 900);
+      });
+
+      if (newToken !== currentPlayToken || !cur() || cur().id !== toSong.id) {
+        finalizePcmMix();
+        _mixStarting = false;
+        return;
+      }
+
+      if (mainNode && mainNode.gain && eqCtx) {
+        const nowPlay = eqCtx.currentTime;
+        try {
+          mainNode.gain.gain.cancelScheduledValues(nowPlay);
+          mainNode.gain.gain.setValueAtTime(0.22, nowPlay);
+          mainNode.gain.gain.linearRampToValueAtTime(1.0, nowPlay + Math.max(0.8, tailPlayer.fadeSec * 0.82));
+        } catch (e) { setDeckVol(fromDeck, 1); curVol = 1; }
+      }
+      fromDeck.muted = false;
+      fromDeck.volume = 1;
+      try {
+        await fromDeck.play();
+      } catch (e) {}
+      _mixStarting = false;
+      updateAutoMixUI();
+      updateActiveRow();
+      updateMediaSessionMetadata(toSong);
+      updateSubBar(toSong);
+      renderNpBar();
+      updatePlayState();
+      preloadAdjacentTracks();
+      clearTimeout(preloadLyricsTimer);
+      prioritizedLyricsLoad(toSong);
+      if (tab === 'q' && typeof render === 'function') render();
+      return;
+    }
+  }
+
+  // Fallback doppio deck quando la coda PCM non è disponibile (es. skip immediato)
   const toDeck = (au === auA) ? auB : auA;
   if (!toDeck) {
     const toSong = advanceMixQueue();
@@ -27879,7 +28112,6 @@ async function executeAutoMixTransition(prep) {
   // Su Android / Desktop: instrada entrambi i deck su un unico AudioContext per evitare calo volume / ducking OS
   const fromUrlNow = fromDeck.currentSrc || fromDeck.src || curUrl || '';
   const isSameOriginFrom = fromUrlNow.startsWith('blob:') || fromUrlNow.startsWith('data:');
-  const isSameOriginTo = toUrl.startsWith('blob:') || toUrl.startsWith('data:');
   if (isSameOriginFrom && isSameOriginTo && typeof eqInit === 'function') {
     if (!eqCtx) eqInit();
     if (eqCtx && eqCtx.state !== 'running') {
@@ -29585,7 +29817,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=224').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=225').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
