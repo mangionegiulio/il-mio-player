@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=223">
+<link rel="manifest" href="manifest.json?v=224">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=223">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=224">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=223">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=224">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=223">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=224">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=223">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=224">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=223">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=224">
 
 <title>G MUSIC</title>
 
@@ -5057,35 +5057,25 @@ body {
   top: 0;
   left: 0;
   border-radius: 50%;
-  background: radial-gradient(closest-side, var(--blob-c, var(--np-avg, #78787c)) 0%, var(--blob-c, var(--np-avg, #78787c)) 58%, rgba(0, 0, 0, 0) 100%);
-  opacity: 0.88;
+  background: radial-gradient(closest-side, var(--blob-c, var(--np-avg, #78787c)) 0%, var(--blob-c, var(--np-avg, #78787c)) 56%, rgba(0, 0, 0, 0) 100%);
+  opacity: 0.90;
   will-change: transform;
   pointer-events: none;
 }
 .np-blob-1 {
   --blob-c: var(--np-c1, var(--np-avg, #78787c));
-  width: 300px;
-  height: 300px;
+  width: 165px;
+  height: 165px;
 }
 .np-blob-2 {
   --blob-c: var(--np-c2, var(--np-avg, #78787c));
-  width: 270px;
-  height: 270px;
+  width: 145px;
+  height: 145px;
 }
 .np-blob-3 {
   --blob-c: var(--np-c3, var(--np-avg, #78787c));
-  width: 240px;
-  height: 240px;
-}
-.np-blob-4 {
-  --blob-c: var(--np-avg, #78787c);
-  width: 285px;
-  height: 285px;
-}
-.np-blob-5 {
-  --blob-c: var(--np-c1, var(--np-avg, #78787c));
-  width: 225px;
-  height: 225px;
+  width: 130px;
+  height: 130px;
 }
 
 .np-exp-overlay {
@@ -9782,7 +9772,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=223" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=224" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -9829,7 +9819,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=223" alt="" width="28" height="28">
+        <img src="icon.svg?v=224" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -9866,8 +9856,8 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 <!-- SVG Filter per Lava Lamp Goo Effect -->
 <svg id="np-lava-svg-defs" style="position:fixed;width:0;height:0;pointer-events:none;z-index:-1" aria-hidden="true">
   <filter id="np-lava-goo">
-    <feGaussianBlur in="SourceGraphic" stdDeviation="20" result="blur" />
-    <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -8" result="goo" />
+    <feGaussianBlur in="SourceGraphic" stdDeviation="14" result="blur" />
+    <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo" />
     <feComposite in="SourceGraphic" in2="goo" operator="atop" />
   </filter>
 </svg>
@@ -9897,8 +9887,6 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
         <div class="np-lava-blob np-blob-1"></div>
         <div class="np-lava-blob np-blob-2"></div>
         <div class="np-lava-blob np-blob-3"></div>
-        <div class="np-lava-blob np-blob-4"></div>
-        <div class="np-lava-blob np-blob-5"></div>
       </div>
     </div>
     <div class="np-exp-overlay"></div>
@@ -19130,7 +19118,7 @@ function updateMediaSessionMetadata(s, customCover){
   bindMediaSessionActions();
   const coverUrl=customCover||getCover(s);
   const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
-  const fallbackIcon=new URL('icon-512.png?v=223', window.location.href).href;
+  const fallbackIcon=new URL('icon-512.png?v=224', window.location.href).href;
   const artUrl=coverUrl||fallbackIcon;
   const artMime=coverUrl?mime:'image/png';
   const art=[
@@ -20355,7 +20343,7 @@ function bindDeckEvents(deck){
   }
  });
 
- deck.addEventListener('pause',()=>{ if(deck === au) saveLast(); });
+ deck.addEventListener('pause',()=>{ if(deck === au && !(typeof _refreshingAndroidAudioFocus !== 'undefined' && _refreshingAndroidAudioFocus)) saveLast(); });
  deck.addEventListener('play',()=>{ if(deck === au && !isIOS&&(eqV.some(Boolean)||eqCtx)) eqApply(); });
 
  deck.addEventListener('seeked',()=>{ if(deck !== au) return; seeking=false;tick();updateMediaSessionPosition(); });
@@ -20396,7 +20384,7 @@ function bindDeckEvents(deck){
   }
  });
 
- deck.onplaying=()=>{ if(deck !== au) return; clearLockPlayWatchdog();errN=0;bindMediaSessionActions();updatePlayState(); };
+ deck.onplaying=()=>{ if(deck !== au) return; clearLockPlayWatchdog();errN=0;if(typeof _refreshingAndroidAudioFocus !== 'undefined' && _refreshingAndroidAudioFocus) return;bindMediaSessionActions();updatePlayState(); };
 
  deck.onwaiting=()=>{ if(deck === au) updatePlayState(); };
 
@@ -20438,6 +20426,7 @@ function bindDeckEvents(deck){
   if(deck !== au) return;
   _deadDriveSkipCount = 0;
   _missingAudioSkipCount = 0;
+  if(typeof _refreshingAndroidAudioFocus !== 'undefined' && _refreshingAndroidAudioFocus) return;
   updatePlayState();
   const s=cur();
   if(s)updateMediaSessionMetadata(s);
@@ -20448,6 +20437,7 @@ function bindDeckEvents(deck){
 
  deck.onpause=()=>{
   if(deck !== au) return;
+  if(typeof _refreshingAndroidAudioFocus !== 'undefined' && _refreshingAndroidAudioFocus) return;
   if(typeof stopLyricsRafLoop === 'function') stopLyricsRafLoop();
   updatePlayState();
  };
@@ -20642,6 +20632,7 @@ async function togglePlay(e){
   if(e){
     try{ e.preventDefault(); e.stopPropagation(); }catch(x){}
   }
+  if(typeof _refreshingAndroidAudioFocus !== 'undefined') _refreshingAndroidAudioFocus = false;
   // Se l'audio sta suonando, metti in pausa immediatamente in modo sincrono e reattivo
   if(!au.paused){
     clearLockPlayWatchdog();
@@ -23360,28 +23351,28 @@ function setupNpGestures(){
 
 function stepLavaPhysics(blobs, dt, stageW, stageH, bassEnergy, pointer, paused, tSec, stageOffX = 0, stageOffY = 0){
   if(!blobs || !blobs.length || !stageW || !stageH) return;
-  const speedMult = paused ? 0.35 : (1.0 + bassEnergy * 1.1);
+  const speedMult = paused ? 0.28 : (0.72 + bassEnergy * 0.75);
   const effDt = dt * speedMult;
 
-  // 1. Convezione termica + correnti incrociate + molle morbide ai bordi
+  // 1. Convezione termica lenta + correnti morbide + contenimento nello schermo visibile
   for(let i = 0; i < blobs.length; i++){
     const b = blobs[i];
-    const convX = Math.sin(tSec * (0.42 + i * 0.09) + b.phase) * 34 + Math.cos(tSec * 0.25 + i * 1.7) * 20;
-    const convY = Math.cos(tSec * (0.36 + i * 0.11) + b.phase * 1.3) * 42 + Math.sin(tSec * 0.21 - i * 1.2) * 24;
+    const convX = Math.sin(tSec * (0.28 + i * 0.08) + b.phase) * 14 + Math.cos(tSec * 0.17 + i * 1.9) * 9;
+    const convY = Math.cos(tSec * (0.24 + i * 0.09) + b.phase * 1.3) * 18 + Math.sin(tSec * 0.15 - i * 1.4) * 10;
     b.vx += convX * effDt;
     b.vy += convY * effDt;
 
-    const minX = b.r * 0.35;
-    const maxX = Math.max(minX + 10, stageW - b.r * 0.35);
-    const minY = b.r * 0.35;
-    const maxY = Math.max(minY + 10, stageH - b.r * 0.35);
-    if(b.x < minX) b.vx += (minX - b.x) * 3.8 * dt;
-    else if(b.x > maxX) b.vx -= (b.x - maxX) * 3.8 * dt;
-    if(b.y < minY) b.vy += (minY - b.y) * 3.8 * dt;
-    else if(b.y > maxY) b.vy -= (b.y - maxY) * 3.8 * dt;
+    const minX = stageOffX + b.r * 0.95;
+    const maxX = Math.max(minX + 10, stageW - stageOffX - b.r * 0.95);
+    const minY = stageOffY + b.r * 0.95;
+    const maxY = Math.max(minY + 10, stageH - stageOffY - b.r * 0.95);
+    if(b.x < minX) b.vx += (minX - b.x) * 2.6 * dt;
+    else if(b.x > maxX) b.vx -= (b.x - maxX) * 2.6 * dt;
+    if(b.y < minY) b.vy += (minY - b.y) * 2.6 * dt;
+    else if(b.y > maxY) b.vy -= (b.y - maxY) * 2.6 * dt;
   }
 
-  // 2. Interazione reciproca tra gocce: attrazione a media distanza (fusione metaball) + repulsione/vortice da vicino
+  // 2. Interazione tra i 3 globi: si sfiorano dolcemente ma restano ben separati senza fondersi in uno solo
   for(let i = 0; i < blobs.length; i++){
     for(let j = i + 1; j < blobs.length; j++){
       const b1 = blobs[i];
@@ -23392,19 +23383,19 @@ function stepLavaPhysics(blobs, dt, stageW, stageH, bassEnergy, pointer, paused,
       const nx = dx / dist;
       const ny = dy / dist;
       const rSum = b1.r + b2.r;
-      const attractMax = rSum * 1.35;
-      const repelMin = rSum * 0.48;
+      const attractMax = rSum * 1.28;
+      const repelMin = rSum * 0.88;
 
       if(dist < attractMax && dist >= repelMin){
-        const pull = 48 * (1 - (dist - repelMin) / Math.max(1, attractMax - repelMin));
+        const pull = 16 * (1 - (dist - repelMin) / Math.max(1, attractMax - repelMin));
         b1.vx += nx * pull * effDt;
         b1.vy += ny * pull * effDt;
         b2.vx -= nx * pull * effDt;
         b2.vy -= ny * pull * effDt;
       } else if(dist < repelMin){
         const k = 1 - dist / Math.max(1, repelMin);
-        const push = -85 * k;
-        const swirl = 42 * k;
+        const push = -75 * k;
+        const swirl = 28 * k;
         const tx = -ny;
         const ty = nx;
         b1.vx += (nx * push + tx * swirl) * effDt;
@@ -23415,12 +23406,12 @@ function stepLavaPhysics(blobs, dt, stageW, stageH, bassEnergy, pointer, paused,
     }
   }
 
-  // 3. Interazione diretta con dito/puntatore + smorzamento + integrazione GPU
+  // 3. Interazione con tocco/puntatore + pulsazione a ritmo dei bassi
   const hasPtr = !!(pointer && pointer.active);
   const ptrX = hasPtr ? (pointer.x + stageOffX) : 0;
   const ptrY = hasPtr ? (pointer.y + stageOffY) : 0;
   const damp = Math.pow(0.985, effDt * 60);
-  const maxSpd = hasPtr ? 135 : 85;
+  const maxSpd = hasPtr ? 85 : 38;
 
   for(let i = 0; i < blobs.length; i++){
     const b = blobs[i];
@@ -23429,15 +23420,15 @@ function stepLavaPhysics(blobs, dt, stageW, stageH, bassEnergy, pointer, paused,
       const dx = b.x - ptrX;
       const dy = b.y - ptrY;
       const dist = Math.hypot(dx, dy) || 0.001;
-      if(dist < 190){
+      if(dist < 175){
         illuminated = true;
-        const prox = 1 - dist / 190;
+        const prox = 1 - dist / 175;
         const nx = dx / dist;
         const ny = dy / dist;
         const tx = -ny;
         const ty = nx;
-        b.vx += (nx * 155 * prox + tx * 95 * prox) * dt;
-        b.vy += (ny * 155 * prox + ty * 95 * prox) * dt;
+        b.vx += (nx * 105 * prox + tx * 65 * prox) * dt;
+        b.vy += (ny * 105 * prox + ty * 65 * prox) * dt;
       }
     }
     if(b.el) b.el.classList.toggle('np-blob-illuminated', illuminated);
@@ -23455,8 +23446,8 @@ function stepLavaPhysics(blobs, dt, stageW, stageH, bassEnergy, pointer, paused,
 
     if(b.el){
       const ang = (Math.atan2(b.vy, b.vx) * 180) / Math.PI;
-      const stretch = Math.min(0.14, (spdNow / 140) * 0.14);
-      const pulse = 1 + bassEnergy * 0.10 + Math.sin(tSec * b.wobbleSpeed + b.phase) * 0.04;
+      const stretch = Math.min(0.11, (spdNow / 70) * 0.11);
+      const pulse = 1 + bassEnergy * 0.16 + Math.sin(tSec * b.wobbleSpeed + b.phase) * 0.035;
       const sx = pulse * (1 + stretch);
       const sy = pulse * (1 - stretch * 0.65);
       b.el.style.transform = `translate3d(${(b.x - b.r).toFixed(1)}px, ${(b.y - b.r).toFixed(1)}px, 0) rotate(${ang.toFixed(1)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
@@ -23465,9 +23456,9 @@ function stepLavaPhysics(blobs, dt, stageW, stageH, bassEnergy, pointer, paused,
 }
 
 function setupNpLavaBass(){
-  const radii = [150, 135, 120, 142.5, 112.5];
-  const initPos = [[0.22, 0.25], [0.76, 0.28], [0.28, 0.72], [0.68, 0.74], [0.50, 0.50]];
-  const initVel = [[32, -26], [-29, 34], [36, 22], [-34, -30], [26, 38]];
+  const radii = [82.5, 72.5, 65];
+  const initPos = [[0.24, 0.24], [0.76, 0.48], [0.32, 0.76]];
+  const initVel = [[14, -12], [-13, 15], [15, 11]];
   let stageW = 0, stageH = 0, lastVw = 0, lastVh = 0;
   let stageEl = null;
   let blobs = [];
@@ -26507,6 +26498,7 @@ function scheduleSaveMixProfiles() {
 const _mixDeferCounts = new Map();
 let _preparedMix = null;
 let _activeMix = null;
+let _refreshingAndroidAudioFocus = false;
 let _mixStarting = false;
 let _mixAnalyzeToken = 0;
 let _mixAnalyzingForToken = 0;
@@ -26611,6 +26603,7 @@ async function closeIosMixCtxAndRestoreSession() {
 
 function cancelActiveMix() {
   _mixStarting = false;
+  _refreshingAndroidAudioFocus = false;
   const act = _activeMix;
   _activeMix = null;
   if (act) {
@@ -28069,13 +28062,37 @@ async function executeAutoMixTransition(prep) {
     fadeGain = _deckNodes.get(au)?.gain || null;
     _outgoingDeckUrl = '';
     _activeMix = null;
-    if (isAndroid && !_deckNodes.has(toDeck) && !toDeck.paused) {
-      try {
-        toDeck.pause();
-        toDeck.muted = false;
-        toDeck.volume = 1;
-        toDeck.play().catch(() => {});
-      } catch (e) {}
+    if (isAndroid) {
+      setTimeout(() => {
+        if (_activeMix || _mixStarting || au !== toDeck || toDeck.paused || !cur() || cur().id !== toSong.id) return;
+        _refreshingAndroidAudioFocus = true;
+        const safetyResetTimer = setTimeout(() => { _refreshingAndroidAudioFocus = false; }, 1200);
+        try { toDeck.pause(); } catch (e) {}
+        if (eqCtx && eqCtx.state === 'running') {
+          try { eqCtx.suspend().catch(() => {}); } catch (e) {}
+        }
+        setTimeout(async () => {
+          try {
+            if (eqCtx && eqCtx.state !== 'running') {
+              await eqCtx.resume().catch(() => {});
+            }
+            if (typeof eqMixBus !== 'undefined' && eqMixBus && eqMixBus.gain) {
+              try { eqMixBus.gain.value = 1; } catch (e) {}
+            }
+            try { toDeck.muted = false; toDeck.volume = 1; } catch (e) {}
+            setDeckVol(toDeck, 1);
+            curVol = 1;
+            if (au === toDeck && cur() && cur().id === toSong.id && !_activeMix && !_mixStarting) {
+              await toDeck.play().catch(() => {});
+            }
+          } catch (e) {
+          } finally {
+            clearTimeout(safetyResetTimer);
+            _refreshingAndroidAudioFocus = false;
+            try { if (typeof updatePlayState === 'function') updatePlayState(); } catch (e) {}
+          }
+        }, 55);
+      }, 45);
     }
     updateAutoMixUI();
     setTimeout(() => {
@@ -29568,7 +29585,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=223').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=224').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
