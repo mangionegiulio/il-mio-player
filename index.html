@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=226">
+<link rel="manifest" href="manifest.json?v=227">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=226">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=227">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=226">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=227">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=226">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=227">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=226">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=227">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=226">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=227">
 
 <title>G MUSIC</title>
 
@@ -3880,8 +3880,8 @@ header.nav-hidden {
 .tabs {
   background: radial-gradient(circle at var(--lg-x, 50%) 0%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.08) 42%, transparent 74%),
               linear-gradient(180deg, rgba(34, 36, 46, 0.54) 0%, rgba(18, 19, 26, 0.62) 50%, rgba(12, 13, 19, 0.72) 100%) !important;
-  backdrop-filter: blur(42px) saturate(235%) brightness(1.06) !important;
-  -webkit-backdrop-filter: blur(42px) saturate(235%) brightness(1.06) !important;
+  backdrop-filter: blur(32px) saturate(215%) brightness(1.05) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(215%) brightness(1.05) !important;
   border: 1px solid rgba(255, 255, 255, 0.28) !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.58) !important;
   border-radius: 999px !important;
@@ -3908,8 +3908,8 @@ header.nav-hidden {
 :root[data-theme=light] .tabs {
   background: radial-gradient(circle at var(--lg-x, 50%) 0%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.34) 46%, transparent 74%),
               linear-gradient(180deg, rgba(255, 255, 255, 0.70) 0%, rgba(255, 255, 255, 0.42) 54%, rgba(242, 241, 237, 0.54) 100%) !important;
-  backdrop-filter: blur(42px) saturate(235%) brightness(1.06) !important;
-  -webkit-backdrop-filter: blur(42px) saturate(235%) brightness(1.06) !important;
+  backdrop-filter: blur(32px) saturate(215%) brightness(1.05) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(215%) brightness(1.05) !important;
   border: 1px solid rgba(255, 255, 255, 0.85) !important;
   border-top: 1.5px solid #ffffff !important;
   box-shadow: 0 16px 40px rgba(22, 23, 28, 0.16),
@@ -3962,10 +3962,10 @@ body.light .tabs button {
   border-radius: 999px !important;
   overflow: hidden !important;
   transform-origin: center center !important;
-  background: radial-gradient(ellipse 96% 66% at var(--bubble-sheen-x, 50%) 0%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.20) 52%, transparent 100%),
+  background: radial-gradient(ellipse 96% 66% at 50% 0%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.20) 52%, transparent 100%),
               linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.28) 100%) !important;
-  backdrop-filter: blur(22px) saturate(240%) brightness(1.16) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(240%) brightness(1.16) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border: 1px solid rgba(255, 255, 255, 0.56) !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.92) !important;
   box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.85),
@@ -3974,7 +3974,7 @@ body.light .tabs button {
               0 8px 24px rgba(0, 0, 0, 0.36),
               0 0 24px rgba(255, 255, 255, 0.24) !important;
   transition: none !important;
-  will-change: transform, width;
+  will-change: transform;
 }
 
 .tabs-indicator::before {
@@ -3984,7 +3984,7 @@ body.light .tabs button {
   height: 46%;
   border-radius: 999px;
   pointer-events: none;
-  background: radial-gradient(ellipse 75% 95% at var(--bubble-sheen-x, 50%) 15%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.14) 58%, transparent 100%);
+  background: radial-gradient(ellipse 75% 95% at 50% 15%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.14) 58%, transparent 100%);
 }
 
 .tabs.pressing .tabs-indicator,
@@ -3998,10 +3998,10 @@ body.light .tabs button {
 }
 
 :root[data-theme=light] .tabs-indicator {
-  background: radial-gradient(ellipse 96% 66% at var(--bubble-sheen-x, 50%) 0%, #ffffff 0%, rgba(255, 255, 255, 0.64) 54%, transparent 100%),
+  background: radial-gradient(ellipse 96% 66% at 50% 0%, #ffffff 0%, rgba(255, 255, 255, 0.64) 54%, transparent 100%),
               linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.52) 50%, rgba(235, 234, 230, 0.80) 100%) !important;
-  backdrop-filter: blur(22px) saturate(230%) brightness(1.08) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(230%) brightness(1.08) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border: 1px solid rgba(20, 21, 26, 0.16) !important;
   border-top: 1.5px solid #ffffff !important;
   box-shadow: inset 0 2px 3px #ffffff,
@@ -4041,8 +4041,8 @@ body.light .tabs.has-lit-layer button.on {
   :root:not([data-theme=dark]) .tabs {
     background: radial-gradient(circle at var(--lg-x, 50%) 0%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.34) 46%, transparent 74%),
                 linear-gradient(180deg, rgba(255, 255, 255, 0.70) 0%, rgba(255, 255, 255, 0.42) 54%, rgba(242, 241, 237, 0.54) 100%) !important;
-    backdrop-filter: blur(42px) saturate(235%) brightness(1.06) !important;
-    -webkit-backdrop-filter: blur(42px) saturate(235%) brightness(1.06) !important;
+    backdrop-filter: blur(32px) saturate(215%) brightness(1.05) !important;
+    -webkit-backdrop-filter: blur(32px) saturate(215%) brightness(1.05) !important;
     border: 1px solid rgba(255, 255, 255, 0.85) !important;
     border-top: 1.5px solid #ffffff !important;
     box-shadow: 0 16px 40px rgba(22, 23, 28, 0.16),
@@ -4057,10 +4057,10 @@ body.light .tabs.has-lit-layer button.on {
   }
 
   :root:not([data-theme=dark]) .tabs-indicator {
-    background: radial-gradient(ellipse 96% 66% at var(--bubble-sheen-x, 50%) 0%, #ffffff 0%, rgba(255, 255, 255, 0.64) 54%, transparent 100%),
+    background: radial-gradient(ellipse 96% 66% at 50% 0%, #ffffff 0%, rgba(255, 255, 255, 0.64) 54%, transparent 100%),
                 linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.52) 50%, rgba(235, 234, 230, 0.80) 100%) !important;
-    backdrop-filter: blur(22px) saturate(230%) brightness(1.08) !important;
-    -webkit-backdrop-filter: blur(22px) saturate(230%) brightness(1.08) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     border: 1px solid rgba(20, 21, 26, 0.16) !important;
     border-top: 1.5px solid #ffffff !important;
     box-shadow: inset 0 2px 3px #ffffff,
@@ -9964,7 +9964,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=226" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=227" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -10011,7 +10011,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=226" alt="" width="28" height="28">
+        <img src="icon.svg?v=227" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -18341,7 +18341,7 @@ function switchTab(newTab, forcedDir){
  clearTimeout(_viewNavTimer);
  _viewNavTimer = null;
  const navTok = ++_viewNavToken;
- // 2. Carica la vista completa subito dopo l'avvio fluido dell'animazione della pillola
+ // 2. Carica la vista completa subito dopo la fine fluida del glide della pillola (290ms)
  tabSwitchRenderTimer = setTimeout(() => {
   tabSwitchRenderTimer = null;
   requestAnimationFrame(() => {
@@ -18352,7 +18352,7 @@ function switchTab(newTab, forcedDir){
     render('');
    }
   });
- }, 140);
+ }, 290);
  if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
 }
 
@@ -18377,12 +18377,16 @@ function setupTabsDrag(){
  let cachedIndTop = 5;
  let cachedTabsW = 0;
  let cachedTabsH = 0;
+ let cacheDirty = true;
  let hasMovedBeyondThreshold = false;
  let currentHoverIdx = -1;
  let litLayer = null;
  let litItems = [];
  let curX = 0, curW = 0, curSx = 1, curSy = 1, curSkew = 0;
+ let lastAppliedW = -1, lastClipVal = '';
  let animRaf = null;
+ let dragRaf = null;
+ let pendingDragClientX = 0, pendingDragSpeed = 0, pendingDragDir = 0;
 
  function ensureLitLayer(){
   if(litLayer && litLayer.parentNode === tabsEl) return;
@@ -18423,7 +18427,8 @@ function setupTabsDrag(){
   });
  }
 
- function refreshTabsCache(){
+ function refreshTabsCache(force = false){
+  if(!force && !cacheDirty && cachedBtnMetrics.length && cachedTabsW > 0) return;
   cachedTabsRect = tabsEl.getBoundingClientRect();
   syncLitLayerLayout();
   cachedBtnMetrics = [...tabsEl.querySelectorAll('button')].map((b, i) => {
@@ -18439,20 +18444,27 @@ function setupTabsDrag(){
     x: b.offsetLeft - cachedIndBaseLeft
    };
   });
+  cacheDirty = !(cachedTabsW > 0 && cachedBtnMetrics.length > 0);
  }
 
- function renderBubbleFrame(x, w, sx = 1, sy = 1, skew = 0, dirHint = 0){
-  curX = x; curW = w; curSx = sx; curSy = sy; curSkew = skew;
-  indicator.style.width = w.toFixed(2) + 'px';
-  indicator.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1) skewX(${skew.toFixed(2)}deg)`;
+ function commitRestAccent(x, w){
   const tw = cachedTabsW || tabsEl.offsetWidth || 1;
-  const th = cachedTabsH || tabsEl.offsetHeight || 58;
   const cx = cachedIndBaseLeft + x + w * 0.5;
   const pct = Math.max(4, Math.min(96, (cx / tw) * 100));
   tabsEl.style.setProperty('--lg-x', `${pct.toFixed(1)}%`);
-  const sheenPct = Math.max(18, Math.min(82, 50 + dirHint * 16));
-  indicator.style.setProperty('--bubble-sheen-x', `${sheenPct.toFixed(1)}%`);
+ }
+
+ function renderBubbleFrame(x, w, sx = 1, sy = 1, skew = 0){
+  curX = x; curW = w; curSx = sx; curSy = sy; curSkew = skew;
+  if(Math.abs(w - lastAppliedW) > 0.4){
+   lastAppliedW = w;
+   indicator.style.width = w.toFixed(1) + 'px';
+  }
+  indicator.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1) skewX(${skew.toFixed(2)}deg)`;
   if(litLayer){
+   const tw = cachedTabsW || tabsEl.offsetWidth || 1;
+   const th = cachedTabsH || tabsEl.offsetHeight || 58;
+   const cx = cachedIndBaseLeft + x + w * 0.5;
    const visW = w * sx;
    const visLeft = Math.max(0, cx - visW * 0.5);
    const visRight = Math.min(tw, cx + visW * 0.5);
@@ -18464,8 +18476,11 @@ function setupTabsDrag(){
    const rInset = Math.max(0, tw - visRight);
    const bInset = Math.max(0, th - visBottom);
    const clipVal = `inset(${visTop.toFixed(1)}px ${rInset.toFixed(1)}px ${bInset.toFixed(1)}px ${visLeft.toFixed(1)}px round 999px)`;
-   litLayer.style.clipPath = clipVal;
-   litLayer.style.webkitClipPath = clipVal;
+   if(clipVal !== lastClipVal){
+    lastClipVal = clipVal;
+    litLayer.style.clipPath = clipVal;
+    litLayer.style.webkitClipPath = clipVal;
+   }
   }
  }
 
@@ -18479,7 +18494,7 @@ function setupTabsDrag(){
  function pressBubble(){
   if(isDragging) return;
   stopBubbleAnim();
-  refreshTabsCache();
+  refreshTabsCache(false);
   if(!curW){
    const activeBtn = cachedBtnMetrics.find(m => m.t === tab) || cachedBtnMetrics[0];
    if(activeBtn){
@@ -18501,8 +18516,7 @@ function setupTabsDrag(){
     curW,
     startSx + (targetSx - startSx) * e,
     startSy + (targetSy - startSy) * e,
-    startSkew * (1 - e),
-    0
+    startSkew * (1 - e)
    );
    if(u < 1) animRaf = requestAnimationFrame(step);
    else animRaf = null;
@@ -18513,21 +18527,25 @@ function setupTabsDrag(){
  function animateToTarget(targetX, targetW, animate = true){
   stopBubbleAnim();
   if(!animate || !curW){
-   renderBubbleFrame(targetX, targetW, 1, 1, 0, 0);
+   renderBubbleFrame(targetX, targetW, 1, 1, 0);
+   commitRestAccent(targetX, targetW);
    return;
   }
   const startX = curX, startW = curW;
   const startSx = curSx, startSy = curSy, startSkew = curSkew;
   const dx = targetX - startX;
   const moveDir = Math.abs(dx) > 2 ? Math.sign(dx) : 0;
-  const dur = moveDir !== 0 ? 340 : 230;
+  const dur = moveDir !== 0 ? 270 : 190;
+  if(moveDir !== 0 && typeof boostUiMotionPriority === 'function'){
+   boostUiMotionPriority(300);
+  }
   const t0 = performance.now();
   const step = (now) => {
    const u = Math.min(1, Math.max(0, (now - t0) / dur));
    if(moveDir !== 0){
     const travelU = Math.min(1, u / 0.76);
     const baseEase = 1 - Math.pow(1 - travelU, 2.8);
-    const bounceAmp = Math.min(4.0, Math.max(2.0, Math.abs(dx) * 0.025));
+    const bounceAmp = Math.min(3.8, Math.max(2.0, Math.abs(dx) * 0.025));
     const over = (u >= 0.58)
      ? Math.sin(((u - 0.58) / 0.42) * Math.PI) * bounceAmp * moveDir
      : 0;
@@ -18550,18 +18568,19 @@ function setupTabsDrag(){
      sy = 1 + squash * 0.038;
      skew = moveDir * 0.8 * squash * (1 - p);
     }
-    renderBubbleFrame(x, w, sx, sy, skew, moveDir * (1 - u));
+    renderBubbleFrame(x, w, sx, sy, skew);
    } else {
     const settle = Math.sin(u * Math.PI);
     const decay = 1 - Math.pow(u, 1.4);
     const sx = 1 + (startSx - 1) * decay - settle * 0.014;
     const sy = 1 + (startSy - 1) * decay + settle * 0.018;
-    renderBubbleFrame(targetX, targetW, sx, sy, startSkew * (1 - u), 0);
+    renderBubbleFrame(targetX, targetW, sx, sy, startSkew * (1 - u));
    }
    if(u < 1) animRaf = requestAnimationFrame(step);
    else {
     animRaf = null;
-    renderBubbleFrame(targetX, targetW, 1, 1, 0, 0);
+    renderBubbleFrame(targetX, targetW, 1, 1, 0);
+    commitRestAccent(targetX, targetW);
    }
   };
   animRaf = requestAnimationFrame(step);
@@ -18569,9 +18588,10 @@ function setupTabsDrag(){
 
  tabsEl._liquidCtrl = {
   syncToActive(animate = true){
-   refreshTabsCache();
+   refreshTabsCache(false);
    const activeBtn = cachedBtnMetrics.find(m => m.t === tab) || cachedBtnMetrics.find(m => m.el.classList.contains('on'));
    if(!activeBtn || !activeBtn.width){
+    cacheDirty = true;
     if(!tabsEl._pendingSyncRaf){
      tabsEl._pendingSyncRaf = requestAnimationFrame(() => {
       tabsEl._pendingSyncRaf = null;
@@ -18585,7 +18605,7 @@ function setupTabsDrag(){
  };
 
  function findBtnIdxAtClientX(clientX){
-  if(!cachedBtnMetrics.length) refreshTabsCache();
+  if(!cachedBtnMetrics.length) refreshTabsCache(false);
   if(!cachedBtnMetrics.length) return 0;
   if(clientX <= cachedBtnMetrics[0].left) return 0;
   for(let i = 0; i < cachedBtnMetrics.length; i++){
@@ -18595,7 +18615,7 @@ function setupTabsDrag(){
   return cachedBtnMetrics.length - 1;
  }
  function interpWidthAtClientX(clientX){
-  if(!cachedBtnMetrics.length) refreshTabsCache();
+  if(!cachedBtnMetrics.length) refreshTabsCache(false);
   if(!cachedBtnMetrics.length) return 0;
   if(clientX <= cachedBtnMetrics[0].center) return cachedBtnMetrics[0].width;
   const last = cachedBtnMetrics[cachedBtnMetrics.length - 1];
@@ -18614,7 +18634,7 @@ function setupTabsDrag(){
  }
  let tabsLastDragX = 0, tabsLastDragTime = 0, tabsCurrentSpeed = 0, tabsCurrentDir = 0;
  function setIndicatorToClientX(clientX, speed = 0, dir = 0){
-  if(!cachedTabsRect || !cachedBtnMetrics.length) refreshTabsCache();
+  if(!cachedTabsRect || !cachedBtnMetrics.length) refreshTabsCache(false);
   if(!cachedBtnMetrics.length) return 0;
   stopBubbleAnim();
   currentHoverIdx = findBtnIdxAtClientX(clientX);
@@ -18627,12 +18647,12 @@ function setupTabsDrag(){
   const stretchX = 1.07 + Math.min(0.15, speed * 0.075);
   const stretchY = Math.max(0.95, 1.09 - Math.min(0.11, speed * 0.045));
   const skewX = speed > 0.04 ? (-dir * Math.min(4.2, speed * 1.85)) : 0;
-  renderBubbleFrame(clampedLeft, targetW, stretchX, stretchY, skewX, dir * Math.min(1, speed));
+  renderBubbleFrame(clampedLeft, targetW, stretchX, stretchY, skewX);
   tabsEl.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === currentHoverIdx));
   return currentHoverIdx;
  }
  function onDragStart(clientX, clientY){
-  refreshTabsCache();
+  refreshTabsCache(false);
   canTrack = true;
   isDragging = false;
   hasMovedBeyondThreshold = false;
@@ -18666,12 +18686,24 @@ function setupTabsDrag(){
    tabsLastDragTime = now;
    tabsCurrentSpeed = Math.min(2.5, Math.abs(vx));
    tabsCurrentDir = Math.sign(vx) || tabsCurrentDir;
-   setIndicatorToClientX(clientX, tabsCurrentSpeed, tabsCurrentDir);
+   pendingDragClientX = clientX;
+   pendingDragSpeed = tabsCurrentSpeed;
+   pendingDragDir = tabsCurrentDir;
+   if(!dragRaf){
+    dragRaf = requestAnimationFrame(() => {
+     dragRaf = null;
+     if(isDragging) setIndicatorToClientX(pendingDragClientX, pendingDragSpeed, pendingDragDir);
+    });
+   }
   }
  }
  function onDragEnd(clientX){
   if(!canTrack && !isDragging) return;
   canTrack = false;
+  if(dragRaf){
+   cancelAnimationFrame(dragRaf);
+   dragRaf = null;
+  }
   tabsEl.classList.remove('dragging', 'pressing');
   let dropIdx = currentHoverIdx;
   if(typeof clientX === 'number' && !isNaN(clientX)){
@@ -18684,12 +18716,12 @@ function setupTabsDrag(){
   tabsEl.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === dropIdx));
   // Blocca click sintetici ritardati del browser per evitare scatti
   tabsEl._blockClickUntil = performance.now() + 450;
+  isDragging = false;
   if(targetTab !== tab){
    switchTab(targetTab);
   } else {
    syncTabsIndicator(true);
   }
-  isDragging = false;
  }
  tabsEl.addEventListener('touchstart', e => {
   if(!e.touches || e.touches.length !== 1) return;
@@ -18704,6 +18736,7 @@ function setupTabsDrag(){
   onDragEnd(clientX);
  }, { passive: true });
  tabsEl.addEventListener('touchcancel', () => {
+  if(dragRaf){ cancelAnimationFrame(dragRaf); dragRaf = null; }
   tabsEl.classList.remove('pressing');
   if(isDragging) onDragEnd(dragStartX);
   else {
@@ -18743,6 +18776,7 @@ function setupTabsDrag(){
   }
  });
  window.addEventListener('pointercancel', () => {
+  if(dragRaf){ cancelAnimationFrame(dragRaf); dragRaf = null; }
   tabsEl.classList.remove('pressing', 'dragging');
   if(canTrack || isDragging){
    canTrack = false;
@@ -18762,12 +18796,12 @@ function setupTabsDrag(){
    switchTab(targetTab);
   };
  });
- window.addEventListener('resize', () => syncTabsIndicator(false), { passive: true });
- window.addEventListener('orientationchange', () => setTimeout(() => syncTabsIndicator(false), 120), { passive: true });
+ window.addEventListener('resize', () => { cacheDirty = true; syncTabsIndicator(false); }, { passive: true });
+ window.addEventListener('orientationchange', () => setTimeout(() => { cacheDirty = true; syncTabsIndicator(false); }, 120), { passive: true });
  if(document.fonts && document.fonts.ready){
-  document.fonts.ready.then(() => syncTabsIndicator(false)).catch(() => {});
+  document.fonts.ready.then(() => { cacheDirty = true; syncTabsIndicator(false); }).catch(() => {});
  }
- requestAnimationFrame(() => syncTabsIndicator(false));
+ requestAnimationFrame(() => { cacheDirty = true; syncTabsIndicator(false); });
 }
 
 setupTabsDrag();
@@ -19673,7 +19707,7 @@ function updateMediaSessionMetadata(s, customCover){
   bindMediaSessionActions();
   const coverUrl=customCover||getCover(s);
   const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
-  const fallbackIcon=new URL('icon-512.png?v=226', window.location.href).href;
+  const fallbackIcon=new URL('icon-512.png?v=227', window.location.href).href;
   const artUrl=coverUrl||fallbackIcon;
   const artMime=coverUrl?mime:'image/png';
   const art=[
@@ -22483,7 +22517,7 @@ function npCreateCoverGhost(fromRect, radius, shadow = '0 10px 30px rgba(0,0,0,0
   ghost.removeAttribute('id');
   ghost.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
   ghost.className = 'np-morph-ghost';
-  ghost.style.cssText = `position:fixed !important;left:${fromRect.left}px;top:${fromRect.top}px;width:${fromRect.width}px;height:${fromRect.height}px;margin:0 !important;transform-origin:0 0 !important;transform:translate3d(0px,0px,0) scale(1) !important;border-radius:${radius}px;overflow:hidden;z-index:100000;pointer-events:none;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);box-shadow:${shadow};will-change:transform;aspect-ratio:1/1;contain:layout style paint;`;
+  ghost.style.cssText = `position:fixed !important;left:${fromRect.left}px;top:${fromRect.top}px;width:${fromRect.width}px;height:${fromRect.height}px;margin:0 !important;transform-origin:0 0;border-radius:${radius}px;overflow:hidden;z-index:100000;pointer-events:none;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);box-shadow:${shadow};will-change:transform;aspect-ratio:1/1;contain:layout style paint;`;
   ghost.querySelectorAll('*').forEach(el => { el.style.animation = 'none'; el.style.transition = 'none'; });
   document.body.appendChild(ghost);
   return ghost;
@@ -30600,7 +30634,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=226').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=227').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
