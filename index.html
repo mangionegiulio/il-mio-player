@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=225">
+<link rel="manifest" href="manifest.json?v=226">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=225">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=226">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=225">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=226">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=225">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=226">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=225">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=226">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=225">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=226">
 
 <title>G MUSIC</title>
 
@@ -2603,8 +2603,6 @@ select option {
   z-index: 2;
 }
 
-.search-input-box input/* cleaned duplicate #sq rules */
-
 .search-clear-btn {
   position: absolute;
   right: 10px;
@@ -3106,7 +3104,9 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   opacity: 0.9 !important;
 }
 
-.search-input-box input#sq {
+.search-input-box input[type="search"],
+.search-input-box input#sq,
+.search-input-box input#pl-sq {
   width: 100% !important;
   height: 100% !important;
   padding: 0 38px 0 42px !important;
@@ -3121,7 +3121,18 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   appearance: none !important;
 }
 
-.search-input-box input#sq::placeholder {
+.search-input-box input[type="search"]::-webkit-search-decoration,
+.search-input-box input[type="search"]::-webkit-search-cancel-button,
+.search-input-box input[type="search"]::-webkit-search-results-button,
+.search-input-box input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  display: none !important;
+}
+
+.search-input-box input[type="search"]::placeholder,
+.search-input-box input#sq::placeholder,
+.search-input-box input#pl-sq::placeholder {
   color: var(--mut) !important;
   opacity: 0.8 !important;
 }
@@ -3867,19 +3878,21 @@ header.nav-hidden {
 /* 2. Barra inferiore (Brani, Playlist, Coda, Ascolti) e cursore di scorrimento (.tabs-indicator) in stile Island Liquid Glass */
 
 .tabs {
-  background: radial-gradient(circle at var(--lg-x, 50%) 0%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 42%, transparent 72%),
-              linear-gradient(180deg, rgba(28, 30, 38, 0.62) 0%, rgba(16, 17, 23, 0.68) 50%, rgba(12, 13, 18, 0.76) 100%) !important;
-  backdrop-filter: blur(36px) saturate(215%) brightness(1.04) !important;
-  -webkit-backdrop-filter: blur(36px) saturate(215%) brightness(1.04) !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.48) !important;
+  background: radial-gradient(circle at var(--lg-x, 50%) 0%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.08) 42%, transparent 74%),
+              linear-gradient(180deg, rgba(34, 36, 46, 0.54) 0%, rgba(18, 19, 26, 0.62) 50%, rgba(12, 13, 19, 0.72) 100%) !important;
+  backdrop-filter: blur(42px) saturate(235%) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(42px) saturate(235%) brightness(1.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.58) !important;
   border-radius: 999px !important;
-  padding: 7px 6px !important;
-  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.48),
+  min-height: 64px !important;
+  padding: 6px !important;
+  align-items: center !important;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.50),
               0 4px 14px rgba(0, 0, 0, 0.28),
-              inset 0 1.5px 2.5px rgba(255, 255, 255, 0.44),
-              inset 0 -1.5px 3px rgba(255, 255, 255, 0.10),
-              inset 0 0 20px rgba(255, 255, 255, 0.06) !important;
+              inset 0 1.5px 3px rgba(255, 255, 255, 0.52),
+              inset 0 -2px 5px rgba(255, 255, 255, 0.14),
+              inset 0 0 24px rgba(255, 255, 255, 0.08) !important;
 }
 
 .tabs::before {
@@ -3889,32 +3902,37 @@ header.nav-hidden {
   border-radius: inherit;
   pointer-events: none;
   z-index: 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.03) 44%, transparent 58%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 60%);
 }
 
 :root[data-theme=light] .tabs {
-  background: radial-gradient(circle at var(--lg-x, 50%) 0%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.25) 45%, transparent 72%),
-              linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.44) 55%, rgba(242, 241, 237, 0.56) 100%) !important;
-  backdrop-filter: blur(36px) saturate(215%) brightness(1.04) !important;
-  -webkit-backdrop-filter: blur(36px) saturate(215%) brightness(1.04) !important;
-  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  background: radial-gradient(circle at var(--lg-x, 50%) 0%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.34) 46%, transparent 74%),
+              linear-gradient(180deg, rgba(255, 255, 255, 0.70) 0%, rgba(255, 255, 255, 0.42) 54%, rgba(242, 241, 237, 0.54) 100%) !important;
+  backdrop-filter: blur(42px) saturate(235%) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(42px) saturate(235%) brightness(1.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
   border-top: 1.5px solid #ffffff !important;
-  box-shadow: 0 14px 38px rgba(22, 23, 28, 0.14),
-              0 4px 12px rgba(22, 23, 28, 0.06),
-              inset 0 1.5px 2.5px #ffffff,
-              inset 0 -1.5px 3px rgba(22, 23, 28, 0.06),
-              inset 0 0 18px rgba(255, 255, 255, 0.45) !important;
+  box-shadow: 0 16px 40px rgba(22, 23, 28, 0.16),
+              0 4px 12px rgba(22, 23, 28, 0.07),
+              inset 0 1.5px 3px #ffffff,
+              inset 0 -2px 4px rgba(22, 23, 28, 0.07),
+              inset 0 0 22px rgba(255, 255, 255, 0.52) !important;
 }
 
 :root[data-theme=light] .tabs::before {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.10) 45%, transparent 60%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.14) 45%, transparent 62%);
 }
 
 .tabs button {
   border-radius: 999px !important;
-  color: rgba(244, 243, 240, 0.80);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
-  transition: color 0.3s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  padding: 17px 10px !important;
+  color: rgba(244, 243, 240, 0.58);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  transition: color 0.25s ease !important;
+}
+
+.tabs button:active {
+  transform: none !important;
 }
 
 .tabs button.on {
@@ -3922,9 +3940,17 @@ header.nav-hidden {
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.78) !important;
 }
 
+.tabs.has-lit-layer button,
+.tabs.has-lit-layer button.on,
+.tabs.has-lit-layer.dragging button,
+.tabs.has-lit-layer.dragging button.on {
+  color: rgba(244, 243, 240, 0.56) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important;
+}
+
 :root[data-theme=light] .tabs button,
 body.light .tabs button {
-  color: #5a5c63 !important;
+  color: rgba(74, 76, 84, 0.68) !important;
   text-shadow: none !important;
 }
 
@@ -3934,33 +3960,55 @@ body.light .tabs button {
   left: 5px !important;
   width: var(--tab-ind-w, 22%);
   border-radius: 999px !important;
-  background: radial-gradient(ellipse 92% 62% at 50% 0%, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.15) 55%, transparent 100%),
-              linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.10) 52%, rgba(255, 255, 255, 0.22) 100%) !important;
-  backdrop-filter: blur(20px) saturate(225%) brightness(1.14) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(225%) brightness(1.14) !important;
-  border: 1px solid rgba(255, 255, 255, 0.48) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.86) !important;
-  box-shadow: inset 0 1.5px 2.5px rgba(255, 255, 255, 0.74),
-              inset 0 -2px 4px rgba(255, 255, 255, 0.18),
-              0 6px 20px rgba(0, 0, 0, 0.34),
-              0 0 20px rgba(255, 255, 255, 0.22) !important;
-  transition: transform 0.36s cubic-bezier(0.22, 1.08, 0.36, 1),
-              width 0.36s cubic-bezier(0.22, 1.06, 0.36, 1),
-              box-shadow 0.28s ease,
-              background 0.28s ease;
+  overflow: hidden !important;
+  transform-origin: center center !important;
+  background: radial-gradient(ellipse 96% 66% at var(--bubble-sheen-x, 50%) 0%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.20) 52%, transparent 100%),
+              linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.28) 100%) !important;
+  backdrop-filter: blur(22px) saturate(240%) brightness(1.16) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(240%) brightness(1.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.56) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.85),
+              inset 0 -2.5px 5px rgba(255, 255, 255, 0.26),
+              inset 0 0 14px rgba(255, 255, 255, 0.18),
+              0 8px 24px rgba(0, 0, 0, 0.36),
+              0 0 24px rgba(255, 255, 255, 0.24) !important;
+  transition: none !important;
+  will-change: transform, width;
+}
+
+.tabs-indicator::before {
+  content: "";
+  position: absolute;
+  inset: 1px 6px auto 6px;
+  height: 46%;
+  border-radius: 999px;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 95% at var(--bubble-sheen-x, 50%) 15%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.14) 58%, transparent 100%);
+}
+
+.tabs.pressing .tabs-indicator,
+.tabs.dragging .tabs-indicator {
+  border-color: rgba(255, 255, 255, 0.72) !important;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.94),
+              inset 0 -3px 6px rgba(255, 255, 255, 0.34),
+              inset 0 0 18px rgba(255, 255, 255, 0.26),
+              0 12px 32px rgba(0, 0, 0, 0.44),
+              0 0 30px rgba(255, 255, 255, 0.36) !important;
 }
 
 :root[data-theme=light] .tabs-indicator {
-  background: radial-gradient(ellipse 92% 62% at 50% 0%, #ffffff 0%, rgba(255, 255, 255, 0.55) 55%, transparent 100%),
-              linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.48) 54%, rgba(235, 234, 230, 0.72) 100%) !important;
-  backdrop-filter: blur(20px) saturate(215%) brightness(1.06) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(215%) brightness(1.06) !important;
-  border: 1px solid rgba(20, 21, 26, 0.14) !important;
+  background: radial-gradient(ellipse 96% 66% at var(--bubble-sheen-x, 50%) 0%, #ffffff 0%, rgba(255, 255, 255, 0.64) 54%, transparent 100%),
+              linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.52) 50%, rgba(235, 234, 230, 0.80) 100%) !important;
+  backdrop-filter: blur(22px) saturate(230%) brightness(1.08) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(230%) brightness(1.08) !important;
+  border: 1px solid rgba(20, 21, 26, 0.16) !important;
   border-top: 1.5px solid #ffffff !important;
-  box-shadow: inset 0 1.5px 2.5px #ffffff,
-              inset 0 -1.5px 3px rgba(20, 21, 26, 0.08),
-              0 6px 18px rgba(20, 21, 26, 0.14),
-              0 0 16px rgba(255, 255, 255, 0.65) !important;
+  box-shadow: inset 0 2px 3px #ffffff,
+              inset 0 -2px 4px rgba(20, 21, 26, 0.10),
+              inset 0 0 12px rgba(255, 255, 255, 0.65),
+              0 8px 22px rgba(20, 21, 26, 0.16),
+              0 0 20px rgba(255, 255, 255, 0.78) !important;
 }
 
 :root[data-theme=light] .tabs button.on,
@@ -3971,47 +4019,59 @@ body.light .tabs.dragging button.on {
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.86) !important;
 }
 
+:root[data-theme=light] .tabs.has-lit-layer button,
+:root[data-theme=light] .tabs.has-lit-layer button.on,
+:root[data-theme=light] .tabs.has-lit-layer.dragging button,
+:root[data-theme=light] .tabs.has-lit-layer.dragging button.on,
+body.light .tabs.has-lit-layer button,
+body.light .tabs.has-lit-layer button.on {
+  color: rgba(74, 76, 84, 0.64) !important;
+  text-shadow: none !important;
+}
+
+:root[data-theme=light] .tabs.pressing .tabs-indicator,
 :root[data-theme=light] .tabs.dragging .tabs-indicator {
-  box-shadow: inset 0 2px 3px #ffffff,
-              inset 0 -2px 4px rgba(20, 21, 26, 0.10),
-              0 8px 24px rgba(20, 21, 26, 0.18),
-              0 0 22px rgba(255, 255, 255, 0.90) !important;
+  box-shadow: inset 0 2px 4px #ffffff,
+              inset 0 -2px 5px rgba(20, 21, 26, 0.12),
+              0 10px 28px rgba(20, 21, 26, 0.22),
+              0 0 26px rgba(255, 255, 255, 0.94) !important;
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme=dark]) .tabs {
-    background: radial-gradient(circle at var(--lg-x, 50%) 0%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.25) 45%, transparent 72%),
-                linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.44) 55%, rgba(242, 241, 237, 0.56) 100%) !important;
-    backdrop-filter: blur(36px) saturate(215%) brightness(1.04) !important;
-    -webkit-backdrop-filter: blur(36px) saturate(215%) brightness(1.04) !important;
-    border: 1px solid rgba(255, 255, 255, 0.78) !important;
+    background: radial-gradient(circle at var(--lg-x, 50%) 0%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.34) 46%, transparent 74%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.70) 0%, rgba(255, 255, 255, 0.42) 54%, rgba(242, 241, 237, 0.54) 100%) !important;
+    backdrop-filter: blur(42px) saturate(235%) brightness(1.06) !important;
+    -webkit-backdrop-filter: blur(42px) saturate(235%) brightness(1.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.85) !important;
     border-top: 1.5px solid #ffffff !important;
-    box-shadow: 0 14px 38px rgba(22, 23, 28, 0.14),
-                0 4px 12px rgba(22, 23, 28, 0.06),
-                inset 0 1.5px 2.5px #ffffff,
-                inset 0 -1.5px 3px rgba(22, 23, 28, 0.06),
-                inset 0 0 18px rgba(255, 255, 255, 0.45) !important;
+    box-shadow: 0 16px 40px rgba(22, 23, 28, 0.16),
+                0 4px 12px rgba(22, 23, 28, 0.07),
+                inset 0 1.5px 3px #ffffff,
+                inset 0 -2px 4px rgba(22, 23, 28, 0.07),
+                inset 0 0 22px rgba(255, 255, 255, 0.52) !important;
   }
 
   :root:not([data-theme=dark]) .tabs::before {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.10) 45%, transparent 60%);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.14) 45%, transparent 62%);
   }
 
   :root:not([data-theme=dark]) .tabs-indicator {
-    background: radial-gradient(ellipse 92% 62% at 50% 0%, #ffffff 0%, rgba(255, 255, 255, 0.55) 55%, transparent 100%),
-                linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.48) 54%, rgba(235, 234, 230, 0.72) 100%) !important;
-    backdrop-filter: blur(20px) saturate(215%) brightness(1.06) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(215%) brightness(1.06) !important;
-    border: 1px solid rgba(20, 21, 26, 0.14) !important;
+    background: radial-gradient(ellipse 96% 66% at var(--bubble-sheen-x, 50%) 0%, #ffffff 0%, rgba(255, 255, 255, 0.64) 54%, transparent 100%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.52) 50%, rgba(235, 234, 230, 0.80) 100%) !important;
+    backdrop-filter: blur(22px) saturate(230%) brightness(1.08) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(230%) brightness(1.08) !important;
+    border: 1px solid rgba(20, 21, 26, 0.16) !important;
     border-top: 1.5px solid #ffffff !important;
-    box-shadow: inset 0 1.5px 2.5px #ffffff,
-                inset 0 -1.5px 3px rgba(20, 21, 26, 0.08),
-                0 6px 18px rgba(20, 21, 26, 0.14),
-                0 0 16px rgba(255, 255, 255, 0.65) !important;
+    box-shadow: inset 0 2px 3px #ffffff,
+                inset 0 -2px 4px rgba(20, 21, 26, 0.10),
+                inset 0 0 12px rgba(255, 255, 255, 0.65),
+                0 8px 22px rgba(20, 21, 26, 0.16),
+                0 0 20px rgba(255, 255, 255, 0.78) !important;
   }
 
   :root:not([data-theme=dark]) .tabs button {
-    color: #5a5c63 !important;
+    color: rgba(74, 76, 84, 0.68) !important;
     text-shadow: none !important;
   }
 
@@ -4021,21 +4081,92 @@ body.light .tabs.dragging button.on {
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.86) !important;
   }
 
+  :root:not([data-theme=dark]) .tabs.has-lit-layer button,
+  :root:not([data-theme=dark]) .tabs.has-lit-layer button.on,
+  :root:not([data-theme=dark]) .tabs.has-lit-layer.dragging button,
+  :root:not([data-theme=dark]) .tabs.has-lit-layer.dragging button.on {
+    color: rgba(74, 76, 84, 0.64) !important;
+    text-shadow: none !important;
+  }
+
+  :root:not([data-theme=dark]) .tabs.pressing .tabs-indicator,
   :root:not([data-theme=dark]) .tabs.dragging .tabs-indicator {
-    box-shadow: inset 0 2px 3px #ffffff,
-                inset 0 -2px 4px rgba(20, 21, 26, 0.10),
-                0 8px 24px rgba(20, 21, 26, 0.18),
-                0 0 22px rgba(255, 255, 255, 0.90) !important;
+    box-shadow: inset 0 2px 4px #ffffff,
+                inset 0 -2px 5px rgba(20, 21, 26, 0.12),
+                0 10px 28px rgba(20, 21, 26, 0.22),
+                0 0 26px rgba(255, 255, 255, 0.94) !important;
+  }
+}
+
+.tabs-lit-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: inherit;
+  will-change: clip-path;
+}
+.tab-lit-item {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: #ffffff;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.72), 0 1px 4px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+.tab-lit-item.tab-ai {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  gap: 5px;
+}
+.tab-lit-item.tab-ai svg {
+  flex-shrink: 0;
+  color: #ffffff;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.70));
+}
+:root[data-theme=light] .tab-lit-item,
+body.light .tab-lit-item {
+  color: #101115;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.95), 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+:root[data-theme=light] .tab-lit-item.tab-ai svg,
+body.light .tab-lit-item.tab-ai svg {
+  color: #101115;
+  filter: none;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme=dark]) .tab-lit-item {
+    color: #101115;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.95), 0 1px 0 rgba(255, 255, 255, 0.92);
+  }
+  :root:not([data-theme=dark]) .tab-lit-item.tab-ai svg {
+    color: #101115;
+    filter: none;
+  }
+}
+@media (max-width: 430px) {
+  .tab-lit-item {
+    font-size: 13.5px;
+  }
+  .tab-lit-item.tab-ai {
+    font-size: 12px;
+    gap: 3px;
   }
 }
 
 .tabs.dragging .tabs-indicator {
   transform-origin: center !important;
   filter: none !important;
-  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.85),
-              inset 0 -2px 5px rgba(255, 255, 255, 0.24),
-              0 10px 28px rgba(0, 0, 0, 0.40),
-              0 0 26px rgba(255, 255, 255, 0.34) !important;
 }
 
 /* 3. Tasto Play (#mini #mp e #full .play-btn / #fy) effetto Liquid Glass con più trasparenza e colore meno intenso */
@@ -4624,17 +4755,12 @@ label.pri {
 }
 
 .tabs-indicator {
-  transition: transform 0.36s cubic-bezier(0.22, 1.08, 0.36, 1),
-              width 0.36s cubic-bezier(0.22, 1.06, 0.36, 1),
-              box-shadow 0.28s ease,
-              background 0.28s ease;
+  transition: none !important;
   will-change: transform, width;
 }
 
 .tabs.dragging .tabs-indicator {
-  transition: width 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.22s ease,
-              background 0.22s ease;
+  transition: none !important;
 }
 
 /* 5. Effetto Liquid Glass per brani in lista (.row / .row-track) con scorrimento e swipe 100% fluidi */
@@ -5549,7 +5675,7 @@ body.np-locked-scroll .tabs {
   display: block !important;
   position: fixed !important;
   /* Posizionato con netto stacco sopra la barra delle schede senza mai toccarla */
-  bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
   left: 10px !important;
   right: 10px !important;
   max-width: 860px !important;
@@ -5566,16 +5692,21 @@ body.np-locked-scroll .tabs {
 /* Clearance inferiore per la libreria quando la mini bar o il player fullscreen sono attivi */
 body.has-mini #main,
 body.np-full-active #main {
-  padding-bottom: calc(196px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-bottom: calc(188px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 @media (max-width: 768px) {
   #np-bar.np-state-mini {
-    bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
     left: 8px !important;
     right: 8px !important;
     height: 78px !important;
     border-radius: 22px !important;
+  }
+}
+@media (max-width: 430px) {
+  #np-bar.np-state-mini {
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
 #np-bar.np-state-mini .np-mini-bg { opacity: 1; pointer-events: auto; }
@@ -5994,7 +6125,7 @@ body.np-full-active #main {
 /* Safe area adaptations */
 @media (max-width: 768px) {
   #np-bar.np-state-mini {
-    bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
     left: 8px !important;
     right: 8px !important;
     height: 78px !important;
@@ -6018,6 +6149,11 @@ body.np-full-active #main {
   }
   #np-bar.np-state-mini .np-title-text { font-size: 15px; }
   #np-bar.np-state-mini .np-sub-text { font-size: 12px; }
+}
+@media (max-width: 430px) {
+  #np-bar.np-state-mini {
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
 }
 
 /* Stile miniatura durante il trascinamento barra laterale */
@@ -6240,7 +6376,7 @@ body.np-full-active #main {
   align-items: center !important;
   justify-content: space-between !important;
   z-index: 60 !important;
-  opacity: 1 !important;
+  opacity: 1;
   pointer-events: auto !important;
   transform: translateY(0) !important;
   overflow: visible !important;
@@ -6330,11 +6466,11 @@ body.np-full-active #main {
   margin: 4px auto !important;
   text-align: center !important;
   z-index: 20 !important;
-  opacity: 1 !important;
+  opacity: 1;
   pointer-events: auto !important;
   transform: translateY(0) !important;
   transition: none !important;
-  will-change: transform, margin;
+  will-change: transform, opacity, margin;
 }
 
 /* BARRA DI AVANZAMENTO: Slida morbidamente verso il bordo inferiore */
@@ -6348,11 +6484,11 @@ body.np-full-active #main {
   width: 100% !important;
   margin: 4px auto !important;
   z-index: 20 !important;
-  opacity: 1 !important;
+  opacity: 1;
   pointer-events: auto !important;
   transform: translateY(0) !important;
   transition: none !important;
-  will-change: transform, margin;
+  will-change: transform, opacity, margin;
 }
 
 /* CONTROLLI RIPRODUZIONE: Slidano morbidamente verso il basso ed escono di scena */
@@ -6371,7 +6507,7 @@ body.np-full-active #main {
   align-items: center !important;
   justify-content: space-between !important;
   z-index: 20 !important;
-  opacity: 1 !important;
+  opacity: 1;
   transform: translateY(0) scale(1) !important;
   overflow: visible !important;
   transition: none !important;
@@ -6408,7 +6544,7 @@ body.np-full-active #main {
   align-items: center !important;
   justify-content: space-around !important;
   z-index: 20 !important;
-  opacity: 1 !important;
+  opacity: 1;
   transform: translateY(0) scale(1) !important;
   overflow: hidden !important;
   transition: none !important;
@@ -6571,13 +6707,27 @@ body.np-morphing #np-bar * {
 }
 body.np-morphing #np-bar {
   animation: none !important;
+  contain: layout style paint;
+  will-change: clip-path, transform;
 }
 body.np-morphing .np-lava-wrap {
+  display: none !important;
   opacity: 0 !important;
   transition: none !important;
 }
 body.np-morphing .np-lava-blob {
   animation-play-state: paused !important;
+}
+body.np-morphing #np-bar .np-lg-btn,
+body.np-morphing #np-bar #player-sub-bar,
+body.np-morphing #np-bar .np-mini-bg,
+body.np-morphing #np-bar .np-exp-bg {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.np-morphing .tabs {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .np-morph-shell {
@@ -6689,7 +6839,7 @@ body.np-morphing .np-lava-blob {
 .tabs button.tab-ai {
   flex: 0 0 auto !important;
   min-width: 56px !important;
-  padding: 13px 13px !important;
+  padding: 15px 13px !important;
   font-size: 13px !important;
   font-weight: 700 !important;
   letter-spacing: 0.2px;
@@ -6697,13 +6847,21 @@ body.np-morphing .np-lava-blob {
   align-items: center !important;
   justify-content: center !important;
   gap: 5px !important;
-  color: rgba(244, 243, 240, 0.84);
+  color: rgba(244, 243, 240, 0.60);
 }
 .tabs button.tab-ai svg {
   flex-shrink: 0;
-  color: rgba(244, 243, 240, 0.82);
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.65));
+  color: rgba(244, 243, 240, 0.62);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
   transition: transform 0.25s ease, color 0.25s ease;
+}
+.tabs.has-lit-layer button.tab-ai,
+.tabs.has-lit-layer button.tab-ai.on,
+.tabs.has-lit-layer button.tab-ai.on svg {
+  color: rgba(244, 243, 240, 0.58) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important;
+  filter: none !important;
+  transform: none !important;
 }
 .tabs button.tab-ai.on {
   color: #ffffff !important;
@@ -6714,10 +6872,10 @@ body.np-morphing .np-lava-blob {
   transform: scale(1.06);
 }
 :root[data-theme=light] .tabs button.tab-ai {
-  color: var(--fg-dim);
+  color: rgba(74, 76, 84, 0.68);
 }
 :root[data-theme=light] .tabs button.tab-ai svg {
-  color: var(--mut);
+  color: rgba(74, 76, 84, 0.68);
   filter: none;
 }
 :root[data-theme=light] .tabs button.tab-ai.on {
@@ -6727,12 +6885,18 @@ body.np-morphing .np-lava-blob {
 :root[data-theme=light] .tabs button.tab-ai.on svg {
   color: var(--acc);
 }
+:root[data-theme=light] .tabs.has-lit-layer button.tab-ai,
+:root[data-theme=light] .tabs.has-lit-layer button.tab-ai.on,
+:root[data-theme=light] .tabs.has-lit-layer button.tab-ai.on svg {
+  color: rgba(74, 76, 84, 0.64) !important;
+  text-shadow: none !important;
+}
 @media (prefers-color-scheme: light) {
   :root:not([data-theme=dark]) .tabs button.tab-ai {
-    color: var(--fg-dim);
+    color: rgba(74, 76, 84, 0.68);
   }
   :root:not([data-theme=dark]) .tabs button.tab-ai svg {
-    color: var(--mut);
+    color: rgba(74, 76, 84, 0.68);
     filter: none;
   }
   :root:not([data-theme=dark]) .tabs button.tab-ai.on {
@@ -6742,15 +6906,25 @@ body.np-morphing .np-lava-blob {
   :root:not([data-theme=dark]) .tabs button.tab-ai.on svg {
     color: var(--acc);
   }
+  :root:not([data-theme=dark]) .tabs.has-lit-layer button.tab-ai,
+  :root:not([data-theme=dark]) .tabs.has-lit-layer button.tab-ai.on,
+  :root:not([data-theme=dark]) .tabs.has-lit-layer button.tab-ai.on svg {
+    color: rgba(74, 76, 84, 0.64) !important;
+    text-shadow: none !important;
+  }
 }
 @media (max-width: 430px) {
+  .tabs {
+    min-height: 58px !important;
+    padding: 5px !important;
+  }
   .tabs button {
-    padding: 10px 6px !important;
+    padding: 14px 6px !important;
     font-size: 13.5px !important;
   }
   .tabs button.tab-ai {
     min-width: 50px !important;
-    padding: 9px 9px !important;
+    padding: 12px 10px !important;
     font-size: 12px !important;
     gap: 3px !important;
   }
@@ -7880,6 +8054,15 @@ body.np-morphing .np-lava-blob {
 .pl-inline-tools .search-input-box {
   flex: 1 1 auto !important;
   min-width: 0;
+  height: 38px !important;
+  border-radius: 12px !important;
+}
+.pl-inline-tools .search-icon {
+  left: 12px !important;
+}
+.pl-inline-tools .search-input-box input#pl-sq {
+  font-size: 13.5px !important;
+  padding: 0 34px 0 38px !important;
 }
 .pl-inline-tools .sort-select {
   height: 38px !important;
@@ -8081,17 +8264,26 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   align-items: center;
   gap: 9px;
   padding-right: 8px;
-  background: linear-gradient(155deg, rgba(28, 29, 34, 0.52) 0%, rgba(28, 29, 34, 0.65) 100%);
-  border: 1px solid rgba(216, 214, 208, 0.16);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+  background: linear-gradient(155deg, rgba(24, 25, 30, 0.88) 0%, rgba(18, 19, 24, 0.94) 100%);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  border: 1px solid rgba(216, 214, 208, 0.22);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
   cursor: pointer;
   transition: transform 0.16s ease, border-color 0.16s ease;
 }
 .feed-quick-tile:active { transform: scale(0.97); }
 :root[data-theme=light] .feed-quick-tile {
-  background: rgba(255, 255, 255, 0.80);
-  border-color: rgba(52, 54, 60, 0.18);
-  box-shadow: 0 4px 12px rgba(52, 54, 60, 0.06);
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(52, 54, 60, 0.20);
+  box-shadow: 0 4px 14px rgba(52, 54, 60, 0.09);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme=dark]) .feed-quick-tile {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(52, 54, 60, 0.20);
+    box-shadow: 0 4px 14px rgba(52, 54, 60, 0.09);
+  }
 }
 .feed-quick-tile .pl-mosaic {
   width: 58px !important;
@@ -9772,7 +9964,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=225" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=226" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -9819,7 +10011,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=225" alt="" width="28" height="28">
+        <img src="icon.svg?v=226" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -11760,7 +11952,15 @@ function updateDrivePreviewBuffer(){
 }
 
 async function processDrivePreviewQueue(){
+  if(typeof isUiMotionPriorityActive === 'function' && isUiMotionPriorityActive()){
+    setTimeout(processDrivePreviewQueue, 180);
+    return;
+  }
   while(_previewActiveCount < MAX_PREVIEW_CONCURRENCY && _previewQueue.length > 0){
+    if(typeof isUiMotionPriorityActive === 'function' && isUiMotionPriorityActive()){
+      setTimeout(processDrivePreviewQueue, 180);
+      return;
+    }
     const item = _previewQueue.shift();
     if(!item) break;
     const { id, bytesEnd } = item;
@@ -11788,8 +11988,15 @@ let _startupWarmingActive = false;
 
 function scheduleDrivePreviewBuffer(delay = 200){
   if(_startupWarmingActive) return;
+  if(typeof isUiMotionPriorityActive === 'function' && isUiMotionPriorityActive()){
+    delay = Math.max(delay, 320);
+  }
   clearTimeout(_driveBufferDebounce);
   _driveBufferDebounce = setTimeout(() => {
+    if(typeof isUiMotionPriorityActive === 'function' && isUiMotionPriorityActive()){
+      scheduleDrivePreviewBuffer(220);
+      return;
+    }
     updateDrivePreviewBuffer();
   }, delay);
 }
@@ -12527,15 +12734,18 @@ async function init(){
    }catch(x){}
   },2500);
  }catch(e){}
- restoreLastContext();
- render();
- if(typeof updateNpControls === 'function') updateNpControls();
- if(typeof kickoffStartupDriveAuth === 'function') kickoffStartupDriveAuth();
- else if(typeof setupDriveAutoConnectOnGesture === 'function') setupDriveAutoConnectOnGesture();
- await warmMinimumStartupBuffer();
- resume();
- dismissSplash();
- scheduleDrivePreviewBuffer(150);
+  try{ window.scrollTo(0, 0); }catch(x){}
+  if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
+  restoreLastContext();
+  render();
+  if(typeof updateNpControls === 'function') updateNpControls();
+  if(typeof kickoffStartupDriveAuth === 'function') kickoffStartupDriveAuth();
+  else if(typeof setupDriveAutoConnectOnGesture === 'function') setupDriveAutoConnectOnGesture();
+  await warmMinimumStartupBuffer();
+  resume();
+  dismissSplash();
+  scheduleDrivePreviewBuffer(150);
+  if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
 }
 
 const AUDIO_EXT_REGEX = /\.(mp3|m4a|aac|flac|wav|ogg|opus|webm|wma|aiff|alac|m4b)$/i;
@@ -13185,7 +13395,7 @@ async function backgroundScanMissingTags(){
   let missing=songs.filter(s=>(!s.source || s.source!=='gdrive' || s.isDownloaded) && (!s.hasReadTags || s.tagV!==TAG_V || (!coverUrls.has(s.id) && !s.noCover)));
   if(!missing.length) return;
   while(missing.length>0){
-   if(_isUserScrolling){
+   if(_isUserScrolling || (typeof isUiMotionPriorityActive === 'function' && isUiMotionPriorityActive())){
     await new Promise(r=>setTimeout(r,220));
     continue;
    }
@@ -16073,9 +16283,11 @@ function openFeedTempCollection(colKey){
   const col = _feedColRegistry && _feedColRegistry[colKey];
   if(!col || !Array.isArray(col.songIds) || !col.songIds.length) return false;
   _feedScrollBeforeCol = (typeof window !== 'undefined' && typeof window.scrollY === 'number') ? window.scrollY : 0;
-  activeTempCol = col;
-  render('slide-right');
-  try{ window.scrollTo(0, 0); }catch(x){}
+  navigateViewWithSkeleton({
+    dir: 'slide-right',
+    skeletonKind: 'pl-detail',
+    applyState: () => { activeTempCol = col; }
+  });
   return true;
 }
 
@@ -16651,6 +16863,11 @@ function render(dir=''){
   clearTimeout(tabSwitchRenderTimer);
   tabSwitchRenderTimer = null;
  }
+ if(typeof _viewNavTimer !== 'undefined' && _viewNavTimer){
+  clearTimeout(_viewNavTimer);
+  _viewNavTimer = null;
+ }
+ if(typeof _viewNavToken !== 'undefined') _viewNavToken++;
  if(_feedMoreObserver){_feedMoreObserver.disconnect();_feedMoreObserver=null;}
  const tabsEl = $('.tabs');
  if(tabsEl) tabsEl.dataset.active = tab;
@@ -16733,6 +16950,7 @@ function render(dir=''){
    const covBtnHtml=`<button id="pl-cov-btn" class="bar-icon-btn pl-cov-thumb-btn" title="Cambia foto copertina" aria-label="Cambia foto copertina">${renderPlaylistCover(openPl, 'pl-mosaic-btn')}<span class="pl-cov-edit-dot">${SVG_CAMERA_SM}</span></button>`;
    const delBtnHtml=isSys?'':`<button id="pd" class="bar-icon-btn bar-icon-danger" title="Elimina playlist" aria-label="Elimina playlist">${SVG_TRASH}</button>`;
    const plPlayActive=isFeedSourcePlaying('pl:'+openPl);
+   renderedCount = Math.min(CHUNK_SIZE, view.length);
    h=`<div class="bar pl-detail-bar">
      <button id="bk" class="bar-icon-btn" title="Indietro" aria-label="Indietro">${SVG_BACK}</button>
      <button class="pri ${plPlayActive?'is-playing':''}" id="pa" data-play-key="pl:${esc(openPl)}" title="${plPlayActive?'Metti in pausa':'Riproduci'}">${plPlayActive?SVG_PAUSE_SM:SVG_PLAY_SM}<span>${plPlayActive?'Pausa':'Riproduci'}</span></button>
@@ -16753,7 +16971,7 @@ function render(dir=''){
      </div>
    </div>
    ${sysToolsHtml}`+
-   (view.length?`<div id="song-rows">${rows(view.slice(0, Math.min(CHUNK_SIZE, view.length)), 0)}</div>`+(view.length>CHUNK_SIZE?`<div id="lib-sentinel" style="height:38px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;opacity:0.65">Caricamento brani...</div>`:''):`<div class="empty">${isSys?'Nessun brano trovato in questa raccolta.':'Playlist vuota.<br>Aggiungi brani dal menu dei brani.'}</div>`);
+   (view.length?`<div id="song-rows">${rows(view.slice(0, renderedCount), 0)}</div>`+(renderedCount<view.length?`<div id="lib-sentinel" style="height:38px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;opacity:0.65">Caricamento brani...</div>`:''):`<div class="empty">${isSys?'Nessun brano trovato in questa raccolta.':'Playlist vuota.<br>Aggiungi brani dal menu dei brani.'}</div>`);
   }else{
    const sysKeys=getVisibleSystemPlaylists();
    const sysRowsHtml=sysKeys.map(sk=>{
@@ -17162,22 +17380,35 @@ function render(dir=''){
      mixOff.clear();
      updateSongRowsLive();
     } else if(sType==='pl' && sVal){
-     openPl=sVal;
-     plQ='';
-     tab='pl';
-     saveLastTab();
-     render('slide-right');
+     navigateViewWithSkeleton({
+      dir: 'slide-right',
+      skeletonKind: 'pl-detail',
+      targetTab: 'pl',
+      applyState: () => {
+       openPl=sVal;
+       plQ='';
+       tab='pl';
+       saveLastTab();
+      }
+     });
     }
     return;
    }
    const plCard=e.target.closest('[data-feed-pl]');
    if(plCard){
     e.stopPropagation();
-    openPl=plCard.dataset.feedPl;
-    plQ='';
-    tab='pl';
-    saveLastTab();
-    render('slide-right');
+    const targetPl=plCard.dataset.feedPl;
+    navigateViewWithSkeleton({
+     dir: 'slide-right',
+     skeletonKind: 'pl-detail',
+     targetTab: 'pl',
+     applyState: () => {
+      openPl=targetPl;
+      plQ='';
+      tab='pl';
+      saveLastTab();
+     }
+    });
     return;
    }
    const openColCard=e.target.closest('[data-feed-open-col]');
@@ -17210,7 +17441,14 @@ function render(dir=''){
     e.stopPropagation();
     const cVal=chipBtn.dataset.feedChip||'';
     if(cVal==='__sys_all'){
-     openPl='__sys_all';plQ='';tab='pl';saveLastTab();render('slide-right');
+     navigateViewWithSkeleton({
+      dir: 'slide-right',
+      skeletonKind: 'pl-detail',
+      targetTab: 'pl',
+      applyState: () => {
+       openPl='__sys_all';plQ='';tab='pl';saveLastTab();
+      }
+     });
      return;
     }
     genreF=(genreF===cVal)?'':cVal;
@@ -17271,8 +17509,40 @@ function render(dir=''){
     const sqIn=g('sq'),sqCl=g('sq-clear');
     if(sqIn) sqIn.value='';
     if(sqCl) sqCl.style.display='none';
-    updateSongRowsLive();
-    syncQueueWithDestination();
+    const slot=g('feed-content-slot');
+    if(slot){
+     clearTimeout(tabSwitchRenderTimer);
+     tabSwitchRenderTimer=null;
+     clearTimeout(_viewNavTimer);
+     _viewNavTimer=null;
+     const navTok=++_viewNavToken;
+     if(libObserver){libObserver.disconnect();libObserver=null;}
+     if(_feedMoreObserver){_feedMoreObserver.disconnect();_feedMoreObserver=null;}
+     slot.innerHTML=renderTabSkeletonHtml('lib-feed');
+     const mEl=$('#main');
+     if(mEl){
+      mEl.classList.remove('slide-right','slide-left');
+      void mEl.offsetWidth;
+      mEl.classList.add('slide-left');
+     }
+     window.scrollTo(0, 0);
+     _viewNavTimer=setTimeout(()=>{
+      _viewNavTimer=null;
+      requestAnimationFrame(()=>{
+       if(navTok!==_viewNavToken||tab!=='lib') return;
+       updateSongRowsLive();
+       syncQueueWithDestination();
+       if(typeof syncAppHistoryGuard==='function') syncAppHistoryGuard();
+      });
+     }, 75);
+    } else {
+     navigateViewWithSkeleton({
+      dir: 'slide-left',
+      skeletonKind: 'lib',
+      applyState: () => {},
+      afterRender: () => { syncQueueWithDestination(); }
+     });
+    }
     return;
    }
    if(e.target.closest('#feed-search-play')){
@@ -17429,10 +17699,16 @@ function render(dir=''){
  if(g('shf'))g('shf').onclick=triggerSmartShuffleView;
  if(g('pl-shf'))g('pl-shf').onclick=triggerSmartShuffleView;
  if(g('temp-col-back'))g('temp-col-back').onclick=()=>{
-  activeTempCol=null;
-  render('slide-left');
   const sy=_feedScrollBeforeCol;
-  requestAnimationFrame(()=>{try{window.scrollTo(0,sy)}catch(x){}});
+  navigateViewWithSkeleton({
+   dir: 'slide-left',
+   skeletonKind: 'lib',
+   preserveScroll: true,
+   applyState: () => { activeTempCol=null; },
+   afterRender: () => {
+    requestAnimationFrame(()=>{try{window.scrollTo(0,sy)}catch(x){}});
+   }
+  });
  };
  if(g('temp-col-play'))g('temp-col-play').onclick=()=>{
   if(activeTempCol && view.length) toggleFeedCollectionPlay(activeTempCol.playKey, view.map(s=>s.id));
@@ -17514,11 +17790,17 @@ function render(dir=''){
     saveLastTab();
     render('slide-left');
    } else if(sType==='pl' && sVal){
-    openPl=sVal;
-    plQ='';
-    tab='pl';
-    saveLastTab();
-    render('slide-right');
+    navigateViewWithSkeleton({
+     dir: 'slide-right',
+     skeletonKind: 'pl-detail',
+     targetTab: 'pl',
+     applyState: () => {
+      openPl=sVal;
+      plQ='';
+      tab='pl';
+      saveLastTab();
+     }
+    });
    }
   };
  }
@@ -17531,7 +17813,13 @@ function render(dir=''){
  if(g('pl-dl-drive'))g('pl-dl-drive').onclick=()=>downloadDrivePlaylistOffline(openPl);
  if(g('spp'))g('spp').onclick=spotifyImportModal;
  if(g('logo'))g('logo').onclick=handleHeaderAction;
- if(g('bk'))g('bk').onclick=()=>{openPl=null;plQ='';render('slide-left')};
+ if(g('bk'))g('bk').onclick=()=>{
+  navigateViewWithSkeleton({
+   dir: 'slide-left',
+   skeletonKind: 'pl',
+   applyState: () => { openPl=null; plQ=''; }
+  });
+ };
  if(g('pa'))g('pa').onclick=()=>{if(view.length)toggleFeedCollectionPlay('pl:'+openPl,view.map(s=>s.id));};
  if(g('pd'))g('pd').onclick=()=>{if(!isSystemPl(openPl))deletePlaylist(openPl);};
  if(g('pl-cov-inp')){
@@ -17745,13 +18033,19 @@ function render(dir=''){
   // 2. Apertura Playlist (GESTITA PRIMA DI .row-main PER RISOLVERE L'ACCESSO)
   const plRow = e.target.closest('[data-o]');
   if(plRow && !e.target.closest('.more') && !e.target.closest('.row-act-btn') && !e.target.closest('.pl-pin-shortcut')){
-   openPl = plRow.dataset.o;
-   plQ = '';
-   if(ctx && ctx.fromSearch){
-    const destList = isSystemPl(openPl) ? getPlaylistSongs(openPl).map(s=>s.id) : (pls[openPl] || null);
-    syncQueueWithDestination(destList);
-   }
-   render('slide-right');
+   const nextPl = plRow.dataset.o;
+   navigateViewWithSkeleton({
+    dir: 'slide-right',
+    skeletonKind: 'pl-detail',
+    applyState: () => {
+     openPl = nextPl;
+     plQ = '';
+     if(ctx && ctx.fromSearch){
+      const destList = isSystemPl(openPl) ? getPlaylistSongs(openPl).map(s=>s.id) : (pls[openPl] || null);
+      syncQueueWithDestination(destList);
+     }
+    }
+   });
    return;
   }
   // 3. Brani musicali (.row-main)
@@ -17894,24 +18188,27 @@ function render(dir=''){
    if(typeof document === 'undefined' || !document.hidden) checkFeedAutoRefresh(false);
   }, 60000);
  }
+ if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
 }
 
 let tabSwitchRenderTimer = null;
+let _viewNavTimer = null;
+let _viewNavToken = 0;
 
 function syncTabsIndicator(animate = true){
  const tabsEl = $('.tabs');
  const indicator = $('.tabs-indicator');
  if(!tabsEl || !indicator) return;
+ if(tabsEl._liquidCtrl){
+  tabsEl._liquidCtrl.syncToActive(animate);
+  return;
+ }
  const btns = [...tabsEl.querySelectorAll('button')];
  const activeBtn = btns.find(b => b.dataset.t === tab) || btns.find(b => b.classList.contains('on'));
- if(!activeBtn) return;
+ if(!activeBtn || !activeBtn.offsetWidth) return;
  const indBaseLeft = parseFloat(getComputedStyle(indicator).left) || 5;
  const w = activeBtn.offsetWidth;
  const x = activeBtn.offsetLeft - indBaseLeft;
- if(!w) return;
- indicator.style.transition = animate
-  ? 'transform 0.36s cubic-bezier(0.22, 1.08, 0.36, 1), width 0.36s cubic-bezier(0.22, 1.06, 0.36, 1), box-shadow 0.28s ease, background 0.28s ease'
-  : 'none';
  indicator.style.width = w.toFixed(1) + 'px';
  indicator.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
  const pct = Math.max(4, Math.min(96, ((activeBtn.offsetLeft + w * 0.5) / Math.max(1, tabsEl.offsetWidth)) * 100));
@@ -17927,11 +18224,61 @@ function renderTabSkeletonHtml(targetTab){
  if(targetTab === 'ai'){
   return `<div class="tab-skeleton-wrap"><div class="skel-glass-card" style="height:126px"></div><div class="skel-glass-card" style="height:190px"></div><div class="skel-glass-card" style="height:150px"></div></div>`;
  }
+ if(targetTab === 'lib-feed'){
+  const extSkel = `<div class="skel-row" style="height:88px;border-radius:18px"><div class="skel-cov" style="width:68px;height:68px;border-radius:14px"></div><div class="skel-lines"><div class="skel-l1"></div><div class="skel-l2" style="width:46%"></div><div class="skel-l2" style="width:30%"></div></div></div>`;
+  return `<div class="tab-skeleton-wrap" style="margin-top:2px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div class="skel-glass-strip" style="height:58px"></div><div class="skel-glass-strip" style="height:58px"></div></div>${extSkel.repeat(4)}</div>`;
+ }
  if(targetTab === 'lib'){
   const extSkel = `<div class="skel-row" style="height:88px;border-radius:18px"><div class="skel-cov" style="width:68px;height:68px;border-radius:14px"></div><div class="skel-lines"><div class="skel-l1"></div><div class="skel-l2" style="width:46%"></div><div class="skel-l2" style="width:30%"></div></div></div>`;
   return `<div class="tab-skeleton-wrap"><div class="skel-glass-strip"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div class="skel-glass-strip" style="height:58px"></div><div class="skel-glass-strip" style="height:58px"></div></div>${extSkel.repeat(4)}</div>`;
  }
+ if(targetTab === 'pl-detail'){
+  return `<div class="tab-skeleton-wrap"><div class="skel-glass-strip" style="height:46px"></div><div class="skel-glass-card" style="height:112px"></div>${rowSkel.repeat(6)}</div>`;
+ }
+ if(targetTab === 'pl'){
+  return `<div class="tab-skeleton-wrap"><div class="skel-glass-strip" style="height:46px"></div>${rowSkel.repeat(5)}</div>`;
+ }
  return `<div class="tab-skeleton-wrap"><div class="skel-glass-strip"></div>${rowSkel.repeat(5)}</div>`;
+}
+
+function navigateViewWithSkeleton(opts = {}){
+ const dir = opts.dir || 'slide-left';
+ const skeletonKind = opts.skeletonKind || 'lib';
+ const delayMs = typeof opts.delayMs === 'number' ? opts.delayMs : 75;
+ clearTimeout(tabSwitchRenderTimer);
+ tabSwitchRenderTimer = null;
+ clearTimeout(_viewNavTimer);
+ _viewNavTimer = null;
+ const myTok = ++_viewNavToken;
+ if(_feedMoreObserver){_feedMoreObserver.disconnect();_feedMoreObserver=null;}
+ if(libObserver){libObserver.disconnect();libObserver=null;}
+ if(typeof opts.applyState === 'function') opts.applyState();
+ if(opts.targetTab){
+  const tabsEl = $('.tabs');
+  if(tabsEl) tabsEl.dataset.active = tab;
+  if(document.body) document.body.dataset.tab = tab;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  if(typeof syncTabsIndicator === 'function') syncTabsIndicator(true);
+ }
+ if(!opts.preserveScroll){
+  try{ window.scrollTo(0, 0); }catch(x){}
+ }
+ const m = $('#main');
+ if(m){
+  m.innerHTML = renderTabSkeletonHtml(skeletonKind);
+  m.classList.remove('slide-right', 'slide-left');
+  void m.offsetWidth;
+  m.classList.add(dir);
+ }
+ _viewNavTimer = setTimeout(() => {
+  _viewNavTimer = null;
+  requestAnimationFrame(() => {
+   if(myTok !== _viewNavToken) return;
+   render('');
+   if(typeof opts.afterRender === 'function') opts.afterRender();
+   if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
+  });
+ }, delayMs);
 }
 
 function switchTab(newTab, forcedDir){
@@ -17939,16 +18286,25 @@ function switchTab(newTab, forcedDir){
   triggerTabsLiquidPulse();
   if(newTab==='lib'){
    if(activeTempCol){
-    activeTempCol=null;
-    render('slide-left');
-    syncQueueWithDestination();
+    navigateViewWithSkeleton({
+     dir: 'slide-left',
+     skeletonKind: 'lib',
+     applyState: () => { activeTempCol=null; },
+     afterRender: () => { syncQueueWithDestination(); }
+    });
     return;
    }
    if(q.trim() || genreF || favOnly){
     q=''; genreF=''; favOnly=false; mixOff.clear();
     const sqIn=$('#sq'); if(sqIn) sqIn.value='';
     const sqCl=$('#sq-clear'); if(sqCl) sqCl.style.display='none';
-    render();
+    navigateViewWithSkeleton({
+     dir: 'slide-left',
+     skeletonKind: 'lib',
+     applyState: () => {},
+     afterRender: () => { syncQueueWithDestination(); }
+    });
+    return;
    }
    syncQueueWithDestination();
    window.scrollTo({top:0,behavior:'smooth'});
@@ -17982,11 +18338,14 @@ function switchTab(newTab, forcedDir){
   m.classList.add(dir);
  }
  clearTimeout(tabSwitchRenderTimer);
+ clearTimeout(_viewNavTimer);
+ _viewNavTimer = null;
+ const navTok = ++_viewNavToken;
  // 2. Carica la vista completa subito dopo l'avvio fluido dell'animazione della pillola
  tabSwitchRenderTimer = setTimeout(() => {
   tabSwitchRenderTimer = null;
   requestAnimationFrame(() => {
-   if(tab === newTab){
+   if(tab === newTab && navTok === _viewNavToken){
     if(tab === 'lib' && typeof checkFeedAutoRefresh === 'function'){
      feedSeed = getEffectiveFeedSeed();
     }
@@ -17994,6 +18353,7 @@ function switchTab(newTab, forcedDir){
    }
   });
  }, 140);
+ if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
 }
 
 /* INTERACTIVE LIQUID GLASS TABS:
@@ -18014,11 +18374,58 @@ function setupTabsDrag(){
  let cachedTabsRect = null;
  let cachedBtnMetrics = [];
  let cachedIndBaseLeft = 5;
+ let cachedIndTop = 5;
+ let cachedTabsW = 0;
+ let cachedTabsH = 0;
  let hasMovedBeyondThreshold = false;
  let currentHoverIdx = -1;
+ let litLayer = null;
+ let litItems = [];
+ let curX = 0, curW = 0, curSx = 1, curSy = 1, curSkew = 0;
+ let animRaf = null;
+
+ function ensureLitLayer(){
+  if(litLayer && litLayer.parentNode === tabsEl) return;
+  litLayer = tabsEl.querySelector('.tabs-lit-layer');
+  if(!litLayer){
+   litLayer = document.createElement('div');
+   litLayer.className = 'tabs-lit-layer';
+   litLayer.setAttribute('aria-hidden', 'true');
+   tabsEl.appendChild(litLayer);
+  }
+  const btns = [...tabsEl.querySelectorAll('button')];
+  litLayer.innerHTML = '';
+  litItems = btns.map(b => {
+   const sp = document.createElement('span');
+   sp.className = 'tab-lit-item' + (b.classList.contains('tab-ai') ? ' tab-ai' : '');
+   sp.innerHTML = b.innerHTML;
+   litLayer.appendChild(sp);
+   return sp;
+  });
+  tabsEl.classList.add('has-lit-layer');
+ }
+
+ function syncLitLayerLayout(){
+  ensureLitLayer();
+  const btns = [...tabsEl.querySelectorAll('button')];
+  const indCS = getComputedStyle(indicator);
+  cachedIndBaseLeft = parseFloat(indCS.left) || 5;
+  cachedIndTop = parseFloat(indCS.top) || 5;
+  cachedTabsW = tabsEl.offsetWidth || 0;
+  cachedTabsH = tabsEl.offsetHeight || 0;
+  btns.forEach((b, i) => {
+   const item = litItems[i];
+   if(!item) return;
+   item.style.left = b.offsetLeft + 'px';
+   item.style.top = b.offsetTop + 'px';
+   item.style.width = b.offsetWidth + 'px';
+   item.style.height = b.offsetHeight + 'px';
+  });
+ }
+
  function refreshTabsCache(){
   cachedTabsRect = tabsEl.getBoundingClientRect();
-  cachedIndBaseLeft = parseFloat(getComputedStyle(indicator).left) || 5;
+  syncLitLayerLayout();
   cachedBtnMetrics = [...tabsEl.querySelectorAll('button')].map((b, i) => {
    const r = b.getBoundingClientRect();
    return {
@@ -18033,6 +18440,150 @@ function setupTabsDrag(){
    };
   });
  }
+
+ function renderBubbleFrame(x, w, sx = 1, sy = 1, skew = 0, dirHint = 0){
+  curX = x; curW = w; curSx = sx; curSy = sy; curSkew = skew;
+  indicator.style.width = w.toFixed(2) + 'px';
+  indicator.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1) skewX(${skew.toFixed(2)}deg)`;
+  const tw = cachedTabsW || tabsEl.offsetWidth || 1;
+  const th = cachedTabsH || tabsEl.offsetHeight || 58;
+  const cx = cachedIndBaseLeft + x + w * 0.5;
+  const pct = Math.max(4, Math.min(96, (cx / tw) * 100));
+  tabsEl.style.setProperty('--lg-x', `${pct.toFixed(1)}%`);
+  const sheenPct = Math.max(18, Math.min(82, 50 + dirHint * 16));
+  indicator.style.setProperty('--bubble-sheen-x', `${sheenPct.toFixed(1)}%`);
+  if(litLayer){
+   const visW = w * sx;
+   const visLeft = Math.max(0, cx - visW * 0.5);
+   const visRight = Math.min(tw, cx + visW * 0.5);
+   const baseH = Math.max(18, th - cachedIndTop * 2);
+   const visH = baseH * sy;
+   const cy = th * 0.5;
+   const visTop = Math.max(0, cy - visH * 0.5);
+   const visBottom = Math.min(th, cy + visH * 0.5);
+   const rInset = Math.max(0, tw - visRight);
+   const bInset = Math.max(0, th - visBottom);
+   const clipVal = `inset(${visTop.toFixed(1)}px ${rInset.toFixed(1)}px ${bInset.toFixed(1)}px ${visLeft.toFixed(1)}px round 999px)`;
+   litLayer.style.clipPath = clipVal;
+   litLayer.style.webkitClipPath = clipVal;
+  }
+ }
+
+ function stopBubbleAnim(){
+  if(animRaf){
+   cancelAnimationFrame(animRaf);
+   animRaf = null;
+  }
+ }
+
+ function pressBubble(){
+  if(isDragging) return;
+  stopBubbleAnim();
+  refreshTabsCache();
+  if(!curW){
+   const activeBtn = cachedBtnMetrics.find(m => m.t === tab) || cachedBtnMetrics[0];
+   if(activeBtn){
+    curX = activeBtn.x;
+    curW = activeBtn.width;
+   }
+  }
+  if(!curW) return;
+  const startSx = curSx, startSy = curSy, startSkew = curSkew;
+  const targetSx = 1.09, targetSy = 1.13;
+  const t0 = performance.now();
+  const dur = 95;
+  const step = (now) => {
+   if(isDragging){ animRaf = null; return; }
+   const u = Math.min(1, Math.max(0, (now - t0) / dur));
+   const e = 1 - Math.pow(1 - u, 3);
+   renderBubbleFrame(
+    curX,
+    curW,
+    startSx + (targetSx - startSx) * e,
+    startSy + (targetSy - startSy) * e,
+    startSkew * (1 - e),
+    0
+   );
+   if(u < 1) animRaf = requestAnimationFrame(step);
+   else animRaf = null;
+  };
+  animRaf = requestAnimationFrame(step);
+ }
+
+ function animateToTarget(targetX, targetW, animate = true){
+  stopBubbleAnim();
+  if(!animate || !curW){
+   renderBubbleFrame(targetX, targetW, 1, 1, 0, 0);
+   return;
+  }
+  const startX = curX, startW = curW;
+  const startSx = curSx, startSy = curSy, startSkew = curSkew;
+  const dx = targetX - startX;
+  const moveDir = Math.abs(dx) > 2 ? Math.sign(dx) : 0;
+  const dur = moveDir !== 0 ? 340 : 230;
+  const t0 = performance.now();
+  const step = (now) => {
+   const u = Math.min(1, Math.max(0, (now - t0) / dur));
+   if(moveDir !== 0){
+    const travelU = Math.min(1, u / 0.76);
+    const baseEase = 1 - Math.pow(1 - travelU, 2.8);
+    const bounceAmp = Math.min(4.0, Math.max(2.0, Math.abs(dx) * 0.025));
+    const over = (u >= 0.58)
+     ? Math.sin(((u - 0.58) / 0.42) * Math.PI) * bounceAmp * moveDir
+     : 0;
+    const x = startX + dx * baseEase + over;
+    const wEase = 1 - Math.pow(1 - Math.min(1, u / 0.85), 2.5);
+    const w = startW + (targetW - startW) * wEase;
+    let sx, sy, skew;
+    if(u < 0.60){
+     const p = u / 0.60;
+     const arch = Math.sin(p * Math.PI);
+     const baseSx = startSx + (1.0 - startSx) * p;
+     const baseSy = startSy + (1.0 - startSy) * p;
+     sx = baseSx + arch * 0.085;
+     sy = baseSy - arch * 0.045;
+     skew = startSkew * (1 - p) - moveDir * 3.0 * arch;
+    } else {
+     const p = (u - 0.60) / 0.40;
+     const squash = Math.sin(p * Math.PI);
+     sx = 1 - squash * 0.032;
+     sy = 1 + squash * 0.038;
+     skew = moveDir * 0.8 * squash * (1 - p);
+    }
+    renderBubbleFrame(x, w, sx, sy, skew, moveDir * (1 - u));
+   } else {
+    const settle = Math.sin(u * Math.PI);
+    const decay = 1 - Math.pow(u, 1.4);
+    const sx = 1 + (startSx - 1) * decay - settle * 0.014;
+    const sy = 1 + (startSy - 1) * decay + settle * 0.018;
+    renderBubbleFrame(targetX, targetW, sx, sy, startSkew * (1 - u), 0);
+   }
+   if(u < 1) animRaf = requestAnimationFrame(step);
+   else {
+    animRaf = null;
+    renderBubbleFrame(targetX, targetW, 1, 1, 0, 0);
+   }
+  };
+  animRaf = requestAnimationFrame(step);
+ }
+
+ tabsEl._liquidCtrl = {
+  syncToActive(animate = true){
+   refreshTabsCache();
+   const activeBtn = cachedBtnMetrics.find(m => m.t === tab) || cachedBtnMetrics.find(m => m.el.classList.contains('on'));
+   if(!activeBtn || !activeBtn.width){
+    if(!tabsEl._pendingSyncRaf){
+     tabsEl._pendingSyncRaf = requestAnimationFrame(() => {
+      tabsEl._pendingSyncRaf = null;
+      if(tabsEl._liquidCtrl) tabsEl._liquidCtrl.syncToActive(false);
+     });
+    }
+    return;
+   }
+   animateToTarget(activeBtn.x, activeBtn.width, animate);
+  }
+ };
+
  function findBtnIdxAtClientX(clientX){
   if(!cachedBtnMetrics.length) refreshTabsCache();
   if(!cachedBtnMetrics.length) return 0;
@@ -18062,32 +18613,21 @@ function setupTabsDrag(){
   return last.width;
  }
  let tabsLastDragX = 0, tabsLastDragTime = 0, tabsCurrentSpeed = 0, tabsCurrentDir = 0;
- function setIndicatorToClientX(clientX, animate = false, speed = 0, dir = 0){
+ function setIndicatorToClientX(clientX, speed = 0, dir = 0){
   if(!cachedTabsRect || !cachedBtnMetrics.length) refreshTabsCache();
   if(!cachedBtnMetrics.length) return 0;
+  stopBubbleAnim();
   currentHoverIdx = findBtnIdxAtClientX(clientX);
-  const m = cachedBtnMetrics[currentHoverIdx] || cachedBtnMetrics[0];
   const lastM = cachedBtnMetrics[cachedBtnMetrics.length - 1];
-  const targetW = animate ? m.width : interpWidthAtClientX(clientX);
+  const targetW = interpWidthAtClientX(clientX);
   const minX = cachedBtnMetrics[0].x;
   const maxX = (lastM.x + lastM.width) - targetW;
   const rawLeft = (clientX - cachedTabsRect.left - cachedIndBaseLeft) - targetW * 0.5;
   const clampedLeft = Math.max(minX, Math.min(maxX, rawLeft));
-  indicator.style.transition = animate
-   ? 'transform 0.36s cubic-bezier(0.22, 1.08, 0.36, 1), width 0.36s cubic-bezier(0.22, 1.06, 0.36, 1), box-shadow 0.28s ease, background 0.28s ease'
-   : 'width 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease';
-  indicator.style.width = targetW.toFixed(1) + 'px';
-  const pct = Math.max(4, Math.min(96, ((clampedLeft + cachedIndBaseLeft + targetW * 0.5) / Math.max(1, cachedTabsRect.width)) * 100));
-  tabsEl.style.setProperty('--lg-x', `${pct.toFixed(1)}%`);
-  if(!animate && speed > 0.05){
-    // Deformazione fluidica basata sulla velocita di trascinamento: stretch e skew controllati
-    const stretchX = 1 + Math.min(0.24, speed * 0.11);
-    const compressY = Math.max(0.88, 1 - Math.min(0.12, speed * 0.055));
-    const skewX = -dir * Math.min(5.5, speed * 2.4);
-    indicator.style.transform = `translate3d(${clampedLeft.toFixed(1)}px, 0, 0) scale3d(${stretchX.toFixed(3)}, ${compressY.toFixed(3)}, 1) skewX(${skewX.toFixed(1)}deg)`;
-  } else {
-    indicator.style.transform = `translate3d(${clampedLeft.toFixed(1)}px, 0, 0)`;
-  }
+  const stretchX = 1.07 + Math.min(0.15, speed * 0.075);
+  const stretchY = Math.max(0.95, 1.09 - Math.min(0.11, speed * 0.045));
+  const skewX = speed > 0.04 ? (-dir * Math.min(4.2, speed * 1.85)) : 0;
+  renderBubbleFrame(clampedLeft, targetW, stretchX, stretchY, skewX, dir * Math.min(1, speed));
   tabsEl.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === currentHoverIdx));
   return currentHoverIdx;
  }
@@ -18103,6 +18643,8 @@ function setupTabsDrag(){
   tabsCurrentSpeed = 0;
   tabsCurrentDir = 0;
   currentHoverIdx = findBtnIdxAtClientX(clientX);
+  tabsEl.classList.add('pressing');
+  pressBubble();
  }
  function onDragMove(clientX, clientY, e){
   if(!canTrack) return;
@@ -18124,13 +18666,13 @@ function setupTabsDrag(){
    tabsLastDragTime = now;
    tabsCurrentSpeed = Math.min(2.5, Math.abs(vx));
    tabsCurrentDir = Math.sign(vx) || tabsCurrentDir;
-   setIndicatorToClientX(clientX, false, tabsCurrentSpeed, tabsCurrentDir);
+   setIndicatorToClientX(clientX, tabsCurrentSpeed, tabsCurrentDir);
   }
  }
  function onDragEnd(clientX){
   if(!canTrack && !isDragging) return;
   canTrack = false;
-  tabsEl.classList.remove('dragging');
+  tabsEl.classList.remove('dragging', 'pressing');
   let dropIdx = currentHoverIdx;
   if(typeof clientX === 'number' && !isNaN(clientX)){
    dropIdx = findBtnIdxAtClientX(clientX);
@@ -18162,6 +18704,7 @@ function setupTabsDrag(){
   onDragEnd(clientX);
  }, { passive: true });
  tabsEl.addEventListener('touchcancel', () => {
+  tabsEl.classList.remove('pressing');
   if(isDragging) onDragEnd(dragStartX);
   else {
    canTrack = false;
@@ -18199,6 +18742,14 @@ function setupTabsDrag(){
    onDragEnd(e.clientX);
   }
  });
+ window.addEventListener('pointercancel', () => {
+  tabsEl.classList.remove('pressing', 'dragging');
+  if(canTrack || isDragging){
+   canTrack = false;
+   isDragging = false;
+   syncTabsIndicator(true);
+  }
+ });
  // Click diretto sul pulsante (se non derivato da drag)
  tabsEl.querySelectorAll('button').forEach(btn => {
   btn.onclick = ev => {
@@ -18212,6 +18763,10 @@ function setupTabsDrag(){
   };
  });
  window.addEventListener('resize', () => syncTabsIndicator(false), { passive: true });
+ window.addEventListener('orientationchange', () => setTimeout(() => syncTabsIndicator(false), 120), { passive: true });
+ if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(() => syncTabsIndicator(false)).catch(() => {});
+ }
  requestAnimationFrame(() => syncTabsIndicator(false));
 }
 
@@ -19118,7 +19673,7 @@ function updateMediaSessionMetadata(s, customCover){
   bindMediaSessionActions();
   const coverUrl=customCover||getCover(s);
   const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
-  const fallbackIcon=new URL('icon-512.png?v=225', window.location.href).href;
+  const fallbackIcon=new URL('icon-512.png?v=226', window.location.href).href;
   const artUrl=coverUrl||fallbackIcon;
   const artMime=coverUrl?mime:'image/png';
   const art=[
@@ -20862,10 +21417,16 @@ function locateCurrentSong(e){
  if(!s){toast('Nessun brano in riproduzione',1400);return}
  clearTimeout(tabSwitchRenderTimer);
  tabSwitchRenderTimer=null;
+ if(typeof _viewNavTimer !== 'undefined' && _viewNavTimer){
+  clearTimeout(_viewNavTimer);
+  _viewNavTimer=null;
+ }
+ if(typeof _viewNavToken !== 'undefined') _viewNavToken++;
+ activeTempCol=null;
  plQ='';favOnly=false;genreF='';mixOff.clear();
  openPl='__sys_all';
  const allIds=getPlaylistSongs('__sys_all');
- if(allIds.findIndex(x=>x.id===s.id)<0 && isDriveTrack(s)){
+ if(allIds.findIndex(x=>x && x.id===s.id)<0 && isDriveTrack(s)){
   openPl='__sys_drive';
  }
  if(tab!=='pl'){
@@ -20874,10 +21435,36 @@ function locateCurrentSong(e){
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='pl'));
   const tabsBar=$('.tabs');
   if(tabsBar)tabsBar.dataset.active='pl';
+  if(document.body)document.body.dataset.tab='pl';
   if(typeof syncTabsIndicator==='function')syncTabsIndicator(true);
  }
  render();
- if(npState === 'full'){
+ const findRow=(id)=>{
+  const list=document.querySelectorAll('#song-rows .row');
+  for(let i=0;i<list.length;i++){
+   if(list[i].dataset.id===id) return list[i];
+  }
+  return null;
+ };
+ let songIdx=view.findIndex(x=>x && x.id===s.id);
+ if(songIdx<0){
+  const tNorm=(s.title||'').trim().toLowerCase();
+  const aNorm=(s.artist||'').trim().toLowerCase();
+  songIdx=view.findIndex(x=>x && (x.title||'').trim().toLowerCase()===tNorm && (x.artist||'').trim().toLowerCase()===aNorm);
+ }
+ const targetId=(songIdx>=0 && view[songIdx]) ? view[songIdx].id : s.id;
+ if(songIdx>=0){
+  if(songIdx>=renderedCount || !findRow(targetId)){
+   renderedCount=Math.min(view.length,songIdx+15);
+   const songRowsEl=$('#song-rows');
+   if(songRowsEl)songRowsEl.innerHTML=rows(view.slice(0,renderedCount),0);
+   const sentinelEl=$('#lib-sentinel');
+   if(sentinelEl)sentinelEl.style.display=(renderedCount<view.length)?'flex':'none';
+   updateActiveRow();
+  }
+ }
+ const wasFull=(npState==='full');
+ if(wasFull){
   document.documentElement.classList.remove('np-locked-scroll');
   document.body.classList.remove('np-locked-scroll', 'np-full-active');
   syncStatusBarThemeColor();
@@ -20887,32 +21474,31 @@ function locateCurrentSong(e){
    collapseNpBar();
   }
  }
- const songIdx=view.findIndex(x=>x.id===s.id);
  if(songIdx>=0){
-  if(songIdx>=renderedCount){
-   renderedCount=Math.min(view.length,songIdx+15);
-   const songRowsEl=$('#song-rows');
-   if(songRowsEl)songRowsEl.innerHTML=rows(view.slice(0,renderedCount),0);
-   updateActiveRow();
-  }
-  setTimeout(()=>{
-   const targetRow=document.querySelector(`.row[data-id="${s.id}"]`);
-   if(targetRow){
-    const rect=targetRow.getBoundingClientRect();
-    const scrollTop=window.pageYOffset||document.documentElement.scrollTop||0;
-    const targetY=scrollTop+rect.top-(window.innerHeight/2)+(rect.height/2);
-    try{
-     window.scrollTo({top:Math.max(0,targetY),behavior:'smooth'});
-    }catch(err){
-     try{targetRow.scrollIntoView({behavior:'smooth',block:'center'})}catch(err2){}
-    }
+  const scrollToLocatedRow=(pulse=true)=>{
+   const targetRow=findRow(targetId);
+   if(!targetRow) return;
+   const rect=targetRow.getBoundingClientRect();
+   const scrollTop=window.pageYOffset||document.documentElement.scrollTop||0;
+   const targetY=scrollTop+rect.top-(window.innerHeight/2)+(rect.height/2);
+   try{
+    window.scrollTo({top:Math.max(0,targetY),behavior:'smooth'});
+   }catch(err){
+    try{targetRow.scrollIntoView({behavior:'smooth',block:'center'})}catch(err2){}
+   }
+   if(pulse){
     targetRow.classList.remove('locate-pulse');
     void targetRow.offsetWidth;
     targetRow.classList.add('locate-pulse');
     setTimeout(()=>targetRow.classList.remove('locate-pulse'),2500);
    }
-  },120);
+  };
+  requestAnimationFrame(()=>requestAnimationFrame(()=>scrollToLocatedRow(true)));
+  if(wasFull){
+   setTimeout(()=>scrollToLocatedRow(true), (typeof NP_MORPH_DUR_CLOSE==='number' ? NP_MORPH_DUR_CLOSE : 360) + 60);
+  }
  }
+ if(typeof syncAppHistoryGuard==='function') syncAppHistoryGuard();
 }
 
 /* ===============================================================
@@ -21751,6 +22337,31 @@ let npMorphRemoveClassRaf = null;
 let npMorphGhostRemoveRaf = null;
 let npMorphToken = 0;
 let _npJustDraggedTime = 0;
+let _npUiMotionUntil = 0;
+
+function isUiMotionPriorityActive(){
+  return Boolean(
+    npMorphBusy ||
+    npMorphInteractive ||
+    (typeof document !== 'undefined' && document.body && document.body.classList.contains('np-morphing')) ||
+    (typeof performance !== 'undefined' && performance.now() < _npUiMotionUntil)
+  );
+}
+
+function boostUiMotionPriority(ms = 420){
+  if(typeof performance === 'undefined') return;
+  _npUiMotionUntil = Math.max(_npUiMotionUntil, performance.now() + ms);
+}
+
+async function yieldForUiMotionPriority(maxWaitMs = 900){
+  if(!isUiMotionPriorityActive()) return;
+  const deadline = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + maxWaitMs;
+  while(isUiMotionPriorityActive()){
+    const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    if(now >= deadline) break;
+    await new Promise(r => setTimeout(r, 90));
+  }
+}
 // Durate e curve: decelerazione marcata (parte veloce, atterra morbida) + leggero rimbalzo sulla copertina
 const NP_MORPH_DUR_OPEN = 440;
 const NP_MORPH_DUR_CLOSE = 360;
@@ -21793,6 +22404,7 @@ function npPlainRect(r){
 // Avvia una transizione: blocca le transition CSS interne (evita che le misure leggano valori intermedi)
 function npBeginMorph(){
   npMorphToken++;
+  boostUiMotionPriority(540);
   if(npMorphFinishRaf){ cancelAnimationFrame(npMorphFinishRaf); npMorphFinishRaf = null; }
   if(npMorphRemoveClassRaf){ cancelAnimationFrame(npMorphRemoveClassRaf); npMorphRemoveClassRaf = null; }
   if(npMorphGhostRemoveRaf){ cancelAnimationFrame(npMorphGhostRemoveRaf); npMorphGhostRemoveRaf = null; }
@@ -21823,6 +22435,7 @@ function npSyncBodyState(){
   document.body.classList.toggle('np-sidebar-active', npState === 'sidebar');
   document.body.classList.toggle('np-sidebar-left', npState === 'sidebar' && npDockSide === 'left');
   syncStatusBarThemeColor();
+  if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
 }
 
 function npCleanupMorph(finalizeTarget = false){
@@ -21859,17 +22472,18 @@ function npCleanupMorph(finalizeTarget = false){
   npMorphRemoveClassRaf = requestAnimationFrame(() => {
     npMorphRemoveClassRaf = null;
     document.body.classList.remove('np-morphing');
+    _npUiMotionUntil = (typeof performance !== 'undefined') ? (performance.now() + 50) : 0;
   });
 }
 
-function npCreateCoverGhost(fromRect, radius){
+function npCreateCoverGhost(fromRect, radius, shadow = '0 10px 30px rgba(0,0,0,0.45)'){
   const coverBox = $('#np-cover-box');
   if(!coverBox) return null;
   const ghost = coverBox.cloneNode(true);
   ghost.removeAttribute('id');
   ghost.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
   ghost.className = 'np-morph-ghost';
-  ghost.style.cssText = `position:fixed !important;left:${fromRect.left}px;top:${fromRect.top}px;width:${fromRect.width}px;height:${fromRect.height}px;margin:0 !important;transform:none !important;border-radius:${radius}px;overflow:hidden;z-index:100000;pointer-events:none;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);box-shadow:0 10px 30px rgba(0,0,0,0.45);will-change:left,top,width,height,border-radius;aspect-ratio:1/1;`;
+  ghost.style.cssText = `position:fixed !important;left:${fromRect.left}px;top:${fromRect.top}px;width:${fromRect.width}px;height:${fromRect.height}px;margin:0 !important;transform-origin:0 0 !important;transform:translate3d(0px,0px,0) scale(1) !important;border-radius:${radius}px;overflow:hidden;z-index:100000;pointer-events:none;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);box-shadow:${shadow};will-change:transform;aspect-ratio:1/1;contain:layout style paint;`;
   ghost.querySelectorAll('*').forEach(el => { el.style.animation = 'none'; el.style.transition = 'none'; });
   document.body.appendChild(ghost);
   return ghost;
@@ -21879,7 +22493,7 @@ function npCreateCoverGhost(fromRect, radius){
 function npCreateShell(rect, radius){
   const sh = document.createElement('div');
   sh.className = 'np-morph-shell';
-  sh.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;border-radius:${radius}px;`;
+  sh.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;border-radius:${radius}px;transform-origin:0 0;will-change:transform;contain:layout style paint;`;
   document.body.appendChild(sh);
   return sh;
 }
@@ -21893,15 +22507,25 @@ function npAddDim(from, to, dur, ease){
   try { npMorphAnims.push(d.animate([{ opacity: from }, { opacity: to }], { duration: dur, easing: ease, fill: 'both' })); } catch(e){}
 }
 
-// La copertina "vola" fra due posizioni (sempre quadrata 1:1), nella finestra temporale [o0, o1]
+// La copertina "vola" fra due posizioni (100% GPU-composited transform, zero reflow/repaint per frame)
 function npFlyCover(fromRect, fromR, toRect, toR, dur, ease, o0 = 0, o1 = 1, shFrom = '0 4px 14px rgba(0,0,0,0.4)', shTo = '0 20px 50px rgba(0,0,0,0.6)'){
   const cb = $('#np-cover-box');
   if(!cb || !fromRect || !toRect || fromRect.width < 10 || toRect.width < 10) return;
-  npMorphGhost = npCreateCoverGhost(fromRect, fromR);
+  const useToAsBase = toRect.width >= fromRect.width;
+  const baseRect = useToAsBase ? toRect : fromRect;
+  const baseR = useToAsBase ? toR : fromR;
+  const baseShadow = useToAsBase ? shTo : shFrom;
+  npMorphGhost = npCreateCoverGhost(baseRect, baseR, baseShadow);
   if(!npMorphGhost) return;
   cb.style.setProperty('opacity', '0', 'important');
-  const A = { left: fromRect.left + 'px', top: fromRect.top + 'px', width: fromRect.width + 'px', height: fromRect.height + 'px', borderRadius: fromR + 'px', boxShadow: shFrom };
-  const B = { left: toRect.left + 'px', top: toRect.top + 'px', width: toRect.width + 'px', height: toRect.height + 'px', borderRadius: toR + 'px', boxShadow: shTo };
+  const toTransform = (r) => {
+    const dx = r.left - baseRect.left;
+    const dy = r.top - baseRect.top;
+    const sc = r.width / Math.max(1, baseRect.width);
+    return `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+  };
+  const A = { transform: toTransform(fromRect) };
+  const B = { transform: toTransform(toRect) };
   const kf = [Object.assign({}, A, { offset: 0 })];
   if(o0 > 0) kf.push(Object.assign({}, A, { offset: o0 }));
   kf[kf.length - 1].easing = ease;
@@ -21916,8 +22540,7 @@ function npContentEls(){
   return ids.filter(Boolean).map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length > 0);
 }
 
-// Entrata a cascata: slide verso l'alto + dissolvenza + messa a fuoco (usa translate/scale/filter
-// per non scontrarsi con le regole CSS "opacity/transform !important" degli stati del player)
+// Entrata a cascata: 100% GPU compositor (translate + scale + opacity, senza filter)
 function npStaggerIn(els, dur, opts = {}){
   const start = opts.start ?? 0.16, step = opts.step ?? 0.06, span = opts.span ?? 0.5;
   const dist = opts.dist ?? 28, ease = opts.ease || NP_MORPH_EASE_FADE;
@@ -21925,8 +22548,8 @@ function npStaggerIn(els, dur, opts = {}){
   els.forEach((el, i) => {
     const s = Math.min(0.92, start + i * step);
     const e = Math.min(1, s + span);
-    const from = { translate: `0px ${dist}px`, scale: '0.97', filter: 'opacity(0)' };
-    const to = { translate: '0px 0px', scale: '1', filter: 'opacity(1)' };
+    const from = { translate: `0px ${dist}px`, scale: '0.97', opacity: 0 };
+    const to = { translate: '0px 0px', scale: '1', opacity: 1 };
     const kf = [Object.assign({}, from, { offset: 0 }), Object.assign({}, from, { offset: s, easing: ease }), Object.assign({}, to, { offset: e })];
     if(e < 1) kf.push(Object.assign({}, to, { offset: 1 }));
     try { out.push(el.animate(kf, { duration: dur, easing: 'linear', fill: opts.fill || 'both' })); } catch(x){}
@@ -21934,7 +22557,7 @@ function npStaggerIn(els, dur, opts = {}){
   return out;
 }
 
-// Uscita a cascata: rapida, gli elementi scivolano giù e svaniscono
+// Uscita a cascata: rapida, GPU compositor (translate + scale + opacity, senza filter)
 function npStaggerOut(els, dur, opts = {}){
   const start = opts.start ?? 0, step = opts.step ?? 0.035, span = opts.span ?? 0.32;
   const dist = opts.dist ?? 18, ease = opts.ease || NP_MORPH_EASE_OUT;
@@ -21942,8 +22565,8 @@ function npStaggerOut(els, dur, opts = {}){
   els.forEach((el, i) => {
     const s = Math.min(0.9, start + i * step);
     const e = Math.min(1, s + span);
-    const vis = { translate: '0px 0px', scale: '1', filter: 'opacity(1)' };
-    const gone = { translate: `0px ${dist}px`, scale: '0.97', filter: 'opacity(0)' };
+    const vis = { translate: '0px 0px', scale: '1', opacity: 1 };
+    const gone = { translate: `0px ${dist}px`, scale: '0.97', opacity: 0 };
     const kf = [Object.assign({}, vis, { offset: 0 }), Object.assign({}, vis, { offset: s, easing: ease }), Object.assign({}, gone, { offset: e })];
     if(e < 1) kf.push(Object.assign({}, gone, { offset: 1 }));
     try { out.push(el.animate(kf, { duration: dur, easing: 'linear', fill: 'both' })); } catch(x){}
@@ -22185,7 +22808,7 @@ function collapseNpBar(opts = {}){
     const vw = window.innerWidth, vh = window.innerHeight;
     const mw = Math.min(vw - 24, 560);
     const ml = Math.round((vw - mw) / 2);
-    const mb = vh - 104;
+    const mb = vh - 92;
     miniRect = { left: ml, right: ml + mw, top: mb - 78, bottom: mb, width: mw, height: 78 };
     miniCoverRect = { left: ml + 10, top: mb - 66, width: 54, height: 54 };
   }
@@ -22274,12 +22897,13 @@ function npMorphMiniToSidebar(opts = {}){
     { clipPath: 'inset(0px 0px 0px 0px)', offset: 1 }
   ], { duration: DUR, easing: 'linear', fill: 'both' }));
 
-  npMorphShell = npCreateShell(miniRect, 24);
-  const rk = (r, rad) => ({ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: rad + 'px' });
+  npMorphShell = npCreateShell(sideRect, 28);
+  const miniT = `translate3d(${(miniRect.left - sideRect.left).toFixed(2)}px, ${(miniRect.top - sideRect.top).toFixed(2)}px, 0) scale(${(miniRect.width / Math.max(1, sideRect.width)).toFixed(4)}, ${(miniRect.height / Math.max(1, sideRect.height)).toFixed(4)})`;
+  const sideT = 'translate3d(0px, 0px, 0) scale(1, 1)';
   npMorphAnims.push(npMorphShell.animate([
-    Object.assign(rk(miniRect, 24), { offset: 0, easing: easeMain }),
-    Object.assign(rk(sideRect, 28), { offset: REVEAL }),
-    Object.assign(rk(sideRect, 28), { offset: 1 })
+    { transform: miniT, offset: 0, easing: easeMain },
+    { transform: sideT, offset: REVEAL },
+    { transform: sideT, offset: 1 }
   ], { duration: DUR, easing: 'linear', fill: 'both' }));
 
   npAnimateExpBg([
@@ -22344,12 +22968,13 @@ function npMorphSidebarToMini(opts = {}){
   npMorphAnims.push(...npStaggerOut(npContentEls(), DUR, { start: 0, step: 0.02, span: interactive ? 0.22 : 0.24, dist: 16, ease: interactive ? 'linear' : NP_MORPH_EASE_OUT }));
 
   npMorphShell = npCreateShell(sideRect, 28);
-  const rk = (r, rad) => ({ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: rad + 'px' });
+  const miniT = `translate3d(${(miniRect.left - sideRect.left).toFixed(2)}px, ${(miniRect.top - sideRect.top).toFixed(2)}px, 0) scale(${(miniRect.width / Math.max(1, sideRect.width)).toFixed(4)}, ${(miniRect.height / Math.max(1, sideRect.height)).toFixed(4)})`;
+  const sideT = 'translate3d(0px, 0px, 0) scale(1, 1)';
   npMorphAnims.push(npMorphShell.animate([
-    Object.assign(rk(sideRect, 28), { offset: 0 }),
-    Object.assign(rk(sideRect, 28), { offset: HIDE, easing: easeMain }),
-    Object.assign(rk(miniRect, 24), { offset: 0.95 }),
-    Object.assign(rk(miniRect, 24), { offset: 1 })
+    { transform: sideT, offset: 0 },
+    { transform: sideT, offset: HIDE, easing: easeMain },
+    { transform: miniT, offset: 0.95 },
+    { transform: miniT, offset: 1 }
   ], { duration: DUR, easing: 'linear', fill: 'both' }));
 
   npFlyCover(sideCover, 24, miniCover, 14, DUR, easeMain, interactive ? 0.04 : 0.06, interactive ? 0.96 : 0.94, '0 20px 50px rgba(0,0,0,0.6)', '0 4px 14px rgba(0,0,0,0.4)');
@@ -23016,6 +23641,10 @@ function startLyricsRafLoop(){
     if(!showLyrics || typeof npState === 'undefined' || npState === 'mini' || !au || au.paused || (typeof document !== 'undefined' && document.hidden)){
       return;
     }
+    if(typeof isUiMotionPriorityActive === 'function' && isUiMotionPriorityActive()){
+      _lyricRafId = requestAnimationFrame(step);
+      return;
+    }
     if(!isNpSeeking && typeof updateLyricsProgress === 'function'){
       updateLyricsProgress(au.currentTime || 0);
     }
@@ -23223,6 +23852,7 @@ function setupNpGestures(){
 
     // Se siamo già in modalità morph verticale controllata dal dito (iPhone o iPad dock-left/dock-right):
     if(dragMorphMode && dragMorphCtrl){
+      boostUiMotionPriority(220);
       dragProgress = computeDragProgress(dragMorphKind, dx, dy);
       dragMorphCtrl.setProgress(dragProgress);
       return;
@@ -23326,6 +23956,7 @@ function setupNpGestures(){
     metaTapTarget = null;
     if(dragMorphMode && dragMorphCtrl){
       _npJustDraggedTime = performance.now();
+      boostUiMotionPriority(440);
       if(dragMorphMode === 'open'){
         // Completa l'apertura se trascinato oltre il 22% o con un flick deciso verso l'alto (vy < -0.28 px/ms),
         // a meno che l'utente non abbia fatto un flick verso il basso per ripensarci (vy > 0.35)
@@ -23544,7 +24175,7 @@ function setupNpLavaBass(){
     requestAnimationFrame(lavaLoop);
     if(typeof document !== 'undefined' && document.hidden){ lastTs = 0; return; }
     if(npState !== 'full' && npState !== 'sidebar'){ lastTs = 0; return; }
-    if(typeof npMorphBusy !== 'undefined' && (npMorphBusy || npMorphInteractive)){ lastTs = 0; return; }
+    if(typeof isUiMotionPriorityActive === 'function' && isUiMotionPriorityActive()){ lastTs = 0; return; }
     if(!ensureBlobs()) return;
 
     syncStageSize(false);
@@ -23597,7 +24228,7 @@ function tick(){
  if(typeof _lockPlayWatchdog !== 'undefined' && _lockPlayWatchdog && !au.paused && !au.seeking && curTime > 0.25 && curTime !== lastTickTime){
   clearLockPlayWatchdog();
  }
- if(typeof document === 'undefined' || !document.hidden){
+ if(typeof document === 'undefined' || (!document.hidden && !(typeof isUiMotionPriorityActive === 'function' && isUiMotionPriorityActive()))){
   updateNpProgress();
   if(showLyrics){
    updateLyricsProgress(curTime);
@@ -23720,7 +24351,147 @@ function tick(){
  lastTickTime = curTime;
 }
 
-function sheet(h){const e=$('#sheet');e.innerHTML='<div>'+h+'</div>';e.style.display='flex';e.onclick=ev=>{if(ev.target===e)e.style.display='none'};return e}
+let _appNavInit = false;
+let _suppressPopstateCount = 0;
+let _suppressPopstateTimer = null;
+
+function isSheetOpenForBack(){
+ const sh = $('#sheet');
+ return Boolean(sh && sh.style.display && sh.style.display !== 'none');
+}
+
+function hasActiveBackLayer(){
+ if(isSheetOpenForBack()) return true;
+ if(typeof npState !== 'undefined' && npState === 'full') return true;
+ if(typeof tab !== 'undefined'){
+  if(tab === 'lib' && typeof activeTempCol !== 'undefined' && activeTempCol) return true;
+  if(tab === 'lib' && ((typeof q !== 'undefined' && q && q.trim()) || (typeof genreF !== 'undefined' && genreF) || (typeof favOnly !== 'undefined' && favOnly))) return true;
+  if(tab === 'pl' && typeof openPl !== 'undefined' && openPl) return true;
+  if(tab !== 'lib') return true;
+ }
+ return false;
+}
+
+function syncAppHistoryGuard(){
+ if(typeof window === 'undefined' || !window.history || typeof window.history.pushState !== 'function') return;
+ try{
+  if(!_appNavInit){
+   _appNavInit = true;
+   if(!window.history.state || !window.history.state.gmusicNav){
+    window.history.replaceState({ gmusicNav: 'root' }, '');
+   }
+  }
+  const active = hasActiveBackLayer();
+  const st = window.history.state;
+  if(active){
+   if(!st || st.gmusicNav !== 'guard'){
+    window.history.pushState({ gmusicNav: 'guard' }, '');
+   }
+  } else if(st && st.gmusicNav === 'guard'){
+   _suppressPopstateCount++;
+   clearTimeout(_suppressPopstateTimer);
+   _suppressPopstateTimer = setTimeout(() => { _suppressPopstateCount = 0; }, 500);
+   window.history.back();
+  }
+ }catch(x){}
+}
+
+function performTopmostBackAction(){
+ if(isSheetOpenForBack()){
+  const closeBtn = $('#sheet #x') || $('#sheet #dno');
+  if(closeBtn){ closeBtn.click(); }
+  else {
+   const sh = $('#sheet');
+   if(sh) sh.style.display = 'none';
+  }
+  return true;
+ }
+ if(typeof npState !== 'undefined' && npState === 'full'){
+  const closeNp = $('#np-close');
+  if(closeNp){ closeNp.click(); }
+  else if(isLargeScreen()) npMorphFullToSidebar();
+  else collapseNpBar();
+  return true;
+ }
+ if(typeof tab !== 'undefined' && tab === 'lib' && typeof activeTempCol !== 'undefined' && activeTempCol){
+  const colBack = $('#temp-col-back');
+  if(colBack){ colBack.click(); }
+  else {
+   const sy = typeof _feedScrollBeforeCol === 'number' ? _feedScrollBeforeCol : 0;
+   navigateViewWithSkeleton({
+    dir: 'slide-left',
+    skeletonKind: 'lib',
+    preserveScroll: true,
+    applyState: () => { activeTempCol = null; },
+    afterRender: () => { requestAnimationFrame(() => { try{ window.scrollTo(0, sy); }catch(x){} }); }
+   });
+  }
+  return true;
+ }
+ if(typeof tab !== 'undefined' && tab === 'lib' && ((q && q.trim()) || genreF || favOnly)){
+  const feedBack = $('#feed-back-btn');
+  if(feedBack){ feedBack.click(); }
+  else {
+   q = ''; genreF = ''; favOnly = false; mixOff.clear();
+   const sqIn = $('#sq'); if(sqIn) sqIn.value = '';
+   const sqCl = $('#sq-clear'); if(sqCl) sqCl.style.display = 'none';
+   navigateViewWithSkeleton({
+    dir: 'slide-left',
+    skeletonKind: 'lib',
+    applyState: () => {},
+    afterRender: () => { if(typeof syncQueueWithDestination === 'function') syncQueueWithDestination(); }
+   });
+  }
+  return true;
+ }
+ if(typeof tab !== 'undefined' && tab === 'pl' && typeof openPl !== 'undefined' && openPl){
+  const plBack = $('#bk');
+  if(plBack){ plBack.click(); }
+  else {
+   navigateViewWithSkeleton({
+    dir: 'slide-left',
+    skeletonKind: 'pl',
+    applyState: () => { openPl = null; plQ = ''; }
+   });
+  }
+  return true;
+ }
+ if(typeof tab !== 'undefined' && tab !== 'lib'){
+  switchTab('lib', 'slide-left');
+  return true;
+ }
+ return false;
+}
+
+(function setupAppBackNavigation(){
+ if(typeof window === 'undefined' || window._appBackNavBound) return;
+ window._appBackNavBound = true;
+ window.addEventListener('popstate', () => {
+  if(_suppressPopstateCount > 0){
+   _suppressPopstateCount--;
+   return;
+  }
+  if(hasActiveBackLayer()){
+   performTopmostBackAction();
+   setTimeout(() => syncAppHistoryGuard(), 45);
+  }
+ });
+ const attachSheetObserver = () => {
+  const sh = $('#sheet');
+  if(!sh || sh._backObs) return;
+  sh._backObs = new MutationObserver(() => {
+   setTimeout(() => syncAppHistoryGuard(), 20);
+  });
+  sh._backObs.observe(sh, { attributes: true, attributeFilter: ['style'] });
+ };
+ if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', attachSheetObserver);
+ } else {
+  attachSheetObserver();
+ }
+})();
+
+function sheet(h){const e=$('#sheet');e.innerHTML='<div>'+h+'</div>';e.style.display='flex';e.onclick=ev=>{if(ev.target===e)e.style.display='none'};syncAppHistoryGuard();return e}
 
 function dlg(title,ok,cb,ph){const e=sheet(`<h3>${title}</h3>${ph!==undefined?`<input id="di" placeholder="${ph}">`:''}<button id="dok" style="color:var(--acc);font-weight:600">${ok}</button><button id="dno">Annulla</button>`);$('#dno').onclick=()=>e.style.display='none';$('#dok').onclick=()=>{const v=ph!==undefined?$('#di').value.trim():true;e.style.display='none';if(v)cb(v)};if(ph!==undefined)$('#di').focus()}
 
@@ -26208,6 +26979,7 @@ function startVelocityDecayLoop(){
 }
 
 function handleStandUpScroll(){
+  if(typeof isUiMotionPriorityActive === 'function' && isUiMotionPriorityActive()) return;
   if(standUpRaf) return;
   standUpRaf = window.requestAnimationFrame(()=>{
     standUpRaf = null;
@@ -27200,10 +27972,13 @@ async function analyzeTrackWindow(songId, mode, captureTail = false, fastLocalOn
     return cached[mode];
   }
 
+  if (typeof yieldForUiMotionPriority === 'function') await yieldForUiMotionPriority();
+
   const blobInfo = await withTimeout(getBlobForMixAnalysis(songId, mode, fastLocalOnly), 1600, null);
   if (!blobInfo || !blobInfo.primary) return null;
 
   const primaryBuf = await withTimeout(blobInfo.primary.arrayBuffer(), 1400, null);
+  if (typeof yieldForUiMotionPriority === 'function') await yieldForUiMotionPriority();
   let audioBuf = primaryBuf ? await withTimeout(decodeAudioBufferOffline(primaryBuf), 1800, null) : null;
   if (!audioBuf && blobInfo.full && blobInfo.full !== blobInfo.primary) {
     const fullBuf = await withTimeout(blobInfo.full.arrayBuffer(), 1400, null);
@@ -27211,6 +27986,7 @@ async function analyzeTrackWindow(songId, mode, captureTail = false, fastLocalOn
   }
   if (!audioBuf || !audioBuf.duration || audioBuf.duration < 4) return null;
 
+  if (typeof yieldForUiMotionPriority === 'function') await yieldForUiMotionPriority();
   const sr = audioBuf.sampleRate;
   const mono = mixDownToMono(audioBuf);
   const totalDur = audioBuf.duration;
@@ -27276,6 +28052,10 @@ function scheduleAutoMixPrepare(songId, playToken = currentPlayToken, delayMs = 
   if (!autoMixCfg.enabled || rep === 2 || !songId) return;
   _mixPrepareTimer = setTimeout(() => {
     _mixPrepareTimer = null;
+    if (typeof isUiMotionPriorityActive === 'function' && isUiMotionPriorityActive()) {
+      scheduleAutoMixPrepare(songId, playToken, 250);
+      return;
+    }
     prepareAutoMixForCurrentTrack(songId, playToken);
   }, delayMs);
 }
@@ -27437,6 +28217,7 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
         const DJ_BATCH = 4;
 
         for (let bStart = 0; bStart < scanPool.length && !matchedThisSlot; bStart += DJ_BATCH) {
+          if (typeof yieldForUiMotionPriority === 'function') await yieldForUiMotionPriority();
           if (myAnalyzeToken !== _mixAnalyzeToken || expectedPlayToken !== currentPlayToken) return;
           const batchIds = scanPool.slice(bStart, bStart + DJ_BATCH);
           const batchEndCount = Math.min(scanPool.length, bStart + batchIds.length);
@@ -27504,7 +28285,7 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
 
               anchorId = candId;
               updateAutoMixUI();
-              if (tab === 'q' && typeof render === 'function') render();
+              if (tab === 'q' && typeof render === 'function' && !(typeof isUiMotionPriorityActive === 'function' && isUiMotionPriorityActive())) render();
               break;
             }
           }
@@ -27640,6 +28421,7 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
     const earlyGoal = Math.max(autoMixCfg.minScore + 8, 74);
 
     for (let bStart = 0; bStart < scanLimit; bStart += NORM_BATCH) {
+      if (typeof yieldForUiMotionPriority === 'function') await yieldForUiMotionPriority();
       if (myAnalyzeToken !== _mixAnalyzeToken || expectedPlayToken !== currentPlayToken) return;
       if (bStart > 0 && curDur > 8 && ((outroEnd || curDur) - (au.currentTime || 0)) <= (autoMixCfg.mixDur + 2.5)) {
         break;
@@ -29500,6 +30282,7 @@ async function runAiLibraryOrganizer(){
       updateAiTabProgressUI();
 
       const items = await callAiBatchWithKeyRotation(batch, cfg, keys, deadKeys, aiRunState.abortCtrl.signal);
+      if(typeof yieldForUiMotionPriority === 'function') await yieldForUiMotionPriority();
       const batchRes = await applyBatchItemsToSongs(batch, items, cfg, undoList);
       aiRunState.updated += batchRes.updatedCount;
       aiRunState.metaFixed += batchRes.metaFixedCount;
@@ -29817,7 +30600,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=225').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=226').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
