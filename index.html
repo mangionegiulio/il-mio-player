@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=227">
+<link rel="manifest" href="manifest.json?v=228">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=227">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=228">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=227">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=228">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=227">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=228">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=227">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=228">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=227">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=228">
 
 <title>G MUSIC</title>
 
@@ -3058,6 +3058,362 @@ button:active, .bar button:active, .bar select:active, .pri:active {
   background: var(--card) !important;
   color: var(--fg) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
+}
+
+/* Native Google Drive Folder Browser (#gd-native-browser) */
+#sheet #gd-native-browser {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 82vh;
+  color: var(--fg);
+}
+#sheet #gd-native-browser button {
+  width: auto !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  text-align: center;
+  box-shadow: none;
+  transform: none !important;
+  transition: background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+}
+#sheet #gd-native-browser button:hover {
+  transform: none !important;
+  box-shadow: none;
+}
+#sheet #gd-native-browser input {
+  margin: 0;
+}
+#sheet #gd-native-browser .gd-nb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#sheet #gd-native-browser .gd-nb-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+#sheet #gd-native-browser .gd-nb-title-wrap h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#sheet #gd-native-browser .gd-nb-title-sub {
+  display: block;
+  font-size: 11.5px;
+  color: var(--mut);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#sheet #gd-native-browser .gd-nb-head-acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+#sheet #gd-native-browser .gd-nb-acc-btn {
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid var(--bd);
+  background: var(--card);
+  color: var(--fg);
+}
+#sheet #gd-native-browser .gd-nb-close-btn {
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 19px;
+  line-height: 1;
+  border: 1px solid var(--bd);
+  background: var(--card);
+  color: var(--fg);
+}
+#sheet #gd-native-browser .gd-nb-seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--input-bg);
+  border: 1px solid var(--bd);
+  border-radius: 13px;
+}
+#sheet #gd-native-browser .gd-nb-seg .gd-tab-btn {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: none;
+}
+#sheet #gd-native-browser .gd-nb-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+}
+#sheet #gd-native-browser .gd-nb-back-btn {
+  padding: 5px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 4px;
+  border: 1px solid var(--bd);
+  background: var(--card);
+  color: var(--fg);
+  flex-shrink: 0;
+}
+#sheet #gd-native-browser .gd-nb-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+#sheet #gd-native-browser .gd-nb-crumbs::-webkit-scrollbar {
+  display: none;
+}
+#sheet #gd-native-browser .gd-nb-crumb-btn {
+  padding: 4px 7px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mut);
+  flex-shrink: 0;
+}
+#sheet #gd-native-browser .gd-nb-crumb-btn.is-cur {
+  color: var(--fg);
+  font-weight: 750;
+  background: rgba(255, 255, 255, 0.06);
+}
+:root[data-theme=light] #sheet #gd-native-browser .gd-nb-crumb-btn.is-cur {
+  background: rgba(20, 21, 26, 0.06);
+}
+#sheet #gd-native-browser .gd-nb-crumb-sep {
+  color: var(--mut);
+  opacity: 0.5;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+#sheet #gd-native-browser .gd-nb-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#sheet #gd-native-browser .gd-nb-search {
+  flex: 1;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  border-radius: 11px;
+}
+#sheet #gd-native-browser .gd-nb-list {
+  flex: 1;
+  min-height: 220px;
+  max-height: 43vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  contain: content;
+  border: 1px solid var(--bd);
+  border-radius: 15px;
+  background: var(--input-bg);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#sheet #gd-native-browser .gd-nb-section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mut);
+  border-bottom: 1px solid var(--bd);
+  margin-bottom: 2px;
+}
+#sheet #gd-native-browser .gd-nb-selall-btn {
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid var(--bd);
+  background: var(--card);
+  color: var(--acc);
+}
+#sheet #gd-native-browser .gd-nb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+#sheet #gd-native-browser .gd-nb-row:active {
+  opacity: 0.88;
+}
+#sheet #gd-native-browser .gd-nb-row.is-audio.selected {
+  border-color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 12%, var(--card));
+}
+#sheet #gd-native-browser .gd-nb-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+#sheet #gd-native-browser .gd-nb-ico.folder {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.30);
+}
+#sheet #gd-native-browser .gd-nb-ico.audio {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--acc);
+  border: 1px solid var(--bd);
+}
+#sheet #gd-native-browser .gd-nb-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#sheet #gd-native-browser .gd-nb-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#sheet #gd-native-browser .gd-nb-sub {
+  font-size: 11px;
+  color: var(--mut);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#sheet #gd-native-browser .gd-nb-imp-pill {
+  padding: 6px 11px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 750;
+  border: 1px solid var(--bd-glow, var(--bd));
+  background: rgba(255, 255, 255, 0.10);
+  color: var(--fg);
+  flex-shrink: 0;
+}
+:root[data-theme=light] #sheet #gd-native-browser .gd-nb-imp-pill {
+  background: rgba(20, 21, 26, 0.08);
+}
+#sheet #gd-native-browser .gd-nb-chev {
+  color: var(--mut);
+  opacity: 0.65;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+#sheet #gd-native-browser .gd-nb-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--mut);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 800;
+  color: transparent;
+  transition: all 0.15s ease;
+}
+#sheet #gd-native-browser .gd-nb-row.is-audio.selected .gd-nb-check {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #111216;
+}
+:root[data-theme=light] #sheet #gd-native-browser .gd-nb-row.is-audio.selected .gd-nb-check {
+  color: #ffffff;
+}
+#sheet #gd-native-browser .gd-nb-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 2px;
+}
+#sheet #gd-native-browser .gd-nb-pl-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#sheet #gd-native-browser .gd-nb-pl-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mut);
+  flex-shrink: 0;
+}
+#sheet #gd-native-browser .gd-nb-pl-inp {
+  flex: 1;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  border-radius: 11px;
+}
+#sheet #gd-native-browser .gd-nb-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#sheet #gd-native-browser .gd-nb-primary-cta {
+  flex: 1 !important;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 13px;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+#sheet #gd-native-browser .gd-nb-classic-link {
+  padding: 8px 11px;
+  border-radius: 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid var(--bd);
+  background: transparent;
+  color: var(--mut);
+  flex-shrink: 0;
+}
+#sheet #gd-native-browser .gd-nb-tip {
+  flex: 1;
+  font-size: 12px;
+  color: var(--mut);
+  line-height: 1.3;
 }
 
 /* Ultra-Modern Native Liquid Search Bar */
@@ -6185,7 +6541,7 @@ body.np-full-active #main {
   touch-action: pan-y !important;
 }
 
-/* Touch Aura / Halo luminoso bianco sottile ed uniforme che segue il dito (solo compositore GPU, zero repaint/layout) */
+/* Touch Aura / Halo luminoso bianco sottile ed uniforme che segue il dito (1:1 compositore GPU, zero lag) */
 .touch-aura {
   position: fixed;
   left: 0;
@@ -6198,9 +6554,9 @@ body.np-full-active #main {
   opacity: 0;
   transform: translate3d(-200px, -200px, 0);
   background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.09) 28%, rgba(255, 255, 255, 0.025) 55%, rgba(255, 255, 255, 0) 75%);
-  transition: opacity 0.16s ease-out;
+  transition: opacity 0.14s ease-out;
   will-change: transform, opacity;
-  contain: layout style paint;
+  contain: strict;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -9964,7 +10320,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=227" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=228" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -10011,7 +10367,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=227" alt="" width="28" height="28">
+        <img src="icon.svg?v=228" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -19707,7 +20063,7 @@ function updateMediaSessionMetadata(s, customCover){
   bindMediaSessionActions();
   const coverUrl=customCover||getCover(s);
   const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
-  const fallbackIcon=new URL('icon-512.png?v=227', window.location.href).href;
+  const fallbackIcon=new URL('icon-512.png?v=228', window.location.href).href;
   const artUrl=coverUrl||fallbackIcon;
   const artMime=coverUrl?mime:'image/png';
   const art=[
@@ -25299,115 +25655,94 @@ async function openNativeDriveBrowser(oauthToken, plName, clientId, apiKey){
   let currentItems = [];
   const selectedIds = new Map();
 
-  const renderBrowserModal = () => {
-    const curFolder = pathStack[pathStack.length - 1];
-    const html = `
-    <div id="gd-native-browser" style="max-height:85vh;display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-        <div style="display:flex;align-items:center;gap:10px;min-width:0">
-          ${SVG_GDRIVE}
-          <div style="min-width:0">
-            <h3 style="margin:0;font-size:16.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Sfoglia Google Drive</h3>
-            <span style="font-size:11.5px;color:var(--mut)">Seleziona una cartella o i singoli brani</span>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-          <button id="gd-nb-switch-acc" type="button" title="Cambia account Google" style="padding:5px 9px;font-size:11px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer">Cambia account</button>
-          <button id="gd-nb-close" class="sheet-close-btn" style="width:30px;height:30px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:none;background:rgba(255,255,255,0.08);color:var(--fg);cursor:pointer">&times;</button>
+  const html = `
+  <div id="gd-native-browser">
+    <div class="gd-nb-head">
+      <div class="gd-nb-title-wrap">
+        ${SVG_GDRIVE}
+        <div style="min-width:0">
+          <h3>Scegli una cartella o i brani</h3>
+          <span class="gd-nb-title-sub">Tocca una cartella per aprirla, oppure premi Importa</span>
         </div>
       </div>
-
-      <div style="display:flex;gap:6px;align-items:center">
-        <input id="gd-nb-pl" type="text" placeholder="Nome Playlist (es. ${esc(plName||'Google Drive')})" value="${esc(plName||'')}" style="flex:1;height:36px;font-size:12.5px;margin:0">
+      <div class="gd-nb-head-acts">
+        <button id="gd-nb-switch-acc" class="gd-nb-acc-btn" type="button" title="Cambia account Google">Account</button>
+        <button id="gd-nb-close" class="gd-nb-close-btn" type="button" aria-label="Chiudi">&times;</button>
       </div>
+    </div>
 
-      <div style="display:flex;gap:4px;padding:3px;background:var(--input-bg);border:1px solid var(--bd);border-radius:12px">
-        <button id="gd-nb-mode-my" type="button" class="gd-tab-btn ${currentMode==='my'?'on':''}" style="flex:1;padding:6px 8px;border-radius:9px;font-size:12px;font-weight:700;border:none;cursor:pointer">Il mio Drive</button>
-        <button id="gd-nb-mode-shared" type="button" class="gd-tab-btn ${currentMode==='shared'?'on':''}" style="flex:1;padding:6px 8px;border-radius:9px;font-size:12px;font-weight:700;border:none;cursor:pointer">Condivisi con me</button>
+    <div class="gd-nb-seg">
+      <button id="gd-nb-mode-my" type="button" class="gd-tab-btn on">Il mio Drive</button>
+      <button id="gd-nb-mode-shared" type="button" class="gd-tab-btn">Condivisi con me</button>
+    </div>
+
+    <div class="gd-nb-nav">
+      <button id="gd-nb-back" class="gd-nb-back-btn" type="button" style="display:none">&lsaquo; Indietro</button>
+      <div id="gd-nb-crumbs" class="gd-nb-crumbs"></div>
+    </div>
+
+    <div class="gd-nb-search-row">
+      <input id="gd-nb-search" class="gd-nb-search" type="search" placeholder="Cerca in questa cartella..." value="" autocomplete="off">
+    </div>
+
+    <div id="gd-nb-list" class="gd-nb-list">
+      <div style="padding:36px 12px;text-align:center;color:var(--mut);font-size:13px">Caricamento Google Drive...</div>
+    </div>
+
+    <div class="gd-nb-footer">
+      <div class="gd-nb-pl-row">
+        <span class="gd-nb-pl-lbl">Playlist:</span>
+        <input id="gd-nb-pl" class="gd-nb-pl-inp" type="text" placeholder="Nome playlist (es. ${esc(plName||'Google Drive')})" value="${esc(plName||'')}">
       </div>
-
-      <div id="gd-nb-crumbs" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px;color:var(--mut);padding:2px 2px"></div>
-
-      <div style="display:flex;gap:6px;align-items:center">
-        <input id="gd-nb-search" type="search" placeholder="Filtra in questa cartella..." value="${esc(searchTerm)}" style="flex:1;height:34px;font-size:12.5px;margin:0">
-        ${curFolder.id !== 'root' ? `<button id="gd-nb-import-cur" class="pri gdrive-btn" type="button" style="height:34px;padding:0 12px;font-size:12px;white-space:nowrap;border-radius:10px">Importa cartella</button>` : ''}
+      <div class="gd-nb-cta-row">
+        <span id="gd-nb-tip" class="gd-nb-tip">Tocca una cartella per esplorarla o premi Importa</span>
+        <button id="gd-nb-primary-cta" class="pri gdrive-btn gd-nb-primary-cta" type="button" style="display:none"></button>
+        <button id="gd-nb-classic" class="gd-nb-classic-link" type="button" title="Usa selettore Google classico">Selettore Google</button>
       </div>
+    </div>
+  </div>`;
 
-      <div id="gd-nb-list" style="flex:1;min-height:220px;max-height:42vh;overflow-y:auto;-webkit-overflow-scrolling:touch;contain:content;border:1px solid var(--bd);border-radius:14px;background:var(--input-bg);padding:6px">
-        <div style="padding:36px 12px;text-align:center;color:var(--mut);font-size:13px">Caricamento Google Drive...</div>
-      </div>
+  const sh = sheet(html);
 
-      <div id="gd-nb-footer" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:2px">
-        <button id="gd-nb-classic" type="button" style="padding:7px 10px;font-size:11.5px;border-radius:10px;border:1px solid var(--bd);background:transparent;color:var(--mut);cursor:pointer">Selettore Google classico</button>
-        <div style="display:flex;gap:8px;align-items:center">
-          <button id="gd-nb-import-sel" class="pri gdrive-btn" type="button" style="height:38px;padding:0 14px;font-size:13px;border-radius:12px;display:none">Importa selezionati (0)</button>
-        </div>
-      </div>
-    </div>`;
+  const getCurFolder = () => pathStack[pathStack.length - 1];
+  const getPlName = () => {
+    const inp = $('#gd-nb-pl');
+    const curFolder = getCurFolder();
+    return (inp && inp.value.trim()) ? inp.value.trim() : (curFolder.id !== 'root' && curFolder.id !== 'shared' ? curFolder.name : 'Google Drive');
+  };
 
-    const sh = sheet(html);
-    const getPlName = () => {
-      const inp = $('#gd-nb-pl');
-      return (inp && inp.value.trim()) ? inp.value.trim() : (curFolder.id !== 'root' ? curFolder.name : 'Google Drive');
-    };
-
-    const closeBtn = $('#gd-nb-close');
-    if(closeBtn) closeBtn.onclick = () => { sh.style.display = 'none'; };
-
-    const switchAccBtn = $('#gd-nb-switch-acc');
-    if(switchAccBtn) switchAccBtn.onclick = () => {
-      openGoogleDrivePicker(clientId, apiKey, getPlName(), true);
-    };
-
-    const classicBtn = $('#gd-nb-classic');
-    if(classicBtn) classicBtn.onclick = () => {
-      sh.style.display = 'none';
-      createDrivePicker(clientId, apiKey, oauthToken, getPlName());
-    };
-
+  const syncHeaderControls = () => {
     const modeMy = $('#gd-nb-mode-my');
     const modeShared = $('#gd-nb-mode-shared');
-    if(modeMy) modeMy.onclick = () => {
-      currentMode = 'my';
-      pathStack.length = 0;
-      pathStack.push({ id: 'root', name: 'Il mio Drive', mode: 'my' });
-      searchTerm = '';
-      selectedIds.clear();
-      loadFolder();
-    };
-    if(modeShared) modeShared.onclick = () => {
-      currentMode = 'shared';
-      pathStack.length = 0;
-      pathStack.push({ id: 'shared', name: 'Condivisi con me', mode: 'shared' });
-      searchTerm = '';
-      selectedIds.clear();
-      loadFolder();
-    };
+    if(modeMy) modeMy.classList.toggle('on', currentMode === 'my');
+    if(modeShared) modeShared.classList.toggle('on', currentMode === 'shared');
+    const backBtn = $('#gd-nb-back');
+    if(backBtn) backBtn.style.display = pathStack.length > 1 ? 'inline-flex' : 'none';
+    const plInp = $('#gd-nb-pl');
+    const curFolder = getCurFolder();
+    if(plInp){
+      const fallbackPh = (curFolder.id !== 'root' && curFolder.id !== 'shared') ? curFolder.name : (plName || 'Google Drive');
+      plInp.placeholder = `Nome playlist (es. ${fallbackPh})`;
+    }
+  };
 
-    const searchInp = $('#gd-nb-search');
-    let _nbSearchDebounce = null;
-    if(searchInp) searchInp.oninput = (ev) => {
-      searchTerm = ev.target.value || '';
-      clearTimeout(_nbSearchDebounce);
-      _nbSearchDebounce = setTimeout(() => {
-        renderItems();
-      }, 150);
-    };
-
-    const importCurBtn = $('#gd-nb-import-cur');
-    if(importCurBtn) importCurBtn.onclick = () => {
-      importWholeDriveFolder(curFolder.id, curFolder.name, getPlName());
-    };
-
-    const importSelBtn = $('#gd-nb-import-sel');
-    if(importSelBtn) importSelBtn.onclick = async () => {
-      const tracks = Array.from(selectedIds.values());
-      if(!tracks.length) return;
-      sh.style.display = 'none';
-      await importGoogleDriveTracks(tracks, getPlName());
-    };
-
-    renderCrumbs();
+  const updatePrimaryCta = () => {
+    const cta = $('#gd-nb-primary-cta');
+    const tip = $('#gd-nb-tip');
+    if(!cta || !tip) return;
+    const curFolder = getCurFolder();
+    if(selectedIds.size > 0){
+      cta.style.display = 'inline-flex';
+      cta.textContent = `Importa ${selectedIds.size} ${selectedIds.size === 1 ? 'brano' : 'brani'}`;
+      tip.style.display = 'none';
+    } else if(curFolder.id !== 'root' && curFolder.id !== 'shared'){
+      cta.style.display = 'inline-flex';
+      cta.textContent = `Importa cartella "${curFolder.name}"`;
+      tip.style.display = 'none';
+    } else {
+      cta.style.display = 'none';
+      tip.style.display = 'block';
+    }
   };
 
   const renderCrumbs = () => {
@@ -25417,40 +25752,30 @@ async function openNativeDriveBrowser(oauthToken, plName, clientId, apiKey){
     pathStack.forEach((p, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
+      btn.className = 'gd-nb-crumb-btn' + (idx === pathStack.length - 1 ? ' is-cur' : '');
       btn.textContent = p.name;
-      btn.style.cssText = 'border:none;background:transparent;padding:2px 6px;border-radius:6px;font-size:12px;cursor:pointer;color:' + (idx === pathStack.length - 1 ? 'var(--fg);font-weight:700' : 'var(--acc)');
       btn.onclick = () => {
         if(idx < pathStack.length - 1){
           pathStack.splice(idx + 1);
           searchTerm = '';
+          const sInp = $('#gd-nb-search');
+          if(sInp) sInp.value = '';
           selectedIds.clear();
-          renderBrowserModal();
           loadFolder();
         }
       };
       wrap.appendChild(btn);
       if(idx < pathStack.length - 1){
         const sep = document.createElement('span');
+        sep.className = 'gd-nb-crumb-sep';
         sep.textContent = '›';
-        sep.style.opacity = '0.5';
         wrap.appendChild(sep);
       }
     });
-  };
-
-  const updateSelectedBtn = () => {
-    const btn = $('#gd-nb-import-sel');
-    if(!btn) return;
-    if(selectedIds.size > 0){
-      btn.style.display = 'inline-flex';
-      btn.textContent = `Importa brani (${selectedIds.size})`;
-    } else {
-      btn.style.display = 'none';
-    }
+    wrap.scrollLeft = wrap.scrollWidth;
   };
 
   const importWholeDriveFolder = (fId, fName, targetPl) => {
-    const sh = $('#sheet');
     if(sh) sh.style.display = 'none';
     (async () => {
       try {
@@ -25478,37 +25803,37 @@ async function openNativeDriveBrowser(oauthToken, plName, clientId, apiKey){
 
     if(!filtered.length){
       listEl.innerHTML = '<div style="padding:32px 12px;text-align:center;color:var(--mut);font-size:13px">Nessuna cartella o file audio trovato qui.</div>';
+      updatePrimaryCta();
       return;
     }
 
     listEl.innerHTML = '';
     const fragment = document.createDocumentFragment();
-    const plInp = $('#gd-nb-pl');
-    const getPlName = () => {
-      const curFolder = pathStack[pathStack.length - 1];
-      return (plInp && plInp.value.trim()) ? plInp.value.trim() : (curFolder.id !== 'root' ? curFolder.name : 'Google Drive');
-    };
-
+    const foldersInView = filtered.filter(x => x.mimeType === 'application/vnd.google-apps.folder');
     const audioInView = filtered.filter(x => x.mimeType !== 'application/vnd.google-apps.folder');
-    if(audioInView.length > 1){
+
+    if(foldersInView.length || audioInView.length){
       const topRow = document.createElement('div');
-      topRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid var(--bd);margin-bottom:4px;font-size:11.5px;color:var(--mut)';
-      topRow.innerHTML = `<span>${audioInView.length} brani audio</span>`;
-      const selAllBtn = document.createElement('button');
-      selAllBtn.type = 'button';
-      const allSelected = audioInView.every(a => selectedIds.has(a.id));
-      selAllBtn.textContent = allSelected ? 'Deseleziona tutti' : 'Seleziona tutti i brani';
-      selAllBtn.style.cssText = 'border:none;background:transparent;color:var(--acc);font-weight:700;font-size:11.5px;cursor:pointer;padding:2px 4px';
-      selAllBtn.onclick = () => {
-        if(allSelected){
-          audioInView.forEach(a => selectedIds.delete(a.id));
-        } else {
-          audioInView.forEach(a => selectedIds.set(a.id, { id: a.id, name: a.name, size: parseInt(a.size,10)||0, mimeType: a.mimeType }));
-        }
-        renderItems();
-        updateSelectedBtn();
-      };
-      topRow.appendChild(selAllBtn);
+      topRow.className = 'gd-nb-section-bar';
+      const parts = [];
+      if(foldersInView.length) parts.push(`${foldersInView.length} ${foldersInView.length === 1 ? 'cartella' : 'cartelle'}`);
+      if(audioInView.length) parts.push(`${audioInView.length} ${audioInView.length === 1 ? 'brano' : 'brani'}`);
+      const countSpan = document.createElement('span');
+      countSpan.textContent = parts.join(' · ');
+      topRow.appendChild(countSpan);
+      if(audioInView.length > 1){
+        const selAllBtn = document.createElement('button');
+        selAllBtn.type = 'button';
+        selAllBtn.className = 'gd-nb-selall-btn';
+        const allSelected = audioInView.every(a => selectedIds.has(a.id));
+        selAllBtn.textContent = allSelected ? 'Deseleziona brani' : 'Seleziona tutti i brani';
+        selAllBtn.onclick = () => {
+          if(allSelected) audioInView.forEach(a => selectedIds.delete(a.id));
+          else audioInView.forEach(a => selectedIds.set(a.id, { id: a.id, name: a.name, size: parseInt(a.size,10)||0, mimeType: a.mimeType }));
+          renderItems();
+        };
+        topRow.appendChild(selAllBtn);
+      }
       fragment.appendChild(topRow);
     }
 
@@ -25516,28 +25841,33 @@ async function openNativeDriveBrowser(oauthToken, plName, clientId, apiKey){
       const isFolder = item.mimeType === 'application/vnd.google-apps.folder';
       const row = document.createElement('div');
       row.tabIndex = 0;
-      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;cursor:pointer;transition:background 0.15s';
-      row.onmouseenter = () => row.style.background = 'rgba(255,255,255,0.06)';
-      row.onmouseleave = () => row.style.background = 'transparent';
 
       if(isFolder){
+        row.className = 'gd-nb-row is-folder';
         row.innerHTML = `
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="#fbbf24" style="flex-shrink:0"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
-            <span style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(item.name)}</span>
+          <span class="gd-nb-ico folder">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+          </span>
+          <div class="gd-nb-meta">
+            <span class="gd-nb-name">${esc(item.name)}</span>
+            <span class="gd-nb-sub">Cartella · Tocca per aprire</span>
           </div>
-          <button type="button" class="gd-folder-imp-btn" style="padding:5px 10px;font-size:11.5px;font-weight:700;border-radius:8px;border:1px solid rgba(155,154,150,0.32);background:rgba(155,154,150,0.11);color:var(--acc);cursor:pointer;flex-shrink:0">Importa</button>`;
+          <button type="button" class="gd-nb-imp-pill">Importa</button>
+          <span class="gd-nb-chev" aria-hidden="true">&rsaquo;</span>`;
 
-        const impBtn = row.querySelector('.gd-folder-imp-btn');
+        const impBtn = row.querySelector('.gd-nb-imp-pill');
         impBtn.onclick = (ev) => {
           ev.stopPropagation();
-          importWholeDriveFolder(item.id, item.name, getPlName());
+          const inp = $('#gd-nb-pl');
+          const customPl = (inp && inp.value.trim()) ? inp.value.trim() : item.name;
+          importWholeDriveFolder(item.id, item.name, customPl);
         };
         const openFolder = () => {
           pathStack.push({ id: item.id, name: item.name, mode: currentMode });
           searchTerm = '';
+          const sInp = $('#gd-nb-search');
+          if(sInp) sInp.value = '';
           selectedIds.clear();
-          renderBrowserModal();
           loadFolder();
         };
         row.onclick = openFolder;
@@ -25546,20 +25876,25 @@ async function openNativeDriveBrowser(oauthToken, plName, clientId, apiKey){
         };
       } else {
         const checked = selectedIds.has(item.id);
-        const mb = item.size ? (parseInt(item.size,10) / 1048576).toFixed(1) + ' MB' : '';
+        const mb = item.size ? (parseInt(item.size,10) / 1048576).toFixed(1) + ' MB' : 'Audio';
+        row.className = 'gd-nb-row is-audio' + (checked ? ' selected' : '');
         row.innerHTML = `
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">
-            <input type="checkbox" ${checked?'checked':''} style="width:16px;height:16px;accent-color:var(--acc);flex-shrink:0;pointer-events:none">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--acc)" stroke-width="2" style="flex-shrink:0"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-            <span style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(item.name)}</span>
-          </div>
-          <span style="font-size:11px;color:var(--mut);flex-shrink:0">${mb}</span>`;
+          <span class="gd-nb-check">${checked ? '&#10003;' : ''}</span>
+          <span class="gd-nb-ico audio">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </span>
+          <div class="gd-nb-meta">
+            <span class="gd-nb-name">${esc(item.name)}</span>
+            <span class="gd-nb-sub">${mb}</span>
+          </div>`;
         const toggleCheck = () => {
           if(selectedIds.has(item.id)) selectedIds.delete(item.id);
           else selectedIds.set(item.id, { id: item.id, name: item.name, size: parseInt(item.size,10)||0, mimeType: item.mimeType });
-          const cb = row.querySelector('input[type="checkbox"]');
-          if(cb) cb.checked = selectedIds.has(item.id);
-          updateSelectedBtn();
+          const isSel = selectedIds.has(item.id);
+          row.classList.toggle('selected', isSel);
+          const chk = row.querySelector('.gd-nb-check');
+          if(chk) chk.innerHTML = isSel ? '&#10003;' : '';
+          updatePrimaryCta();
         };
         row.onclick = toggleCheck;
         row.onkeydown = (ev) => {
@@ -25569,15 +25904,17 @@ async function openNativeDriveBrowser(oauthToken, plName, clientId, apiKey){
       fragment.appendChild(row);
     }
     listEl.appendChild(fragment);
-    updateSelectedBtn();
+    updatePrimaryCta();
   };
 
   const loadFolder = async () => {
+    syncHeaderControls();
+    renderCrumbs();
+    updatePrimaryCta();
     const listEl = $('#gd-nb-list');
     if(listEl) listEl.innerHTML = '<div style="padding:36px 12px;text-align:center;color:var(--mut);font-size:13px">Caricamento contenuti...</div>';
-    renderCrumbs();
 
-    const cur = pathStack[pathStack.length - 1];
+    const cur = getCurFolder();
     const items = [];
     let pageToken = '';
     try {
@@ -25600,9 +25937,8 @@ async function openNativeDriveBrowser(oauthToken, plName, clientId, apiKey){
             if(listEl) listEl.innerHTML = `<div style="padding:20px;text-align:center;font-size:12.5px;color:var(--mut);line-height:1.5">Google Drive API (lettura elenco) non abilitata sul tuo progetto Google Cloud.<br><br><button id="gd-nb-use-picker" class="pri gdrive-btn" style="padding:9px 14px;border-radius:10px">Apri Selettore Google Classico</button></div>`;
             const pbtn = $('#gd-nb-use-picker');
             if(pbtn) pbtn.onclick = () => {
-              const sh = $('#sheet');
               if(sh) sh.style.display = 'none';
-              createDrivePicker(clientId, apiKey, oauthToken, plName);
+              createDrivePicker(clientId, apiKey, oauthToken, getPlName());
             };
             return;
           }
@@ -25625,14 +25961,87 @@ async function openNativeDriveBrowser(oauthToken, plName, clientId, apiKey){
       if(listEl) listEl.innerHTML = `<div style="padding:24px;text-align:center;color:#fca5a5;font-size:13px">Impossibile leggere la cartella (${esc(err.message||'Errore rete')}).<br><br><button id="gd-nb-fallback-picker" class="pri gdrive-btn" style="padding:8px 14px;border-radius:10px">Prova Selettore Classico</button></div>`;
       const fb = $('#gd-nb-fallback-picker');
       if(fb) fb.onclick = () => {
-        const sh = $('#sheet');
         if(sh) sh.style.display = 'none';
-        createDrivePicker(clientId, apiKey, oauthToken, plName);
+        createDrivePicker(clientId, apiKey, oauthToken, getPlName());
       };
     }
   };
 
-  renderBrowserModal();
+  const closeBtn = $('#gd-nb-close');
+  if(closeBtn) closeBtn.onclick = () => { sh.style.display = 'none'; };
+
+  const switchAccBtn = $('#gd-nb-switch-acc');
+  if(switchAccBtn) switchAccBtn.onclick = () => {
+    openGoogleDrivePicker(clientId, apiKey, getPlName(), true);
+  };
+
+  const classicBtn = $('#gd-nb-classic');
+  if(classicBtn) classicBtn.onclick = () => {
+    sh.style.display = 'none';
+    createDrivePicker(clientId, apiKey, oauthToken, getPlName());
+  };
+
+  const backBtn = $('#gd-nb-back');
+  if(backBtn) backBtn.onclick = () => {
+    if(pathStack.length > 1){
+      pathStack.pop();
+      searchTerm = '';
+      const sInp = $('#gd-nb-search');
+      if(sInp) sInp.value = '';
+      selectedIds.clear();
+      loadFolder();
+    }
+  };
+
+  const modeMy = $('#gd-nb-mode-my');
+  const modeShared = $('#gd-nb-mode-shared');
+  if(modeMy) modeMy.onclick = () => {
+    if(currentMode === 'my' && pathStack.length === 1) return;
+    currentMode = 'my';
+    pathStack.length = 0;
+    pathStack.push({ id: 'root', name: 'Il mio Drive', mode: 'my' });
+    searchTerm = '';
+    const sInp = $('#gd-nb-search');
+    if(sInp) sInp.value = '';
+    selectedIds.clear();
+    loadFolder();
+  };
+  if(modeShared) modeShared.onclick = () => {
+    if(currentMode === 'shared' && pathStack.length === 1) return;
+    currentMode = 'shared';
+    pathStack.length = 0;
+    pathStack.push({ id: 'shared', name: 'Condivisi con me', mode: 'shared' });
+    searchTerm = '';
+    const sInp = $('#gd-nb-search');
+    if(sInp) sInp.value = '';
+    selectedIds.clear();
+    loadFolder();
+  };
+
+  const searchInp = $('#gd-nb-search');
+  let _nbSearchDebounce = null;
+  if(searchInp) searchInp.oninput = (ev) => {
+    searchTerm = ev.target.value || '';
+    clearTimeout(_nbSearchDebounce);
+    _nbSearchDebounce = setTimeout(() => {
+      renderItems();
+    }, 150);
+  };
+
+  const primaryCta = $('#gd-nb-primary-cta');
+  if(primaryCta) primaryCta.onclick = async () => {
+    if(selectedIds.size > 0){
+      const tracks = Array.from(selectedIds.values());
+      sh.style.display = 'none';
+      await importGoogleDriveTracks(tracks, getPlName());
+    } else {
+      const curFolder = getCurFolder();
+      if(curFolder.id !== 'root' && curFolder.id !== 'shared'){
+        importWholeDriveFolder(curFolder.id, curFolder.name, getPlName());
+      }
+    }
+  };
+
   await loadFolder();
 }
 
@@ -30634,7 +31043,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=227').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=228').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
@@ -30656,14 +31065,12 @@ function updateSourceToggleButton(){
   }
 }
 
-// Aura luminosa bianca sottile che segue il dito/cursore e alimenta la fisica lava (zero layout thrashing)
+// Aura luminosa bianca sottile che segue il dito/cursore 1:1 a latenza zero e alimenta la fisica lava
 (function initTouchAura(){
   const aura = document.getElementById('touch-aura');
   if(!aura) return;
   const HALF = 60;
-  let auraRaf = null;
   let isDown = false;
-  let curX = -200, curY = -200, targetX = -200, targetY = -200;
   let lastTouchTs = 0;
   window._lavaPointer = { active: false, x: 0, y: 0 };
 
@@ -30673,43 +31080,28 @@ function updateSourceToggleButton(){
     window._lavaPointer.y = y;
   }
 
-  function stepAura(){
-    auraRaf = null;
-    if(!isDown) return;
-    const dx = targetX - curX;
-    const dy = targetY - curY;
-    if(Math.abs(dx) < 0.35 && Math.abs(dy) < 0.35){
-      curX = targetX;
-      curY = targetY;
-    } else {
-      curX += dx * 0.48;
-      curY += dy * 0.48;
-      auraRaf = window.requestAnimationFrame(stepAura);
-    }
-    aura.style.transform = `translate3d(${(curX - HALF).toFixed(1)}px, ${(curY - HALF).toFixed(1)}px, 0)`;
-    syncLavaPointer(curX, curY, true);
+  function paintAt(x, y){
+    aura.style.transform = `translate3d(${(x - HALF).toFixed(1)}px, ${(y - HALF).toFixed(1)}px, 0)`;
+    syncLavaPointer(x, y, true);
   }
 
   function startAt(x, y){
     isDown = true;
-    curX = targetX = x;
-    curY = targetY = y;
-    aura.style.transform = `translate3d(${(curX - HALF).toFixed(1)}px, ${(curY - HALF).toFixed(1)}px, 0)`;
+    paintAt(x, y);
     if(!aura.classList.contains('active')) aura.classList.add('active');
-    syncLavaPointer(curX, curY, true);
   }
 
   function moveTo(x, y){
-    targetX = x;
-    targetY = y;
-    syncLavaPointer(x, y, true);
-    if(!isDown) startAt(x, y);
-    else if(!auraRaf) auraRaf = window.requestAnimationFrame(stepAura);
+    if(!isDown){
+      startAt(x, y);
+      return;
+    }
+    paintAt(x, y);
   }
 
   function endAll(){
+    if(!isDown && !aura.classList.contains('active')) return;
     isDown = false;
-    if(auraRaf){ window.cancelAnimationFrame(auraRaf); auraRaf = null; }
     aura.classList.remove('active');
     syncLavaPointer(0, 0, false);
   }
@@ -30721,7 +31113,9 @@ function updateSourceToggleButton(){
 
   window.addEventListener('touchmove', (e) => {
     lastTouchTs = performance.now();
-    if(e.touches && e.touches[0]) moveTo(e.touches[0].clientX, e.touches[0].clientY);
+    const list = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+    const t = (list && list.length) ? list[list.length - 1] : (e.touches && e.touches[0]);
+    if(t) moveTo(t.clientX, t.clientY);
   }, { passive: true, capture: true });
 
   window.addEventListener('touchend', (e) => {
@@ -30734,6 +31128,8 @@ function updateSourceToggleButton(){
     endAll();
   }, { passive: true, capture: true });
 
+  window.addEventListener('blur', endAll, { passive: true });
+
   let isMouseDown = false;
   window.addEventListener('mousedown', (e) => {
     if(performance.now() - lastTouchTs < 700) return;
@@ -30743,7 +31139,9 @@ function updateSourceToggleButton(){
 
   window.addEventListener('mousemove', (e) => {
     if(!isMouseDown || (performance.now() - lastTouchTs < 700)) return;
-    moveTo(e.clientX, e.clientY);
+    const list = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+    const pt = (list && list.length) ? list[list.length - 1] : e;
+    moveTo(pt.clientX, pt.clientY);
   }, { passive: true, capture: true });
 
   window.addEventListener('mouseup', () => {
