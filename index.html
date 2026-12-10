@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=228">
+<link rel="manifest" href="manifest.json?v=229">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=228">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=229">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=228">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=229">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=228">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=229">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=228">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=229">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=228">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=229">
 
 <title>G MUSIC</title>
 
@@ -10320,7 +10320,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=228" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=229" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -10367,7 +10367,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=228" alt="" width="28" height="28">
+        <img src="icon.svg?v=229" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -20063,7 +20063,7 @@ function updateMediaSessionMetadata(s, customCover){
   bindMediaSessionActions();
   const coverUrl=customCover||getCover(s);
   const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
-  const fallbackIcon=new URL('icon-512.png?v=228', window.location.href).href;
+  const fallbackIcon=new URL('icon-512.png?v=229', window.location.href).href;
   const artUrl=coverUrl||fallbackIcon;
   const artMime=coverUrl?mime:'image/png';
   const art=[
@@ -27687,7 +27687,7 @@ const AUTOMIX_CFG_KEY = 'gmusic_automix_cfg';
 const AUTOMIX_PROFILE_KEY = 'gmusic_mix_profiles_v2';
 const AUTOMIX_MAX_PROFILES = 350;
 const AUTOMIX_MAX_CANDIDATES = 8;
-const AUTOMIX_DJ85_MAX_SCAN = 100;
+const AUTOMIX_DJ85_MAX_SCAN = Infinity;
 
 let autoMixCfg = {
   enabled: false,
@@ -28518,7 +28518,7 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
     const liveDur = (Number.isFinite(au.duration) && au.duration > 5) ? au.duration : (s.duration || 0);
 
     // ====================================================================
-    // MODALITÀ DJ 85+: scansione iterativa fino a 100 brani per slot fino a N
+    // MODALITÀ DJ 85+: scansione completa senza limite per slot fino a N
     // ====================================================================
     if (isDj85) {
       if (!_mixPre85QueueBackup) {
@@ -28608,7 +28608,7 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
           if (!id || excludeSet.has(id) || added.has(id) || !byId(id)) return false;
           added.add(id);
           pool.push(id);
-          return pool.length >= AUTOMIX_DJ85_MAX_SCAN;
+          return false;
         };
         // 1. Prima i brani della coda originale salvata
         if (_mixPre85QueueBackup) {
@@ -28635,14 +28635,15 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
           for (const cand of rest) {
             if (pushId(cand.id)) return pool;
           }
-          // Se mancano ancora candidati per arrivare a 100, includi anche i recenti (esclusi quelli già in coda)
+          // Includi anche i recenti se necessario (esclusi quelli già in coda)
           for (const cand of songs) {
-            if (cand && cand.id && pushId(cand.id)) return pool;
+            if (cand && cand.id) pushId(cand.id);
           }
         }
         return pool;
       };
 
+      let dj85ToastShown = false;
       while (chainIds.length < targetN) {
         if (myAnalyzeToken !== _mixAnalyzeToken || expectedPlayToken !== currentPlayToken) return;
         const anchorSong = byId(anchorId);
@@ -28664,6 +28665,10 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
           if (myAnalyzeToken !== _mixAnalyzeToken || expectedPlayToken !== currentPlayToken) return;
           const batchIds = scanPool.slice(bStart, bStart + DJ_BATCH);
           const batchEndCount = Math.min(scanPool.length, bStart + batchIds.length);
+          if (!dj85ToastShown) {
+            dj85ToastShown = true;
+            toast('Cerco canzone mixabile…', 2200);
+          }
           _dj85ScanStatus = {
             active: true,
             slot: chainIds.length + 1,
@@ -28787,7 +28792,7 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
           slot: chainIds.length,
           targetSlots: targetN,
           scanned: 0,
-          maxScan: AUTOMIX_DJ85_MAX_SCAN,
+          maxScan: totalAvail,
           foundCount: chainIds.length,
           noMatchMsg: ''
         };
@@ -29616,7 +29621,7 @@ function updateAutoMixStatusCardDom() {
   const badge = card.querySelector('.automix-badge');
   if (_dj85ScanStatus.active) {
     if (badge) badge.textContent = `DJ 85+ · Slot ${_dj85ScanStatus.slot}/${_dj85ScanStatus.targetSlots}`;
-    if (sub) sub.textContent = `Scansione brano ${_dj85ScanStatus.scanned}/${_dj85ScanStatus.maxScan} (trovati ${_dj85ScanStatus.foundCount})…`;
+    if (sub) sub.textContent = 'Cerco canzone mixabile…';
   }
 }
 
@@ -29645,7 +29650,7 @@ function renderAutoMixQueueStatusHtml() {
         ? `DJ 85+ <span class="automix-badge is-fade">Nessun match</span>`
         : `Auto-Mix <span class="automix-badge">${busy ? 'Analisi…' : 'Pronto'}</span>`);
     const subMsg = isDj85Scan
-      ? `Scansione ${_dj85ScanStatus.scanned}/${_dj85ScanStatus.maxScan}`
+      ? 'Cerco canzone mixabile…'
       : (_dj85ScanStatus && _dj85ScanStatus.noMatchMsg
         ? _dj85ScanStatus.noMatchMsg
         : (busy ? 'Ricerca match in coda…' : 'Aggiungi brani in coda'));
@@ -29668,7 +29673,7 @@ function renderAutoMixQueueStatusHtml() {
       ? (p.hasAudio ? `Mix ${p.score}% · ${p.mixDur}s` : `Mix ${p.mixDur}s`)
       : `Fade · ${p.mixDur}s`);
   const subText = (_dj85ScanStatus && _dj85ScanStatus.active)
-    ? `Scansione ${_dj85ScanStatus.scanned}/${_dj85ScanStatus.maxScan}`
+    ? 'Cerco canzone mixabile…'
     : ((_dj85ScanStatus && _dj85ScanStatus.noMatchMsg) ? _dj85ScanStatus.noMatchMsg : p.reason);
   return `<div id="automix-status-card" class="automix-status-card">
     <div class="automix-status-main">
@@ -31043,7 +31048,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=228').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=229').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
