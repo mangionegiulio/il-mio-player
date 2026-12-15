@@ -26,6 +26,8 @@
 
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=230">
 
+<link rel="stylesheet" href="native-android.css">
+
 <title>G MUSIC</title>
 
 <script>(function(){try{var t=localStorage.getItem('theme')||'auto';var r=document.documentElement;if(t!=='auto')r.dataset.theme=t;var l=(t==='light')||(t==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);var bg=l?'#ecebe7':'#0d0e11';var thC=l?'#f6f5f2':'#101116';r.style.backgroundColor=bg;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',thC);}catch(e){}})();</script>
@@ -25109,7 +25111,7 @@ function dlg(title,ok,cb,ph){const e=sheet(`<h3>${title}</h3>${ph!==undefined?`<
 
 async function fetchSpotifyPlaylistData(url){
  try{
-  const apiRes=await fetch('/api/spotify?url='+encodeURIComponent(url));
+  const apiRes=await fetch((window.GMUSIC_REMOTE_API_BASE || '') + '/api/spotify?url='+encodeURIComponent(url));
   if(apiRes.ok){
    const data=await apiRes.json();
    if(data&&data.tracks&&data.tracks.length)return data;
@@ -26476,6 +26478,7 @@ function googleDriveImportModal(){
         <span>Origine per Google Cloud Console:</span>
         <code style="background:rgba(0,0,0,0.3);padding:2px 8px;border-radius:6px;font-size:12px;color:var(--acc);font-weight:700">${typeof window !== 'undefined' ? window.location.origin : ''}</code>
       </div>`}
+      <div id="android-gdrive-native-slot"></div>
       <p style="color:var(--mut);font-size:12.5px;margin:0 0 10px;line-height:1.45">
         Collega il tuo account Google per sfogliare direttamente i tuoi file e cartelle personali e importare intere cartelle musicali.
       </p>
@@ -27186,6 +27189,7 @@ function backupMenu(){
       <button type="button" id="b-rescan" style="background:var(--btn-pri-bg);color:var(--btn-pri-fg);font-weight:700;margin-top:8px">🔄 Riscansiona tutte le copertine</button>
       <button type="button" id="b-refresh" style="background:var(--g);color:var(--btn-pri-fg);font-weight:700;margin-top:6px">Forza aggiornamento / Svuota cache PWA</button>
     </details>
+    <div id="android-native-settings-slot"></div>
     <button type="button" id="bx" style="margin-top:10px">Chiudi</button>
   `);
 
@@ -31264,11 +31268,11 @@ function bindAiTabEvents(){
 
 setupToastGestures();
 
+</script><script src="native-bridge.js"></script><script>
+
 init();
 
-</script><script>
-
-if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+if('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js?v=230').then(reg => {
       reg.update();

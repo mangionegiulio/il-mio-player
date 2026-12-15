@@ -1,0 +1,139 @@
+name: Build Android APK (Branch apk)
+
+on:
+  push:
+    branches:
+      - apk
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Build G MUSIC APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout branch apk
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Sync www bundle and Capacitor Android
+        run: |
+          npm run sync:www
+          npx cap sync android
+
+      - name: Compute dynamic build version
+        id: ver
+        run: |
+          BASE_VER=$(node -p "require('./package.json').version")
+          VERSION_CODE=$((GITHUB_RUN_NUMBER + 100))
+          VERSION_NAME="${BASE_VER}.${GITHUB_RUN_NUMBER}"
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "base=$BASE_VER" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Configure optional release signing keystore
+        id: sign
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > android/release.keystore
+            echo "task=assembleRelease" >> "$GITHUB_OUTPUT"
+            echo "type=release" >> "$GITHUB_OUTPUT"
+            echo "ANDROID_KEYSTORE_PATH=${{ github.workspace }}/android/release.keystore" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+          else
+            echo "task=assembleDebug" >> "$GITHUB_OUTPUT"
+            echo "type=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Android APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew ${{ steps.sign.outputs.task }} -PappVersionCode=${{ steps.ver.outputs.code }} -PappVersionName=${{ steps.ver.outputs.name }} --no-daemon
+
+      - name: Package APK, extract SHA-1 & generate release manifest
+        id: pkg
+        run: |
+          if [ "${{ steps.sign.outputs.type }}" = "release" ]; then
+            APK_SRC="android/app/build/outputs/apk/release/app-release.apk"
+          else
+            APK_SRC="android/app/build/outputs/apk/debug/app-debug.apk"
+          fi
+          cp "$APK_SRC" G-MUSIC-Android.apk
+          SHA1_LINE=$(keytool -printcert -jarfile G-MUSIC-Android.apk | grep -m1 "SHA1:" | sed 's/.*SHA1:\s*//')
+          APK_SIZE=$(wc -c < G-MUSIC-Android.apk)
+          REPO="${{ github.repository }}"
+          node -e "
+            const fs = require('fs');
+            const data = {
+              versionCode: Number('${{ steps.ver.outputs.code }}'),
+              versionName: '${{ steps.ver.outputs.name }}',
+              webVersion: '${{ steps.ver.outputs.base }}',
+              commitSha: '${{ steps.ver.outputs.sha }}',
+              signedType: '${{ steps.sign.outputs.type }}',
+              sha1: '${SHA1_LINE}'.trim(),
+              apkSize: Number('${APK_SIZE}'),
+              apkFileName: 'G-MUSIC-Android.apk',
+              downloadUrl: 'https://github.com/${REPO}/releases/download/apk-latest/G-MUSIC-Android.apk',
+              builtAt: new Date().toISOString()
+            };
+            fs.writeFileSync('apk-release.json', JSON.stringify(data, null, 2) + '\n');
+          "
+          echo "### G MUSIC Android APK" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Version**: \`${{ steps.ver.outputs.name }}\` (code \`${{ steps.ver.outputs.code }}\`)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Commit**: \`${{ steps.ver.outputs.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Signed Type**: \`${{ steps.sign.outputs.type }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **APK SHA-1 (for Google Cloud Console Android OAuth)**: \`${SHA1_LINE}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Release URL**: https://github.com/${REPO}/releases/tag/apk-latest" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: G-MUSIC-Android-${{ steps.ver.outputs.name }}
+          path: |
+            G-MUSIC-Android.apk
+            apk-release.json
+
+      - name: Publish rolling release apk-latest
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          target_commitish: apk
+          name: G MUSIC Android APK (Latest)
+          body: |
+            Build automatica dal branch `apk` (commit `${{ steps.ver.outputs.sha }}`).
+            Scarica e installa `G-MUSIC-Android.apk`, poi gli aggiornamenti futuri arriveranno direttamente dentro l'app.
+          files: |
+            G-MUSIC-Android.apk
+            apk-release.json
+          make_latest: true
+          overwrite_files: true

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#d6d5d0" stop-opacity="0.20"/>
+      <stop offset="55%" stop-color="#9c9b98" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0f1014" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="noteGrad" x1="25%" y1="15%" x2="75%" y2="85%">
+      <stop offset="0%" stop-color="#f5f5f4"/>
+      <stop offset="100%" stop-color="#c8c7c2"/>
+    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="26" result="blur"/>
+      <feColorMatrix in="blur" type="matrix"
+        values="0 0 0 0 0.92
+                0 0 0 0 0.92
+                0 0 0 0 0.91
+                0 0 0 0.48 0" result="cyanGlow"/>
+      <feMerge>
+        <feMergeNode in="cyanGlow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="#0f1014"/>
+  <circle cx="512" cy="512" r="460" fill="url(#bgGlow)"/>
+
+  <g fill="url(#noteGrad)" filter="url(#softGlow)">
+    <ellipse cx="352" cy="664" rx="102" ry="80" transform="rotate(-22 352 664)"/>
+    <ellipse cx="656" cy="612" rx="102" ry="80" transform="rotate(-22 656 612)"/>
+    <rect x="400" y="308" width="50" height="356" rx="25"/>
+    <rect x="704" y="256" width="50" height="356" rx="25"/>
+    <path d="M 400 322 C 400 296 416 278 442 273 L 716 225 C 738 221 754 236 754 258 L 754 294 C 754 312 742 326 724 330 L 442 380 C 416 385 400 368 400 344 Z"/>
+  </g>
+</svg>
