@@ -696,6 +696,7 @@
   async function requestNativeDriveAuth(opts = {}) {
     if (!NativeAuth || !NativeAuth.authorizeDrive) return null;
     const interactive = Boolean(opts && opts.interactive);
+    const preferMethod = (opts && opts.preferMethod) || 'auto';
     if (interactive && _interactiveAuthInFlight) return _interactiveAuthInFlight;
     if (!interactive && _silentAuthInFlight) return _silentAuthInFlight;
 
@@ -705,31 +706,49 @@
       try {
         if (interactive) GMusicNative._lastAuthError = '';
 
-        // 1. Try native Google Play Services 1-tap Drive authorization
-        const res = await withTimeout(
-          NativeAuth.authorizeDrive({ interactive }),
-          interactive ? 12000 : 6000,
-          { needsSha1Setup: true, error: 'gms_timeout' }
-        );
-
-        if (res && res.accessToken) {
-          GMusicNative._lastAuthError = '';
-          if (typeof saveDriveToken === 'function') saveDriveToken(res.accessToken, res.expiresIn || 3500);
-          window._driveAuthExpired = false;
-          window._driveAuthNeedsInteraction = false;
-          if (typeof scheduleDrivePreviewBuffer === 'function') scheduleDrivePreviewBuffer(50);
-          return res.accessToken;
-        }
-
-        if (res && res.cancelled) {
-          if (interactive) GMusicNative._lastAuthError = 'Accesso Google annullato.';
+        // Explicit 1-tap Play Services mode (or no Web Client ID available)
+        if (!interactive || preferMethod === 'gms' || !clientId) {
+          const res = await withTimeout(
+            NativeAuth.authorizeDrive({ interactive }),
+            interactive ? 12000 : 4500,
+            { needsSha1Setup: true, error: 'gms_timeout' }
+          );
+          if (res && res.accessToken) {
+            GMusicNative._lastAuthError = '';
+            if (typeof saveDriveToken === 'function') saveDriveToken(res.accessToken, res.expiresIn || 3500);
+            window._driveAuthExpired = false;
+            window._driveAuthNeedsInteraction = false;
+            if (typeof scheduleDrivePreviewBuffer === 'function') scheduleDrivePreviewBuffer(50);
+            return res.accessToken;
+          }
+          if (interactive && res && res.error) {
+            GMusicNative._lastAuthError = res.needsSha1Setup
+              ? `Client Android SHA-1 non configurato (${res.errorCode ?? res.error}). Usa l'Opzione 1 con Client ID Web o aggiungi lo SHA-1 su Cloud Console.`
+              : `Accesso Google: ${res.error}`;
+          }
           window._driveAuthNeedsInteraction = true;
           if (typeof updateDriveAuthBannerUI === 'function') updateDriveAuthBannerUI();
           return null;
         }
 
-        // 2. Interactive fallback using Chrome Custom Tabs + Loopback HTTP (works with Web Client ID)
-        if (interactive && clientId && NativeAuth.authorizeDriveWebLoopback) {
+        // Default interactive flow when Web Client ID is provided:
+        // 1. Instant silent check if Android SHA-1 grant already exists (<2s, no broken chooser popup!)
+        const silentRes = await withTimeout(
+          NativeAuth.authorizeDrive({ interactive: false }),
+          2000,
+          { needsInteraction: true }
+        );
+        if (silentRes && silentRes.accessToken) {
+          GMusicNative._lastAuthError = '';
+          if (typeof saveDriveToken === 'function') saveDriveToken(silentRes.accessToken, silentRes.expiresIn || 3500);
+          window._driveAuthExpired = false;
+          window._driveAuthNeedsInteraction = false;
+          if (typeof scheduleDrivePreviewBuffer === 'function') scheduleDrivePreviewBuffer(50);
+          return silentRes.accessToken;
+        }
+
+        // 2. Go straight to Chrome Custom Tabs + dual-stack loopback OAuth for Web Client ID
+        if (NativeAuth.authorizeDriveWebLoopback) {
           safeToast('Apro accesso Google in Chrome...', 2400, 'loading');
           const loopRes = await withTimeout(
             NativeAuth.authorizeDriveWebLoopback({ clientId }),
@@ -746,11 +765,9 @@
           }
           if (loopRes && loopRes.error) {
             GMusicNative._lastAuthError = loopRes.cancelled
-              ? 'Scheda Chrome chiusa prima di completare il login (se Google ha mostrato redirect_uri_mismatch, aggiungi http://localhost:48271/oauth2callback al Client Web su Cloud Console).'
+              ? 'Scheda Chrome chiusa prima di completare il login. Assicurati di aver aggiunto http://localhost:48271/oauth2callback agli URI autorizzati su Cloud Console.'
               : `Errore OAuth Chrome: ${loopRes.error}`;
           }
-        } else if (interactive && res && res.error) {
-          GMusicNative._lastAuthError = `GMS Auth (${res.errorCode ?? 'err'}): ${res.error}`;
         }
 
         window._driveAuthNeedsInteraction = true;
@@ -790,7 +807,7 @@
       }
     }
     safeToast('Verifica accesso Google in corso...', 2500, 'loading');
-    const tok = await requestNativeDriveAuth({ interactive: true, clientId });
+    const tok = await requestNativeDriveAuth({ interactive: true, clientId, preferMethod: 'loopback' });
     if (tok) {
       if (typeof openNativeDriveBrowser === 'function') {
         openNativeDriveBrowser(tok, plName, clientId, apiKey);
@@ -798,7 +815,7 @@
       return;
     }
     safeToast(
-      GMusicNative._lastAuthError || 'Accesso Google Drive non riuscito. Aggiungi http://localhost:48271/oauth2callback al Client Web o registra SHA-1.',
+      GMusicNative._lastAuthError || 'Accesso Google Drive non riuscito. Aggiungi http://localhost:48271/oauth2callback al Client Web.',
       6000,
       'err'
     );
@@ -840,7 +857,8 @@
               <button type="button" id="and-copy-sha1" style="padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700">Copia SHA-1</button>
             </div>
             <span style="opacity:0.82">Oppure crea un ID client <b>Android</b> su Cloud Console con questo SHA-1:</span>
-            <code class="and-sha-code">${typeof esc === 'function' ? esc(sigInfo.sha1 || 'Non disponibile') : (sigInfo.sha1 || '')}</code>
+            <code class="and-sha-code" style="margin-bottom:8px">${typeof esc === 'function' ? esc(sigInfo.sha1 || 'Non disponibile') : (sigInfo.sha1 || '')}</code>
+            <button type="button" id="and-try-gms" style="width:100%;padding:7px 10px;border-radius:10px;font-size:11.5px;font-weight:700">Prova accesso 1-Tap Android (Play Services)</button>
           </div>`;
         const cpUriBtn = slot.querySelector('#and-copy-loopuri');
         if (cpUriBtn) {
@@ -854,6 +872,21 @@
           cpBtn.onclick = async () => {
             try { await navigator.clipboard.writeText(sigInfo.sha1); } catch {}
             safeToast('SHA-1 copiato negli appunti!', 2200, 'ok');
+          };
+        }
+        const gmsBtn = slot.querySelector('#and-try-gms');
+        if (gmsBtn) {
+          gmsBtn.onclick = async () => {
+            const clientId = document.getElementById('gd-oauth-client-id')?.value?.trim() || '';
+            const apiKey = document.getElementById('gd-oauth-api-key')?.value?.trim() || '';
+            const plName = document.getElementById('gd-pl-name')?.value?.trim() || 'Google Drive';
+            safeToast('Avvio Play Services 1-Tap...', 2000, 'loading');
+            const tok = await requestNativeDriveAuth({ interactive: true, clientId, preferMethod: 'gms' });
+            if (tok && typeof openNativeDriveBrowser === 'function') {
+              openNativeDriveBrowser(tok, plName, clientId, apiKey);
+            } else {
+              safeToast(GMusicNative._lastAuthError || 'Client Android SHA-1 non ancora autorizzato', 4500, 'err');
+            }
           };
         }
       }, 20);

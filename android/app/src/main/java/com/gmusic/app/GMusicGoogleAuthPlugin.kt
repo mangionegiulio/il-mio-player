@@ -27,7 +27,6 @@ import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
-import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.URL
@@ -61,8 +60,7 @@ class GMusicGoogleAuthPlugin : Plugin() {
         private var pendingWebLoopbackCall: PluginCall? = null
         @Volatile
         private var loopbackServerSocket: ServerSocket? = null
-        @Volatile
-        private var loopbackRunning = AtomicBoolean(false)
+        private val loopbackRunning = AtomicBoolean(false)
         @Volatile
         private var customTabDoneRedirectSeen = false
 
@@ -70,6 +68,39 @@ class GMusicGoogleAuthPlugin : Plugin() {
             mainHandler.removeCallbacks(resumeCheckRunnable)
             if (pendingWebLoopbackCall != null || pendingCustomTabCall != null) {
                 mainHandler.postDelayed(resumeCheckRunnable, 1200L)
+            }
+        }
+
+        @Synchronized
+        private fun consumeWebLoopbackCall(): PluginCall? {
+            val c = pendingWebLoopbackCall
+            pendingWebLoopbackCall = null
+            if (c != null) {
+                mainHandler.removeCallbacks(resumeCheckRunnable)
+            }
+            return c
+        }
+
+        private fun resolveWebLoopbackParams(params: Map<String, String>, source: String) {
+            val activeCall = consumeWebLoopbackCall() ?: return
+            customTabDoneRedirectSeen = false
+            stopLoopbackServer()
+            val accessToken = params["access_token"]
+            val expiresIn = params["expires_in"]?.toIntOrNull() ?: 3500
+            val err = params["error_description"] ?: params["error"]
+            if (!accessToken.isNullOrBlank()) {
+                activeCall.resolve(
+                    JSObject()
+                        .put("accessToken", accessToken)
+                        .put("expiresIn", expiresIn)
+                        .put("method", source)
+                )
+            } else {
+                activeCall.resolve(
+                    JSObject()
+                        .put("error", err ?: "oauth_denied")
+                        .put("method", source)
+                )
             }
         }
 
@@ -84,12 +115,12 @@ class GMusicGoogleAuthPlugin : Plugin() {
                         .put("error", "custom_tab_closed")
                 )
             }
-            pendingWebLoopbackCall?.let { call ->
+            val loopCall = consumeWebLoopbackCall()
+            if (loopCall != null) {
                 val msg = if (customTabDoneRedirectSeen) "loopback_no_token" else "custom_tab_closed"
-                pendingWebLoopbackCall = null
                 customTabDoneRedirectSeen = false
                 stopLoopbackServer()
-                call.resolve(
+                loopCall.resolve(
                     JSObject()
                         .put("cancelled", msg == "custom_tab_closed")
                         .put("error", msg)
@@ -111,6 +142,21 @@ class GMusicGoogleAuthPlugin : Plugin() {
         fun handleOAuthRedirect(uri: Uri?) {
             if (uri == null) return
             val frag = uri.fragment ?: ""
+            val query = uri.encodedQuery ?: ""
+            val combinedRaw = listOf(frag, query).filter { it.isNotBlank() }.joinToString("&")
+            val combinedParams = parseUrlParams(combinedRaw)
+
+            if (pendingWebLoopbackCall != null) {
+                if (combinedParams.containsKey("access_token") || combinedParams.containsKey("error")) {
+                    resolveWebLoopbackParams(combinedParams, "web_loopback_deeplink")
+                    return
+                }
+                if (frag.contains("done=1")) {
+                    customTabDoneRedirectSeen = true
+                    return
+                }
+            }
+
             if (frag.contains("done=1")) {
                 customTabDoneRedirectSeen = true
                 return
@@ -151,10 +197,9 @@ class GMusicGoogleAuthPlugin : Plugin() {
                 return
             }
 
-            val params = parseUrlParams(frag)
-            val accessToken = params["access_token"]
+            val accessToken = combinedParams["access_token"]
             if (!accessToken.isNullOrBlank()) {
-                val expires = params["expires_in"]?.toIntOrNull() ?: 3500
+                val expires = combinedParams["expires_in"]?.toIntOrNull() ?: 3500
                 call.resolve(
                     JSObject()
                         .put("accessToken", accessToken)
@@ -282,6 +327,8 @@ class GMusicGoogleAuthPlugin : Plugin() {
                             return@addOnSuccessListener
                         }
                         act.launchIntentSender(pendingIntent.intentSender) { result ->
+                            var parsedErrCode = -1
+                            var parsedErrMsg: String? = null
                             try {
                                 val resolved = Identity.getAuthorizationClient(act)
                                     .getAuthorizationResultFromIntent(result.data)
@@ -293,22 +340,22 @@ class GMusicGoogleAuthPlugin : Plugin() {
                                             .put("expiresIn", 3500)
                                             .put("method", "native_gms")
                                     )
-                                } else {
-                                    call.resolve(
-                                        JSObject()
-                                            .put("cancelled", true)
-                                            .put("error", "popup_closed")
-                                    )
+                                    return@launchIntentSender
                                 }
                             } catch (t: Throwable) {
-                                val code = (t as? ApiException)?.statusCode ?: -1
-                                call.resolve(
-                                    JSObject()
-                                        .put("needsSha1Setup", true)
-                                        .put("errorCode", code)
-                                        .put("error", t.message ?: "auth_resolution_failed")
-                                )
+                                parsedErrCode = (t as? ApiException)?.statusCode ?: -1
+                                parsedErrMsg = t.message
                             }
+
+                            val shaMismatch = parsedErrCode == 10 || result.resultCode == Activity.RESULT_CANCELED
+                            call.resolve(
+                                JSObject()
+                                    .put("resultCode", result.resultCode)
+                                    .put("errorCode", parsedErrCode)
+                                    .put("needsSha1Setup", shaMismatch)
+                                    .put("cancelled", result.resultCode == Activity.RESULT_CANCELED && parsedErrCode == -1)
+                                    .put("error", parsedErrMsg ?: "gms_result_${result.resultCode}")
+                            )
                         }
                     } else {
                         call.resolve(
@@ -350,26 +397,34 @@ class GMusicGoogleAuthPlugin : Plugin() {
         }
 
         mainHandler.removeCallbacks(resumeCheckRunnable)
-        pendingWebLoopbackCall?.resolve(
+        consumeWebLoopbackCall()?.resolve(
             JSObject().put("cancelled", true).put("error", "superseded").put("method", "web_loopback")
         )
         pendingWebLoopbackCall = call
         customTabDoneRedirectSeen = false
         stopLoopbackServer()
 
+        val socketScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         try {
-            val server = ServerSocket(LOOPBACK_PORT, 8, InetAddress.getLoopbackAddress()).apply {
+            // Dual-stack wildcard ServerSocket so Chrome on Android can reach localhost via IPv4 127.0.0.1 or IPv6 ::1
+            val server = ServerSocket(LOOPBACK_PORT).apply {
                 reuseAddress = true
                 soTimeout = 180000
             }
             loopbackServerSocket = server
             loopbackRunning.set(true)
 
-            CoroutineScope(Dispatchers.IO).launch {
+            socketScope.launch {
                 try {
                     while (loopbackRunning.get() && !server.isClosed) {
                         val sock = server.accept()
-                        handleLoopbackSocket(sock)
+                        if (sock.inetAddress?.isLoopbackAddress != true) {
+                            try { sock.close() } catch (_: Throwable) {}
+                            continue
+                        }
+                        socketScope.launch {
+                            handleLoopbackSocket(sock)
+                        }
                     }
                 } catch (_: Throwable) {
                     // Socket closed cleanly after token delivery or timeout
@@ -396,8 +451,7 @@ class GMusicGoogleAuthPlugin : Plugin() {
                 val customTabs = CustomTabsIntent.Builder().setShowTitle(true).build()
                 customTabs.launchUrl(act, authUri)
             } catch (t: Throwable) {
-                val prev = pendingWebLoopbackCall
-                pendingWebLoopbackCall = null
+                val prev = consumeWebLoopbackCall()
                 stopLoopbackServer()
                 prev?.reject("Impossibile aprire Chrome Custom Tab: ${t.message}")
             }
@@ -418,10 +472,7 @@ class GMusicGoogleAuthPlugin : Plugin() {
                 val query = if (qIdx >= 0) target.substring(qIdx + 1) else ""
 
                 if (method == "OPTIONS") {
-                    writeHttpResponse(
-                        out, 204, "No Content",
-                        "text/plain", ByteArray(0)
-                    )
+                    writeHttpResponse(out, 204, "No Content", "text/plain", ByteArray(0))
                     return
                 }
 
@@ -433,29 +484,7 @@ class GMusicGoogleAuthPlugin : Plugin() {
                         "application/json; charset=utf-8",
                         "{\"ok\":true}".toByteArray(Charsets.UTF_8)
                     )
-                    val accessToken = params["access_token"]
-                    val expiresIn = params["expires_in"]?.toIntOrNull() ?: 3500
-                    val err = params["error_description"] ?: params["error"]
-                    val activeCall = pendingWebLoopbackCall
-                    pendingWebLoopbackCall = null
-                    mainHandler.removeCallbacks(resumeCheckRunnable)
-                    stopLoopbackServer()
-                    if (activeCall != null) {
-                        if (!accessToken.isNullOrBlank()) {
-                            activeCall.resolve(
-                                JSObject()
-                                    .put("accessToken", accessToken)
-                                    .put("expiresIn", expiresIn)
-                                    .put("method", "web_loopback")
-                            )
-                        } else {
-                            activeCall.resolve(
-                                JSObject()
-                                    .put("error", err ?: "oauth_denied")
-                                    .put("method", "web_loopback")
-                            )
-                        }
-                    }
+                    resolveWebLoopbackParams(params, "web_loopback")
                     return
                 }
 
@@ -469,10 +498,7 @@ class GMusicGoogleAuthPlugin : Plugin() {
                     return
                 }
 
-                writeHttpResponse(
-                    out, 404, "Not Found",
-                    "text/plain", "Not Found".toByteArray(Charsets.UTF_8)
-                )
+                writeHttpResponse(out, 404, "Not Found", "text/plain", "Not Found".toByteArray(Charsets.UTF_8))
             } catch (_: Throwable) {
             }
         }
@@ -560,20 +586,23 @@ class GMusicGoogleAuthPlugin : Plugin() {
           <div class="box">
             <h2 id="st">Accesso Google completato</h2>
             <p id="sub">Ritorno automatico a G MUSIC...</p>
-            <a class="btn" href="$CUSTOM_SCHEME_DONE_URI">Torna a G MUSIC</a>
+            <a class="btn" id="back-btn" href="$CUSTOM_SCHEME_DONE_URI">Torna a G MUSIC</a>
           </div>
           <script>
             (function(){
               var h = (window.location.hash || '').replace(/^#/, '');
               var q = (window.location.search || '').replace(/^\?/, '');
-              var payload = [h, q].filter(Boolean).join('&');
+              var payload = [h, q].filter(Boolean).join('&') || 'error=empty_callback';
+              var deepLink = 'com.gmusic.app://oauth2redirect#' + payload;
+              var backBtn = document.getElementById('back-btn');
+              if (backBtn) backBtn.setAttribute('href', deepLink);
               fetch('/oauth2done', {
                 method: 'POST',
                 headers: {'Content-Type': 'text/plain'},
-                body: payload || 'error=empty_callback',
+                body: payload,
                 keepalive: true
               }).catch(function(){}).finally(function(){
-                setTimeout(function(){ window.location.replace('$CUSTOM_SCHEME_DONE_URI'); }, 120);
+                setTimeout(function(){ window.location.replace(deepLink); }, 90);
               });
             })();
           </script>
