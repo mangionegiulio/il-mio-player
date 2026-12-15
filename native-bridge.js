@@ -670,49 +670,105 @@
   bindAudioEventsForNative();
 
   // ------------------------------------------------------------------------
-  // 6. NATIVE GOOGLE DRIVE AUTH (GMS AUTHORIZATION CLIENT + CUSTOM TABS PKCE)
+  // 6. NATIVE GOOGLE DRIVE AUTH (GMS AUTHORIZATION + WEB LOOPBACK CCT)
   // ------------------------------------------------------------------------
-  let _nativeAuthInFlight = null;
+  let _silentAuthInFlight = null;
+  let _interactiveAuthInFlight = null;
+
+  function withTimeout(promise, ms, fallbackVal) {
+    return new Promise(resolve => {
+      let settled = false;
+      const t = setTimeout(() => {
+        if (!settled) { settled = true; resolve(fallbackVal); }
+      }, ms);
+      Promise.resolve(promise).then(v => {
+        if (!settled) { settled = true; clearTimeout(t); resolve(v); }
+      }).catch(err => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(t);
+          resolve({ error: (err && err.message) || 'native_exception', needsSha1Setup: true });
+        }
+      });
+    });
+  }
 
   async function requestNativeDriveAuth(opts = {}) {
     if (!NativeAuth || !NativeAuth.authorizeDrive) return null;
-    if (_nativeAuthInFlight) return _nativeAuthInFlight;
-
     const interactive = Boolean(opts && opts.interactive);
+    if (interactive && _interactiveAuthInFlight) return _interactiveAuthInFlight;
+    if (!interactive && _silentAuthInFlight) return _silentAuthInFlight;
+
     const clientId = (opts && opts.clientId) || (typeof getDriveConfig === 'function' ? getDriveConfig().clientId : '') || '';
 
-    _nativeAuthInFlight = (async () => {
+    const runner = (async () => {
       try {
-        const res = await NativeAuth.authorizeDrive({ interactive });
+        if (interactive) GMusicNative._lastAuthError = '';
+
+        // 1. Try native Google Play Services 1-tap Drive authorization
+        const res = await withTimeout(
+          NativeAuth.authorizeDrive({ interactive }),
+          interactive ? 12000 : 6000,
+          { needsSha1Setup: true, error: 'gms_timeout' }
+        );
+
         if (res && res.accessToken) {
+          GMusicNative._lastAuthError = '';
           if (typeof saveDriveToken === 'function') saveDriveToken(res.accessToken, res.expiresIn || 3500);
           window._driveAuthExpired = false;
           window._driveAuthNeedsInteraction = false;
           if (typeof scheduleDrivePreviewBuffer === 'function') scheduleDrivePreviewBuffer(50);
           return res.accessToken;
         }
-        // Fallback to Chrome Custom Tabs PKCE only when user explicitly tapped Login and provided Android OAuth Client ID
-        if (interactive && res && res.needsSha1Setup && clientId && NativeAuth.authorizeDriveCustomTab) {
-          try {
-            const tabRes = await NativeAuth.authorizeDriveCustomTab({ clientId });
-            if (tabRes && tabRes.accessToken) {
-              if (typeof saveDriveToken === 'function') saveDriveToken(tabRes.accessToken, tabRes.expiresIn || 3500);
-              window._driveAuthExpired = false;
-              window._driveAuthNeedsInteraction = false;
-              if (typeof scheduleDrivePreviewBuffer === 'function') scheduleDrivePreviewBuffer(50);
-              return tabRes.accessToken;
-            }
-          } catch {}
+
+        if (res && res.cancelled) {
+          if (interactive) GMusicNative._lastAuthError = 'Accesso Google annullato.';
+          window._driveAuthNeedsInteraction = true;
+          if (typeof updateDriveAuthBannerUI === 'function') updateDriveAuthBannerUI();
+          return null;
         }
+
+        // 2. Interactive fallback using Chrome Custom Tabs + Loopback HTTP (works with Web Client ID)
+        if (interactive && clientId && NativeAuth.authorizeDriveWebLoopback) {
+          safeToast('Apro accesso Google in Chrome...', 2400, 'loading');
+          const loopRes = await withTimeout(
+            NativeAuth.authorizeDriveWebLoopback({ clientId }),
+            180000,
+            { error: 'loopback_timeout', method: 'web_loopback' }
+          );
+          if (loopRes && loopRes.accessToken) {
+            GMusicNative._lastAuthError = '';
+            if (typeof saveDriveToken === 'function') saveDriveToken(loopRes.accessToken, loopRes.expiresIn || 3500);
+            window._driveAuthExpired = false;
+            window._driveAuthNeedsInteraction = false;
+            if (typeof scheduleDrivePreviewBuffer === 'function') scheduleDrivePreviewBuffer(50);
+            return loopRes.accessToken;
+          }
+          if (loopRes && loopRes.error) {
+            GMusicNative._lastAuthError = loopRes.cancelled
+              ? 'Scheda Chrome chiusa prima di completare il login (se Google ha mostrato redirect_uri_mismatch, aggiungi http://localhost:48271/oauth2callback al Client Web su Cloud Console).'
+              : `Errore OAuth Chrome: ${loopRes.error}`;
+          }
+        } else if (interactive && res && res.error) {
+          GMusicNative._lastAuthError = `GMS Auth (${res.errorCode ?? 'err'}): ${res.error}`;
+        }
+
         window._driveAuthNeedsInteraction = true;
         if (typeof updateDriveAuthBannerUI === 'function') updateDriveAuthBannerUI();
-      } catch {}
+      } catch (err) {
+        if (interactive) {
+          GMusicNative._lastAuthError = (err && err.message) || 'Errore sconosciuto login Drive';
+        }
+      }
       return typeof getDriveToken === 'function' ? getDriveToken() : null;
     })().finally(() => {
-      _nativeAuthInFlight = null;
+      if (interactive) _interactiveAuthInFlight = null;
+      else _silentAuthInFlight = null;
     });
 
-    return _nativeAuthInFlight;
+    if (interactive) _interactiveAuthInFlight = runner;
+    else _silentAuthInFlight = runner;
+    return runner;
   }
 
   window.ensureDriveToken = async function nativeEnsureDriveToken(opts = {}) {
@@ -733,7 +789,7 @@
         return;
       }
     }
-    safeToast('Connessione account Google nativa...', 2200, 'loading');
+    safeToast('Verifica accesso Google in corso...', 2500, 'loading');
     const tok = await requestNativeDriveAuth({ interactive: true, clientId });
     if (tok) {
       if (typeof openNativeDriveBrowser === 'function') {
@@ -741,21 +797,14 @@
       }
       return;
     }
-    let sha1 = '';
-    try {
-      const sig = NativeAuth && NativeAuth.getAppSignatureSha1 ? await NativeAuth.getAppSignatureSha1() : null;
-      sha1 = sig?.sha1 || '';
-    } catch {}
     safeToast(
-      sha1
-        ? 'Registra pacchetto com.gmusic.app + SHA-1 su Google Cloud Console per accedere con 1 tap'
-        : 'Accesso Google annullato o Client Android non configurato',
-      5200,
+      GMusicNative._lastAuthError || 'Accesso Google Drive non riuscito. Aggiungi http://localhost:48271/oauth2callback al Client Web o registra SHA-1.',
+      6000,
       'err'
     );
   };
 
-  // Enhance googleDriveImportModal() with native Android SHA-1 card & auto-switch guidance
+  // Enhance googleDriveImportModal() with native Android Web-Loopback URI & SHA-1 info card
   const origDriveModal = typeof googleDriveImportModal === 'function' ? googleDriveImportModal : null;
   if (origDriveModal) {
     window.googleDriveImportModal = function wrappedGoogleDriveImportModal() {
@@ -763,21 +812,43 @@
       setTimeout(async () => {
         const slot = document.getElementById('android-gdrive-native-slot');
         if (!slot) return;
-        let sigInfo = { packageName: 'com.gmusic.app', sha1: 'Caricamento...' };
+        let sigInfo = {
+          packageName: 'com.gmusic.app',
+          sha1: 'Caricamento...',
+          loopbackRedirectUri: 'http://localhost:48271/oauth2callback'
+        };
         try {
           if (NativeAuth && NativeAuth.getAppSignatureSha1) {
             sigInfo = await NativeAuth.getAppSignatureSha1();
           }
         } catch {}
+        const loopUri = sigInfo.loopbackRedirectUri || 'http://localhost:48271/oauth2callback';
+        const errHtml = GMusicNative._lastAuthError
+          ? `<div style="margin-bottom:8px;padding:7px 9px;border-radius:8px;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.38);color:#fca5a5;font-size:11px;line-height:1.4">${typeof esc === 'function' ? esc(GMusicNative._lastAuthError) : GMusicNative._lastAuthError}</div>`
+          : '';
         slot.innerHTML = `
           <div class="and-sha-box">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-              <b>Android Native Auth (${typeof esc === 'function' ? esc(sigInfo.packageName) : sigInfo.packageName})</b>
+            ${errHtml}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
+              <b>Opzione 1 · Web Client ID (Consigliata)</b>
+              <button type="button" id="and-copy-loopuri" style="padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700">Copia URI</button>
+            </div>
+            <span style="opacity:0.82">Se usi già il Client ID della Web App, aggiungilo agli <b>URI di reindirizzamento autorizzati</b> su Google Cloud:</span>
+            <code class="and-sha-code" style="margin-bottom:10px">${typeof esc === 'function' ? esc(loopUri) : loopUri}</code>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
+              <b>Opzione 2 · Client Android 1-Tap (${typeof esc === 'function' ? esc(sigInfo.packageName) : sigInfo.packageName})</b>
               <button type="button" id="and-copy-sha1" style="padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700">Copia SHA-1</button>
             </div>
-            <span style="opacity:0.8">Usa un <b>ID client OAuth Android</b> su Google Cloud Console con questa impronta SHA-1 (nessun popup browser bloccato):</span>
+            <span style="opacity:0.82">Oppure crea un ID client <b>Android</b> su Cloud Console con questo SHA-1:</span>
             <code class="and-sha-code">${typeof esc === 'function' ? esc(sigInfo.sha1 || 'Non disponibile') : (sigInfo.sha1 || '')}</code>
           </div>`;
+        const cpUriBtn = slot.querySelector('#and-copy-loopuri');
+        if (cpUriBtn) {
+          cpUriBtn.onclick = async () => {
+            try { await navigator.clipboard.writeText(loopUri); } catch {}
+            safeToast('URI Loopback copiato negli appunti!', 2200, 'ok');
+          };
+        }
         const cpBtn = slot.querySelector('#and-copy-sha1');
         if (cpBtn && sigInfo.sha1) {
           cpBtn.onclick = async () => {

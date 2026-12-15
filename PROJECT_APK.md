@@ -54,11 +54,19 @@ git add -A && git commit -m "Sync web updates from main" && git push origin apk
 
 ## 3. Configurazione Google Drive OAuth per Android (1 minuto)
 
-1. Apri [Google Cloud Console](https://console.cloud.google.com/) nel tuo progetto G MUSIC.
-2. Vai su **API e servizi -> Credenziali -> Crea credenziali -> ID client OAuth**.
-3. Scegli tipo di applicazione **Android**.
-4. Inserisci nome pacchetto: `com.gmusic.app`.
-5. Inserisci l'impronta **SHA-1** mostrata direttamente dentro l'app Android (pulsante **Google Drive -> Account Google -> Copia SHA-1**, oppure stampata nel riepilogo del workflow GitHub Actions).
+Puoi usare **una delle due modalità** (anche insieme):
+
+### Opzione A (Consigliata — riusa il tuo Client ID Web esistente)
+1. Apri [Google Cloud Console](https://console.cloud.google.com/) -> **API e servizi -> Credenziali**.
+2. Apri il tuo **ID client OAuth Web** già usato per la web app.
+3. Sotto **URI di reindirizzamento autorizzati**, aggiungi:
+   `http://localhost:48271/oauth2callback`
+4. Salva. Funziona su Chrome Custom Tabs anche se aggiorni l'APK debug senza keystore!
+
+### Opzione B (1-Tap Nativo Google Play Services senza aprire Chrome)
+1. Apri **Credenziali -> Crea credenziali -> ID client OAuth -> Android**.
+2. Inserisci nome pacchetto: `com.gmusic.app`.
+3. Inserisci l'impronta **SHA-1** mostrata direttamente dentro l'app (scheda **Google Drive -> Account Google -> Copia SHA-1**) oppure nel riepilogo della GitHub Action.
 
 ---
 

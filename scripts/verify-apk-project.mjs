@@ -168,7 +168,6 @@ function main() {
     'android:foregroundServiceType="mediaPlayback"',
     'android:networkSecurityConfig="@xml/network_security_config"',
     'android:scheme="com.gmusic.app"',
-    'android:host="oauth2redirect"',
     'androidx.core.content.FileProvider'
   ];
   for (const tok of requiredManifestTokens) {

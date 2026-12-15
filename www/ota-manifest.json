@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "branch": "apk",
-  "webVersion": "2.30.0",
-  "commitSha": "af368ae",
-  "builtAt": "2026-12-15T15:01:09.180Z",
+  "webVersion": "2.30.1",
+  "commitSha": "f015509",
+  "builtAt": "2026-12-15T15:22:48.836Z",
   "minNativeVersionCode": 100,
   "files": [
     {
@@ -13,8 +13,8 @@
     },
     {
       "path": "native-bridge.js",
-      "sha256": "acc9d047a6ab587a22296993d870aef61166a085b185d0db410fd57c9c8f7eb7",
-      "size": 47031
+      "sha256": "2b34475305d9d6fc1688b363ba2f79dd17edac5558250a90f2e9122b60ccf378",
+      "size": 50577
     },
     {
       "path": "native-android.css",

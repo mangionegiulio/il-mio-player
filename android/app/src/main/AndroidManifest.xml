@@ -42,9 +42,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:host="oauth2redirect"
-                    android:scheme="com.gmusic.app" />
+                <data android:scheme="com.gmusic.app" />
             </intent-filter>
 
         </activity>

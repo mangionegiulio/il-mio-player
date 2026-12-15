@@ -66,10 +66,15 @@ class MainActivity : BridgeActivity() {
         super.onCreate(savedInstanceState)
     }
 
+    override fun onResume() {
+        super.onResume()
+        GMusicGoogleAuthPlugin.onActivityResumed()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         val data = intent.data
-        if (data != null && data.scheme == "com.gmusic.app" && data.host == "oauth2redirect") {
+        if (data != null && data.scheme == "com.gmusic.app") {
             GMusicGoogleAuthPlugin.handleOAuthRedirect(data)
         }
     }
