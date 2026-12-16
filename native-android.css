@@ -34,6 +34,18 @@ html.is-native-android header.header-scrolled .unified-header:active {
 /* Bottom floating Liquid Glass bar & mini player respect gesture pill / nav bar */
 html.is-native-android .tabs {
   bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--android-inset-bottom, 0px))) !important;
+  backdrop-filter: blur(16px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(185%) !important;
+  contain: layout style;
+  transition: opacity 0.18s ease !important;
+}
+
+html.is-native-android .tabs-indicator {
+  transform-origin: 0 50% !important;
+  will-change: transform !important;
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.85),
+              inset 0 -2px 4px rgba(255, 255, 255, 0.22),
+              0 6px 16px rgba(0, 0, 0, 0.30) !important;
 }
 
 html.is-native-android #np-bar.np-state-mini {

@@ -808,36 +808,43 @@ body.light .tabs button.on {
    ======================================================== */
 
 #main {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.14s ease-out;
+  will-change: opacity;
+}
+
+#main.tab-switching {
+  opacity: 0.48;
+  transition: opacity 0.08s ease-out;
+  pointer-events: none;
 }
 
 .slide-right {
-  animation: slideRightIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  animation: slideRightIn 0.17s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .slide-left {
-  animation: slideLeftIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  animation: slideLeftIn 0.17s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes slideRightIn {
   from {
     opacity: 0;
-    transform: translateX(18px) scale(0.995);
+    transform: translate3d(12px, 0, 0);
   }
   to {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes slideLeftIn {
   from {
     opacity: 0;
-    transform: translateX(-18px) scale(0.995);
+    transform: translate3d(-12px, 0, 0);
   }
   to {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -4326,7 +4333,7 @@ body.light .tabs button {
   width: var(--tab-ind-w, 22%);
   border-radius: 999px !important;
   overflow: hidden !important;
-  transform-origin: center center !important;
+  transform-origin: 0 50% !important;
   background: radial-gradient(ellipse 96% 66% at 50% 0%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.20) 52%, transparent 100%),
               linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.28) 100%) !important;
   backdrop-filter: none !important;
@@ -4549,7 +4556,7 @@ body.light .tab-lit-item.tab-ai svg {
 }
 
 .tabs.dragging .tabs-indicator {
-  transform-origin: center !important;
+  transform-origin: 0 50% !important;
   filter: none !important;
 }
 
@@ -5140,7 +5147,7 @@ label.pri {
 
 .tabs-indicator {
   transition: none !important;
-  will-change: transform, width;
+  will-change: transform;
 }
 
 .tabs.dragging .tabs-indicator {
@@ -7140,8 +7147,6 @@ body.np-morphing #np-bar {
   will-change: clip-path, transform;
 }
 body.np-morphing .np-lava-wrap {
-  display: none !important;
-  opacity: 0 !important;
   transition: none !important;
 }
 body.np-morphing .np-lava-blob {
@@ -17410,7 +17415,7 @@ function renderLibFilterDockHtml(srcSongs, viewLen){
   };
 }
 
-function render(dir=''){
+function render(dir='', opts={}){
  if(typeof tabSwitchRenderTimer !== 'undefined' && tabSwitchRenderTimer){
   clearTimeout(tabSwitchRenderTimer);
   tabSwitchRenderTimer = null;
@@ -17425,7 +17430,11 @@ function render(dir=''){
  if(tabsEl) tabsEl.dataset.active = tab;
  if(document.body) document.body.dataset.tab = tab;
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
- if(typeof syncTabsIndicator === 'function') syncTabsIndicator(Boolean(dir));
+ const skipTabsSync = Boolean(
+  (opts && opts.skipTabsSync) ||
+  (tabsEl && tabsEl._liquidCtrl && typeof tabsEl._liquidCtrl.isSyncedTo === 'function' && tabsEl._liquidCtrl.isSyncedTo(tab))
+ );
+ if(!skipTabsSync && typeof syncTabsIndicator === 'function') syncTabsIndicator(Boolean(dir));
  const m=$('#main');let h='';
  let _libNoneCount = songs.reduce((n,s)=>n+(songGenres(s).length?0:1),0);
  if(tab==='lib'){
@@ -18867,45 +18876,43 @@ function switchTab(newTab, forcedDir){
  const newIdx=TABS_ORDER.indexOf(newTab);
  const dir=forcedDir||(newIdx>=oldIdx?'slide-right':'slide-left');
  activeTempCol=null;
- if(_feedMoreObserver){_feedMoreObserver.disconnect();_feedMoreObserver=null;}
  tab=newTab;openPl=null;plQ='';
- saveLastTab();
- if(newTab==='lib'){
-  syncQueueWithDestination();
- }
  const tabsEl = $('.tabs');
  if(tabsEl) tabsEl.dataset.active = tab;
  if(document.body) document.body.dataset.tab = tab;
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
- // Priorita assoluta alla fluidita a 120fps della barra Liquid Glass:
- // 1. Muovi subito l'indicatore e mostra lo skeleton direzionale leggero nello stesso frame (<1ms)
+ // Priorita assoluta al glide fluido della pillola: zero DOM teardown o reflow sincrono sul tap
  triggerTabsLiquidPulse();
- window.scrollTo(0, 0);
  const m = $('#main');
  if(m){
-  if(libObserver){libObserver.disconnect();libObserver=null;}
-  m.innerHTML = renderTabSkeletonHtml(newTab);
   m.classList.remove('slide-right', 'slide-left');
-  void m.offsetWidth;
-  m.classList.add(dir);
+  m.classList.add('tab-switching');
  }
  clearTimeout(tabSwitchRenderTimer);
  clearTimeout(_viewNavTimer);
  _viewNavTimer = null;
  const navTok = ++_viewNavToken;
- // 2. Carica la vista completa subito dopo la fine fluida del glide della pillola (290ms)
  tabSwitchRenderTimer = setTimeout(() => {
   tabSwitchRenderTimer = null;
   requestAnimationFrame(() => {
-   if(tab === newTab && navTok === _viewNavToken){
-    if(tab === 'lib' && typeof checkFeedAutoRefresh === 'function'){
-     feedSeed = getEffectiveFeedSeed();
-    }
-    render('');
+   if(tab !== newTab || navTok !== _viewNavToken) return;
+   saveLastTab();
+   if(_feedMoreObserver){_feedMoreObserver.disconnect();_feedMoreObserver=null;}
+   if(libObserver){libObserver.disconnect();libObserver=null;}
+   if(window.scrollY > 0){ try{ window.scrollTo(0, 0); }catch(x){} }
+   if(tab==='lib'){
+    syncQueueWithDestination();
+    if(typeof checkFeedAutoRefresh === 'function') feedSeed = getEffectiveFeedSeed();
    }
+   render('', { skipTabsSync: true });
+   const mAfter = $('#main');
+   if(mAfter){
+    mAfter.classList.remove('tab-switching');
+    mAfter.classList.add(dir);
+   }
+   if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
   });
- }, 290);
- if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
+ }, 135);
 }
 
 /* INTERACTIVE LIQUID GLASS TABS:
@@ -18926,54 +18933,33 @@ function setupTabsDrag(){
  let cachedTabsRect = null;
  let cachedBtnMetrics = [];
  let cachedIndBaseLeft = 5;
- let cachedIndTop = 5;
+ let cachedBaseIndW = 0;
  let cachedTabsW = 0;
- let cachedTabsH = 0;
  let cacheDirty = true;
  let hasMovedBeyondThreshold = false;
  let currentHoverIdx = -1;
- let litLayer = null;
- let litItems = [];
- let curX = 0, curW = 0, curSx = 1, curSy = 1, curSkew = 0;
- let lastAppliedW = -1, lastClipVal = '';
+ let lastHoverIdx = -1;
+ let activeTargetTab = '';
+ let curX = 0, curW = 0, curSx = 1, curSy = 1;
  let animRaf = null;
  let dragRaf = null;
- let pendingDragClientX = 0, pendingDragSpeed = 0, pendingDragDir = 0;
+ let pendingDragClientX = 0, pendingDragSpeed = 0;
 
  function ensureLitLayer(){
-  if(litLayer && litLayer.parentNode === tabsEl) return;
-  litLayer = tabsEl.querySelector('.tabs-lit-layer');
-  if(!litLayer){
-   litLayer = document.createElement('div');
-   litLayer.className = 'tabs-lit-layer';
-   litLayer.setAttribute('aria-hidden', 'true');
-   litLayer.style.clipPath = 'inset(0 100% 0 0 round 999px)';
-   litLayer.style.webkitClipPath = 'inset(0 100% 0 0 round 999px)';
-   tabsEl.appendChild(litLayer);
-  }
-  const btns = [...tabsEl.querySelectorAll('button')];
-  litLayer.innerHTML = '';
-  litItems = btns.map(b => {
-   const sp = document.createElement('span');
-   sp.className = 'tab-lit-item' + (b.classList.contains('tab-ai') ? ' tab-ai' : '');
-   sp.innerHTML = b.innerHTML;
-   litLayer.appendChild(sp);
-   return sp;
-  });
-  tabsEl.classList.add('has-lit-layer');
+  const oldLit = tabsEl.querySelector('.tabs-lit-layer');
+  if(oldLit) oldLit.remove();
+  tabsEl.classList.remove('has-lit-layer');
  }
 
  function syncLitLayerLayout(){
   ensureLitLayer();
   const indCS = getComputedStyle(indicator);
   cachedIndBaseLeft = parseFloat(indCS.left) || 5;
-  cachedIndTop = parseFloat(indCS.top) || 5;
   cachedTabsW = tabsEl.offsetWidth || 0;
-  cachedTabsH = tabsEl.offsetHeight || 0;
  }
 
  function refreshTabsCache(force = false){
-  if(!force && !cacheDirty && cachedBtnMetrics.length && cachedTabsW > 0) return;
+  if(!force && !cacheDirty && cachedBtnMetrics.length && cachedTabsW > 0 && cachedBaseIndW > 0) return;
   cachedTabsRect = tabsEl.getBoundingClientRect();
   syncLitLayerLayout();
   cachedBtnMetrics = [...tabsEl.querySelectorAll('button')].map((b, i) => {
@@ -18989,7 +18975,14 @@ function setupTabsDrag(){
     x: b.offsetLeft - cachedIndBaseLeft
    };
   });
-  cacheDirty = !(cachedTabsW > 0 && cachedBtnMetrics.length > 0);
+  if(cachedBtnMetrics.length){
+   const nextBaseW = Math.max(48, Math.round(cachedBtnMetrics[0].width || 72));
+   if(nextBaseW !== cachedBaseIndW){
+    cachedBaseIndW = nextBaseW;
+    indicator.style.width = cachedBaseIndW + 'px';
+   }
+  }
+  cacheDirty = !(cachedTabsW > 0 && cachedBtnMetrics.length > 0 && cachedBaseIndW > 0);
  }
 
  function commitRestAccent(x, w){
@@ -18999,34 +18992,11 @@ function setupTabsDrag(){
   tabsEl.style.setProperty('--lg-x', `${pct.toFixed(1)}%`);
  }
 
- function renderBubbleFrame(x, w, sx = 1, sy = 1, skew = 0){
-  curX = x; curW = w; curSx = sx; curSy = sy; curSkew = skew;
-  if(Math.abs(w - lastAppliedW) > 0.4){
-   lastAppliedW = w;
-   indicator.style.width = w.toFixed(1) + 'px';
-  }
-  indicator.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1) skewX(${skew.toFixed(2)}deg)`;
-  if(litLayer){
-   const tw = cachedTabsW || tabsEl.offsetWidth || 1;
-   const th = cachedTabsH || tabsEl.offsetHeight || 58;
-   const cx = cachedIndBaseLeft + x + w * 0.5;
-   const visW = w * sx;
-   const visLeft = Math.max(0, cx - visW * 0.5);
-   const visRight = Math.min(tw, cx + visW * 0.5);
-   const baseH = Math.max(18, th - cachedIndTop * 2);
-   const visH = baseH * sy;
-   const cy = th * 0.5;
-   const visTop = Math.max(0, cy - visH * 0.5);
-   const visBottom = Math.min(th, cy + visH * 0.5);
-   const rInset = Math.max(0, tw - visRight);
-   const bInset = Math.max(0, th - visBottom);
-   const clipVal = `inset(${visTop.toFixed(1)}px ${rInset.toFixed(1)}px ${bInset.toFixed(1)}px ${visLeft.toFixed(1)}px round 999px)`;
-   if(clipVal !== lastClipVal){
-    lastClipVal = clipVal;
-    litLayer.style.clipPath = clipVal;
-    litLayer.style.webkitClipPath = clipVal;
-   }
-  }
+ function renderBubbleFrame(x, w, sx = 1, sy = 1){
+  curX = x; curW = w; curSx = sx; curSy = sy;
+  const visLeft = x + w * (1 - sx) * 0.5;
+  const scaleX = (w * sx) / Math.max(1, cachedBaseIndW || w);
+  indicator.style.transform = `translate3d(${visLeft.toFixed(2)}px, 0, 0) scale3d(${scaleX.toFixed(4)}, ${sy.toFixed(4)}, 1)`;
  }
 
  function stopBubbleAnim(){
@@ -19036,95 +19006,39 @@ function setupTabsDrag(){
   }
  }
 
- function pressBubble(){
-  if(isDragging) return;
-  stopBubbleAnim();
-  refreshTabsCache(false);
-  if(!curW){
-   const activeBtn = cachedBtnMetrics.find(m => m.t === tab) || cachedBtnMetrics[0];
-   if(activeBtn){
-    curX = activeBtn.x;
-    curW = activeBtn.width;
-   }
-  }
-  if(!curW) return;
-  const startSx = curSx, startSy = curSy, startSkew = curSkew;
-  const targetSx = 1.09, targetSy = 1.13;
-  const t0 = performance.now();
-  const dur = 95;
-  const step = (now) => {
-   if(isDragging){ animRaf = null; return; }
-   const u = Math.min(1, Math.max(0, (now - t0) / dur));
-   const e = 1 - Math.pow(1 - u, 3);
-   renderBubbleFrame(
-    curX,
-    curW,
-    startSx + (targetSx - startSx) * e,
-    startSy + (targetSy - startSy) * e,
-    startSkew * (1 - e)
-   );
-   if(u < 1) animRaf = requestAnimationFrame(step);
-   else animRaf = null;
-  };
-  animRaf = requestAnimationFrame(step);
- }
-
  function animateToTarget(targetX, targetW, animate = true){
   stopBubbleAnim();
   if(!animate || !curW){
-   renderBubbleFrame(targetX, targetW, 1, 1, 0);
+   renderBubbleFrame(targetX, targetW, 1, 1);
    commitRestAccent(targetX, targetW);
    return;
   }
   const startX = curX, startW = curW;
-  const startSx = curSx, startSy = curSy, startSkew = curSkew;
+  const startSx = curSx, startSy = curSy;
   const dx = targetX - startX;
-  const moveDir = Math.abs(dx) > 2 ? Math.sign(dx) : 0;
-  const dur = moveDir !== 0 ? 270 : 190;
-  if(moveDir !== 0 && typeof boostUiMotionPriority === 'function'){
-   boostUiMotionPriority(300);
+  const dw = targetW - startW;
+  if(Math.abs(dx) < 0.5 && Math.abs(dw) < 0.5 && Math.abs(startSx - 1) < 0.01 && Math.abs(startSy - 1) < 0.01){
+   renderBubbleFrame(targetX, targetW, 1, 1);
+   commitRestAccent(targetX, targetW);
+   return;
+  }
+  const dur = 200;
+  if(Math.abs(dx) > 2 && typeof boostUiMotionPriority === 'function'){
+   boostUiMotionPriority(220);
   }
   const t0 = performance.now();
   const step = (now) => {
    const u = Math.min(1, Math.max(0, (now - t0) / dur));
-   if(moveDir !== 0){
-    const travelU = Math.min(1, u / 0.76);
-    const baseEase = 1 - Math.pow(1 - travelU, 2.8);
-    const bounceAmp = Math.min(3.8, Math.max(2.0, Math.abs(dx) * 0.025));
-    const over = (u >= 0.58)
-     ? Math.sin(((u - 0.58) / 0.42) * Math.PI) * bounceAmp * moveDir
-     : 0;
-    const x = startX + dx * baseEase + over;
-    const wEase = 1 - Math.pow(1 - Math.min(1, u / 0.85), 2.5);
-    const w = startW + (targetW - startW) * wEase;
-    let sx, sy, skew;
-    if(u < 0.60){
-     const p = u / 0.60;
-     const arch = Math.sin(p * Math.PI);
-     const baseSx = startSx + (1.0 - startSx) * p;
-     const baseSy = startSy + (1.0 - startSy) * p;
-     sx = baseSx + arch * 0.085;
-     sy = baseSy - arch * 0.045;
-     skew = startSkew * (1 - p) - moveDir * 3.0 * arch;
-    } else {
-     const p = (u - 0.60) / 0.40;
-     const squash = Math.sin(p * Math.PI);
-     sx = 1 - squash * 0.032;
-     sy = 1 + squash * 0.038;
-     skew = moveDir * 0.8 * squash * (1 - p);
-    }
-    renderBubbleFrame(x, w, sx, sy, skew);
-   } else {
-    const settle = Math.sin(u * Math.PI);
-    const decay = 1 - Math.pow(u, 1.4);
-    const sx = 1 + (startSx - 1) * decay - settle * 0.014;
-    const sy = 1 + (startSy - 1) * decay + settle * 0.018;
-    renderBubbleFrame(targetX, targetW, sx, sy, startSkew * (1 - u));
-   }
+   const e = 1 - Math.pow(1 - u, 3);
+   const x = startX + dx * e;
+   const w = startW + dw * e;
+   const sx = startSx + (1 - startSx) * e;
+   const sy = startSy + (1 - startSy) * e;
+   renderBubbleFrame(x, w, sx, sy);
    if(u < 1) animRaf = requestAnimationFrame(step);
    else {
     animRaf = null;
-    renderBubbleFrame(targetX, targetW, 1, 1, 0);
+    renderBubbleFrame(targetX, targetW, 1, 1);
     commitRestAccent(targetX, targetW);
    }
   };
@@ -19145,12 +19059,15 @@ function setupTabsDrag(){
     }
     return;
    }
+   activeTargetTab = tab;
+   lastHoverIdx = activeBtn.idx;
    animateToTarget(activeBtn.x, activeBtn.width, animate);
+  },
+  isSyncedTo(t){
+   return activeTargetTab === t;
   },
   invalidateAndSync(animate = false){
    cacheDirty = true;
-   lastAppliedW = -1;
-   lastClipVal = '';
    if(!isDragging) this.syncToActive(animate);
   }
  };
@@ -19183,8 +19100,8 @@ function setupTabsDrag(){
   }
   return last.width;
  }
- let tabsLastDragX = 0, tabsLastDragTime = 0, tabsCurrentSpeed = 0, tabsCurrentDir = 0;
- function setIndicatorToClientX(clientX, speed = 0, dir = 0){
+ let tabsLastDragX = 0, tabsLastDragTime = 0, tabsCurrentSpeed = 0;
+ function setIndicatorToClientX(clientX, speed = 0){
   if(!cachedTabsRect || !cachedBtnMetrics.length) refreshTabsCache(false);
   if(!cachedBtnMetrics.length) return 0;
   stopBubbleAnim();
@@ -19195,11 +19112,15 @@ function setupTabsDrag(){
   const maxX = (lastM.x + lastM.width) - targetW;
   const rawLeft = (clientX - cachedTabsRect.left - cachedIndBaseLeft) - targetW * 0.5;
   const clampedLeft = Math.max(minX, Math.min(maxX, rawLeft));
-  const stretchX = 1.07 + Math.min(0.15, speed * 0.075);
-  const stretchY = Math.max(0.95, 1.09 - Math.min(0.11, speed * 0.045));
-  const skewX = speed > 0.04 ? (-dir * Math.min(4.2, speed * 1.85)) : 0;
-  renderBubbleFrame(clampedLeft, targetW, stretchX, stretchY, skewX);
-  tabsEl.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === currentHoverIdx));
+  const stretchX = 1.04 + Math.min(0.10, speed * 0.05);
+  const stretchY = 1.04;
+  renderBubbleFrame(clampedLeft, targetW, stretchX, stretchY);
+  if(currentHoverIdx !== lastHoverIdx){
+   lastHoverIdx = currentHoverIdx;
+   for(let i = 0; i < cachedBtnMetrics.length; i++){
+    cachedBtnMetrics[i].el.classList.toggle('on', i === currentHoverIdx);
+   }
+  }
   return currentHoverIdx;
  }
  function onDragStart(clientX, clientY){
@@ -19212,17 +19133,16 @@ function setupTabsDrag(){
   tabsLastDragX = clientX;
   tabsLastDragTime = performance.now();
   tabsCurrentSpeed = 0;
-  tabsCurrentDir = 0;
   currentHoverIdx = findBtnIdxAtClientX(clientX);
+  lastHoverIdx = -1;
   tabsEl.classList.add('pressing');
-  pressBubble();
  }
  function onDragMove(clientX, clientY, e){
   if(!canTrack) return;
   const dx = clientX - dragStartX;
   const dy = clientY - dragStartY;
   if(!hasMovedBeyondThreshold){
-   if(Math.abs(dx) > 3 || Math.abs(dy) > 3){
+   if(Math.abs(dx) > 4 || Math.abs(dy) > 4){
     hasMovedBeyondThreshold = true;
     isDragging = true;
     tabsEl.classList.add('dragging');
@@ -19235,15 +19155,13 @@ function setupTabsDrag(){
    const vx = (clientX - tabsLastDragX) / dt;
    tabsLastDragX = clientX;
    tabsLastDragTime = now;
-   tabsCurrentSpeed = Math.min(2.5, Math.abs(vx));
-   tabsCurrentDir = Math.sign(vx) || tabsCurrentDir;
+   tabsCurrentSpeed = Math.min(2.2, Math.abs(vx));
    pendingDragClientX = clientX;
    pendingDragSpeed = tabsCurrentSpeed;
-   pendingDragDir = tabsCurrentDir;
    if(!dragRaf){
     dragRaf = requestAnimationFrame(() => {
      dragRaf = null;
-     if(isDragging) setIndicatorToClientX(pendingDragClientX, pendingDragSpeed, pendingDragDir);
+     if(isDragging) setIndicatorToClientX(pendingDragClientX, pendingDragSpeed);
     });
    }
   }
@@ -19264,7 +19182,10 @@ function setupTabsDrag(){
   if(dropIdx < 0 || dropIdx > maxIdx) dropIdx = Math.max(0, TABS_ORDER.indexOf(tab));
   const targetTab = (cachedBtnMetrics[dropIdx] && cachedBtnMetrics[dropIdx].t) || TABS_ORDER[dropIdx] || tab;
   tabsEl.dataset.active = targetTab;
-  tabsEl.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === dropIdx));
+  for(let i = 0; i < cachedBtnMetrics.length; i++){
+   cachedBtnMetrics[i].el.classList.toggle('on', i === dropIdx);
+  }
+  lastHoverIdx = dropIdx;
   // Blocca click sintetici ritardati del browser per evitare scatti
   tabsEl._blockClickUntil = performance.now() + 450;
   isDragging = false;
@@ -19347,14 +19268,12 @@ function setupTabsDrag(){
    switchTab(targetTab);
   };
  });
- window.addEventListener('resize', () => { cacheDirty = true; lastAppliedW = -1; lastClipVal = ''; syncTabsIndicator(false); }, { passive: true });
- window.addEventListener('orientationchange', () => setTimeout(() => { cacheDirty = true; lastAppliedW = -1; lastClipVal = ''; syncTabsIndicator(false); }, 120), { passive: true });
+ window.addEventListener('resize', () => { cacheDirty = true; syncTabsIndicator(false); }, { passive: true });
+ window.addEventListener('orientationchange', () => setTimeout(() => { cacheDirty = true; syncTabsIndicator(false); }, 120), { passive: true });
  if(typeof ResizeObserver !== 'undefined'){
   let tabsResizeRaf = null;
   const ro = new ResizeObserver(() => {
    cacheDirty = true;
-   lastAppliedW = -1;
-   lastClipVal = '';
    if(!isDragging && !tabsResizeRaf){
     tabsResizeRaf = requestAnimationFrame(() => {
      tabsResizeRaf = null;
@@ -19367,8 +19286,6 @@ function setupTabsDrag(){
  tabsEl.addEventListener('transitionend', e => {
   if(e && e.target === tabsEl && (e.propertyName === 'left' || e.propertyName === 'right' || e.propertyName === 'width' || e.propertyName === 'max-width')){
    cacheDirty = true;
-   lastAppliedW = -1;
-   lastClipVal = '';
    if(!isDragging) syncTabsIndicator(false);
   }
  });
@@ -22704,7 +22621,7 @@ function searchFromNowPlaying(queryVal){
 // Funzione principale di rendering del riproduttore
 let _npRenderedSongKey = '';
 
-function renderNpBar(){
+function renderNpBar(opts = {}){
   const s = cur();
   const bar = $('#np-bar');
   if(!bar) return;
@@ -22732,7 +22649,7 @@ function renderNpBar(){
     document.body.classList.toggle('np-full-active', npState === 'full' && !closingFullMorph);
     document.body.classList.toggle('np-sidebar-active', npState === 'sidebar');
     document.body.classList.toggle('np-sidebar-left', npState === 'sidebar' && npDockSide === 'left');
-    syncStatusBarThemeColor();
+    if(!(opts && opts.skipStatusBar)) syncStatusBarThemeColor();
   }
   // Aggiorna copertina e metadati solo quando cambia brano/copertina/metadati (evita ricarichi nei cambi di stato mini/full/sidebar)
   const coverImg = $('#np-cover');
@@ -22932,6 +22849,7 @@ function toggleZenMode(){
 // ==========================================================================
 let npLastMiniRect = null;
 let npLastMiniCoverRect = null;
+let npLastMiniViewport = '';
 let npMorphBusy = false;
 let npMorphInteractive = false;
 let npMorphTargetState = null;
@@ -23052,6 +22970,30 @@ function npSyncBodyState(){
   }
 }
 
+function npComputeMiniRectFallback(){
+  const vw = window.innerWidth || 390;
+  const vh = window.innerHeight || 844;
+  const isNative = document.documentElement.classList.contains('is-native-android');
+  let insetB = 0;
+  try {
+    const rawInset = getComputedStyle(document.documentElement).getPropertyValue('--android-inset-bottom');
+    if(rawInset) insetB = parseFloat(rawInset) || 0;
+  } catch(x){}
+  const baseBottom = isNative ? 92 : (vw <= 430 ? 88 : (vw <= 768 ? 92 : 96));
+  const bottomOffset = baseBottom + insetB;
+  const h = vw <= 768 ? 78 : 80;
+  const sideMargin = vw <= 768 ? 8 : 10;
+  const maxW = vw >= 1680 ? 1280 : (vw >= 1200 ? 1180 : 860);
+  const w = Math.min(vw - sideMargin * 2, maxW);
+  const left = Math.round((vw - w) * 0.5);
+  const bottom = vh - bottomOffset;
+  const top = bottom - h;
+  return {
+    rect: { left, right: left + w, top, bottom, width: w, height: h },
+    cover: { left: left + 12, top: Math.round((top + (h - 58) * 0.5) * 10) / 10, width: 58, height: 58 }
+  };
+}
+
 function npCleanupMorph(finalizeTarget = false){
   clearTimeout(npMorphTimer);
   npMorphTimer = null;
@@ -23063,16 +23005,8 @@ function npCleanupMorph(finalizeTarget = false){
   npMorphTargetState = null;
   npMorphInteractive = false;
   npMorphBusy = false;
-  if(finalizeTarget && target){
-    const changed = (npState !== target);
-    npState = target;
-    if(changed) renderNpBar();
-    npSyncBodyState();
-  }
-  const coverBox = $('#np-cover-box');
-  if(coverBox) coverBox.style.removeProperty('opacity');
-  [npMorphGhost, npMorphShell, npMorphDim].forEach(el => { if(el){ try { el.remove(); } catch(e){} } });
-  npMorphGhost = null; npMorphShell = null; npMorphDim = null;
+
+  // Cancella animazioni e clip-path/inline styles PRIMA di cambiare bar.className per evitare frame vuoti
   npMorphAnims.forEach(a => { try { a.onfinish = null; a.cancel(); } catch(e){} });
   npMorphAnims = [];
   const bar = $('#np-bar');
@@ -23083,10 +23017,35 @@ function npCleanupMorph(finalizeTarget = false){
     bar.style.removeProperty('opacity');
     bar.style.removeProperty('animation');
   }
+  const coverBox = $('#np-cover-box');
+  if(coverBox) coverBox.style.removeProperty('opacity');
+  [npMorphGhost, npMorphShell, npMorphDim].forEach(el => { if(el){ try { el.remove(); } catch(e){} } });
+  npMorphGhost = null; npMorphShell = null; npMorphDim = null;
+
+  if(finalizeTarget && target){
+    const changed = (npState !== target);
+    npState = target;
+    if(changed) renderNpBar({ skipStatusBar: true });
+    document.documentElement.classList.toggle('np-locked-scroll', npState === 'full');
+    document.body.classList.toggle('has-mini', npState === 'mini');
+    document.body.classList.toggle('np-locked-scroll', npState === 'full');
+    document.body.classList.toggle('np-full-active', npState === 'full');
+    document.body.classList.toggle('np-sidebar-active', npState === 'sidebar');
+    document.body.classList.toggle('np-sidebar-left', npState === 'sidebar' && npDockSide === 'left');
+  }
+
   npMorphRemoveClassRaf = requestAnimationFrame(() => {
     npMorphRemoveClassRaf = null;
     document.body.classList.remove('np-morphing');
     _npUiMotionUntil = (typeof performance !== 'undefined') ? (performance.now() + 50) : 0;
+    if(finalizeTarget && target){
+      syncStatusBarThemeColor();
+      if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
+      const tEl = $('.tabs');
+      if(tEl && tEl._liquidCtrl && typeof tEl._liquidCtrl.invalidateAndSync === 'function'){
+        tEl._liquidCtrl.invalidateAndSync(false);
+      }
+    }
   });
 }
 
@@ -23222,8 +23181,17 @@ function npInteractiveCtrl(DUR, fwdState, backState, onDone = null){
   };
   return {
     dur: DUR,
-    setProgress(p){
-      pendingP = Math.max(0, Math.min(1, p));
+    setProgress(p, immediate = false){
+      const clamped = Math.max(0, Math.min(1, p));
+      if(immediate){
+        if(progRaf){ cancelAnimationFrame(progRaf); progRaf = null; }
+        curP = clamped;
+        pendingP = null;
+        const t = curP * DUR;
+        npMorphAnims.forEach(a => { try { a.currentTime = t; } catch(e){} });
+        return;
+      }
+      pendingP = clamped;
       if(!progRaf) progRaf = requestAnimationFrame(flushProgress);
     },
     finish(forward, velocity = 0){
@@ -23331,6 +23299,7 @@ function expandNpBar(opts = {}){
   const miniCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
   npLastMiniRect = miniRect;
   npLastMiniCoverRect = miniCoverRect;
+  npLastMiniViewport = (window.innerWidth || 0) + 'x' + (window.innerHeight || 0);
 
   // 2. Passa allo stato schermata intera
   npMorphInteractive = interactive;
@@ -23385,10 +23354,6 @@ function collapseNpBar(opts = {}){
   isZenActive = false;
   clearTimeout(_zenAnimTimer);
   if(bar) bar.classList.remove('np-zen-active', 'np-zen-anim');
-  if(!interactive){
-    document.documentElement.classList.remove('np-locked-scroll');
-    document.body.classList.remove('np-locked-scroll');
-  }
   if(npMorphBusy) npCleanupMorph(true);
 
   const finishToMini = () => {
@@ -23411,23 +23376,21 @@ function collapseNpBar(opts = {}){
   const miniRadius = window.innerWidth <= 768 ? 22 : 24;
   const cb = $('#np-cover-box');
   const fullCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
-  // Misura esatta della mini barra di destinazione (fallback al rettangolo standard)
-  const m = npMeasureLayout('mini');
-  let miniRect = m.rect, miniCoverRect = m.cover;
-  if(!miniRect || miniRect.width < 10){
+  // Usa cache verificata o calcolo analitico puro: NON toccare mai bar.className su 'full' (evita flash del background)
+  const vpKey = (window.innerWidth || 0) + 'x' + (window.innerHeight || 0);
+  let miniRect = null, miniCoverRect = null;
+  if(npLastMiniRect && npLastMiniRect.width >= 10 && npLastMiniViewport === vpKey){
     miniRect = npLastMiniRect;
     miniCoverRect = npNormalizeSquareRect(npLastMiniCoverRect);
   }
-  if(!miniRect || miniRect.width < 10){
-    const vw = window.innerWidth, vh = window.innerHeight;
-    const mw = Math.min(vw - 24, 560);
-    const ml = Math.round((vw - mw) / 2);
-    const mb = vh - 92;
-    miniRect = { left: ml, right: ml + mw, top: mb - 78, bottom: mb, width: mw, height: 78 };
-    miniCoverRect = { left: ml + 10, top: mb - 66, width: 54, height: 54 };
+  if(!miniRect || miniRect.width < 10 || !miniCoverRect){
+    const fb = npComputeMiniRectFallback();
+    miniRect = fb.rect;
+    miniCoverRect = fb.cover;
+    npLastMiniRect = miniRect;
+    npLastMiniCoverRect = miniCoverRect;
+    npLastMiniViewport = vpKey;
   }
-  npLastMiniRect = miniRect;
-  npLastMiniCoverRect = miniCoverRect;
 
   npMorphBusy = true;
   npMorphTargetState = 'mini';
@@ -23441,23 +23404,13 @@ function collapseNpBar(opts = {}){
   ], { duration: DUR, easing: ease, fill: 'both' }));
 
   npAddDim(0.55, 0, DUR, ease);
-  // Lo sfondo espanso svanisce mentre riemerge dolcemente lo sfondo della mini barra
-  const miniBg = $('#np-mini-bg');
-  if(miniBg){
-    try {
-      npMorphAnims.push(miniBg.animate([
-        { opacity: 0, offset: 0 },
-        { opacity: 0, offset: 0.35, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
-        { opacity: 1, offset: 1 }
-      ], { duration: DUR, easing: 'linear', fill: 'both' }));
-    } catch(e){}
-  }
+  // #np-mini-bg resta 100% opaco sotto #np-exp-bg mentre lo sfondo espanso sfuma dolcemente
   npAnimateExpBg([
     { opacity: 1, offset: 0 },
-    { opacity: 1, offset: 0.25, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
-    { opacity: 0, offset: 0.85 },
+    { opacity: 1, offset: 0.30, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
+    { opacity: 0, offset: 0.96 },
     { opacity: 0, offset: 1 }
-  ], DUR, 1, 1.12);
+  ], DUR, 1, 1.08);
 
   // Contenuti: escono velocemente a cascata
   npMorphAnims.push(...npStaggerOut(npContentEls(), DUR, { start: 0, step: 0.03, span: 0.32, dist: 22, ease: interactive ? 'linear' : NP_MORPH_EASE_OUT }));
@@ -24481,7 +24434,7 @@ function setupNpGestures(){
       dragMorphCtrl = expandNpBar({ interactive: true });
       if(dragMorphCtrl){
         dragProgress = computeDragProgress(dragMorphKind, dx, dy);
-        dragMorphCtrl.setProgress(dragProgress);
+        dragMorphCtrl.setProgress(dragProgress, true);
       } else {
         dragMorphMode = null;
         dragMorphKind = null;
@@ -24497,7 +24450,7 @@ function setupNpGestures(){
       dragMorphCtrl = largeTouch ? npMorphFullToSidebar({ interactive: true }) : collapseNpBar({ interactive: true });
       if(dragMorphCtrl){
         dragProgress = computeDragProgress(dragMorphKind, dx, dy);
-        dragMorphCtrl.setProgress(dragProgress);
+        dragMorphCtrl.setProgress(dragProgress, true);
       } else {
         dragMorphMode = null;
         dragMorphKind = null;
@@ -24514,7 +24467,7 @@ function setupNpGestures(){
         dragMorphCtrl = collapseNpBar({ interactive: true });
         if(dragMorphCtrl){
           dragProgress = computeDragProgress(dragMorphKind, dx, dy);
-          dragMorphCtrl.setProgress(dragProgress);
+          dragMorphCtrl.setProgress(dragProgress, true);
         } else {
           dragMorphMode = null;
           dragMorphKind = null;
@@ -24527,7 +24480,7 @@ function setupNpGestures(){
         dragMorphCtrl = npMorphSidebarToFull({ interactive: true });
         if(dragMorphCtrl){
           dragProgress = computeDragProgress(dragMorphKind, dx, dy);
-          dragMorphCtrl.setProgress(dragProgress);
+          dragMorphCtrl.setProgress(dragProgress, true);
         } else {
           dragMorphMode = null;
           dragMorphKind = null;
@@ -24987,6 +24940,7 @@ function hasActiveBackLayer(){
 }
 
 function syncAppHistoryGuard(){
+ if(typeof document !== 'undefined' && document.documentElement.classList.contains('is-native-android')) return;
  if(typeof window === 'undefined' || !window.history || typeof window.history.pushState !== 'function') return;
  try{
   if(!_appNavInit){
