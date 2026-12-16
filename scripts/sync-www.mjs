@@ -58,11 +58,18 @@ function main() {
     });
   }
 
+  const bundleSource = [...files]
+    .sort((a, b) => a.path.localeCompare(b.path))
+    .map(f => `${f.path}:${f.sha256}`)
+    .join('\n');
+  const bundleHash = createHash('sha256').update(bundleSource).digest('hex').slice(0, 16);
+
   const manifest = {
     schemaVersion: 1,
     branch: 'apk',
     webVersion,
     commitSha: getCommitSha(),
+    bundleHash,
     builtAt: new Date().toISOString(),
     minNativeVersionCode: 100,
     files

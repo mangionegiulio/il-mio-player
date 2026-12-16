@@ -35,6 +35,7 @@ class GMusicUpdaterPlugin : Plugin() {
         const val KEY_OTA_PATH = "active_ota_path"
         const val KEY_OTA_VERSION = "active_ota_version"
         const val KEY_OTA_COMMIT = "active_ota_commit"
+        const val KEY_OTA_BUNDLE_HASH = "active_ota_bundle_hash"
         const val KEY_BOOT_FAIL_COUNT = "boot_fail_count"
         const val KEY_INSTALLED_VERSION_CODE = "installed_for_version_code"
 
@@ -50,6 +51,7 @@ class GMusicUpdaterPlugin : Plugin() {
         val activePath = prefs.getString(KEY_OTA_PATH, null)
         val otaVersion = prefs.getString(KEY_OTA_VERSION, null)
         val otaCommit = prefs.getString(KEY_OTA_COMMIT, null)
+        val otaBundleHash = prefs.getString(KEY_OTA_BUNDLE_HASH, null)
         val isOtaActive = !activePath.isNullOrBlank() && File(activePath, "index.html").exists()
 
         val bundled = readBundledOtaManifest()
@@ -60,8 +62,10 @@ class GMusicUpdaterPlugin : Plugin() {
             .put("isOtaActive", isOtaActive)
             .put("activeOtaVersion", if (isOtaActive) otaVersion else bundled?.optString("webVersion", BuildConfig.VERSION_NAME))
             .put("activeOtaCommit", if (isOtaActive) otaCommit else bundled?.optString("commitSha", ""))
+            .put("activeOtaBundleHash", if (isOtaActive) (otaBundleHash ?: "") else bundled?.optString("bundleHash", ""))
             .put("bundledWebVersion", bundled?.optString("webVersion", BuildConfig.VERSION_NAME) ?: BuildConfig.VERSION_NAME)
             .put("bundledCommitSha", bundled?.optString("commitSha", "") ?: "")
+            .put("bundledBundleHash", bundled?.optString("bundleHash", "") ?: "")
         call.resolve(obj)
     }
 
@@ -88,21 +92,26 @@ class GMusicUpdaterPlugin : Plugin() {
                 val currentCommit = (if (isOtaActive) prefs.getString(KEY_OTA_COMMIT, null) else null)
                     ?: bundled?.optString("commitSha", "")
                     ?: ""
+                val currentBundleHash = (if (isOtaActive) prefs.getString(KEY_OTA_BUNDLE_HASH, null) else null)
+                    ?: bundled?.optString("bundleHash", "")
+                    ?: ""
 
                 // 1. Check live OTA manifest from branch `apk`
                 val otaUrl = "https://raw.githubusercontent.com/$GITHUB_OWNER/$GITHUB_REPO/$UPDATE_BRANCH/www/ota-manifest.json?t=${System.currentTimeMillis()}"
                 val otaJsonStr = fetchTextWithRedirects(otaUrl)
+                val otaReachable = !otaJsonStr.isNullOrBlank()
                 var otaManifestJs: JSObject? = null
                 var hasOtaUpdate = false
                 if (!otaJsonStr.isNullOrBlank()) {
                     val remoteOta = JSONObject(otaJsonStr)
-                    val remoteCommit = remoteOta.optString("commitSha", "")
                     val remoteVer = remoteOta.optString("webVersion", "")
+                    val remoteBundleHash = remoteOta.optString("bundleHash", "")
                     val minNative = remoteOta.optInt("minNativeVersionCode", 0)
                     val nativeCompatible = minNative <= BuildConfig.VERSION_CODE
-                    if (nativeCompatible && remoteCommit.isNotBlank() && remoteCommit != currentCommit) {
+                    val verCmp = compareSemver(remoteVer, currentWebVersion)
+                    if (nativeCompatible && verCmp > 0) {
                         hasOtaUpdate = true
-                    } else if (nativeCompatible && compareSemver(remoteVer, currentWebVersion) > 0) {
+                    } else if (nativeCompatible && verCmp == 0 && remoteBundleHash.isNotBlank() && currentBundleHash.isNotBlank() && remoteBundleHash != currentBundleHash) {
                         hasOtaUpdate = true
                     }
                     otaManifestJs = JSObject.fromJSONObject(remoteOta)
@@ -116,6 +125,7 @@ class GMusicUpdaterPlugin : Plugin() {
                     releaseApiUrl,
                     mapOf("Accept" to "application/vnd.github+json", "User-Agent" to "GMusic-Android")
                 )
+                val releaseReachable = !relText.isNullOrBlank()
                 if (!relText.isNullOrBlank()) {
                     val relJson = JSONObject(relText)
                     val assets = relJson.optJSONArray("assets") ?: JSONArray()
@@ -159,10 +169,13 @@ class GMusicUpdaterPlugin : Plugin() {
                 val res = JSObject()
                     .put("hasOtaUpdate", hasOtaUpdate)
                     .put("hasApkUpdate", hasApkUpdate)
+                    .put("otaReachable", otaReachable)
+                    .put("releaseReachable", releaseReachable)
                     .put("currentVersionCode", BuildConfig.VERSION_CODE)
                     .put("currentVersionName", BuildConfig.VERSION_NAME)
                     .put("currentWebVersion", currentWebVersion)
                     .put("currentCommitSha", currentCommit)
+                    .put("currentBundleHash", currentBundleHash)
                 if (otaManifestJs != null) res.put("otaManifest", otaManifestJs)
                 if (apkReleaseJs != null) res.put("apkRelease", apkReleaseJs)
                 call.resolve(res)
@@ -189,6 +202,7 @@ class GMusicUpdaterPlugin : Plugin() {
                 val commitSha = manifestObj.optString("commitSha", System.currentTimeMillis().toString())
                     .replace(Regex("[^a-zA-Z0-9_-]"), "")
                 val webVersion = manifestObj.optString("webVersion", BuildConfig.VERSION_NAME)
+                val bundleHash = manifestObj.optString("bundleHash", "")
                 val filesArr = manifestObj.optJSONArray("files")
                     ?: throw IllegalStateException("Nessun file nel manifest OTA")
 
@@ -246,6 +260,7 @@ class GMusicUpdaterPlugin : Plugin() {
                     .putString(KEY_OTA_PATH, finalDir.absolutePath)
                     .putString(KEY_OTA_VERSION, webVersion)
                     .putString(KEY_OTA_COMMIT, commitSha)
+                    .putString(KEY_OTA_BUNDLE_HASH, bundleHash)
                     .putInt(KEY_INSTALLED_VERSION_CODE, BuildConfig.VERSION_CODE)
                     .putInt(KEY_BOOT_FAIL_COUNT, 0)
                     .apply()
@@ -258,6 +273,7 @@ class GMusicUpdaterPlugin : Plugin() {
                         .put("ok", true)
                         .put("webVersion", webVersion)
                         .put("commitSha", commitSha)
+                        .put("bundleHash", bundleHash)
                 )
             } catch (t: Throwable) {
                 call.reject("Aggiornamento OTA fallito: ${t.message}")
@@ -273,6 +289,7 @@ class GMusicUpdaterPlugin : Plugin() {
             .remove(KEY_OTA_PATH)
             .remove(KEY_OTA_VERSION)
             .remove(KEY_OTA_COMMIT)
+            .remove(KEY_OTA_BUNDLE_HASH)
             .putInt(KEY_BOOT_FAIL_COUNT, 0)
             .apply()
         activity?.runOnUiThread {

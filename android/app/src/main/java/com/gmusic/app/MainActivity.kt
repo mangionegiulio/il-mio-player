@@ -97,6 +97,7 @@ class MainActivity : BridgeActivity() {
                 .remove(GMusicUpdaterPlugin.KEY_OTA_PATH)
                 .remove(GMusicUpdaterPlugin.KEY_OTA_VERSION)
                 .remove(GMusicUpdaterPlugin.KEY_OTA_COMMIT)
+                .remove(GMusicUpdaterPlugin.KEY_OTA_BUNDLE_HASH)
                 .putInt(GMusicUpdaterPlugin.KEY_BOOT_FAIL_COUNT, 0)
                 .apply()
             return
@@ -108,6 +109,7 @@ class MainActivity : BridgeActivity() {
                 .remove(GMusicUpdaterPlugin.KEY_OTA_PATH)
                 .remove(GMusicUpdaterPlugin.KEY_OTA_VERSION)
                 .remove(GMusicUpdaterPlugin.KEY_OTA_COMMIT)
+                .remove(GMusicUpdaterPlugin.KEY_OTA_BUNDLE_HASH)
                 .putInt(GMusicUpdaterPlugin.KEY_BOOT_FAIL_COUNT, 0)
                 .apply()
             return

@@ -57,6 +57,7 @@
   const NativeAuth = P.GMusicGoogleAuth;
   const Updater = P.GMusicUpdater;
   const CapApp = P.App;
+  const CapBrowser = P.Browser;
   const CapHaptics = P.Haptics;
   const CapFilesystem = P.Filesystem;
   const CapShare = P.Share;
@@ -821,14 +822,33 @@
     );
   };
 
-  // Enhance googleDriveImportModal() with native Android Web-Loopback URI & SHA-1 info card
+  // Enhance googleDriveImportModal() with clean layout (inputs + primary button at top, Android URI & SHA-1 below)
   const origDriveModal = typeof googleDriveImportModal === 'function' ? googleDriveImportModal : null;
   if (origDriveModal) {
     window.googleDriveImportModal = function wrappedGoogleDriveImportModal() {
       origDriveModal.apply(this, arguments);
       setTimeout(async () => {
+        const paneOauth = document.getElementById('gd-pane-oauth');
         const slot = document.getElementById('android-gdrive-native-slot');
+        const tabOauth = document.getElementById('gd-tab-oauth');
+        const sheetCard = document.querySelector('#sheet > div');
+        if (sheetCard) sheetCard.scrollTop = 0;
+        if (tabOauth) {
+          tabOauth.addEventListener('click', () => {
+            if (sheetCard) sheetCard.scrollTop = 0;
+          });
+        }
+        if (paneOauth) {
+          // Hide redundant desktop "Origine per Google Cloud Console: https://localhost" box
+          const firstDiv = paneOauth.firstElementChild;
+          if (firstDiv && firstDiv.id !== 'android-gdrive-native-slot' && /Origine per Google Cloud Console/i.test(firstDiv.textContent || '')) {
+            firstDiv.style.display = 'none';
+          }
+          // Move Android configuration slot AFTER the #gd-launch-picker action row so the button is immediately reachable
+          if (slot) paneOauth.appendChild(slot);
+        }
         if (!slot) return;
+
         let sigInfo = {
           packageName: 'com.gmusic.app',
           sha1: 'Caricamento...',
@@ -840,26 +860,40 @@
           }
         } catch {}
         const loopUri = sigInfo.loopbackRedirectUri || 'http://localhost:48271/oauth2callback';
-        const errHtml = GMusicNative._lastAuthError
-          ? `<div style="margin-bottom:8px;padding:7px 9px;border-radius:8px;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.38);color:#fca5a5;font-size:11px;line-height:1.4">${typeof esc === 'function' ? esc(GMusicNative._lastAuthError) : GMusicNative._lastAuthError}</div>`
-          : '';
+
+        const prevErr = document.getElementById('and-gdrive-err-banner');
+        if (prevErr) prevErr.remove();
+        if (GMusicNative._lastAuthError && paneOauth) {
+          const launchBtn = document.getElementById('gd-launch-picker');
+          const btnRow = launchBtn ? launchBtn.parentElement : null;
+          const errEl = document.createElement('div');
+          errEl.id = 'and-gdrive-err-banner';
+          errEl.style.cssText = 'margin:0 0 10px;padding:8px 10px;border-radius:10px;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.38);color:#fca5a5;font-size:11.5px;line-height:1.4';
+          errEl.textContent = GMusicNative._lastAuthError;
+          if (btnRow && btnRow.parentNode === paneOauth) paneOauth.insertBefore(errEl, btnRow);
+          else paneOauth.insertBefore(errEl, slot);
+        }
+
+        const shouldAutoOpen = Boolean(GMusicNative._lastAuthError);
         slot.innerHTML = `
-          <div class="and-sha-box">
-            ${errHtml}
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
-              <b>Opzione 1 · Web Client ID (Consigliata)</b>
-              <button type="button" id="and-copy-loopuri" style="padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700">Copia URI</button>
+          <details class="and-sha-box" ${shouldAutoOpen ? 'open' : ''}>
+            <summary>Configurazione Android · URI Redirect &amp; SHA-1 &rsaquo;</summary>
+            <div style="margin-top:10px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
+                <b>Opzione 1 · Web Client ID (Consigliata)</b>
+                <button type="button" id="and-copy-loopuri" style="padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700">Copia URI</button>
+              </div>
+              <span style="opacity:0.82">Aggiungi questo URI agli <b>URI di reindirizzamento autorizzati</b> del tuo Web Client ID su Google Cloud:</span>
+              <code class="and-sha-code" style="margin-bottom:10px">${typeof esc === 'function' ? esc(loopUri) : loopUri}</code>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
+                <b>Opzione 2 · Client Android 1-Tap (${typeof esc === 'function' ? esc(sigInfo.packageName) : sigInfo.packageName})</b>
+                <button type="button" id="and-copy-sha1" style="padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700">Copia SHA-1</button>
+              </div>
+              <span style="opacity:0.82">Oppure crea un ID client <b>Android</b> su Cloud Console con questo SHA-1:</span>
+              <code class="and-sha-code" style="margin-bottom:8px">${typeof esc === 'function' ? esc(sigInfo.sha1 || 'Non disponibile') : (sigInfo.sha1 || '')}</code>
+              <button type="button" id="and-try-gms" style="width:100%;padding:7px 10px;border-radius:10px;font-size:11.5px;font-weight:700">Prova accesso 1-Tap Android (Play Services)</button>
             </div>
-            <span style="opacity:0.82">Se usi già il Client ID della Web App, aggiungilo agli <b>URI di reindirizzamento autorizzati</b> su Google Cloud:</span>
-            <code class="and-sha-code" style="margin-bottom:10px">${typeof esc === 'function' ? esc(loopUri) : loopUri}</code>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
-              <b>Opzione 2 · Client Android 1-Tap (${typeof esc === 'function' ? esc(sigInfo.packageName) : sigInfo.packageName})</b>
-              <button type="button" id="and-copy-sha1" style="padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700">Copia SHA-1</button>
-            </div>
-            <span style="opacity:0.82">Oppure crea un ID client <b>Android</b> su Cloud Console con questo SHA-1:</span>
-            <code class="and-sha-code" style="margin-bottom:8px">${typeof esc === 'function' ? esc(sigInfo.sha1 || 'Non disponibile') : (sigInfo.sha1 || '')}</code>
-            <button type="button" id="and-try-gms" style="width:100%;padding:7px 10px;border-radius:10px;font-size:11.5px;font-weight:700">Prova accesso 1-Tap Android (Play Services)</button>
-          </div>`;
+          </details>`;
         const cpUriBtn = slot.querySelector('#and-copy-loopuri');
         if (cpUriBtn) {
           cpUriBtn.onclick = async () => {
@@ -925,8 +959,79 @@
   };
 
   // ------------------------------------------------------------------------
-  // 8. OTA & NATIVE APK AUTO-UPDATER FROM BRANCH `apk`
+  // 8. OTA & NATIVE APK AUTO-UPDATER FROM BRANCH `apk` + DEDICATED UI BUTTON
   // ------------------------------------------------------------------------
+  const SVG_UPDATE = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+  const RELEASES_PAGE_URL = 'https://github.com/mangionegiulio/il-mio-player/releases/tag/apk-latest';
+
+  function syncUpdateBadgeDots() {
+    const active = Boolean(GMusicNative.hasPendingUpdate);
+    document.querySelectorAll('.and-update-icon-btn').forEach(btn => {
+      btn.classList.toggle('has-update', active);
+    });
+  }
+
+  function injectAndroidActionButtons() {
+    try {
+      const feedDeck = document.querySelector('.feed-top-deck');
+      if (feedDeck && !document.getElementById('and-feed-update-btn')) {
+        const btn = document.createElement('button');
+        btn.id = 'and-feed-update-btn';
+        btn.type = 'button';
+        btn.className = 'feed-icon-act and-update-icon-btn';
+        btn.title = 'Ricerca aggiornamenti';
+        btn.setAttribute('aria-label', 'Ricerca aggiornamenti');
+        btn.innerHTML = SVG_UPDATE;
+        btn.onclick = () => GMusicNative.openUpdatesModal();
+        const gdl = document.getElementById('gdl');
+        if (gdl && gdl.parentNode === feedDeck) feedDeck.insertBefore(btn, gdl.nextSibling);
+        else feedDeck.appendChild(btn);
+      }
+
+      const plBar = document.querySelector('.bar.pl-list-bar');
+      if (plBar && !document.getElementById('and-pl-update-btn')) {
+        const btn2 = document.createElement('button');
+        btn2.id = 'and-pl-update-btn';
+        btn2.type = 'button';
+        btn2.className = 'bar-icon-btn and-update-icon-btn';
+        btn2.title = 'Ricerca aggiornamenti';
+        btn2.setAttribute('aria-label', 'Ricerca aggiornamenti');
+        btn2.innerHTML = SVG_UPDATE;
+        btn2.onclick = () => GMusicNative.openUpdatesModal();
+        const bkp = document.getElementById('bkp');
+        if (bkp && bkp.parentNode === plBar) plBar.insertBefore(btn2, bkp.nextSibling);
+        else plBar.appendChild(btn2);
+      }
+
+      const emptyGd = document.getElementById('empty-gd-btn');
+      if (emptyGd && emptyGd.parentElement && !document.getElementById('and-empty-update-btn')) {
+        const btn3 = document.createElement('button');
+        btn3.id = 'and-empty-update-btn';
+        btn3.type = 'button';
+        btn3.className = 'and-update-icon-btn';
+        btn3.style.cssText = 'padding:13px 18px;font-size:13.5px;border-radius:18px;display:inline-flex;align-items:center;gap:6px';
+        btn3.innerHTML = SVG_UPDATE + '<span>Ricerca aggiornamenti</span>';
+        btn3.onclick = () => GMusicNative.openUpdatesModal();
+        emptyGd.parentElement.appendChild(btn3);
+      }
+      syncUpdateBadgeDots();
+    } catch {}
+  }
+
+  const origRender = typeof render === 'function' ? render : null;
+  if (origRender) {
+    window.render = function wrappedRenderForAndroid() {
+      origRender.apply(this, arguments);
+      injectAndroidActionButtons();
+    };
+  }
+  const mainElForObs = document.getElementById('main');
+  if (mainElForObs && typeof MutationObserver !== 'undefined') {
+    const obs = new MutationObserver(() => injectAndroidActionButtons());
+    obs.observe(mainElForObs, { childList: true });
+  }
+  setTimeout(injectAndroidActionButtons, 50);
+
   function ensureUpdateBannerEl() {
     let el = document.getElementById('android-update-banner');
     if (el) return el;
@@ -941,9 +1046,152 @@
     if (el) el.classList.remove('visible');
   }
 
+  function renderUpdatesModalStatus(res, errMsg = '') {
+    const statusBox = document.getElementById('and-upd-status');
+    const actionBtn = document.getElementById('and-upd-action-btn');
+    if (!statusBox) return;
+
+    if (errMsg) {
+      statusBox.innerHTML = `<span style="color:#fca5a5;font-weight:700">${typeof esc === 'function' ? esc(errMsg) : errMsg}</span>`;
+      if (actionBtn) actionBtn.style.display = 'none';
+      return;
+    }
+
+    if (!res) {
+      statusBox.innerHTML = '<span>Controllo aggiornamenti su GitHub (branch <code>apk</code>)...</span>';
+      if (actionBtn) actionBtn.style.display = 'none';
+      return;
+    }
+
+    if (res.hasApkUpdate && res.apkRelease) {
+      const rel = res.apkRelease;
+      const sizeMb = rel.apkSize ? ` · ${(rel.apkSize / (1024 * 1024)).toFixed(1)} MB` : '';
+      statusBox.innerHTML = `
+        <b style="color:#10b981;display:block;margin-bottom:3px">Nuova build APK disponibile!</b>
+        <span>Versione <b>v${rel.versionName || 'nuova'}</b> (build ${rel.versionCode || ''})${sizeMb}</span>`;
+      if (actionBtn) {
+        actionBtn.style.display = 'block';
+        actionBtn.disabled = false;
+        actionBtn.textContent = 'Scarica & Installa nuovo APK';
+        actionBtn.onclick = () => GMusicNative.installApkNow(rel);
+      }
+      return;
+    }
+
+    if (res.hasOtaUpdate && res.otaManifest) {
+      const man = res.otaManifest;
+      statusBox.innerHTML = `
+        <b style="color:#10b981;display:block;margin-bottom:3px">Aggiornamento rapido OTA disponibile!</b>
+        <span>Versione <b>${man.webVersion || 'nuova'}</b> (${man.bundleHash || man.commitSha || 'apk'}) · applicazione immediata senza reinstallare l'APK.</span>`;
+      if (actionBtn) {
+        actionBtn.style.display = 'block';
+        actionBtn.disabled = false;
+        actionBtn.textContent = 'Applica aggiornamento rapido ora';
+        actionBtn.onclick = () => GMusicNative.applyOtaNow(man);
+      }
+      return;
+    }
+
+    if (!res.otaReachable && !res.releaseReachable) {
+      statusBox.innerHTML = `<span style="color:#fca5a5">GitHub non raggiungibile al momento. Verifica la connessione internet e riprova.</span>`;
+      if (actionBtn) actionBtn.style.display = 'none';
+      return;
+    }
+
+    const latestApkLabel = res.apkRelease ? ` · Ultima release GitHub: v${res.apkRelease.versionName || res.currentVersionName}` : '';
+    statusBox.innerHTML = `
+      <b style="color:#10b981;display:block;margin-bottom:2px">App aggiornata all'ultima versione</b>
+      <span>Installata: <b>v${res.currentVersionName}</b> (build ${res.currentVersionCode})${latestApkLabel}</span>`;
+    if (actionBtn) actionBtn.style.display = 'none';
+  }
+
+  GMusicNative.openUpdatesModal = async function openUpdatesModal() {
+    if (typeof sheet !== 'function') {
+      return GMusicNative.checkForUpdates({ quiet: false });
+    }
+    let info = {
+      versionCode: GMusicNative.versionCode || 100,
+      versionName: GMusicNative.versionName,
+      activeOtaVersion: GMusicNative.activeOtaVersion,
+      activeOtaCommit: GMusicNative.activeOtaCommit,
+      activeOtaBundleHash: '',
+      isOtaActive: GMusicNative.isOtaActive,
+      branch: 'apk'
+    };
+    try {
+      if (Updater && Updater.getAppInfo) info = await Updater.getAppInfo();
+    } catch {}
+
+    const e = sheet(`
+      <h3>Ricerca Aggiornamenti</h3>
+      <div class="and-native-card" style="margin-top:0">
+        <h4>
+          <span>Stato App Android</span>
+          <span class="and-badge">Branch: ${info.branch || 'apk'}</span>
+        </h4>
+        <div class="and-meta-grid">
+          <div>APK Build: <b>v${info.versionName} (${info.versionCode})</b></div>
+          <div>Web OTA: <b>${info.activeOtaVersion || info.versionName}</b></div>
+          <div>Hash locale: <b>${info.activeOtaBundleHash || info.activeOtaCommit || 'integrato'}</b></div>
+          <div>Modalità: <b>${info.isOtaActive ? 'OTA attiva' : 'Integrata APK'}</b></div>
+        </div>
+        <div id="and-upd-status" style="padding:10px 12px;border-radius:12px;background:rgba(155,154,150,0.10);border:1px solid rgba(155,154,150,0.2);font-size:12.5px;line-height:1.45;margin-bottom:10px">
+          <span>Controllo aggiornamenti su GitHub (branch <code>apk</code>)...</span>
+        </div>
+        <div id="and-upd-prog-wrap" style="display:none;margin-bottom:10px">
+          <div class="and-progress-track"><div class="and-progress-fill" id="and-upd-fill"></div></div>
+        </div>
+        <button type="button" id="and-upd-action-btn" class="pri" style="display:none;margin-bottom:8px"></button>
+        <div class="and-btn-row">
+          <button type="button" id="and-upd-recheck">Ricerca aggiornamenti</button>
+          <button type="button" id="and-upd-gh">Apri Release GitHub</button>
+          ${info.isOtaActive ? `<button type="button" id="and-upd-reset">Ripristina APK integrato</button>` : ''}
+        </div>
+      </div>
+      <button type="button" id="and-upd-close" style="margin-top:10px">Chiudi</button>
+    `);
+
+    const closeBtn = e.querySelector('#and-upd-close');
+    if (closeBtn) closeBtn.onclick = () => { e.style.display = 'none'; };
+
+    const recheckBtn = e.querySelector('#and-upd-recheck');
+    if (recheckBtn) {
+      recheckBtn.onclick = async () => {
+        renderUpdatesModalStatus(null);
+        const res = await GMusicNative.checkForUpdates({ quiet: true, skipBanner: true });
+        if (res) renderUpdatesModalStatus(res);
+        else renderUpdatesModalStatus(null, 'Impossibile contattare GitHub. Controlla la connessione.');
+      };
+    }
+
+    const ghBtn = e.querySelector('#and-upd-gh');
+    if (ghBtn) {
+      ghBtn.onclick = () => {
+        if (CapBrowser && CapBrowser.open) {
+          CapBrowser.open({ url: RELEASES_PAGE_URL }).catch(() => window.open(RELEASES_PAGE_URL, '_blank'));
+        } else {
+          window.open(RELEASES_PAGE_URL, '_blank');
+        }
+      };
+    }
+
+    const resetBtn = e.querySelector('#and-upd-reset');
+    if (resetBtn && Updater && Updater.resetOta) {
+      resetBtn.onclick = async () => {
+        await Updater.resetOta();
+        safeToast('Ripristinata versione integrata nell\'APK', 2400, 'ok');
+      };
+    }
+
+    const res = await GMusicNative.checkForUpdates({ quiet: true, skipBanner: true });
+    if (res) renderUpdatesModalStatus(res);
+    else renderUpdatesModalStatus(null, 'Impossibile contattare GitHub. Controlla la connessione.');
+  };
+
   GMusicNative.checkForUpdates = async function checkForUpdates(opts = {}) {
     if (!Updater || !Updater.checkUpdates) return null;
     const quiet = Boolean(opts && opts.quiet);
+    const skipBanner = Boolean(opts && opts.skipBanner);
     try {
       if (!quiet) safeToast('Controllo aggiornamenti su branch apk...', 2000, 'loading');
       const res = await Updater.checkUpdates();
@@ -952,13 +1200,15 @@
       GMusicNative.versionName = res.currentVersionName || GMusicNative.versionName;
       GMusicNative.activeOtaVersion = res.currentWebVersion || GMusicNative.activeOtaVersion;
       GMusicNative.activeOtaCommit = res.currentCommitSha || '';
+      GMusicNative.hasPendingUpdate = Boolean((res.hasApkUpdate && res.apkRelease) || (res.hasOtaUpdate && res.otaManifest));
+      syncUpdateBadgeDots();
 
       if (res.hasApkUpdate && res.apkRelease) {
-        showApkUpdateBanner(res.apkRelease);
+        if (!skipBanner) showApkUpdateBanner(res.apkRelease);
         return res;
       }
       if (res.hasOtaUpdate && res.otaManifest) {
-        showOtaUpdateBanner(res.otaManifest);
+        if (!skipBanner) showOtaUpdateBanner(res.otaManifest);
         return res;
       }
       if (!quiet) {
@@ -977,7 +1227,7 @@
       <div class="and-up-head">
         <div>
           <div class="and-up-title">Aggiornamento rapido disponibile</div>
-          <div class="and-up-sub">Versione ${manifest.webVersion || 'nuova'} (${manifest.commitSha || 'apk'}) dal branch apk</div>
+          <div class="and-up-sub">Versione ${manifest.webVersion || 'nuova'} (${manifest.bundleHash || manifest.commitSha || 'apk'}) dal branch apk</div>
         </div>
         <button type="button" class="and-up-btn-sec" id="and-up-dismiss" style="padding:4px 9px">&times;</button>
       </div>
@@ -1022,24 +1272,35 @@
 
   GMusicNative.applyOtaNow = async function applyOtaNow(manifest) {
     if (!Updater || !Updater.applyOtaUpdate) return;
-    const progWrap = document.getElementById('and-up-prog-wrap');
-    const fill = document.getElementById('and-up-fill');
+    ['and-up-prog-wrap', 'and-upd-prog-wrap'].forEach(id => {
+      const w = document.getElementById(id);
+      if (w) w.style.display = 'block';
+    });
     const btn = document.getElementById('and-up-apply');
-    if (progWrap) progWrap.style.display = 'block';
+    const modalBtn = document.getElementById('and-upd-action-btn');
     if (btn) { btn.disabled = true; btn.textContent = 'Aggiornamento...'; }
+    if (modalBtn) { modalBtn.disabled = true; modalBtn.textContent = 'Scaricamento OTA...'; }
 
     let listener = null;
     try {
       if (Updater.addListener) {
         listener = await Updater.addListener('otaProgress', p => {
-          if (fill && Number.isFinite(p?.percent)) fill.style.width = p.percent + '%';
+          const pct = Number.isFinite(p?.percent) ? p.percent : null;
+          if (pct === null) return;
+          ['and-up-fill', 'and-upd-fill'].forEach(id => {
+            const f = document.getElementById(id);
+            if (f) f.style.width = pct + '%';
+          });
         });
       }
       await Updater.applyOtaUpdate(manifest ? { manifest } : {});
+      GMusicNative.hasPendingUpdate = false;
+      syncUpdateBadgeDots();
       safeToast('Aggiornamento applicato! Riavvio UI...', 2000, 'ok');
     } catch (e) {
       safeToast('Aggiornamento OTA fallito', 3200, 'err');
       if (btn) { btn.disabled = false; btn.textContent = 'Riprova'; }
+      if (modalBtn) { modalBtn.disabled = false; modalBtn.textContent = 'Riprova aggiornamento OTA'; }
     } finally {
       try { if (listener && listener.remove) await listener.remove(); } catch {}
     }
@@ -1047,17 +1308,25 @@
 
   GMusicNative.installApkNow = async function installApkNow(apkRelease) {
     if (!Updater || !Updater.downloadAndInstallApk) return;
-    const progWrap = document.getElementById('and-up-prog-wrap');
-    const fill = document.getElementById('and-up-fill');
+    ['and-up-prog-wrap', 'and-upd-prog-wrap'].forEach(id => {
+      const w = document.getElementById(id);
+      if (w) w.style.display = 'block';
+    });
     const btn = document.getElementById('and-up-install');
-    if (progWrap) progWrap.style.display = 'block';
+    const modalBtn = document.getElementById('and-upd-action-btn');
     if (btn) { btn.disabled = true; btn.textContent = 'Download APK...'; }
+    if (modalBtn) { modalBtn.disabled = true; modalBtn.textContent = 'Download APK in corso...'; }
 
     let listener = null;
     try {
       if (Updater.addListener) {
         listener = await Updater.addListener('apkDownloadProgress', p => {
-          if (fill && Number.isFinite(p?.percent) && p.percent >= 0) fill.style.width = p.percent + '%';
+          const pct = Number.isFinite(p?.percent) && p.percent >= 0 ? p.percent : null;
+          if (pct === null) return;
+          ['and-up-fill', 'and-upd-fill'].forEach(id => {
+            const f = document.getElementById(id);
+            if (f) f.style.width = pct + '%';
+          });
         });
       }
       const res = await Updater.downloadAndInstallApk({
@@ -1067,12 +1336,15 @@
       if (res && res.needsPermission) {
         safeToast('Consenti l\'installazione da questa app e poi riprova', 4500);
         if (btn) { btn.disabled = false; btn.textContent = 'Riprova installazione'; }
+        if (modalBtn) { modalBtn.disabled = false; modalBtn.textContent = 'Riprova installazione APK'; }
       } else {
         hideUpdateBanner();
+        if (modalBtn) { modalBtn.disabled = false; modalBtn.textContent = 'Scarica & Installa nuovo APK'; }
       }
     } catch (e) {
       safeToast('Errore download APK', 3200, 'err');
       if (btn) { btn.disabled = false; btn.textContent = 'Riprova'; }
+      if (modalBtn) { modalBtn.disabled = false; modalBtn.textContent = 'Riprova download APK'; }
     } finally {
       try { if (listener && listener.remove) await listener.remove(); } catch {}
     }
@@ -1086,12 +1358,8 @@
       setTimeout(async () => {
         const refreshBtn = document.getElementById('b-refresh');
         if (refreshBtn) {
-          refreshBtn.textContent = 'Controlla aggiornamenti (branch apk)';
-          refreshBtn.onclick = () => {
-            const sh = document.getElementById('sheet');
-            if (sh) sh.style.display = 'none';
-            GMusicNative.checkForUpdates({ quiet: false });
-          };
+          refreshBtn.textContent = 'Ricerca aggiornamenti (branch apk)';
+          refreshBtn.onclick = () => GMusicNative.openUpdatesModal();
         }
 
         const slot = document.getElementById('android-native-settings-slot');
@@ -1126,7 +1394,7 @@
               <div>Modalità OTA: <b>${info.isOtaActive ? 'Attiva' : 'Integrata'}</b></div>
             </div>
             <div class="and-btn-row">
-              <button type="button" id="and-cfg-check-up" class="pri">Controlla aggiornamenti</button>
+              <button type="button" id="and-cfg-check-up" class="pri">Ricerca aggiornamenti</button>
               <button type="button" id="and-cfg-folders">Cartelle Musica (${folderCount})</button>
               ${info.isOtaActive ? `<button type="button" id="and-cfg-reset-ota">Ripristina bundle APK</button>` : ''}
             </div>
@@ -1141,7 +1409,7 @@
         `;
 
         const checkBtn = slot.querySelector('#and-cfg-check-up');
-        if (checkBtn) checkBtn.onclick = () => GMusicNative.checkForUpdates({ quiet: false });
+        if (checkBtn) checkBtn.onclick = () => GMusicNative.openUpdatesModal();
 
         const foldBtn = slot.querySelector('#and-cfg-folders');
         if (foldBtn) foldBtn.onclick = () => GMusicNative.openAndroidImportModal();
