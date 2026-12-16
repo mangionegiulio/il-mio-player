@@ -38,11 +38,39 @@ class GMusicUpdaterPlugin : Plugin() {
         const val KEY_OTA_BUNDLE_HASH = "active_ota_bundle_hash"
         const val KEY_BOOT_FAIL_COUNT = "boot_fail_count"
         const val KEY_INSTALLED_VERSION_CODE = "installed_for_version_code"
+        const val KEY_GITHUB_TOKEN = "github_pat_token"
 
         const val GITHUB_OWNER = "mangionegiulio"
         const val GITHUB_REPO = "il-mio-player"
         const val UPDATE_BRANCH = "apk"
         const val RELEASE_TAG = "apk-latest"
+    }
+
+    private fun getSavedGithubToken(): String {
+        return context.getSharedPreferences(PREFS_OTA, Context.MODE_PRIVATE)
+            .getString(KEY_GITHUB_TOKEN, "")
+            ?.trim()
+            ?: ""
+    }
+
+    private fun buildGithubHeaders(extra: Map<String, String> = emptyMap()): Map<String, String> {
+        val headers = linkedMapOf("User-Agent" to "GMusic-Android")
+        val token = getSavedGithubToken()
+        if (token.isNotEmpty()) {
+            headers["Authorization"] = "Bearer $token"
+        }
+        headers.putAll(extra)
+        return headers
+    }
+
+    @PluginMethod
+    fun setGithubToken(call: PluginCall) {
+        val token = (call.getString("token") ?: "").trim()
+        val edit = context.getSharedPreferences(PREFS_OTA, Context.MODE_PRIVATE).edit()
+        if (token.isEmpty()) edit.remove(KEY_GITHUB_TOKEN)
+        else edit.putString(KEY_GITHUB_TOKEN, token)
+        edit.apply()
+        call.resolve(JSObject().put("hasToken", token.isNotEmpty()))
     }
 
     @PluginMethod
@@ -60,6 +88,7 @@ class GMusicUpdaterPlugin : Plugin() {
             .put("versionName", BuildConfig.VERSION_NAME)
             .put("branch", UPDATE_BRANCH)
             .put("isOtaActive", isOtaActive)
+            .put("hasGithubToken", getSavedGithubToken().isNotEmpty())
             .put("activeOtaVersion", if (isOtaActive) otaVersion else bundled?.optString("webVersion", BuildConfig.VERSION_NAME))
             .put("activeOtaCommit", if (isOtaActive) otaCommit else bundled?.optString("commitSha", ""))
             .put("activeOtaBundleHash", if (isOtaActive) (otaBundleHash ?: "") else bundled?.optString("bundleHash", ""))
@@ -96,9 +125,11 @@ class GMusicUpdaterPlugin : Plugin() {
                     ?: bundled?.optString("bundleHash", "")
                     ?: ""
 
+                val token = getSavedGithubToken()
+
                 // 1. Check live OTA manifest from branch `apk`
                 val otaUrl = "https://raw.githubusercontent.com/$GITHUB_OWNER/$GITHUB_REPO/$UPDATE_BRANCH/www/ota-manifest.json?t=${System.currentTimeMillis()}"
-                val otaJsonStr = fetchTextWithRedirects(otaUrl)
+                val (otaHttpCode, otaJsonStr) = fetchTextWithStatus(otaUrl, buildGithubHeaders())
                 val otaReachable = !otaJsonStr.isNullOrBlank()
                 var otaManifestJs: JSObject? = null
                 var hasOtaUpdate = false
@@ -121,56 +152,79 @@ class GMusicUpdaterPlugin : Plugin() {
                 var apkReleaseJs: JSObject? = null
                 var hasApkUpdate = false
                 val releaseApiUrl = "https://api.github.com/repos/$GITHUB_OWNER/$GITHUB_REPO/releases/tags/$RELEASE_TAG"
-                val relText = fetchTextWithRedirects(
+                val (releaseHttpCode, relText) = fetchTextWithStatus(
                     releaseApiUrl,
-                    mapOf("Accept" to "application/vnd.github+json", "User-Agent" to "GMusic-Android")
+                    buildGithubHeaders(mapOf("Accept" to "application/vnd.github+json"))
                 )
                 val releaseReachable = !relText.isNullOrBlank()
                 if (!relText.isNullOrBlank()) {
                     val relJson = JSONObject(relText)
                     val assets = relJson.optJSONArray("assets") ?: JSONArray()
-                    var metaAssetUrl: String? = null
-                    var apkAssetUrl: String? = null
+                    var metaBrowserUrl: String? = null
+                    var metaApiUrl: String? = null
+                    var apkBrowserUrl: String? = null
+                    var apkApiUrl: String? = null
                     var apkSize: Long = 0L
                     for (i in 0 until assets.length()) {
                         val a = assets.optJSONObject(i) ?: continue
                         val name = a.optString("name", "")
                         if (name == "apk-release.json") {
-                            metaAssetUrl = a.optString("browser_download_url")
+                            metaBrowserUrl = a.optString("browser_download_url")
+                            metaApiUrl = a.optString("url")
                         } else if (name.endsWith(".apk", true)) {
-                            apkAssetUrl = a.optString("browser_download_url")
+                            apkBrowserUrl = a.optString("browser_download_url")
+                            apkApiUrl = a.optString("url")
                             apkSize = a.optLong("size", 0L)
                         }
                     }
-                    if (!metaAssetUrl.isNullOrBlank()) {
-                        val metaStr = fetchTextWithRedirects(metaAssetUrl)
-                        if (!metaStr.isNullOrBlank()) {
-                            val metaObj = JSONObject(metaStr)
-                            if (apkAssetUrl != null && !metaObj.has("downloadUrl")) {
-                                metaObj.put("downloadUrl", apkAssetUrl)
-                            }
-                            if (apkSize > 0L && !metaObj.has("apkSize")) {
-                                metaObj.put("apkSize", apkSize)
-                            }
-                            val remoteCode = metaObj.optInt("versionCode", 0)
-                            hasApkUpdate = remoteCode > BuildConfig.VERSION_CODE
-                            apkReleaseJs = JSObject.fromJSONObject(metaObj)
+                    val metaStr = if (token.isNotEmpty() && !metaApiUrl.isNullOrBlank()) {
+                        fetchTextWithStatus(
+                            metaApiUrl,
+                            buildGithubHeaders(mapOf("Accept" to "application/octet-stream"))
+                        ).second ?: if (!metaBrowserUrl.isNullOrBlank()) {
+                            fetchTextWithStatus(metaBrowserUrl, buildGithubHeaders()).second
+                        } else null
+                    } else if (!metaBrowserUrl.isNullOrBlank()) {
+                        fetchTextWithStatus(metaBrowserUrl, buildGithubHeaders()).second
+                    } else null
+
+                    if (!metaStr.isNullOrBlank()) {
+                        val metaObj = JSONObject(metaStr)
+                        if (!apkBrowserUrl.isNullOrBlank() && !metaObj.has("downloadUrl")) {
+                            metaObj.put("downloadUrl", apkBrowserUrl)
                         }
-                    } else if (!apkAssetUrl.isNullOrBlank()) {
+                        if (!apkApiUrl.isNullOrBlank()) {
+                            metaObj.put("assetApiUrl", apkApiUrl)
+                        }
+                        if (apkSize > 0L && !metaObj.has("apkSize")) {
+                            metaObj.put("apkSize", apkSize)
+                        }
+                        val remoteCode = metaObj.optInt("versionCode", 0)
+                        hasApkUpdate = remoteCode > BuildConfig.VERSION_CODE
+                        apkReleaseJs = JSObject.fromJSONObject(metaObj)
+                    } else if (!apkBrowserUrl.isNullOrBlank()) {
                         val fallback = JSONObject()
                             .put("versionCode", BuildConfig.VERSION_CODE)
                             .put("versionName", relJson.optString("name", "apk-latest"))
-                            .put("downloadUrl", apkAssetUrl)
+                            .put("downloadUrl", apkBrowserUrl)
+                            .put("assetApiUrl", apkApiUrl ?: "")
                             .put("apkSize", apkSize)
                         apkReleaseJs = JSObject.fromJSONObject(fallback)
                     }
                 }
+
+                val authStatusHit = otaHttpCode in listOf(401, 403, 404) || releaseHttpCode in listOf(401, 403, 404)
+                val needsAuth = !otaReachable && !releaseReachable && authStatusHit
 
                 val res = JSObject()
                     .put("hasOtaUpdate", hasOtaUpdate)
                     .put("hasApkUpdate", hasApkUpdate)
                     .put("otaReachable", otaReachable)
                     .put("releaseReachable", releaseReachable)
+                    .put("otaHttpCode", otaHttpCode)
+                    .put("releaseHttpCode", releaseHttpCode)
+                    .put("hasGithubToken", token.isNotEmpty())
+                    .put("needsAuth", needsAuth)
                     .put("currentVersionCode", BuildConfig.VERSION_CODE)
                     .put("currentVersionName", BuildConfig.VERSION_NAME)
                     .put("currentWebVersion", currentWebVersion)
@@ -189,12 +243,13 @@ class GMusicUpdaterPlugin : Plugin() {
     fun applyOtaUpdate(call: PluginCall) {
         ioScope.launch {
             try {
+                val ghHeaders = buildGithubHeaders()
                 val manifestArg = call.getObject("manifest")
                 val manifestObj = if (manifestArg != null) {
                     manifestArg
                 } else {
                     val otaUrl = "https://raw.githubusercontent.com/$GITHUB_OWNER/$GITHUB_REPO/$UPDATE_BRANCH/www/ota-manifest.json?t=${System.currentTimeMillis()}"
-                    val txt = fetchTextWithRedirects(otaUrl)
+                    val txt = fetchTextWithStatus(otaUrl, ghHeaders).second
                         ?: throw IllegalStateException("Manifest OTA non raggiungibile su branch $UPDATE_BRANCH")
                     JSONObject(txt)
                 }
@@ -222,7 +277,7 @@ class GMusicUpdaterPlugin : Plugin() {
                     val outFile = File(stagingDir, relPath)
                     outFile.parentFile?.mkdirs()
 
-                    val bytes = fetchBytesWithRedirects(rawUrl)
+                    val bytes = fetchBytesWithRedirects(rawUrl, ghHeaders)
                         ?: throw IllegalStateException("Download fallito per $relPath")
                     if (expectedSha.isNotBlank()) {
                         val actualSha = sha256Hex(bytes)
@@ -248,7 +303,6 @@ class GMusicUpdaterPlugin : Plugin() {
                     stagingDir.deleteRecursively()
                 }
 
-                // Cleanup old OTA versions keeping only finalDir
                 otaRoot.listFiles()?.forEach { child ->
                     if (child.absolutePath != finalDir.absolutePath) {
                         child.deleteRecursively()
@@ -302,6 +356,7 @@ class GMusicUpdaterPlugin : Plugin() {
     fun downloadAndInstallApk(call: PluginCall) {
         val downloadUrl = call.getString("downloadUrl")
             ?: "https://github.com/$GITHUB_OWNER/$GITHUB_REPO/releases/download/$RELEASE_TAG/G-MUSIC-Android.apk"
+        val assetApiUrl = call.getString("assetApiUrl") ?: ""
         val fileName = call.getString("fileName") ?: "G-MUSIC-Android.apk"
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
@@ -321,7 +376,16 @@ class GMusicUpdaterPlugin : Plugin() {
                 val outApk = File(dlDir, fileName)
                 if (outApk.exists()) outApk.delete()
 
-                downloadFileWithRedirects(downloadUrl, outApk) { downloaded, total ->
+                val token = getSavedGithubToken()
+                val useApiAsset = token.isNotEmpty() && assetApiUrl.isNotBlank()
+                val targetUrl = if (useApiAsset) assetApiUrl else downloadUrl
+                val headers = if (useApiAsset) {
+                    buildGithubHeaders(mapOf("Accept" to "application/octet-stream"))
+                } else {
+                    buildGithubHeaders()
+                }
+
+                downloadFileWithRedirects(targetUrl, outApk, headers) { downloaded, total ->
                     val pct = if (total > 0) ((downloaded * 100L) / total).toInt().coerceIn(0, 100) else -1
                     notifyListeners(
                         "apkDownloadProgress",
@@ -364,7 +428,8 @@ class GMusicUpdaterPlugin : Plugin() {
         extraHeaders: Map<String, String> = emptyMap(),
         hopsLeft: Int = 5
     ): HttpURLConnection {
-        val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+        val parsed = URL(urlStr)
+        val conn = (parsed.openConnection() as HttpURLConnection).apply {
             connectTimeout = 12000
             readTimeout = 20000
             instanceFollowRedirects = false
@@ -375,30 +440,42 @@ class GMusicUpdaterPlugin : Plugin() {
             val loc = conn.getHeaderField("Location")
             conn.disconnect()
             if (!loc.isNullOrBlank()) {
-                val nextUrl = URL(URL(urlStr), loc).toString()
-                return openConnectionWithRedirects(nextUrl, extraHeaders, hopsLeft - 1)
+                val nextParsed = URL(parsed, loc)
+                val sameHost = nextParsed.host.equals(parsed.host, ignoreCase = true)
+                val nextHeaders = if (sameHost) {
+                    extraHeaders
+                } else {
+                    // Strip Authorization / API Accept headers when redirecting to pre-signed CDN hosts (e.g. objects.githubusercontent.com)
+                    extraHeaders.filterKeys { !it.equals("Authorization", true) && !it.equals("Accept", true) }
+                }
+                return openConnectionWithRedirects(nextParsed.toString(), nextHeaders, hopsLeft - 1)
             }
         }
         return conn
     }
 
-    private fun fetchTextWithRedirects(urlStr: String, headers: Map<String, String> = emptyMap()): String? {
+    private fun fetchTextWithStatus(urlStr: String, headers: Map<String, String> = emptyMap()): Pair<Int, String?> {
         var conn: HttpURLConnection? = null
         return try {
             conn = openConnectionWithRedirects(urlStr, headers)
-            if (conn.responseCode !in 200..299) null
-            else conn.inputStream.bufferedReader().use { it.readText() }
+            val code = conn.responseCode
+            if (code !in 200..299) {
+                Pair(code, null)
+            } else {
+                val body = conn.inputStream.bufferedReader().use { it.readText() }
+                Pair(code, body)
+            }
         } catch (_: Throwable) {
-            null
+            Pair(-1, null)
         } finally {
             conn?.disconnect()
         }
     }
 
-    private fun fetchBytesWithRedirects(urlStr: String): ByteArray? {
+    private fun fetchBytesWithRedirects(urlStr: String, headers: Map<String, String> = emptyMap()): ByteArray? {
         var conn: HttpURLConnection? = null
         return try {
-            conn = openConnectionWithRedirects(urlStr)
+            conn = openConnectionWithRedirects(urlStr, headers)
             if (conn.responseCode !in 200..299) null
             else conn.inputStream.use { it.readBytes() }
         } catch (_: Throwable) {
@@ -411,9 +488,10 @@ class GMusicUpdaterPlugin : Plugin() {
     private fun downloadFileWithRedirects(
         urlStr: String,
         outFile: File,
+        headers: Map<String, String> = mapOf("User-Agent" to "GMusic-Android"),
         onProgress: (downloaded: Long, total: Long) -> Unit
     ) {
-        val conn = openConnectionWithRedirects(urlStr, mapOf("User-Agent" to "GMusic-Android"))
+        val conn = openConnectionWithRedirects(urlStr, headers)
         try {
             if (conn.responseCode !in 200..299) {
                 throw IllegalStateException("HTTP ${conn.responseCode}")

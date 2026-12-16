@@ -44,6 +44,7 @@ git add -A && git commit -m "Sync web updates from main" && git push origin apk
 5. **`GMusicUpdaterPlugin` (Auto-Update dal branch `apk`)**
    - **Aggiornamento rapido OTA (JS/HTML/CSS):** legge `www/ota-manifest.json` dal branch `apk` di GitHub, verifica gli hash `SHA-256` di ogni file e applica l'aggiornamento con rollback automatico se un avvio fallisce 2 volte (`boot_fail_count`).
    - **Aggiornamento APK nativo:** controlla la release GitHub rolling `apk-latest`, scarica `G-MUSIC-Android.apk` con barra di avanzamento e avvia il package installer Android tramite `FileProvider`.
+   - **Supporto Repository Privata:** se `il-mio-player` su GitHub è privata, inserisci una sola volta in **Ricerca Aggiornamenti -> Accesso Repo Privata** un Fine-Grained PAT (`Contents: Read-only` su `il-mio-player`), oppure imposta la repository come pubblica.
 
 6. **Integrazioni Capacitor**
    - `@capacitor/haptics`: feedback aptico nativo reale.
