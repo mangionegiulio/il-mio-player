@@ -110,13 +110,17 @@
   }
 
   const origSyncStatusBar = typeof syncStatusBarThemeColor === 'function' ? syncStatusBarThemeColor : null;
+  let _lastNativeDarkIcons = null;
   if (origSyncStatusBar) {
     window.syncStatusBarThemeColor = function wrappedSyncStatusBarThemeColor() {
       origSyncStatusBar.apply(this, arguments);
       try {
+        if (typeof npMorphBusy !== 'undefined' && npMorphBusy) return;
         const meta = document.querySelector('meta[name="theme-color"]');
         const hex = meta ? meta.getAttribute('content') : '#0d0e11';
         const isDarkIcons = computeIsLightBackgroundHex(hex);
+        if (_lastNativeDarkIcons === isDarkIcons) return;
+        _lastNativeDarkIcons = isDarkIcons;
         if (SystemUi && SystemUi.setSystemBarStyle) {
           SystemUi.setSystemBarStyle({ isDarkContent: isDarkIcons }).catch(() => {});
         }

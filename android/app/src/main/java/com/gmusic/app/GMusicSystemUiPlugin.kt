@@ -16,6 +16,9 @@ import com.getcapacitor.annotation.CapacitorPlugin
 @CapacitorPlugin(name = "GMusicSystemUi")
 class GMusicSystemUiPlugin : Plugin() {
 
+    private var edgeToEdgeApplied = false
+    private var lastDarkContent: Boolean? = null
+
     override fun load() {
         activity?.runOnUiThread { applyEdgeToEdge(isDarkContent = false) }
     }
@@ -58,21 +61,27 @@ class GMusicSystemUiPlugin : Plugin() {
     private fun applyEdgeToEdge(isDarkContent: Boolean) {
         val act = activity ?: return
         val win = act.window ?: return
-        WindowCompat.setDecorFitsSystemWindows(win, false)
-        win.statusBarColor = Color.TRANSPARENT
-        win.navigationBarColor = Color.TRANSPARENT
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            win.isStatusBarContrastEnforced = false
-            win.isNavigationBarContrastEnforced = false
+        if (!edgeToEdgeApplied) {
+            WindowCompat.setDecorFitsSystemWindows(win, false)
+            win.statusBarColor = Color.TRANSPARENT
+            win.navigationBarColor = Color.TRANSPARENT
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                win.isStatusBarContrastEnforced = false
+                win.isNavigationBarContrastEnforced = false
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val lp = win.attributes
+                lp.layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                win.attributes = lp
+            }
+            edgeToEdgeApplied = true
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            val lp = win.attributes
-            lp.layoutInDisplayCutoutMode =
-                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-            win.attributes = lp
+        if (lastDarkContent != isDarkContent) {
+            val controller = WindowInsetsControllerCompat(win, win.decorView)
+            controller.isAppearanceLightStatusBars = isDarkContent
+            controller.isAppearanceLightNavigationBars = isDarkContent
+            lastDarkContent = isDarkContent
         }
-        val controller = WindowInsetsControllerCompat(win, win.decorView)
-        controller.isAppearanceLightStatusBars = isDarkContent
-        controller.isAppearanceLightNavigationBars = isDarkContent
     }
 }

@@ -383,18 +383,23 @@ header {
 }
 
 /* HIDE TOP HEADER & CAMERA AREA BLUR WHEN FULL SONG SCREEN IS ACTIVE */
-body.np-locked-scroll:not(.np-morphing) header,
-html.np-locked-scroll:not(.np-morphing) header,
-body.np-full-active:not(.np-morphing) header {
+body.np-locked-scroll header,
+html.np-locked-scroll header,
+body.np-full-active header {
   opacity: 0 !important;
   pointer-events: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-body.np-locked-scroll:not(.np-morphing) header .unified-header,
-body.np-full-active:not(.np-morphing) header .unified-header {
+body.np-locked-scroll header .unified-header,
+body.np-full-active header .unified-header {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+body.np-morphing header,
+body.np-morphing header .unified-header,
+body.np-morphing #feed-ambient-fixed {
+  transition: none !important;
 }
 
 header.nav-hidden {
@@ -4219,18 +4224,23 @@ header.header-scrolled {
 }
 
 /* HIDE TOP HEADER & CAMERA AREA BLUR WHEN FULL SONG SCREEN IS ACTIVE */
-body.np-locked-scroll:not(.np-morphing) header,
-html.np-locked-scroll:not(.np-morphing) header,
-body.np-full-active:not(.np-morphing) header {
+body.np-locked-scroll header,
+html.np-locked-scroll header,
+body.np-full-active header {
   opacity: 0 !important;
   pointer-events: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-body.np-locked-scroll:not(.np-morphing) header .unified-header,
-body.np-full-active:not(.np-morphing) header .unified-header {
+body.np-locked-scroll header .unified-header,
+body.np-full-active header .unified-header {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+body.np-morphing header,
+body.np-morphing header .unified-header,
+body.np-morphing #feed-ambient-fixed {
+  transition: none !important;
 }
 
 header.nav-hidden {
@@ -5501,6 +5511,7 @@ body {
   background-color: var(--np-c3-opaque, #16171b) !important; /* Base 100% opaca in palette */
   pointer-events: auto !important; /* Blocca tocchi sul sottofondo */
   will-change: clip-path, transform;
+  contain: layout style;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7), 0 0 24px var(--np-c1, rgba(255, 255, 255, 0.1));
@@ -5518,7 +5529,7 @@ body {
     var(--np-c3-opaque, #16171b) 72%,
     var(--np-c4-opaque, #222328) 100%
   ) !important;
-  opacity: 1 !important;
+  opacity: 1;
   pointer-events: auto !important;
   transition: opacity 0.3s ease;
 }
@@ -5548,6 +5559,7 @@ body {
   position: absolute;
   inset: 0;
   z-index: 2;
+  background-color: var(--np-c3-opaque, #16171b);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s ease;
@@ -6099,7 +6111,7 @@ body.np-locked-scroll .tabs {
   height: 80px !important;
   border-radius: 24px !important;
   cursor: pointer;
-  z-index: 99980 !important;
+  z-index: 99990 !important;
   background-color: #16171b !important;
   pointer-events: auto !important;
   overflow: hidden !important;
@@ -6126,7 +6138,7 @@ body.np-full-active #main {
   }
 }
 #np-bar.np-state-mini .np-mini-bg { opacity: 1; pointer-events: auto; }
-#np-bar.np-state-mini .np-exp-bg { opacity: 0; pointer-events: none; display: none !important; }
+#np-bar.np-state-mini .np-exp-bg { opacity: 0 !important; pointer-events: none !important; visibility: hidden !important; }
 #np-bar.np-state-mini .np-top-bar { opacity: 0; pointer-events: none; display: none !important; }
 #np-bar.np-state-mini .np-seek-area { opacity: 0; pointer-events: none; display: none !important; }
 #np-bar.np-state-mini #np-shuf,
@@ -6187,10 +6199,10 @@ body.np-full-active #main {
   display: block !important;
   position: fixed !important;
   inset: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  height: 100dvh !important;
+  width: auto !important;
+  height: auto !important;
   max-width: none !important;
+  max-height: none !important;
   margin: 0 !important;
   border-radius: 0 !important;
   border: none !important;
@@ -6765,11 +6777,10 @@ body.np-full-active #main {
   display: block !important;
   position: fixed !important;
   inset: 0 !important;
-  width: 100vw !important;
-  width: 100dvw !important;
-  height: 100vh !important;
-  height: 100dvh !important;
-  max-height: 100dvh !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
   overflow: hidden !important;
   overscroll-behavior: contain !important;
   touch-action: none !important;
@@ -7143,12 +7154,12 @@ body.np-morphing #np-bar * {
 }
 body.np-morphing #np-bar {
   animation: none !important;
-  contain: layout style paint;
   will-change: clip-path, transform;
 }
+body.np-morphing #np-bar .np-mini-bg {
+  opacity: 1 !important;
+}
 body.np-morphing .np-lava-wrap {
-  display: none !important;
-  opacity: 0 !important;
   transition: none !important;
 }
 body.np-morphing .np-lava-blob {
@@ -7156,12 +7167,9 @@ body.np-morphing .np-lava-blob {
 }
 body.np-morphing #np-bar .np-lg-btn,
 body.np-morphing #np-bar #player-sub-bar,
+body.np-morphing #np-bar .np-seek-thumb,
 body.np-morphing #np-bar .np-mini-bg,
 body.np-morphing #np-bar .np-exp-bg {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-body.np-morphing .tabs {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -7248,7 +7256,6 @@ body.np-morphing .tabs {
 /* In mini bar la copertina e SEMPRE forzata visibile e i testi rigorosamente nascosti */
 #np-bar.np-state-mini #np-cover-box,
 #np-bar.np-state-mini .np-cover-box {
-  display: block !important;
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
@@ -22741,6 +22748,41 @@ function searchFromNowPlaying(queryVal){
 
 // Funzione principale di rendering del riproduttore
 let _npRenderedSongKey = '';
+let _npMarqueeTimer = null;
+let _npPendingMarquee = false;
+
+function scheduleNpMarqueeUpdate(delay = 100){
+  clearTimeout(_npMarqueeTimer);
+  _npMarqueeTimer = setTimeout(() => {
+    _npMarqueeTimer = null;
+    if(typeof npMorphBusy !== 'undefined' && npMorphBusy){
+      _npPendingMarquee = true;
+      return;
+    }
+    const titleText = $('#np-title-text');
+    const subText = $('#np-sub-text');
+    const titleVp = $('#np-title-vp');
+    const subVp = $('#np-sub-vp');
+    if(titleText && titleVp){
+      const diff = titleText.scrollWidth - titleVp.clientWidth;
+      if(diff > 8){
+        titleText.style.setProperty('--np-mq-dist', `-${diff + 16}px`);
+        titleText.classList.add('np-marquee-active');
+      } else {
+        titleText.classList.remove('np-marquee-active');
+      }
+    }
+    if(subText && subVp){
+      const diff = subText.scrollWidth - subVp.clientWidth;
+      if(diff > 8){
+        subText.style.setProperty('--np-mq-dist', `-${diff + 16}px`);
+        subText.classList.add('np-marquee-active');
+      } else {
+        subText.classList.remove('np-marquee-active');
+      }
+    }
+  }, delay);
+}
 
 function renderNpBar(){
   const s = cur();
@@ -22757,13 +22799,17 @@ function renderNpBar(){
   if(npState === 'none'){
     npState = 'mini';
   }
-  // Applica classe stato a #np-bar
-  bar.className = 'np-state-' + npState;
-  if(npState === 'sidebar'){
-    bar.classList.add(npDockSide === 'left' ? 'dock-left' : 'dock-right');
+  const isMorphBusy = (typeof npMorphBusy !== 'undefined' && npMorphBusy);
+  const isMorphing = isMorphBusy || (typeof document !== 'undefined' && document.body && document.body.classList.contains('np-morphing'));
+  // Applica classe stato a #np-bar (evita sovrascritture a metà morph)
+  if(!isMorphBusy){
+    bar.className = 'np-state-' + npState;
+    if(npState === 'sidebar'){
+      bar.classList.add(npDockSide === 'left' ? 'dock-left' : 'dock-right');
+    }
   }
-  const closingFullMorph = (typeof npMorphBusy !== 'undefined' && npMorphBusy && typeof npMorphTargetState !== 'undefined' && npMorphTargetState && npMorphTargetState !== 'full');
-  if(!(typeof npMorphInteractive !== 'undefined' && npMorphInteractive)){
+  const closingFullMorph = (isMorphBusy && typeof npMorphTargetState !== 'undefined' && npMorphTargetState && npMorphTargetState !== 'full');
+  if(!isMorphing && !(typeof npMorphInteractive !== 'undefined' && npMorphInteractive)){
     document.documentElement.classList.toggle('np-locked-scroll', npState === 'full' && !closingFullMorph);
     document.body.classList.toggle('has-mini', npState === 'mini');
     document.body.classList.toggle('np-locked-scroll', npState === 'full' && !closingFullMorph);
@@ -22889,56 +22935,43 @@ function renderNpBar(){
       }
     }
   }
-  // Gestione marquee fluido per titoli lunghi
-  setTimeout(() => {
-    if(titleText && titleVp){
-      const diff = titleText.scrollWidth - titleVp.clientWidth;
-      if(diff > 8){
-        titleText.style.setProperty('--np-mq-dist', `-${diff + 16}px`);
-        titleText.classList.add('np-marquee-active');
-      } else {
-        titleText.classList.remove('np-marquee-active');
-      }
-    }
-    if(subText && subVp){
-      const diff = subText.scrollWidth - subVp.clientWidth;
-      if(diff > 8){
-        subText.style.setProperty('--np-mq-dist', `-${diff + 16}px`);
-        subText.classList.add('np-marquee-active');
-      } else {
-        subText.classList.remove('np-marquee-active');
-      }
-    }
-  }, 100);
-  // Aggiorna testi se aperti (in mini bar la copertina DEVE SEMPRE mostrarsi!)
-  const coverBox = $('#np-cover-box');
-  const lyrWrap = $('#np-lyrics-wrap');
-  const lyrContainer = $('#full-lyrics-container');
-  const wasLyricsHidden = !lyrWrap || lyrWrap.style.display === 'none' || lyrWrap.offsetParent === null;
-  if(npState === 'mini'){
-    if(coverBox) coverBox.style.display = 'flex';
-    if(lyrWrap) lyrWrap.style.display = 'none';
-    if(typeof stopLyricsRafLoop === 'function') stopLyricsRafLoop();
-  } else if(showLyrics){
-    if(coverBox) coverBox.style.display = 'none';
-    if(lyrWrap) lyrWrap.style.display = 'block';
-    if(lyrContainer && s){
-      if(typeof syncLyricsView === 'function'){
-        syncLyricsView(s, { afterLayout: wasLyricsHidden });
-      } else {
-        lyrContainer.innerHTML = renderLyricsHtml(s);
-        updateLyricsProgress(getEffectiveLyricTime(s), { forceScroll: true, smooth: false });
-      }
-    }
-    if(typeof au !== 'undefined' && au && !au.paused && typeof document !== 'undefined' && !document.hidden && typeof startLyricsRafLoop === 'function'){
-      startLyricsRafLoop();
-    } else if(typeof stopLyricsRafLoop === 'function'){
-      stopLyricsRafLoop();
-    }
+  // Gestione marquee fluido per titoli lunghi (differito se il morph è attivo)
+  if(isMorphing){
+    _npPendingMarquee = true;
   } else {
-    if(coverBox) coverBox.style.display = 'flex';
-    if(lyrWrap) lyrWrap.style.display = 'none';
-    if(typeof stopLyricsRafLoop === 'function') stopLyricsRafLoop();
+    scheduleNpMarqueeUpdate(100);
+  }
+  // Aggiorna testi se aperti (in mini bar la copertina DEVE SEMPRE mostrarsi!)
+  if(!isMorphBusy){
+    const coverBox = $('#np-cover-box');
+    const lyrWrap = $('#np-lyrics-wrap');
+    const lyrContainer = $('#full-lyrics-container');
+    const wasLyricsHidden = !lyrWrap || lyrWrap.style.display === 'none' || lyrWrap.offsetParent === null;
+    if(npState === 'mini'){
+      if(coverBox) coverBox.style.display = 'flex';
+      if(lyrWrap) lyrWrap.style.display = 'none';
+      if(typeof stopLyricsRafLoop === 'function') stopLyricsRafLoop();
+    } else if(showLyrics){
+      if(coverBox) coverBox.style.display = 'none';
+      if(lyrWrap) lyrWrap.style.display = 'block';
+      if(lyrContainer && s){
+        if(typeof syncLyricsView === 'function'){
+          syncLyricsView(s, { afterLayout: wasLyricsHidden });
+        } else {
+          lyrContainer.innerHTML = renderLyricsHtml(s);
+          updateLyricsProgress(getEffectiveLyricTime(s), { forceScroll: true, smooth: false });
+        }
+      }
+      if(typeof au !== 'undefined' && au && !au.paused && typeof document !== 'undefined' && !document.hidden && typeof startLyricsRafLoop === 'function'){
+        startLyricsRafLoop();
+      } else if(typeof stopLyricsRafLoop === 'function'){
+        stopLyricsRafLoop();
+      }
+    } else {
+      if(coverBox) coverBox.style.display = 'flex';
+      if(lyrWrap) lyrWrap.style.display = 'none';
+      if(typeof stopLyricsRafLoop === 'function') stopLyricsRafLoop();
+    }
   }
   updateNpControls();
   updateSubBar(s);
@@ -22970,6 +23003,7 @@ function toggleZenMode(){
 // ==========================================================================
 let npLastMiniRect = null;
 let npLastMiniCoverRect = null;
+let npLastMiniViewport = '';
 let npMorphBusy = false;
 let npMorphInteractive = false;
 let npMorphTargetState = null;
@@ -23060,8 +23094,61 @@ function npBeginMorph(){
   if(bar) bar.style.setProperty('animation', 'none', 'important');
 }
 
+// Calcolo analitico esatto della mini bar (senza mai commutare classe/layout mentre il player è fullscreen)
+function npComputeMiniLayout(){
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const isNativeAndroid = document.documentElement.classList.contains('is-native-android');
+  let safeBottom = 0;
+  try {
+    const hasPlayerPad = document.body.classList.contains('has-mini') || document.body.classList.contains('np-full-active');
+    const basePad = hasPlayerPad ? 176 : 92;
+    const compPad = parseFloat(getComputedStyle(document.body).paddingBottom);
+    const compSafe = (Number.isFinite(compPad) && compPad > basePad) ? (compPad - basePad) : 0;
+    if(isNativeAndroid){
+      const inlineInset = parseFloat(document.documentElement.style.getPropertyValue('--android-inset-bottom'));
+      safeBottom = Number.isFinite(inlineInset) ? Math.max(0, inlineInset, compSafe) : compSafe;
+    } else {
+      safeBottom = compSafe;
+    }
+  } catch(e){}
+  const isNarrow = vw <= 768;
+  const sideMargin = isNarrow ? 8 : 10;
+  const height = isNarrow ? 78 : 80;
+  let maxW = 860;
+  if(vw >= 1680) maxW = Math.min(1280, vw - 80);
+  else if(vw >= 1280) maxW = Math.min(1180, vw - 56);
+  else if(vw >= 900) maxW = Math.min(1040, vw - 40);
+  const width = Math.min(Math.max(0, vw - sideMargin * 2), maxW);
+  const left = Math.round((vw - width) * 0.5 * 10) / 10;
+  const bottomBase = isNativeAndroid ? 92 : (vw <= 430 ? 88 : (isNarrow ? 92 : 96));
+  const bottom = vh - (bottomBase + safeBottom);
+  const top = bottom - height;
+  const coverSize = isNarrow ? 54 : 58;
+  const coverLeftOff = isNarrow ? 10 : 12;
+  const coverTop = Math.round((top + (height - coverSize) * 0.5) * 10) / 10;
+  return {
+    rect: { left, top, right: left + width, bottom, width, height },
+    cover: { left: left + coverLeftOff, top: coverTop, width: coverSize, height: coverSize }
+  };
+}
+
+function npGetMiniLayout(){
+  const vpKey = `${window.innerWidth}x${window.innerHeight}`;
+  if(npLastMiniRect && npLastMiniRect.width >= 10 && npLastMiniViewport === vpKey){
+    const fallbackCover = npLastMiniCoverRect ? npNormalizeSquareRect(npLastMiniCoverRect) : npComputeMiniLayout().cover;
+    return { rect: npLastMiniRect, cover: fallbackCover };
+  }
+  const computed = npComputeMiniLayout();
+  npLastMiniRect = computed.rect;
+  npLastMiniCoverRect = computed.cover;
+  npLastMiniViewport = vpKey;
+  return computed;
+}
+
 // Misura il layout che il player avrebbe in un altro stato senza mostrarlo (scambio classe nello stesso frame)
 function npMeasureLayout(state){
+  if(state === 'mini') return npGetMiniLayout();
   const bar = $('#np-bar');
   const cb = $('#np-cover-box');
   if(!bar) return { rect: null, cover: null };
@@ -23096,21 +23183,22 @@ function npCleanupMorph(finalizeTarget = false){
   if(npMorphFinishRaf){ cancelAnimationFrame(npMorphFinishRaf); npMorphFinishRaf = null; }
   if(npMorphRemoveClassRaf){ cancelAnimationFrame(npMorphRemoveClassRaf); npMorphRemoveClassRaf = null; }
   if(npMorphGhostRemoveRaf){ cancelAnimationFrame(npMorphGhostRemoveRaf); npMorphGhostRemoveRaf = null; }
+  document.querySelectorAll('.np-morph-ghost').forEach(el => {
+    if(el !== npMorphGhost){ try { el.remove(); } catch(e){} }
+  });
   npMorphToken++;
   const target = npMorphTargetState;
   npMorphTargetState = null;
   npMorphInteractive = false;
   npMorphBusy = false;
-  if(finalizeTarget && target){
-    const changed = (npState !== target);
-    npState = target;
-    if(changed) renderNpBar();
-    npSyncBodyState();
+
+  if(npMorphGhost){
+    try {
+      const frozenT = getComputedStyle(npMorphGhost).transform;
+      if(frozenT && frozenT !== 'none') npMorphGhost.style.transform = frozenT;
+    } catch(e){}
   }
-  const coverBox = $('#np-cover-box');
-  if(coverBox) coverBox.style.removeProperty('opacity');
-  [npMorphGhost, npMorphShell, npMorphDim].forEach(el => { if(el){ try { el.remove(); } catch(e){} } });
-  npMorphGhost = null; npMorphShell = null; npMorphDim = null;
+
   npMorphAnims.forEach(a => { try { a.onfinish = null; a.cancel(); } catch(e){} });
   npMorphAnims = [];
   const bar = $('#np-bar');
@@ -23121,10 +23209,50 @@ function npCleanupMorph(finalizeTarget = false){
     bar.style.removeProperty('opacity');
     bar.style.removeProperty('animation');
   }
+  const coverBox = $('#np-cover-box');
+  if(coverBox) coverBox.style.removeProperty('opacity');
+
+  [npMorphShell, npMorphDim].forEach(el => { if(el){ try { el.remove(); } catch(e){} } });
+  npMorphShell = null;
+  npMorphDim = null;
+  const ghost = npMorphGhost;
+  npMorphGhost = null;
+
+  if(finalizeTarget && target){
+    const changed = (npState !== target);
+    npState = target;
+    if(changed) renderNpBar();
+    document.documentElement.classList.toggle('np-locked-scroll', npState === 'full');
+    document.body.classList.toggle('has-mini', npState === 'mini');
+    document.body.classList.toggle('np-locked-scroll', npState === 'full');
+    document.body.classList.toggle('np-full-active', npState === 'full');
+    document.body.classList.toggle('np-sidebar-active', npState === 'sidebar');
+    document.body.classList.toggle('np-sidebar-left', npState === 'sidebar' && npDockSide === 'left');
+  }
+
+  if(ghost){
+    npMorphGhostRemoveRaf = requestAnimationFrame(() => {
+      npMorphGhostRemoveRaf = null;
+      try { ghost.remove(); } catch(e){}
+    });
+  }
+
   npMorphRemoveClassRaf = requestAnimationFrame(() => {
     npMorphRemoveClassRaf = null;
     document.body.classList.remove('np-morphing');
     _npUiMotionUntil = (typeof performance !== 'undefined') ? (performance.now() + 50) : 0;
+    if(finalizeTarget && target){
+      syncStatusBarThemeColor();
+      if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
+      const tEl = $('.tabs');
+      if(tEl && tEl._liquidCtrl && typeof tEl._liquidCtrl.invalidateAndSync === 'function'){
+        tEl._liquidCtrl.invalidateAndSync(false);
+      }
+    }
+    if(_npPendingMarquee){
+      _npPendingMarquee = false;
+      scheduleNpMarqueeUpdate(0);
+    }
   });
 }
 
@@ -23226,8 +23354,17 @@ function npStaggerOut(els, dur, opts = {}){
   return out;
 }
 
-// La mini barra mantiene subito visibili testo e controlli senza lampeggiare al termine della chiusura
-function npPopInMini(){}
+// Settle rapido GPU-only di testo e controlli nella mini barra al termine della chiusura
+function npPopInMini(){
+  const els = [document.getElementById('np-meta'), document.getElementById('np-controls')].filter(Boolean);
+  els.forEach(el => {
+    try {
+      if(typeof el.animate === 'function'){
+        el.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 110, easing: 'ease-out', fill: 'none' });
+      }
+    } catch(e){}
+  });
+}
 
 function npAnimateExpBg(kfOpacity, dur, scaleFrom, scaleTo){
   const expBg = $('#np-exp-bg');
@@ -23237,7 +23374,14 @@ function npAnimateExpBg(kfOpacity, dur, scaleFrom, scaleTo){
 // Conclude una transizione non interattiva
 function npRunMorph(dur, done){
   const tok = npMorphToken;
-  const fin = () => { if(npMorphBusy && tok === npMorphToken) done(); };
+  let doneOnce = false;
+  const fin = () => {
+    if(doneOnce) return;
+    doneOnce = true;
+    clearTimeout(npMorphTimer);
+    npMorphTimer = null;
+    if(npMorphBusy && tok === npMorphToken) done();
+  };
   const main = npMorphAnims[0];
   if(main) main.onfinish = fin;
   npMorphTimer = setTimeout(fin, dur + 90);
@@ -23260,8 +23404,20 @@ function npInteractiveCtrl(DUR, fwdState, backState, onDone = null){
   };
   return {
     dur: DUR,
-    setProgress(p){
-      pendingP = Math.max(0, Math.min(1, p));
+    setProgress(p, immediate = false){
+      const clamped = Math.max(0, Math.min(1, p));
+      if(immediate){
+        if(progRaf){
+          cancelAnimationFrame(progRaf);
+          progRaf = null;
+        }
+        pendingP = null;
+        curP = clamped;
+        const t = curP * DUR;
+        npMorphAnims.forEach(a => { try { a.currentTime = t; } catch(e){} });
+        return;
+      }
+      pendingP = clamped;
       if(!progRaf) progRaf = requestAnimationFrame(flushProgress);
     },
     finish(forward, velocity = 0){
@@ -23281,6 +23437,8 @@ function npInteractiveCtrl(DUR, fwdState, backState, onDone = null){
       const doneTo = (st) => () => {
         if(finished) return;
         finished = true;
+        clearTimeout(npMorphTimer);
+        npMorphTimer = null;
         if(npMorphFinishRaf){ cancelAnimationFrame(npMorphFinishRaf); npMorphFinishRaf = null; }
         if(!npMorphBusy || tok !== npMorphToken) return;
         npMorphTargetState = st;
@@ -23316,8 +23474,7 @@ function npInteractiveCtrl(DUR, fwdState, backState, onDone = null){
         if(u < 1){
           npMorphFinishRaf = requestAnimationFrame(step);
         } else {
-          npMorphFinishRaf = null;
-          d();
+          npMorphFinishRaf = requestAnimationFrame(d);
         }
       };
       npMorphFinishRaf = requestAnimationFrame(step);
@@ -23364,18 +23521,19 @@ function expandNpBar(opts = {}){
   // 1. Misura barra e copertina mini PRIMA del cambio di stato
   npBeginMorph();
   const miniRadius = window.innerWidth <= 768 ? 22 : 24;
+  const miniCoverRadius = window.innerWidth <= 768 ? 14 : 16;
   const miniRect = npPlainRect(bar.getBoundingClientRect());
   const cb = $('#np-cover-box');
   const miniCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
   npLastMiniRect = miniRect;
   npLastMiniCoverRect = miniCoverRect;
+  npLastMiniViewport = `${window.innerWidth}x${window.innerHeight}`;
 
-  // 2. Passa allo stato schermata intera
+  // 2. Passa allo stato schermata intera (sync body/bridge differito a fine morph)
   npMorphInteractive = interactive;
   npState = 'full';
   npMorphTargetState = 'full';
   renderNpBar();
-  if(!interactive) npSyncBodyState();
 
   if(!miniRect || miniRect.width < 10){
     npMorphTargetState = null;
@@ -23406,7 +23564,7 @@ function expandNpBar(opts = {}){
 
   // 6. La copertina vola dalla mini alla grande con un leggero rimbalzo
   const fullCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
-  npFlyCover(miniCoverRect, 16, fullCoverRect, 24, DUR, interactive ? 'linear' : NP_MORPH_EASE_SPRING, 0, 1, '0 4px 14px rgba(0,0,0,0.4)', '0 16px 48px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, #c8c6c0)');
+  npFlyCover(miniCoverRect, miniCoverRadius, fullCoverRect, 24, DUR, interactive ? 'linear' : NP_MORPH_EASE_SPRING, 0, 1, '0 4px 14px rgba(0,0,0,0.4)', '0 16px 48px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, #c8c6c0)');
 
   if(interactive) return npInteractiveCtrl(DUR, 'full', 'mini');
   npRunMorph(DUR, () => npCleanupMorph(true));
@@ -23423,10 +23581,6 @@ function collapseNpBar(opts = {}){
   isZenActive = false;
   clearTimeout(_zenAnimTimer);
   if(bar) bar.classList.remove('np-zen-active', 'np-zen-anim');
-  if(!interactive){
-    document.documentElement.classList.remove('np-locked-scroll');
-    document.body.classList.remove('np-locked-scroll');
-  }
   if(npMorphBusy) npCleanupMorph(true);
 
   const finishToMini = () => {
@@ -23447,25 +23601,12 @@ function collapseNpBar(opts = {}){
   npBeginMorph();
   npMorphInteractive = interactive;
   const miniRadius = window.innerWidth <= 768 ? 22 : 24;
+  const miniCoverRadius = window.innerWidth <= 768 ? 14 : 16;
   const cb = $('#np-cover-box');
   const fullCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
-  // Misura esatta della mini barra di destinazione (fallback al rettangolo standard)
-  const m = npMeasureLayout('mini');
-  let miniRect = m.rect, miniCoverRect = m.cover;
-  if(!miniRect || miniRect.width < 10){
-    miniRect = npLastMiniRect;
-    miniCoverRect = npNormalizeSquareRect(npLastMiniCoverRect);
-  }
-  if(!miniRect || miniRect.width < 10){
-    const vw = window.innerWidth, vh = window.innerHeight;
-    const mw = Math.min(vw - 24, 560);
-    const ml = Math.round((vw - mw) / 2);
-    const mb = vh - 92;
-    miniRect = { left: ml, right: ml + mw, top: mb - 78, bottom: mb, width: mw, height: 78 };
-    miniCoverRect = { left: ml + 10, top: mb - 66, width: 54, height: 54 };
-  }
-  npLastMiniRect = miniRect;
-  npLastMiniCoverRect = miniCoverRect;
+  // Usa cache viewport o calcolo analitico puro della mini barra (senza mai mutare #np-bar durante il morph)
+  const m = npGetMiniLayout();
+  const miniRect = m.rect, miniCoverRect = m.cover;
 
   npMorphBusy = true;
   npMorphTargetState = 'mini';
@@ -23479,21 +23620,11 @@ function collapseNpBar(opts = {}){
   ], { duration: DUR, easing: ease, fill: 'both' }));
 
   npAddDim(0.55, 0, DUR, ease);
-  // Lo sfondo espanso svanisce mentre riemerge dolcemente lo sfondo della mini barra
-  const miniBg = $('#np-mini-bg');
-  if(miniBg){
-    try {
-      npMorphAnims.push(miniBg.animate([
-        { opacity: 0, offset: 0 },
-        { opacity: 0, offset: 0.35, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
-        { opacity: 1, offset: 1 }
-      ], { duration: DUR, easing: 'linear', fill: 'both' }));
-    } catch(e){}
-  }
+  // #np-mini-bg resta solido dietro #np-exp-bg; #np-exp-bg sfuma dolcemente fino a 0 prima della chiusura
   npAnimateExpBg([
     { opacity: 1, offset: 0 },
-    { opacity: 1, offset: 0.25, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
-    { opacity: 0, offset: 0.85 },
+    { opacity: 1, offset: 0.22, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
+    { opacity: 0, offset: 0.96 },
     { opacity: 0, offset: 1 }
   ], DUR, 1, 1.12);
 
@@ -23501,7 +23632,7 @@ function collapseNpBar(opts = {}){
   npMorphAnims.push(...npStaggerOut(npContentEls(), DUR, { start: 0, step: 0.03, span: 0.32, dist: 22, ease: interactive ? 'linear' : NP_MORPH_EASE_OUT }));
 
   // Copertina: torna nella posizione della barra
-  npFlyCover(fullCoverRect, 24, miniCoverRect, 16, DUR, ease, 0, 1, '0 16px 48px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, #c8c6c0)', '0 4px 14px rgba(0,0,0,0.4)');
+  npFlyCover(fullCoverRect, 24, miniCoverRect, miniCoverRadius, DUR, ease, 0, 1, '0 16px 48px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, #c8c6c0)', '0 4px 14px rgba(0,0,0,0.4)');
 
   if(interactive) return npInteractiveCtrl(DUR, 'mini', 'full');
   npRunMorph(DUR, finishToMini);
@@ -23522,6 +23653,7 @@ function npMorphMiniToSidebar(opts = {}){
   const miniCover = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
   npLastMiniRect = miniRect;
   npLastMiniCoverRect = miniCover;
+  npLastMiniViewport = `${window.innerWidth}x${window.innerHeight}`;
 
   npMorphInteractive = interactive;
   npState = 'sidebar';
@@ -23592,6 +23724,7 @@ function npMorphSidebarToMini(opts = {}){
   }
   npLastMiniRect = miniRect;
   npLastMiniCoverRect = miniCover;
+  npLastMiniViewport = `${window.innerWidth}x${window.innerHeight}`;
 
   // In modalità automatica la libreria inizia subito a riprendersi lo spazio; in 1:1 resta stabile finché rilasci
   if(!interactive){
@@ -24519,7 +24652,7 @@ function setupNpGestures(){
       dragMorphCtrl = expandNpBar({ interactive: true });
       if(dragMorphCtrl){
         dragProgress = computeDragProgress(dragMorphKind, dx, dy);
-        dragMorphCtrl.setProgress(dragProgress);
+        dragMorphCtrl.setProgress(dragProgress, true);
       } else {
         dragMorphMode = null;
         dragMorphKind = null;
@@ -24535,7 +24668,7 @@ function setupNpGestures(){
       dragMorphCtrl = largeTouch ? npMorphFullToSidebar({ interactive: true }) : collapseNpBar({ interactive: true });
       if(dragMorphCtrl){
         dragProgress = computeDragProgress(dragMorphKind, dx, dy);
-        dragMorphCtrl.setProgress(dragProgress);
+        dragMorphCtrl.setProgress(dragProgress, true);
       } else {
         dragMorphMode = null;
         dragMorphKind = null;
@@ -24552,7 +24685,7 @@ function setupNpGestures(){
         dragMorphCtrl = collapseNpBar({ interactive: true });
         if(dragMorphCtrl){
           dragProgress = computeDragProgress(dragMorphKind, dx, dy);
-          dragMorphCtrl.setProgress(dragProgress);
+          dragMorphCtrl.setProgress(dragProgress, true);
         } else {
           dragMorphMode = null;
           dragMorphKind = null;
@@ -24565,7 +24698,7 @@ function setupNpGestures(){
         dragMorphCtrl = npMorphSidebarToFull({ interactive: true });
         if(dragMorphCtrl){
           dragProgress = computeDragProgress(dragMorphKind, dx, dy);
-          dragMorphCtrl.setProgress(dragProgress);
+          dragMorphCtrl.setProgress(dragProgress, true);
         } else {
           dragMorphMode = null;
           dragMorphKind = null;
@@ -25026,6 +25159,7 @@ function hasActiveBackLayer(){
 
 function syncAppHistoryGuard(){
  if(typeof window === 'undefined' || !window.history || typeof window.history.pushState !== 'function') return;
+ if(typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('is-native-android')) return;
  try{
   if(!_appNavInit){
    _appNavInit = true;

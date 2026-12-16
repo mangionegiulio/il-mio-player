@@ -54,8 +54,14 @@ html.is-native-android #np-bar.np-state-mini {
 
 /* Fullscreen living player & lava lamp extend 100% edge-to-edge behind status bar */
 html.is-native-android #np-bar.np-state-full {
+  padding: 0 !important;
+}
+
+html.is-native-android #np-bar.np-state-full .np-inner {
   padding-top: calc(16px + max(env(safe-area-inset-top, 0px), var(--android-inset-top, 24px))) !important;
   padding-bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--android-inset-bottom, 0px))) !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
 }
 
 html.is-native-android #toast {
