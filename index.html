@@ -5500,7 +5500,7 @@ body {
   color: #ffffff !important;
   background-color: var(--np-c3-opaque, #16171b) !important; /* Base 100% opaca in palette */
   pointer-events: auto !important; /* Blocca tocchi sul sottofondo */
-  will-change: clip-path, transform;
+  will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7), 0 0 24px var(--np-c1, rgba(255, 255, 255, 0.1));
@@ -7144,7 +7144,20 @@ body.np-morphing #np-bar * {
 body.np-morphing #np-bar {
   animation: none !important;
   contain: layout style paint;
-  will-change: clip-path, transform;
+  will-change: transform;
+}
+@keyframes npMiniSettle {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+#np-bar.np-mini-settle {
+  animation: npMiniSettle 0.18s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 body.np-morphing .np-lava-wrap {
   transition: none !important;
@@ -17415,17 +17428,94 @@ function renderLibFilterDockHtml(srcSongs, viewLen){
   };
 }
 
+const TAB_CACHE_TTL_MS = 120000;
+const _tabPaneCache = new Map();
+let _pendingCacheSourceTab = null;
+let _tabSkelRevealTimer = null;
+
+function isTabCacheable(t){
+ if(t === 'lib') return !activeTempCol && !q.trim() && !genreF && !favOnly && songs.length > 0;
+ if(t === 'pl') return !openPl;
+ return t === 'q' || t === 'r' || t === 'ai';
+}
+
+function getTabDataSignature(t){
+ const plKeys = Object.keys(pls || {});
+ const plTotal = plKeys.reduce((n, k) => n + ((pls[k] && pls[k].length) || 0), 0);
+ const curId = (ctx && ctx.list && ctx.i >= 0) ? (ctx.list[ctx.i] || '') : '';
+ if(t === 'lib'){
+  const favCount = songs.reduce((n, s) => n + (s && s.fav ? 1 : 0), 0);
+  return `${songs.length}|${shuffle?1:0}|${feedSeed}|${feedManualSalt}|${rec.length}|${rec[0]||''}|${favCount}|${plKeys.length}|${plTotal}|${curId}`;
+ }
+ if(t === 'pl'){
+  const favCount = songs.reduce((n, s) => n + (s && s.fav ? 1 : 0), 0);
+  return `${plKeys.length}|${plTotal}|${pinnedPls.join(',')}|${songs.length}|${favCount}`;
+ }
+ if(t === 'q'){
+  return `${uq.join(',')}|${curId}|${ctx.i}|${autoMixCfg.enabled?1:0}|${showAutoQueue?1:0}|${songs.length}`;
+ }
+ if(t === 'r'){
+  const recSum = Object.values(cnt || {}).reduce((a, b) => a + Number(b || 0), 0);
+  return `${recMode}|${rec.length}|${rec[0]||''}|${Object.keys(cnt||{}).length}|${recSum}|${songs.length}|${statsWeekMetric}`;
+ }
+ if(t === 'ai'){
+  const favCount = songs.reduce((n, s) => n + (s && s.fav ? 1 : 0), 0);
+  return `${songs.length}|${favCount}|${plKeys.length}`;
+ }
+ return '';
+}
+
+function invalidateTabCache(tabKey = null){
+ if(tabKey) _tabPaneCache.delete(tabKey);
+ else _tabPaneCache.clear();
+}
+
+function saveTabPaneToCache(tabKey){
+ if(!tabKey || !isTabCacheable(tabKey)) return;
+ const m = $('#main');
+ if(!m || !m.childNodes.length || m.querySelector('.tab-skeleton-wrap')) return;
+ const nodes = [];
+ while(m.firstChild) nodes.push(m.removeChild(m.firstChild));
+ _tabPaneCache.set(tabKey, {
+  nodes,
+  savedAt: Date.now(),
+  dataSig: getTabDataSignature(tabKey),
+  scrollY: window.scrollY || 0,
+  viewSnapshot: Array.isArray(view) ? view.slice() : [],
+  renderedCount
+ });
+}
+
+function takeValidCachedTab(tabKey){
+ const entry = _tabPaneCache.get(tabKey);
+ if(!entry) return null;
+ if((Date.now() - entry.savedAt) >= TAB_CACHE_TTL_MS || !isTabCacheable(tabKey) || entry.dataSig !== getTabDataSignature(tabKey)){
+  _tabPaneCache.delete(tabKey);
+  return null;
+ }
+ _tabPaneCache.delete(tabKey);
+ return entry;
+}
+
 function render(dir='', opts={}){
  if(typeof tabSwitchRenderTimer !== 'undefined' && tabSwitchRenderTimer){
   clearTimeout(tabSwitchRenderTimer);
   tabSwitchRenderTimer = null;
  }
+ if(typeof _tabSkelRevealTimer !== 'undefined' && _tabSkelRevealTimer){
+  clearTimeout(_tabSkelRevealTimer);
+  _tabSkelRevealTimer = null;
+ }
+ _pendingCacheSourceTab = null;
  if(typeof _viewNavTimer !== 'undefined' && _viewNavTimer){
   clearTimeout(_viewNavTimer);
   _viewNavTimer = null;
  }
  if(typeof _viewNavToken !== 'undefined') _viewNavToken++;
  if(_feedMoreObserver){_feedMoreObserver.disconnect();_feedMoreObserver=null;}
+ if(!(opts && opts.fromCache)){
+  _tabPaneCache.delete(tab);
+ }
  const tabsEl = $('.tabs');
  if(tabsEl) tabsEl.dataset.active = tab;
  if(document.body) document.body.dataset.tab = tab;
@@ -17435,7 +17525,9 @@ function render(dir='', opts={}){
   (tabsEl && tabsEl._liquidCtrl && typeof tabsEl._liquidCtrl.isSyncedTo === 'function' && tabsEl._liquidCtrl.isSyncedTo(tab))
  );
  if(!skipTabsSync && typeof syncTabsIndicator === 'function') syncTabsIndicator(Boolean(dir));
- const m=$('#main');let h='';
+ const m=$('#main');
+ if(m) m.classList.remove('tab-switching');
+ let h='';
  let _libNoneCount = songs.reduce((n,s)=>n+(songGenres(s).length?0:1),0);
  if(tab==='lib'){
   if(!songs.length){
@@ -18121,6 +18213,7 @@ function render(dir='', opts={}){
   };
  };
  window._rebindFeedSlot=()=>{bindFeedContentEvents();attachLibSentinelObserver();attachFeedMoreObserver();handleStandUpScroll();};
+ window._reattachActiveTabObservers=()=>{attachLibSentinelObserver();attachFeedMoreObserver();};
  bindFeedContentEvents();
  attachFeedMoreObserver();
  const sqInput=g('sq');
@@ -18872,6 +18965,10 @@ function switchTab(newTab, forcedDir){
   }
   return;
  }
+ const mNow = $('#main');
+ if(_pendingCacheSourceTab === null && mNow && !mNow.querySelector('.tab-skeleton-wrap')){
+  _pendingCacheSourceTab = tab;
+ }
  const oldIdx=TABS_ORDER.indexOf(tab);
  const newIdx=TABS_ORDER.indexOf(newTab);
  const dir=forcedDir||(newIdx>=oldIdx?'slide-right':'slide-left');
@@ -18881,38 +18978,73 @@ function switchTab(newTab, forcedDir){
  if(tabsEl) tabsEl.dataset.active = tab;
  if(document.body) document.body.dataset.tab = tab;
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
- // Priorita assoluta al glide fluido della pillola: zero DOM teardown o reflow sincrono sul tap
- triggerTabsLiquidPulse();
- const m = $('#main');
- if(m){
-  m.classList.remove('slide-right', 'slide-left');
-  m.classList.add('tab-switching');
- }
  clearTimeout(tabSwitchRenderTimer);
+ clearTimeout(_tabSkelRevealTimer);
+ _tabSkelRevealTimer = null;
  clearTimeout(_viewNavTimer);
  _viewNavTimer = null;
  const navTok = ++_viewNavToken;
+ // FASE 1: Prima fai scorrere in modo fluido la barra in basso (190ms) senza toccare il DOM sotto
+ triggerTabsLiquidPulse();
  tabSwitchRenderTimer = setTimeout(() => {
   tabSwitchRenderTimer = null;
   requestAnimationFrame(() => {
    if(tab !== newTab || navTok !== _viewNavToken) return;
-   saveLastTab();
    if(_feedMoreObserver){_feedMoreObserver.disconnect();_feedMoreObserver=null;}
    if(libObserver){libObserver.disconnect();libObserver=null;}
-   if(window.scrollY > 0){ try{ window.scrollTo(0, 0); }catch(x){} }
-   if(tab==='lib'){
-    syncQueueWithDestination();
-    if(typeof checkFeedAutoRefresh === 'function') feedSeed = getEffectiveFeedSeed();
+   if(_pendingCacheSourceTab && _pendingCacheSourceTab !== newTab){
+    saveTabPaneToCache(_pendingCacheSourceTab);
    }
-   render('', { skipTabsSync: true });
-   const mAfter = $('#main');
-   if(mAfter){
-    mAfter.classList.remove('tab-switching');
-    mAfter.classList.add(dir);
+   _pendingCacheSourceTab = null;
+
+   const m = $('#main');
+   const cached = takeValidCachedTab(newTab);
+   if(cached && m){
+    // Cache HIT (< 2 min): ripristino istantaneo dei nodi live, zero skeleton
+    saveLastTab();
+    if(tab === 'lib') syncQueueWithDestination();
+    view = cached.viewSnapshot.slice();
+    renderedCount = cached.renderedCount;
+    const frag = document.createDocumentFragment();
+    cached.nodes.forEach(n => frag.appendChild(n));
+    m.replaceChildren(frag);
+    m.classList.remove('slide-right', 'slide-left', 'tab-switching');
+    void m.offsetWidth;
+    m.classList.add(dir);
+    try { window.scrollTo(0, cached.scrollY || 0); } catch(x){}
+    if(typeof window._reattachActiveTabObservers === 'function') window._reattachActiveTabObservers();
+    if(tab === 'lib' || tab === 'pl') updateDriveAuthBannerUI();
+    if(typeof syncFeedPlayButtons === 'function') syncFeedPlayButtons(false);
+    drawMini();
+    handleStandUpScroll();
+    if(typeof warmVisibleDriveTracks === 'function') warmVisibleDriveTracks();
+    if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
+    return;
    }
-   if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
+
+   // Cache MISS o scaduta (2 min): mostra lo skeleton e poi carica la pagina
+   try { window.scrollTo(0, 0); } catch(x){}
+   if(m){
+    m.innerHTML = renderTabSkeletonHtml(newTab);
+    m.classList.remove('slide-right', 'slide-left', 'tab-switching');
+    void m.offsetWidth;
+    m.classList.add(dir);
+   }
+   _tabSkelRevealTimer = setTimeout(() => {
+    _tabSkelRevealTimer = null;
+    requestAnimationFrame(() => {
+     if(tab !== newTab || navTok !== _viewNavToken) return;
+     saveLastTab();
+     if(tab === 'lib'){
+      syncQueueWithDestination();
+      if(typeof checkFeedAutoRefresh === 'function') feedSeed = getEffectiveFeedSeed();
+     }
+     render('', { skipTabsSync: true });
+     if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
+    });
+   }, 65);
   });
- }, 135);
+ }, 195);
 }
 
 /* INTERACTIVE LIQUID GLASS TABS:
@@ -23147,8 +23279,15 @@ function npStaggerOut(els, dur, opts = {}){
   return out;
 }
 
-// La mini barra mantiene subito visibili testo e controlli senza lampeggiare al termine della chiusura
-function npPopInMini(){}
+// La mini barra rientra con un micro-settle morbido dopo che lo sheet fullscreen è uscito dallo schermo
+function npPopInMini(){
+  const bar = $('#np-bar');
+  if(!bar || npState !== 'mini') return;
+  bar.classList.remove('np-mini-settle');
+  void bar.offsetWidth;
+  bar.classList.add('np-mini-settle');
+  setTimeout(() => { if(bar) bar.classList.remove('np-mini-settle'); }, 200);
+}
 
 function npAnimateExpBg(kfOpacity, dur, scaleFrom, scaleTo){
   const expBg = $('#np-exp-bg');
@@ -23256,6 +23395,94 @@ function npInteractiveCtrl(DUR, fwdState, backState, onDone = null){
   };
 }
 
+// Controller puro GPU (transform translate3d) per apertura/chiusura sheet fullscreen mobile senza clip-path
+function npSheetSlideCtrl(applyProgress, DUR, fwdState, backState){
+  npMorphInteractive = true;
+  let curP = 0;
+  let pendingP = null;
+  let progRaf = null;
+  const flushProgress = () => {
+    progRaf = null;
+    if(pendingP === null) return;
+    curP = pendingP;
+    pendingP = null;
+    applyProgress(curP);
+  };
+  const animateTo = (forward, velocity = 0) => {
+    if(progRaf){ cancelAnimationFrame(progRaf); progRaf = null; }
+    if(pendingP !== null){
+      curP = pendingP;
+      pendingP = null;
+      applyProgress(curP);
+    }
+    const tok = npMorphToken;
+    const targetSt = forward ? fwdState : backState;
+    let finished = false;
+    const doneTo = (st) => () => {
+      if(finished) return;
+      finished = true;
+      if(npMorphFinishRaf){ cancelAnimationFrame(npMorphFinishRaf); npMorphFinishRaf = null; }
+      if(!npMorphBusy || tok !== npMorphToken) return;
+      npMorphTargetState = st;
+      npCleanupMorph(true);
+      if(st === 'mini') requestAnimationFrame(() => npPopInMini());
+    };
+    const startP = curP;
+    const targetP = forward ? 1 : 0;
+    const dist = Math.abs(targetP - startP);
+    if(dist < 0.005){
+      applyProgress(targetP);
+      doneTo(targetSt)();
+      return;
+    }
+    const speedFactor = Math.min(1.75, Math.max(0.85, 1.0 + Math.abs(velocity) * 0.55));
+    const finishDur = Math.round(Math.max(130, Math.min(DUR, (DUR * dist) / speedFactor + 35)));
+    const d = doneTo(targetSt);
+    const t0 = performance.now();
+    const step = () => {
+      if(!npMorphBusy || tok !== npMorphToken){
+        npMorphFinishRaf = null;
+        return;
+      }
+      const elapsed = Math.max(0, performance.now() - t0);
+      const u = Math.min(1, elapsed / finishDur);
+      const eased = 1 - Math.pow(1 - u, 3);
+      curP = startP + (targetP - startP) * eased;
+      applyProgress(curP);
+      if(u < 1){
+        npMorphFinishRaf = requestAnimationFrame(step);
+      } else {
+        npMorphFinishRaf = null;
+        d();
+      }
+    };
+    npMorphFinishRaf = requestAnimationFrame(step);
+    npMorphTimer = setTimeout(d, finishDur + 100);
+  };
+  return {
+    dur: DUR,
+    setProgress(p, immediate = false){
+      const clamped = Math.max(0, Math.min(1, p));
+      if(immediate){
+        if(progRaf){ cancelAnimationFrame(progRaf); progRaf = null; }
+        curP = clamped;
+        pendingP = null;
+        applyProgress(curP);
+        return;
+      }
+      pendingP = clamped;
+      if(!progRaf) progRaf = requestAnimationFrame(flushProgress);
+    },
+    finish(forward, velocity = 0){
+      animateTo(forward, velocity);
+    },
+    runAuto(forward = true){
+      npMorphInteractive = false;
+      animateTo(forward, 0);
+    }
+  };
+}
+
 // --------------------------------------------------------------------------
 // MINI BARRA -> SCHERMATA INTERA / BARRA LATERALE
 // --------------------------------------------------------------------------
@@ -23283,64 +23510,49 @@ function expandNpBar(opts = {}){
     return null;
   }
 
-  const canMorph = npState === 'mini' && !npPrefersReducedMotion() && typeof bar.animate === 'function';
-  if(!canMorph){
+  const canSlide = npState === 'mini' && !npPrefersReducedMotion();
+  if(!canSlide){
     npState = 'full';
     renderNpBar();
     npSyncBodyState();
     return null;
   }
 
-  // 1. Misura barra e copertina mini PRIMA del cambio di stato
+  // Sheet glide GPU puro (zero clip-path, nessun flash su Android WebView)
   npBeginMorph();
-  const miniRadius = window.innerWidth <= 768 ? 22 : 24;
-  const miniRect = npPlainRect(bar.getBoundingClientRect());
   const cb = $('#np-cover-box');
-  const miniCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
-  npLastMiniRect = miniRect;
-  npLastMiniCoverRect = miniCoverRect;
+  npLastMiniRect = npPlainRect(bar.getBoundingClientRect());
+  npLastMiniCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
   npLastMiniViewport = (window.innerWidth || 0) + 'x' + (window.innerHeight || 0);
 
-  // 2. Passa allo stato schermata intera
   npMorphInteractive = interactive;
   npState = 'full';
   npMorphTargetState = 'full';
-  renderNpBar();
+  renderNpBar({ skipStatusBar: true });
   if(!interactive) npSyncBodyState();
 
-  if(!miniRect || miniRect.width < 10){
-    npMorphTargetState = null;
-    npCleanupMorph(false);
-    return null;
-  }
-
   npMorphBusy = true;
-  const DUR = NP_MORPH_DUR_OPEN;
-  const ease = interactive ? 'linear' : NP_MORPH_EASE_OPEN;
+  const d = document.createElement('div');
+  d.className = 'np-morph-dim';
+  d.style.opacity = '0';
+  document.body.appendChild(d);
+  npMorphDim = d;
 
-  // 3. Il contenitore si allarga dal rettangolo della barra a tutto schermo (deve restare il primo: guida la fine)
-  npMorphAnims.push(bar.animate([
-    { clipPath: npRectToInset(miniRect, miniRadius) },
-    { clipPath: 'inset(0px 0px 0px 0px round 0px)' }
-  ], { duration: DUR, easing: ease, fill: 'both' }));
+  const applySheetProgress = (p) => {
+    const vh = window.innerHeight || 844;
+    const clamped = Math.max(0, Math.min(1, p));
+    const y = (1 - clamped) * vh;
+    const rad = Math.min(28, (1 - clamped) * 44);
+    bar.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+    if(rad > 0.5) bar.style.setProperty('border-radius', `${rad.toFixed(1)}px ${rad.toFixed(1)}px 0 0`, 'important');
+    else bar.style.removeProperty('border-radius');
+    if(npMorphDim) npMorphDim.style.opacity = (clamped * 0.42).toFixed(3);
+  };
+  applySheetProgress(0);
 
-  // 4. La libreria dietro si scurisce e lo sfondo espanso emerge dolcemente sopra .np-mini-bg opaco
-  npAddDim(0, 0.55, DUR, ease);
-  npAnimateExpBg([
-    { opacity: 0, offset: 0, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
-    { opacity: 1, offset: 0.6 },
-    { opacity: 1, offset: 1 }
-  ], DUR, 1.18, 1);
-
-  // 5. I contenuti entrano a cascata (barra superiore, titolo, progresso, controlli, sotto-barra)
-  npMorphAnims.push(...npStaggerIn(npContentEls(), DUR, { start: 0.14, step: 0.055, span: 0.5, dist: 30, ease: interactive ? 'linear' : NP_MORPH_EASE_FADE }));
-
-  // 6. La copertina vola dalla mini alla grande con un leggero rimbalzo
-  const fullCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
-  npFlyCover(miniCoverRect, 16, fullCoverRect, 24, DUR, interactive ? 'linear' : NP_MORPH_EASE_SPRING, 0, 1, '0 4px 14px rgba(0,0,0,0.4)', '0 16px 48px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, #c8c6c0)');
-
-  if(interactive) return npInteractiveCtrl(DUR, 'full', 'mini');
-  npRunMorph(DUR, () => npCleanupMorph(true));
+  const ctrl = npSheetSlideCtrl(applySheetProgress, 270, 'full', 'mini');
+  if(interactive) return ctrl;
+  ctrl.runAuto(true);
   return null;
 }
 
@@ -23366,60 +23578,38 @@ function collapseNpBar(opts = {}){
   if(npState === 'sidebar' && typeof bar.animate === 'function'){
     return npMorphSidebarToMini({ interactive });
   }
-  if(npState !== 'full' || typeof bar.animate !== 'function' || npPrefersReducedMotion()){
+  if(npState !== 'full' || npPrefersReducedMotion()){
     finishToMini();
     return null;
   }
 
+  // Sheet swipe-down 100% GPU: #np-bar resta .np-state-full opaco fino a y = 100vh (zero flash dello sfondo)
   npBeginMorph();
   npMorphInteractive = interactive;
-  const miniRadius = window.innerWidth <= 768 ? 22 : 24;
-  const cb = $('#np-cover-box');
-  const fullCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
-  // Usa cache verificata o calcolo analitico puro: NON toccare mai bar.className su 'full' (evita flash del background)
-  const vpKey = (window.innerWidth || 0) + 'x' + (window.innerHeight || 0);
-  let miniRect = null, miniCoverRect = null;
-  if(npLastMiniRect && npLastMiniRect.width >= 10 && npLastMiniViewport === vpKey){
-    miniRect = npLastMiniRect;
-    miniCoverRect = npNormalizeSquareRect(npLastMiniCoverRect);
-  }
-  if(!miniRect || miniRect.width < 10 || !miniCoverRect){
-    const fb = npComputeMiniRectFallback();
-    miniRect = fb.rect;
-    miniCoverRect = fb.cover;
-    npLastMiniRect = miniRect;
-    npLastMiniCoverRect = miniCoverRect;
-    npLastMiniViewport = vpKey;
-  }
-
   npMorphBusy = true;
   npMorphTargetState = 'mini';
-  const DUR = NP_MORPH_DUR_CLOSE;
-  const ease = interactive ? 'linear' : NP_MORPH_EASE_CLOSE;
 
-  // Contenitore: si restringe dal pieno schermo al rettangolo della barra
-  npMorphAnims.push(bar.animate([
-    { clipPath: 'inset(0px 0px 0px 0px round 0px)' },
-    { clipPath: npRectToInset(miniRect, miniRadius) }
-  ], { duration: DUR, easing: ease, fill: 'both' }));
+  const d = document.createElement('div');
+  d.className = 'np-morph-dim';
+  d.style.opacity = '0.42';
+  document.body.appendChild(d);
+  npMorphDim = d;
 
-  npAddDim(0.55, 0, DUR, ease);
-  // #np-mini-bg resta 100% opaco sotto #np-exp-bg mentre lo sfondo espanso sfuma dolcemente
-  npAnimateExpBg([
-    { opacity: 1, offset: 0 },
-    { opacity: 1, offset: 0.30, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
-    { opacity: 0, offset: 0.96 },
-    { opacity: 0, offset: 1 }
-  ], DUR, 1, 1.08);
+  const applySheetProgress = (p) => {
+    const vh = window.innerHeight || 844;
+    const clamped = Math.max(0, Math.min(1, p));
+    const y = clamped * vh;
+    const rad = Math.min(28, clamped * 44);
+    bar.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+    if(rad > 0.5) bar.style.setProperty('border-radius', `${rad.toFixed(1)}px ${rad.toFixed(1)}px 0 0`, 'important');
+    else bar.style.removeProperty('border-radius');
+    if(npMorphDim) npMorphDim.style.opacity = ((1 - clamped) * 0.42).toFixed(3);
+  };
+  applySheetProgress(0);
 
-  // Contenuti: escono velocemente a cascata
-  npMorphAnims.push(...npStaggerOut(npContentEls(), DUR, { start: 0, step: 0.03, span: 0.32, dist: 22, ease: interactive ? 'linear' : NP_MORPH_EASE_OUT }));
-
-  // Copertina: torna nella posizione della barra
-  npFlyCover(fullCoverRect, 24, miniCoverRect, 16, DUR, ease, 0, 1, '0 16px 48px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, #c8c6c0)', '0 4px 14px rgba(0,0,0,0.4)');
-
-  if(interactive) return npInteractiveCtrl(DUR, 'mini', 'full');
-  npRunMorph(DUR, finishToMini);
+  const ctrl = npSheetSlideCtrl(applySheetProgress, 250, 'mini', 'full');
+  if(interactive) return ctrl;
+  ctrl.runAuto(true);
   return null;
 }
 
@@ -24331,7 +24521,7 @@ function setupNpGestures(){
 
   const getMorphMaxDist = () => isLargeScreen()
     ? Math.max(190, Math.min(340, window.innerHeight * 0.38))
-    : Math.max(180, window.innerHeight * 0.54);
+    : Math.max(260, window.innerHeight * 0.92);
 
   const computeDragProgress = (kind, dx, dy) => {
     const maxDist = getMorphMaxDist();
@@ -24525,14 +24715,14 @@ function setupNpGestures(){
       _npJustDraggedTime = performance.now();
       boostUiMotionPriority(440);
       if(dragMorphMode === 'open'){
-        // Completa l'apertura se trascinato oltre il 22% o con un flick deciso verso l'alto (vy < -0.28 px/ms),
+        // Completa l'apertura se trascinato oltre il 16% o con un flick deciso verso l'alto (vy < -0.28 px/ms),
         // a meno che l'utente non abbia fatto un flick verso il basso per ripensarci (vy > 0.35)
-        const shouldOpen = (vy < -0.28) || (dragProgress > 0.22 && vy < 0.35);
+        const shouldOpen = (vy < -0.28) || (dragProgress > 0.16 && vy < 0.35);
         dragMorphCtrl.finish(shouldOpen, vy);
       } else if(dragMorphMode === 'close'){
-        // Completa la chiusura se trascinato oltre il 20% o con un flick verso il basso (vy > 0.28 px/ms),
+        // Completa la chiusura se trascinato oltre il 16% o con un flick verso il basso (vy > 0.28 px/ms),
         // a meno che l'utente non abbia spinto di nuovo verso l'alto (vy < -0.35)
-        const shouldClose = (vy > 0.28) || (dragProgress > 0.20 && vy > -0.35);
+        const shouldClose = (vy > 0.28) || (dragProgress > 0.16 && vy > -0.35);
         dragMorphCtrl.finish(shouldClose, vy);
       }
       dragMorphMode = null;
