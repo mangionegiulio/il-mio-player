@@ -9,6 +9,8 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const WWW_DIR = path.join(ROOT, 'www');
 
+const TEXT_EXTS = new Set(['.html', '.js', '.css', '.json', '.svg']);
+
 const WEB_ASSETS = [
   'index.html',
   'native-bridge.js',
@@ -48,8 +50,15 @@ function main() {
     }
     const dst = path.join(WWW_DIR, rel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
-    fs.copyFileSync(src, dst);
-    const buf = fs.readFileSync(dst);
+    let buf;
+    if (TEXT_EXTS.has(path.extname(rel).toLowerCase())) {
+      const normalized = fs.readFileSync(src, 'utf8').replace(/\r\n/g, '\n');
+      buf = Buffer.from(normalized, 'utf8');
+      fs.writeFileSync(dst, buf);
+    } else {
+      fs.copyFileSync(src, dst);
+      buf = fs.readFileSync(dst);
+    }
     const sha256 = createHash('sha256').update(buf).digest('hex');
     files.push({
       path: rel.replace(/\\/g, '/'),

@@ -128,8 +128,7 @@ class GMusicUpdaterPlugin : Plugin() {
                 val token = getSavedGithubToken()
 
                 // 1. Check live OTA manifest from branch `apk`
-                val otaUrl = "https://raw.githubusercontent.com/$GITHUB_OWNER/$GITHUB_REPO/$UPDATE_BRANCH/www/ota-manifest.json?t=${System.currentTimeMillis()}"
-                val (otaHttpCode, otaJsonStr) = fetchTextWithStatus(otaUrl, buildGithubHeaders())
+                val (otaHttpCode, otaJsonStr) = fetchOtaText("ota-manifest.json")
                 val otaReachable = !otaJsonStr.isNullOrBlank()
                 var otaManifestJs: JSObject? = null
                 var hasOtaUpdate = false
@@ -243,27 +242,30 @@ class GMusicUpdaterPlugin : Plugin() {
     fun applyOtaUpdate(call: PluginCall) {
         ioScope.launch {
             try {
-                val ghHeaders = buildGithubHeaders()
                 val manifestArg = call.getObject("manifest")
                 val manifestObj = if (manifestArg != null) {
                     manifestArg
                 } else {
-                    val otaUrl = "https://raw.githubusercontent.com/$GITHUB_OWNER/$GITHUB_REPO/$UPDATE_BRANCH/www/ota-manifest.json?t=${System.currentTimeMillis()}"
-                    val txt = fetchTextWithStatus(otaUrl, ghHeaders).second
-                        ?: throw IllegalStateException("Manifest OTA non raggiungibile su branch $UPDATE_BRANCH")
+                    val (otaCode, txt) = fetchOtaText("ota-manifest.json")
+                    if (txt.isNullOrBlank()) {
+                        throw IllegalStateException("Manifest OTA non raggiungibile su branch $UPDATE_BRANCH (HTTP $otaCode)")
+                    }
                     JSONObject(txt)
                 }
 
-                val commitSha = manifestObj.optString("commitSha", System.currentTimeMillis().toString())
+                val commitSha = manifestObj.optString("commitSha", "")
                     .replace(Regex("[^a-zA-Z0-9_-]"), "")
+                    .ifBlank { System.currentTimeMillis().toString() }
                 val webVersion = manifestObj.optString("webVersion", BuildConfig.VERSION_NAME)
                 val bundleHash = manifestObj.optString("bundleHash", "")
+                val safeHash = bundleHash.replace(Regex("[^a-zA-Z0-9_-]"), "").take(8)
+                val dirId = if (safeHash.isNotBlank()) "${commitSha}_${safeHash}" else commitSha
                 val filesArr = manifestObj.optJSONArray("files")
                     ?: throw IllegalStateException("Nessun file nel manifest OTA")
 
                 val otaRoot = File(context.filesDir, "gmusic_ota")
-                val stagingDir = File(otaRoot, "${commitSha}_tmp")
-                val finalDir = File(otaRoot, commitSha)
+                val stagingDir = File(otaRoot, "${dirId}_tmp")
+                val finalDir = File(otaRoot, dirId)
                 stagingDir.deleteRecursively()
                 stagingDir.mkdirs()
 
@@ -272,17 +274,19 @@ class GMusicUpdaterPlugin : Plugin() {
                     val f = filesArr.getJSONObject(i)
                     val relPath = f.getString("path").trimStart('/')
                     val expectedSha = f.optString("sha256", "")
-                    val rawUrl = "https://raw.githubusercontent.com/$GITHUB_OWNER/$GITHUB_REPO/$UPDATE_BRANCH/www/$relPath?t=${System.currentTimeMillis()}"
 
                     val outFile = File(stagingDir, relPath)
                     outFile.parentFile?.mkdirs()
 
-                    val bytes = fetchBytesWithRedirects(rawUrl, ghHeaders)
-                        ?: throw IllegalStateException("Download fallito per $relPath")
+                    val (dlCode, bytes) = fetchOtaBytes(relPath)
+                    if (bytes == null) {
+                        throw IllegalStateException("Download fallito per $relPath (HTTP $dlCode)")
+                    }
                     if (expectedSha.isNotBlank()) {
                         val actualSha = sha256Hex(bytes)
-                        if (!actualSha.equals(expectedSha, true)) {
-                            throw IllegalStateException("Verifica SHA-256 fallita per $relPath")
+                        val lfMatches = isTextOtaPath(relPath) && sha256Hex(normalizeLf(bytes)).equals(expectedSha, true)
+                        if (!actualSha.equals(expectedSha, true) && !lfMatches) {
+                            throw IllegalStateException("Verifica SHA-256 fallita per $relPath (atteso ${expectedSha.take(8)}, ricevuto ${actualSha.take(8)})")
                         }
                     }
                     FileOutputStream(outFile).use { it.write(bytes) }
@@ -472,14 +476,56 @@ class GMusicUpdaterPlugin : Plugin() {
         }
     }
 
-    private fun fetchBytesWithRedirects(urlStr: String, headers: Map<String, String> = emptyMap()): ByteArray? {
+    private fun isTextOtaPath(relPath: String): Boolean {
+        val clean = relPath.lowercase()
+        return clean.endsWith(".html") ||
+            clean.endsWith(".js") ||
+            clean.endsWith(".css") ||
+            clean.endsWith(".json") ||
+            clean.endsWith(".svg")
+    }
+
+    private fun normalizeLf(bytes: ByteArray): ByteArray {
+        return bytes.toString(Charsets.UTF_8).replace("\r\n", "\n").toByteArray(Charsets.UTF_8)
+    }
+
+    private fun fetchOtaText(relPath: String): Pair<Int, String?> {
+        val cleanPath = relPath.trimStart('/')
+        val rawUrl = "https://raw.githubusercontent.com/$GITHUB_OWNER/$GITHUB_REPO/$UPDATE_BRANCH/www/$cleanPath?t=${System.currentTimeMillis()}"
+        val rawRes = fetchTextWithStatus(rawUrl, buildGithubHeaders())
+        if (!rawRes.second.isNullOrBlank()) return rawRes
+        if (getSavedGithubToken().isNotEmpty()) {
+            val apiUrl = "https://api.github.com/repos/$GITHUB_OWNER/$GITHUB_REPO/contents/www/$cleanPath?ref=$UPDATE_BRANCH"
+            val apiRes = fetchTextWithStatus(apiUrl, buildGithubHeaders(mapOf("Accept" to "application/vnd.github.raw+json")))
+            if (!apiRes.second.isNullOrBlank()) return apiRes
+            return apiRes
+        }
+        return rawRes
+    }
+
+    private fun fetchOtaBytes(relPath: String): Pair<Int, ByteArray?> {
+        val cleanPath = relPath.trimStart('/')
+        val rawUrl = "https://raw.githubusercontent.com/$GITHUB_OWNER/$GITHUB_REPO/$UPDATE_BRANCH/www/$cleanPath?t=${System.currentTimeMillis()}"
+        val rawRes = fetchBytesWithStatus(rawUrl, buildGithubHeaders())
+        if (rawRes.second != null) return rawRes
+        if (getSavedGithubToken().isNotEmpty()) {
+            val apiUrl = "https://api.github.com/repos/$GITHUB_OWNER/$GITHUB_REPO/contents/www/$cleanPath?ref=$UPDATE_BRANCH"
+            val apiRes = fetchBytesWithStatus(apiUrl, buildGithubHeaders(mapOf("Accept" to "application/vnd.github.raw+json")))
+            if (apiRes.second != null) return apiRes
+            return apiRes
+        }
+        return rawRes
+    }
+
+    private fun fetchBytesWithStatus(urlStr: String, headers: Map<String, String> = emptyMap()): Pair<Int, ByteArray?> {
         var conn: HttpURLConnection? = null
         return try {
             conn = openConnectionWithRedirects(urlStr, headers)
-            if (conn.responseCode !in 200..299) null
-            else conn.inputStream.use { it.readBytes() }
+            val code = conn.responseCode
+            if (code !in 200..299) Pair(code, null)
+            else Pair(code, conn.inputStream.use { it.readBytes() })
         } catch (_: Throwable) {
-            null
+            Pair(-1, null)
         } finally {
             conn?.disconnect()
         }

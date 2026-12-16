@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "branch": "apk",
-  "webVersion": "2.30.5",
-  "commitSha": "ba51e39",
-  "bundleHash": "80f481f519960dc9",
-  "builtAt": "2026-12-16T07:37:59.964Z",
+  "webVersion": "2.30.6",
+  "commitSha": "b49da40",
+  "bundleHash": "b17d2771b36806ca",
+  "builtAt": "2026-12-16T07:59:51.361Z",
   "minNativeVersionCode": 100,
   "files": [
     {
       "path": "index.html",
-      "sha256": "bdca7e31b8898efe1914082edfeb7dc45b1aa4ea459f066435445a0b2a8a4a4a",
-      "size": 1180673
+      "sha256": "a8ce684ca421b9703f81ab61063e96f4b5f64f0249a0ce36b5984cdf270a9622",
+      "size": 1149285
     },
     {
       "path": "native-bridge.js",
-      "sha256": "1f05d5fd9c54b2b7e2eecb107413d0738fb925018a057e73ccdfe95cacc16229",
-      "size": 67113
+      "sha256": "67f391e0bf4d4b8a63c2de9a0844b93e704d7c47679ea495652dc6e97d143d1d",
+      "size": 67483
     },
     {
       "path": "native-android.css",
@@ -24,18 +24,18 @@
     },
     {
       "path": "jsmediatags.min.js",
-      "sha256": "625ad9eb0f5915e723789360361db75d4ce5a09626e2b22dcbdb6ff92f8613ee",
-      "size": 49682
+      "sha256": "be35f7bc7d621235ea29fdca791763e3fb8002edf3bbfa7bda273df4232b0925",
+      "size": 49587
     },
     {
       "path": "manifest.json",
-      "sha256": "7e43d01ebf2df9577c562f189c5caff16d1514296d6ae1a6d28a196aa9f18664",
-      "size": 981
+      "sha256": "65160c7d4b1ea431f4cba04f8492faac6ff9424edfbe612fda3618616f249008",
+      "size": 935
     },
     {
       "path": "icon.svg",
-      "sha256": "2f6b74c715fc15796d8d456361b13778cbafc409799c41ed4ea076f63b52814e",
-      "size": 1695
+      "sha256": "c2ab68273487a44cbede55d2fe5a6c0a9a598102c6209eddb74889f4ee65c111",
+      "size": 1660
     },
     {
       "path": "icon-192.png",

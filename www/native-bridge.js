@@ -1314,7 +1314,10 @@
       syncUpdateBadgeDots();
       safeToast('Aggiornamento applicato! Riavvio UI...', 2000, 'ok');
     } catch (e) {
-      safeToast('Aggiornamento OTA fallito', 3200, 'err');
+      const errMsg = (e && e.message) ? String(e.message) : 'Aggiornamento OTA fallito';
+      safeToast(errMsg, 4500, 'err');
+      const statusEl = document.getElementById('and-upd-status');
+      if (statusEl) statusEl.textContent = errMsg;
       if (btn) { btn.disabled = false; btn.textContent = 'Riprova'; }
       if (modalBtn) { modalBtn.disabled = false; modalBtn.textContent = 'Riprova aggiornamento OTA'; }
     } finally {
@@ -1359,7 +1362,10 @@
         if (modalBtn) { modalBtn.disabled = false; modalBtn.textContent = 'Scarica & Installa nuovo APK'; }
       }
     } catch (e) {
-      safeToast('Errore download APK', 3200, 'err');
+      const errMsg = (e && e.message) ? String(e.message) : 'Errore download APK';
+      safeToast(errMsg, 4500, 'err');
+      const statusEl = document.getElementById('and-upd-status');
+      if (statusEl) statusEl.textContent = errMsg;
       if (btn) { btn.disabled = false; btn.textContent = 'Riprova'; }
       if (modalBtn) { modalBtn.disabled = false; modalBtn.textContent = 'Riprova download APK'; }
     } finally {

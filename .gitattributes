@@ -1,0 +1,6 @@
+www/*.html text eol=lf
+www/*.js text eol=lf
+www/*.css text eol=lf
+www/*.json text eol=lf
+www/*.svg text eol=lf
+*.png binary

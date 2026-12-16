@@ -84,19 +84,34 @@ function main() {
   const ota = checkJson('www/ota-manifest.json');
 
   if (ota && Array.isArray(ota.files)) {
+    const textExts = new Set(['.html', '.js', '.css', '.json', '.svg']);
     let hashOk = 0;
+    let lfOk = 0;
+    let textCount = 0;
     for (const entry of ota.files) {
       const fPath = path.join(ROOT, 'www', entry.path);
       if (!fs.existsSync(fPath)) {
         fail(`OTA manifest references missing file www/${entry.path}`);
         continue;
       }
-      const actualSha = createHash('sha256').update(fs.readFileSync(fPath)).digest('hex');
+      const rawBuf = fs.readFileSync(fPath);
+      if (textExts.has(path.extname(entry.path).toLowerCase())) {
+        textCount++;
+        if (rawBuf.indexOf(Buffer.from('\r\n')) !== -1) {
+          fail(`CRLF line endings detected in www/${entry.path}`);
+        } else {
+          lfOk++;
+        }
+      }
+      const actualSha = createHash('sha256').update(rawBuf).digest('hex');
       if (actualSha !== entry.sha256) {
         fail(`SHA-256 mismatch for www/${entry.path}`);
       } else {
         hashOk++;
       }
+    }
+    if (lfOk === textCount) {
+      pass(`Verified LF-only line endings for all ${lfOk} text files in www/`);
     }
     if (hashOk === ota.files.length) {
       pass(`Verified SHA-256 hashes for all ${hashOk} OTA files in www/`);
