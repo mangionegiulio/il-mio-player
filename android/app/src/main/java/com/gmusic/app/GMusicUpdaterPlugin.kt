@@ -2,6 +2,7 @@ package com.gmusic.app
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -95,6 +96,7 @@ class GMusicUpdaterPlugin : Plugin() {
             .put("bundledWebVersion", bundled?.optString("webVersion", BuildConfig.VERSION_NAME) ?: BuildConfig.VERSION_NAME)
             .put("bundledCommitSha", bundled?.optString("commitSha", "") ?: "")
             .put("bundledBundleHash", bundled?.optString("bundleHash", "") ?: "")
+            .put("installedSha1", getInstalledSigningSha1())
         call.resolve(obj)
     }
 
@@ -214,6 +216,11 @@ class GMusicUpdaterPlugin : Plugin() {
 
                 val authStatusHit = otaHttpCode in listOf(401, 403, 404) || releaseHttpCode in listOf(401, 403, 404)
                 val needsAuth = !otaReachable && !releaseReachable && authStatusHit
+                val installedSha1 = getInstalledSigningSha1()
+                val remoteSha1 = apkReleaseJs?.optString("sha1", "")?.trim() ?: ""
+                val signatureMismatch = installedSha1.isNotBlank() &&
+                    remoteSha1.isNotBlank() &&
+                    !installedSha1.equals(remoteSha1, ignoreCase = true)
 
                 val res = JSObject()
                     .put("hasOtaUpdate", hasOtaUpdate)
@@ -224,6 +231,8 @@ class GMusicUpdaterPlugin : Plugin() {
                     .put("releaseHttpCode", releaseHttpCode)
                     .put("hasGithubToken", token.isNotEmpty())
                     .put("needsAuth", needsAuth)
+                    .put("installedSha1", installedSha1)
+                    .put("signatureMismatch", signatureMismatch)
                     .put("currentVersionCode", BuildConfig.VERSION_CODE)
                     .put("currentVersionName", BuildConfig.VERSION_NAME)
                     .put("currentWebVersion", currentWebVersion)
@@ -400,6 +409,20 @@ class GMusicUpdaterPlugin : Plugin() {
                     )
                 }
 
+                val isValidApkZip = outApk.exists() && outApk.length() >= 100_000L && run {
+                    val hdr = ByteArray(4)
+                    val read = outApk.inputStream().use { it.read(hdr) }
+                    read == 4 &&
+                        hdr[0] == 0x50.toByte() &&
+                        hdr[1] == 0x4B.toByte() &&
+                        hdr[2] == 0x03.toByte() &&
+                        hdr[3] == 0x04.toByte()
+                }
+                if (!isValidApkZip) {
+                    outApk.delete()
+                    throw IllegalStateException("File APK scaricato non valido o incompleto")
+                }
+
                 val apkUri = FileProvider.getUriForFile(
                     context,
                     "${context.packageName}.fileprovider",
@@ -569,6 +592,32 @@ class GMusicUpdaterPlugin : Plugin() {
 
     private fun sha256Hex(bytes: ByteArray): String {
         return MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun getInstalledSigningSha1(): String {
+        return try {
+            val certBytes = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val info = context.packageManager.getPackageInfo(
+                    context.packageName,
+                    PackageManager.GET_SIGNING_CERTIFICATES
+                )
+                val signers = info.signingInfo?.apkContentsSigners
+                if (signers != null && signers.isNotEmpty()) signers[0].toByteArray() else null
+            } else {
+                val info = context.packageManager.getPackageInfo(
+                    context.packageName,
+                    PackageManager.GET_SIGNATURES
+                )
+                val sigs = info.signatures
+                if (sigs != null && sigs.isNotEmpty()) sigs[0].toByteArray() else null
+            }
+            if (certBytes == null) "" else {
+                MessageDigest.getInstance("SHA-1").digest(certBytes).joinToString(":") { "%02X".format(it) }
+            }
+        } catch (_: Throwable) {
+            ""
+        }
     }
 
     private fun compareSemver(a: String, b: String): Int {

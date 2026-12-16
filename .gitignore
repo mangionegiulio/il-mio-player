@@ -6,6 +6,7 @@ android/local.properties
 android/.idea/
 *.jks
 *.keystore
+!android/app/debug.keystore
 .DS_Store
 apk-release.json
 G-MUSIC-Android.apk

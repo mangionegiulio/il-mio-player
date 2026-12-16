@@ -192,6 +192,21 @@ function main() {
   }
   pass('AndroidManifest.xml contains all required permissions, service, FileProvider, network config, and OAuth deep link');
 
+  // Verify permanent debug keystore & build.gradle signing config
+  const dbgKsPath = path.join(ROOT, 'android/app/debug.keystore');
+  if (!fs.existsSync(dbgKsPath) || fs.statSync(dbgKsPath).size <= 500) {
+    fail('Missing or invalid permanent debug signing keystore: android/app/debug.keystore');
+  } else {
+    pass('Permanent debug signing keystore present');
+  }
+
+  const appGradlePath = path.join(ROOT, 'android/app/build.gradle');
+  if (!fs.existsSync(appGradlePath) || !fs.readFileSync(appGradlePath, 'utf8').includes("file('debug.keystore')")) {
+    fail("android/app/build.gradle is not configured with file('debug.keystore')");
+  } else {
+    pass('build.gradle configured with permanent debug keystore');
+  }
+
   // Verify CI Workflow YAML basics (no tabs, required branches/tags)
   const wfPath = path.join(ROOT, '.github/workflows/build-android-apk.yml');
   if (!fs.existsSync(wfPath)) {

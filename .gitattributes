@@ -4,3 +4,4 @@ www/*.css text eol=lf
 www/*.json text eol=lf
 www/*.svg text eol=lf
 *.png binary
+*.keystore binary

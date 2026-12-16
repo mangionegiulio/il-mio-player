@@ -1036,9 +1036,19 @@
     if (res.hasApkUpdate && res.apkRelease) {
       const rel = res.apkRelease;
       const sizeMb = rel.apkSize ? ` · ${(rel.apkSize / (1024 * 1024)).toFixed(1)} MB` : '';
+      const sigWarn = res.signatureMismatch
+        ? `<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);color:#fcd34d;font-size:11.5px;line-height:1.4"><b>Cambio firma APK (una tantum):</b> fai un Backup, disinstalla la vecchia versione e installa questa nuova build; dai prossimi aggiornamenti l'installazione sarà diretta.</div>`
+        : '';
+      const otaAltBtn = (res.hasOtaUpdate && res.otaManifest)
+        ? `<button type="button" id="and-upd-ota-alt" style="margin-top:6px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:600;cursor:pointer">Oppure applica solo aggiornamento rapido OTA</button>`
+        : '';
       statusBox.innerHTML = `
         <b style="color:#10b981;display:block;margin-bottom:3px">Nuova build APK disponibile!</b>
-        <span>Versione <b>v${rel.versionName || 'nuova'}</b> (build ${rel.versionCode || ''})${sizeMb}</span>`;
+        <span>Versione <b>v${rel.versionName || 'nuova'}</b> (build ${rel.versionCode || ''})${sizeMb}</span>${sigWarn}${otaAltBtn}`;
+      if (otaAltBtn) {
+        const altBtn = document.getElementById('and-upd-ota-alt');
+        if (altBtn) altBtn.onclick = () => GMusicNative.applyOtaNow(res.otaManifest);
+      }
       if (actionBtn) {
         actionBtn.style.display = 'block';
         actionBtn.disabled = false;
