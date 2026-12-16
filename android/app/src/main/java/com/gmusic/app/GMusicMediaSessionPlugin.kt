@@ -42,9 +42,6 @@ class GMusicMediaSessionPlugin : Plugin() {
             if (reason != null) data.put("reason", reason)
             notifyListeners("mediaAction", data)
         }
-        GMusicPlaybackService.onAudioFocusEvent = { ev ->
-            notifyListeners("audioFocusChange", JSObject().put("event", ev))
-        }
     }
 
     @PluginMethod

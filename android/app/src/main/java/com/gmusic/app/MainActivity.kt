@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
+import android.webkit.WebSettings
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
@@ -64,6 +65,12 @@ class MainActivity : BridgeActivity() {
         registerPlugin(GMusicUpdaterPlugin::class.java)
 
         super.onCreate(savedInstanceState)
+
+        // Allow async track transitions / Auto-Mix & local loopback 127.0.0.1 HTTP streaming
+        bridge?.webView?.settings?.apply {
+            mediaPlaybackRequiresUserGesture = false
+            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+        }
     }
 
     override fun onResume() {

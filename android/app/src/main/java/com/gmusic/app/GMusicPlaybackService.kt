@@ -11,8 +11,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
-import android.media.AudioAttributes
-import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Build
 import android.os.IBinder
@@ -49,17 +47,12 @@ class GMusicPlaybackService : Service() {
         @Volatile var currentArtwork: Bitmap? = null
 
         var onMediaAction: ((action: String, seekMs: Long?, reason: String?) -> Unit)? = null
-        var onAudioFocusEvent: ((event: String) -> Unit)? = null
     }
 
     private lateinit var mediaSession: MediaSessionCompat
     private lateinit var notificationManager: NotificationManager
-    private lateinit var audioManager: AudioManager
     private var wakeLock: PowerManager.WakeLock? = null
-    private var audioFocusRequest: AudioFocusRequest? = null
     private var noisyRegistered = false
-    private var hasAudioFocus = false
-    private var pausedByTransientFocus = false
 
     private val noisyReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -69,38 +62,9 @@ class GMusicPlaybackService : Service() {
         }
     }
 
-    private val focusListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
-        when (focusChange) {
-            AudioManager.AUDIOFOCUS_GAIN -> {
-                onAudioFocusEvent?.invoke("unduck")
-                if (pausedByTransientFocus) {
-                    pausedByTransientFocus = false
-                    onAudioFocusEvent?.invoke("resume")
-                }
-            }
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-                onAudioFocusEvent?.invoke("duck")
-            }
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
-                if (currentIsPlaying) {
-                    pausedByTransientFocus = true
-                    onAudioFocusEvent?.invoke("pause")
-                }
-            }
-            AudioManager.AUDIOFOCUS_LOSS -> {
-                pausedByTransientFocus = false
-                hasAudioFocus = false
-                if (currentIsPlaying) {
-                    onAudioFocusEvent?.invoke("pause")
-                }
-            }
-        }
-    }
-
     override fun onCreate() {
         super.onCreate()
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         createChannelIfNeeded()
 
         mediaSession = MediaSessionCompat(this, "GMusicSession").apply {
@@ -153,7 +117,6 @@ class GMusicPlaybackService : Service() {
             MediaButtonReceiver.handleIntent(mediaSession, intent)
             when (intent.action) {
                 ACTION_STOP -> {
-                    releaseAudioFocus()
                     releaseWakeLock()
                     stopForegroundCompat()
                     stopSelf()
@@ -174,7 +137,6 @@ class GMusicPlaybackService : Service() {
     }
 
     override fun onDestroy() {
-        releaseAudioFocus()
         releaseWakeLock()
         if (noisyRegistered) {
             try { unregisterReceiver(noisyReceiver) } catch (_: Throwable) {}
@@ -191,7 +153,6 @@ class GMusicPlaybackService : Service() {
 
     private fun syncSessionAndNotification() {
         if (currentIsPlaying) {
-            requestAudioFocusIfNeeded()
             acquireWakeLock()
         } else {
             releaseWakeLock()
@@ -305,43 +266,6 @@ class GMusicPlaybackService : Service() {
             }
             notificationManager.createNotificationChannel(channel)
         }
-    }
-
-    private fun requestAudioFocusIfNeeded() {
-        if (hasAudioFocus) return
-        val granted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                .setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                        .build()
-                )
-                .setOnAudioFocusChangeListener(focusListener)
-                .setWillPauseWhenDucked(false)
-                .build()
-            audioFocusRequest = req
-            audioManager.requestAudioFocus(req) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-        } else {
-            @Suppress("DEPRECATION")
-            audioManager.requestAudioFocus(
-                focusListener,
-                AudioManager.STREAM_MUSIC,
-                AudioManager.AUDIOFOCUS_GAIN
-            ) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-        }
-        hasAudioFocus = granted
-    }
-
-    private fun releaseAudioFocus() {
-        if (!hasAudioFocus) return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            audioFocusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
-        } else {
-            @Suppress("DEPRECATION")
-            audioManager.abandonAudioFocus(focusListener)
-        }
-        hasAudioFocus = false
     }
 
     private fun acquireWakeLock() {

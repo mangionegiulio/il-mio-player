@@ -42,9 +42,7 @@
     _initialized: false,
     _lastMsSyncTime: 0,
     _lastMsKey: '',
-    _lastPlayStateKey: '',
-    _ducking: false,
-    _volumeBeforeDuck: 1
+    _lastPlayStateKey: ''
   };
   window.GMusicNative = GMusicNative;
 
@@ -615,34 +613,6 @@
           auEl.currentTime = dur > 0 ? Math.min(targetSec, Math.max(0, dur - 0.3)) : targetSec;
           if (typeof tick === 'function') tick();
           pushNativePlaybackState(true);
-        }
-      } catch {}
-    });
-
-    NativeMedia.addListener('audioFocusChange', ev => {
-      const auEl = typeof au !== 'undefined' ? au : document.getElementById('au');
-      if (!auEl || !ev || !ev.event) return;
-      try {
-        if (ev.event === 'duck') {
-          if (!GMusicNative._ducking) {
-            GMusicNative._volumeBeforeDuck = Number.isFinite(auEl.volume) ? auEl.volume : 1;
-            GMusicNative._ducking = true;
-          }
-          if (typeof setAudioVol === 'function') setAudioVol(0.25);
-          else auEl.volume = 0.25;
-        } else if (ev.event === 'unduck') {
-          if (GMusicNative._ducking) {
-            GMusicNative._ducking = false;
-            const restoreV = GMusicNative._volumeBeforeDuck || 1;
-            if (typeof setAudioVol === 'function') setAudioVol(restoreV);
-            else auEl.volume = restoreV;
-          }
-        } else if (ev.event === 'pause') {
-          if (!auEl.paused) auEl.pause();
-          if (typeof updatePlayState === 'function') updatePlayState();
-        } else if (ev.event === 'resume') {
-          if (auEl.paused) auEl.play().catch(() => {});
-          if (typeof updatePlayState === 'function') updatePlayState();
         }
       } catch {}
     });
