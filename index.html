@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=232">
+<link rel="manifest" href="manifest.json?v=233">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=232">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=233">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=232">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=233">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=232">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=233">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=232">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=233">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=232">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=233">
 
 <title>G MUSIC</title>
 
@@ -10293,6 +10293,15 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   color: #34d399;
   border-color: rgba(52, 211, 153, 0.45);
 }
+.automix-badge.is-loop {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.24));
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.48);
+}
+:root[data-theme=light] .automix-badge.is-loop {
+  color: #0284c7;
+  border-color: rgba(2, 132, 199, 0.38);
+}
 .automix-defer-badge {
   display: inline-flex;
   align-items: center;
@@ -10499,7 +10508,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=232" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=233" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -10546,7 +10555,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=232" alt="" width="28" height="28">
+        <img src="icon.svg?v=233" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -18390,6 +18399,14 @@ function render(dir=''){
   if(!autoMixCfg.enabled){
    cancelActiveMix();
    if(typeof restorePre85Queue==='function') restorePre85Queue(false);
+  }else{
+   if(isIOS && typeof primeIOSAudio==='function') primeIOSAudio();
+   if(!isIOS && typeof eqInit==='function'){
+    try{
+     eqInit();
+     if(typeof eqCtx!=='undefined' && eqCtx && eqCtx.state==='suspended') eqCtx.resume().catch(()=>{});
+    }catch(e){}
+   }
   }
   invalidateAutoMixPrep(autoMixCfg.enabled);
   updateAutoMixUI();
@@ -18408,6 +18425,27 @@ function render(dir=''){
    render();
    toast('Coda originale ripristinata', 1700);
   }
+ };
+ if(g('btn-automix-test'))g('btn-automix-test').onclick=()=>{
+  const cs=cur();
+  if(!cs || !au || typeof _preparedMix==='undefined' || !_preparedMix || _preparedMix.forSongId!==cs.id) return;
+  if(isIOS && typeof primeIOSAudio==='function') primeIOSAudio();
+  if(!isIOS && typeof eqInit==='function'){
+   try{
+    eqInit();
+    if(typeof eqCtx!=='undefined' && eqCtx && eqCtx.state==='suspended') eqCtx.resume().catch(()=>{});
+   }catch(e){}
+  }
+  const dur=(Number.isFinite(au.duration) && au.duration>5) ? au.duration : (cs.duration||0);
+  if(!(dur>8)){
+   toast('Brano ancora in caricamento…', 1500);
+   return;
+  }
+  const triggerAt=_preparedMix.mixStartSec>0 ? _preparedMix.mixStartSec : Math.max(5, dur-(_preparedMix.mixDur||8));
+  const seekPos=Math.max(0, Math.min(dur-1.5, triggerAt-3.5));
+  try{ au.currentTime=seekPos; }catch(e){}
+  if(au.paused && au.src) au.play().catch(()=>{});
+  toast(_preparedMix.isLoopMatch ? 'Salto al Loop DJ tra 3s…' : 'Salto al mix tra 3s…', 1800);
  };
  if(g('btn-reshuffle-auto-q'))g('btn-reshuffle-auto-q').onclick=()=>{
   const curId=(ctx.list&&ctx.i>=0&&ctx.i<ctx.list.length)?ctx.list[ctx.i]:null;
@@ -20264,7 +20302,7 @@ function updateMediaSessionMetadata(s, customCover){
   bindMediaSessionActions();
   const coverUrl=customCover||getCover(s);
   const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
-  const fallbackIcon=new URL('icon-512.png?v=232', window.location.href).href;
+  const fallbackIcon=new URL('icon-512.png?v=233', window.location.href).href;
   const artUrl=coverUrl||fallbackIcon;
   const artMime=coverUrl?mime:'image/png';
   const art=[
@@ -28364,16 +28402,14 @@ function extractDjSegmentBank(mono, sr, regionStart, regionEnd, bpmHint = 110, b
   const im = new Float32Array(fftSize);
   const binHz = sr / fftSize;
 
-  for (let idx = 0; idx < maxSegs; idx++) {
-    const sSec = rStart + idx * stepSec;
-    const eSec = Math.min(rEnd, sSec + segDur);
+  const analyzeSlice = (sSec, eSec, minRms) => {
     const actualDur = eSec - sSec;
-    if (actualDur < 1.5) break;
+    if (actualDur < 1.5) return null;
 
     const s0 = Math.max(0, Math.floor(sSec * sr));
     const s1 = Math.min(mono.length, Math.floor(eSec * sr));
     const winLen = s1 - s0;
-    if (winLen < 4096) continue;
+    if (winLen < 4096) return null;
 
     let sumSq = 0;
     for (let i = s0; i < s1; i++) {
@@ -28381,7 +28417,7 @@ function extractDjSegmentBank(mono, sr, regionStart, regionEnd, bpmHint = 110, b
       sumSq += v * v;
     }
     const rms = Math.sqrt(sumSq / winLen);
-    if (rms < 0.008) continue;
+    if (rms < minRms) return null;
 
     // Coerenza tra inizio e fine del pezzettino per loop senza stacchi netti
     const edgeLen = Math.min(Math.floor(sr * 0.14), Math.floor(winLen * 0.18));
@@ -28449,7 +28485,7 @@ function extractDjSegmentBank(mono, sr, regionStart, regionEnd, bpmHint = 110, b
     const rNorm = rMax || 1;
     for (let k = 0; k < 8; k++) rhythm[k] = Number((rhythm[k] / rNorm).toFixed(3));
 
-    bank.push({
+    return {
       start: Number(sSec.toFixed(2)),
       end: Number(eSec.toFixed(2)),
       dur: Number(actualDur.toFixed(2)),
@@ -28459,9 +28495,56 @@ function extractDjSegmentBank(mono, sr, regionStart, regionEnd, bpmHint = 110, b
       chroma,
       rhythm,
       loopScore
-    });
+    };
+  };
+
+  for (let idx = 0; idx < maxSegs; idx++) {
+    const sSec = rStart + idx * stepSec;
+    const eSec = Math.min(rEnd, sSec + segDur);
+    if (eSec - sSec < 1.5) break;
+    const item = analyzeSlice(sSec, eSec, 0.008);
+    if (item) bank.push(item);
+  }
+
+  // Fallback per outro/intro acustici o morbidi sotto soglia 0.008
+  if (!bank.length) {
+    let bestLow = null;
+    for (let idx = 0; idx < maxSegs; idx++) {
+      const sSec = rStart + idx * stepSec;
+      const eSec = Math.min(rEnd, sSec + segDur);
+      if (eSec - sSec < 1.5) break;
+      const item = analyzeSlice(sSec, eSec, 0.0015);
+      if (item && (!bestLow || item.rms > bestLow.rms)) bestLow = item;
+    }
+    if (bestLow) bank.push(bestLow);
   }
   return bank;
+}
+
+function pickFallbackOutroLoopSegment(outroFeat) {
+  const segs = Array.isArray(outroFeat?.segments) ? outroFeat.segments : [];
+  if (!segs.length) return null;
+  const endRef = Number(outroFeat.end) || segs[segs.length - 1].end || 0;
+  let best = null;
+  let bestScore = -Infinity;
+  for (const s of segs) {
+    if (!s || !(s.dur > 1.4) || !(s.end > 5)) continue;
+    const proximity = 1 - Math.min(1, Math.max(0, endRef - s.end) / 36);
+    const sc = (s.loopScore || 0.7) * 0.6 + Math.min(1, (s.rms || 0.03) * 10) * 0.25 + proximity * 0.15;
+    if (sc > bestScore) {
+      bestScore = sc;
+      best = s;
+    }
+  }
+  if (!best) return null;
+  const prefDur = Math.max(5, Math.min(12, Number(autoMixCfg?.mixDur) || 10));
+  const loopCycles = Math.max(2, Math.min(5, Math.round(prefDur / Math.max(1.5, best.dur))));
+  return {
+    outroLoopStart: best.start,
+    outroLoopEnd: best.end,
+    loopDur: best.dur,
+    loopCycles
+  };
 }
 
 function findBestDjLoopMatch(outroFeat, introFeat, songA, songB) {
@@ -28520,9 +28603,11 @@ function findBestDjLoopMatch(outroFeat, introFeat, songA, songB) {
       const dbDiff = Math.max(0, Math.abs(dbA - dbB) - 2.5);
       const energySim = Math.max(0, Math.min(1, 1 - dbDiff / 22));
 
-      // Premia loop compatti e puliti senza tagli netti
-      const compactBonus = sA.dur <= 4.0 ? 1.0 : Math.max(0.5, 1 - (sA.dur - 4.0) * 0.25);
+      // Premia loop compatti, puliti senza tagli netti e nella zona finale naturale
+      const compactBonus = sA.dur <= 3.8 ? 1.0 : Math.max(0.5, 1 - (sA.dur - 3.8) * 0.25);
       const loopBonus = 0.65 * (sA.loopScore || 0.7) + 0.35 * compactBonus;
+      const outroEndRef = Number(outroFeat.end) || sA.end;
+      const outroProxPenalty = 0.18 * Math.max(0, (outroEndRef - sA.end) - 26);
 
       let pairScore = (
         harmonicSim * 0.34 +
@@ -28531,7 +28616,7 @@ function findBestDjLoopMatch(outroFeat, introFeat, songA, songB) {
         energySim * 0.12 +
         metaSim * 0.04 +
         loopBonus * 0.04
-      ) * 100;
+      ) * 100 - outroProxPenalty;
 
       if (harmonicSim >= 0.85 && rytSim >= 0.82) pairScore += 4;
       if (grooveSim >= 0.88 && sA.loopScore >= 0.72) pairScore += 2;
@@ -28562,6 +28647,7 @@ function findBestDjLoopMatch(outroFeat, introFeat, songA, songB) {
     energySim: best.energySim,
     hasAudio: true,
     isLoopMatch: true,
+    loopMatchType: 'matched',
     outroLoopStart: best.sA.start,
     outroLoopEnd: best.sA.end,
     loopDur: Number(loopDur.toFixed(2)),
@@ -28586,9 +28672,28 @@ function computeMixCompatibility(outroFeat, introFeat, songA, songB) {
   }
 
   if (!outroFeat || !introFeat) {
-    const fallbackScore = Math.round(44 + metaSim * 14);
+    const fallbackScore = Math.min(58, Math.round(44 + metaSim * 14));
+    const fbLoop = outroFeat ? pickFallbackOutroLoopSegment(outroFeat) : null;
+    if (fbLoop) {
+      return {
+        score: fallbackScore,
+        harmonicSim: 0.5,
+        tempoSim: 0.5,
+        timbreSim: 0.5,
+        energySim: 0.5,
+        hasAudio: false,
+        isLoopMatch: true,
+        loopMatchType: 'outro-loop',
+        outroLoopStart: fbLoop.outroLoopStart,
+        outroLoopEnd: fbLoop.outroLoopEnd,
+        loopDur: fbLoop.loopDur,
+        introCueSec: introFeat ? (introFeat.start || 0) : 0,
+        loopCycles: fbLoop.loopCycles,
+        bpmRatio: 1
+      };
+    }
     return {
-      score: Math.min(58, fallbackScore),
+      score: fallbackScore,
       harmonicSim: 0.5,
       tempoSim: 0.5,
       timbreSim: 0.5,
@@ -28641,7 +28746,7 @@ function computeMixCompatibility(outroFeat, introFeat, songA, songB) {
   const globalScore = Math.round(Math.max(0, Math.min(100, scoreFloat)));
   const loopMatch = findBestDjLoopMatch(outroFeat, introFeat, songA, songB);
   if (loopMatch) {
-    const finalScore = Math.max(globalScore, loopMatch.score);
+    const finalScore = Math.min(100, Math.max(globalScore, loopMatch.score) + 2);
     return {
       score: finalScore,
       harmonicSim: Math.max(harmonicSim, loopMatch.harmonicSim),
@@ -28650,12 +28755,33 @@ function computeMixCompatibility(outroFeat, introFeat, songA, songB) {
       energySim: Math.max(energySim, loopMatch.energySim),
       hasAudio: true,
       isLoopMatch: true,
+      loopMatchType: 'matched',
       outroLoopStart: loopMatch.outroLoopStart,
       outroLoopEnd: loopMatch.outroLoopEnd,
       loopDur: loopMatch.loopDur,
       introCueSec: loopMatch.introCueSec,
       loopCycles: loopMatch.loopCycles,
       bpmRatio: loopMatch.bpmRatio
+    };
+  }
+
+  const fbLoop = pickFallbackOutroLoopSegment(outroFeat);
+  if (fbLoop) {
+    return {
+      score: globalScore,
+      harmonicSim,
+      tempoSim,
+      timbreSim,
+      energySim,
+      hasAudio: true,
+      isLoopMatch: true,
+      loopMatchType: 'outro-loop',
+      outroLoopStart: fbLoop.outroLoopStart,
+      outroLoopEnd: fbLoop.outroLoopEnd,
+      loopDur: fbLoop.loopDur,
+      introCueSec: introFeat.start || 0,
+      loopCycles: fbLoop.loopCycles,
+      bpmRatio: 1
     };
   }
 
@@ -28716,10 +28842,25 @@ function selectNextMixCandidate(candidates, cfg) {
     return Math.min(mixDurCfg, maxAvail);
   };
 
+  const hasUsableLoop = (cand) => Boolean(cand && cand.isLoopMatch && cand.loopDur > 1.4 && cand.outroLoopEnd > 5);
+  const resolveCandMode = (cand) => {
+    const loopOk = hasUsableLoop(cand);
+    if ((loopOk && (cand.rawScore >= Math.max(45, minScore - 15) || cand.loopMatchType === 'outro-loop')) || (cand.hasAudio && cand.rawScore >= minScore)) {
+      return 'smart-mix';
+    }
+    return 'simple-fade';
+  };
+  const loopReasonTag = (cand) => {
+    if (!hasUsableLoop(cand)) return '';
+    return cand.loopMatchType === 'matched'
+      ? ` · Loop DJ match ${cand.loopDur}s (×${cand.loopCycles || 2})`
+      : ` · Loop DJ ${cand.loopDur}s (×${cand.loopCycles || 2})`;
+  };
+
   // Anti-starvation: se il primo brano in coda ha raggiunto maxDefers, va riprodotto subito
   if ((first.deferCount || 0) >= maxDefers) {
-    const mode = (first.hasAudio && first.rawScore >= minScore) ? 'smart-mix' : 'simple-fade';
-    const loopLabel = (mode === 'smart-mix' && first.isLoopMatch) ? ` · Loop ${first.loopDur}s` : '';
+    const mode = resolveCandMode(first);
+    const loopLabel = loopReasonTag(first);
     return {
       selected: first,
       promoteFromIndex: 0,
@@ -28727,14 +28868,15 @@ function selectNextMixCandidate(candidates, cfg) {
       mode,
       deferredForced: true,
       mixDur: calcMixDur(first, mode),
-      reason: mode === 'smart-mix' ? `Priorità coda · Mix pronto${loopLabel}` : 'Priorità coda · Fade semplice'
+      reason: (mode === 'smart-mix' ? 'Priorità coda · Mix pronto' : 'Priorità coda · Fade semplice') + loopLabel
     };
   }
 
   const weightedOf = (cand, idx) => {
     const posPenalty = idx * 2.5;
     const ageBonus = Math.min(20, (cand.deferCount || 0) * 8);
-    return (cand.rawScore || 0) - posPenalty + ageBonus;
+    const loopBonus = cand.loopMatchType === 'matched' ? 12 : (cand.isLoopMatch ? 4 : 0);
+    return (cand.rawScore || 0) + loopBonus - posPenalty + ageBonus;
   };
 
   const firstWeighted = weightedOf(first, 0);
@@ -28743,20 +28885,19 @@ function selectNextMixCandidate(candidates, cfg) {
 
   for (let k = 1; k < candidates.length; k++) {
     const cand = candidates[k];
-    if (!cand.hasAudio || cand.rawScore < minScore) continue;
+    const loopUpgrade = cand.loopMatchType === 'matched' && first.loopMatchType !== 'matched' && cand.rawScore >= Math.max(50, minScore - 5);
+    if (!cand.hasAudio || (cand.rawScore < minScore && !loopUpgrade)) continue;
     const w = weightedOf(cand, k);
-    const clearUpgrade = (first.rawScore < minScore || !first.hasAudio) || (cand.rawScore >= first.rawScore + 8);
-    if (clearUpgrade && w >= firstWeighted + 6 && w > bestWeighted) {
+    const clearUpgrade = loopUpgrade || (first.rawScore < minScore || !first.hasAudio) || (cand.rawScore >= first.rawScore + 6);
+    if (clearUpgrade && (loopUpgrade || w >= firstWeighted + 4) && w > bestWeighted) {
       bestWeighted = w;
       bestIdx = k;
     }
   }
 
   const chosen = candidates[bestIdx];
-  const mode = (chosen.hasAudio && chosen.rawScore >= minScore) ? 'smart-mix' : 'simple-fade';
-  const loopNote = (mode === 'smart-mix' && chosen.isLoopMatch)
-    ? ` · Loop DJ ${chosen.loopDur}s (×${chosen.loopCycles || 2})`
-    : '';
+  const mode = resolveCandMode(chosen);
+  const loopNote = loopReasonTag(chosen);
   return {
     selected: chosen,
     promoteFromIndex: bestIdx,
@@ -28785,10 +28926,26 @@ async function getBlobForMixAnalysis(songId, mode, fastLocalOnly = false) {
   const s = byId(songId);
   if (!s) return null;
   const sliceMax = 960 * 1024;
+  const canSafelySliceIntro = (song, blob) => {
+    if (!blob || !(blob.size > 16 * 1024 * 1024)) return false;
+    const name = String(song?.file || song?.title || '').toLowerCase();
+    const mime = String(blob.type || '').toLowerCase();
+    if (/\.(?:m4a|mp4|aac|flac|ogg|opus|webm|alac)(?:$|\?)/i.test(name)) return false;
+    if (/(?:mp4|aac|m4a|flac|ogg|opus|webm)/i.test(mime)) return false;
+    return true;
+  };
+  const wrapLocalBlob = (blob) => {
+    if (!blob) return null;
+    if (mode === 'intro' && canSafelySliceIntro(s, blob)) {
+      return { primary: blob.slice(0, sliceMax), full: blob };
+    }
+    return { primary: blob, full: blob };
+  };
+
   if (mode === 'intro') {
     if (audioBlobCache.has(songId)) {
-      const b = audioBlobCache.get(songId);
-      if (b) return { primary: b.slice(0, sliceMax), full: b };
+      const wrapped = wrapLocalBlob(audioBlobCache.get(songId));
+      if (wrapped) return wrapped;
     }
     const prev = (typeof drivePreviewCache !== 'undefined') ? drivePreviewCache.get(songId) : null;
     if (prev && prev.blob) return { primary: prev.blob, full: null };
@@ -28803,7 +28960,8 @@ async function getBlobForMixAnalysis(songId, mode, fastLocalOnly = false) {
     try {
       const fh = await dirHandle.getFileHandle(s.file);
       const f = await fh.getFile();
-      if (f) return mode === 'intro' ? { primary: f.slice(0, sliceMax), full: f } : { primary: f, full: f };
+      const wrapped = wrapLocalBlob(f);
+      if (wrapped) return wrapped;
     } catch (e) {}
   }
 
@@ -28811,14 +28969,24 @@ async function getBlobForMixAnalysis(songId, mode, fastLocalOnly = false) {
     try {
       const rec = await txAudio('readonly', st => st.get(songId));
       const b = rec ? rec.blob : (s.blob || null);
-      if (b) return mode === 'intro' ? { primary: b.slice(0, sliceMax), full: b } : { primary: b, full: b };
+      const wrapped = wrapLocalBlob(b);
+      if (wrapped) return wrapped;
     } catch (e) {}
   }
 
   if (fastLocalOnly) return null;
 
   if (mode === 'outro') {
-    const syncU = getTrackAudioUrlSync(songId);
+    let syncU = getTrackAudioUrlSync(songId);
+    if (!syncU && cur()?.id === songId && au?.currentSrc && au.currentSrc.startsWith('blob:')) {
+      syncU = au.currentSrc;
+    }
+    if (!syncU && typeof getTrackAudioUrl === 'function') {
+      try {
+        const resolved = await getTrackAudioUrl(songId, { isPreload: true });
+        if (resolved && resolved.startsWith('blob:')) syncU = resolved;
+      } catch (e) {}
+    }
     if (syncU) {
       try {
         const res = await fetch(syncU);
@@ -28841,7 +29009,7 @@ async function getBlobForMixAnalysis(songId, mode, fastLocalOnly = false) {
       const res = await fetch(s.src);
       if (res && res.ok) {
         const b = await res.blob();
-        return mode === 'intro' ? { primary: b.slice(0, sliceMax), full: b } : { primary: b, full: b };
+        return wrapLocalBlob(b);
       }
     } catch (e) {}
   }
@@ -28858,15 +29026,19 @@ async function analyzeTrackWindow(songId, mode, captureTail = false, fastLocalOn
 
   if (typeof yieldForUiMotionPriority === 'function') await yieldForUiMotionPriority();
 
-  const blobInfo = await withTimeout(getBlobForMixAnalysis(songId, mode, fastLocalOnly), 1600, null);
+  const blobTimeout = mode === 'outro' ? 4500 : 3000;
+  const bufTimeout = 3000;
+  const decodeTimeout = mode === 'outro' ? 6500 : 4200;
+
+  const blobInfo = await withTimeout(getBlobForMixAnalysis(songId, mode, fastLocalOnly), blobTimeout, null);
   if (!blobInfo || !blobInfo.primary) return null;
 
-  const primaryBuf = await withTimeout(blobInfo.primary.arrayBuffer(), 1400, null);
+  const primaryBuf = await withTimeout(blobInfo.primary.arrayBuffer(), bufTimeout, null);
   if (typeof yieldForUiMotionPriority === 'function') await yieldForUiMotionPriority();
-  let audioBuf = primaryBuf ? await withTimeout(decodeAudioBufferOffline(primaryBuf), 1800, null) : null;
+  let audioBuf = primaryBuf ? await withTimeout(decodeAudioBufferOffline(primaryBuf), decodeTimeout, null) : null;
   if (!audioBuf && blobInfo.full && blobInfo.full !== blobInfo.primary) {
-    const fullBuf = await withTimeout(blobInfo.full.arrayBuffer(), 1400, null);
-    if (fullBuf) audioBuf = await withTimeout(decodeAudioBufferOffline(fullBuf), 1800, null);
+    const fullBuf = await withTimeout(blobInfo.full.arrayBuffer(), bufTimeout, null);
+    if (fullBuf) audioBuf = await withTimeout(decodeAudioBufferOffline(fullBuf), decodeTimeout, null);
   }
   if (!audioBuf || !audioBuf.duration || audioBuf.duration < 4) return null;
 
@@ -28890,7 +29062,7 @@ async function analyzeTrackWindow(songId, mode, captureTail = false, fastLocalOn
     const winStart = Math.max(0, end - 15);
     const feat = extractWindowFeatures(mono, sr, winStart, end);
     if (!feat) return null;
-    const bankMinStart = totalDur > 24 ? Math.max(6, totalDur * 0.42, end - 42) : 0;
+    const bankMinStart = totalDur > 24 ? Math.max(10, totalDur * 0.62, end - 36) : 0;
     const bankStart = Math.min(winStart, bankMinStart);
     const segments = extractDjSegmentBank(mono, sr, bankStart, end, feat.bpm, feat.bpmConf);
     winResult = { end: Number(end.toFixed(2)), totalDur: Number(totalDur.toFixed(2)), ...feat, segments };
@@ -29044,6 +29216,7 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
           introStart: meta.introStart || 0,
           introCueSec: (typeof meta.introCueSec === 'number') ? meta.introCueSec : (meta.introStart || 0),
           isLoopMatch: isLoop,
+          loopMatchType: meta.loopMatchType || (isLoop ? 'matched' : ''),
           outroLoopStart: meta.outroLoopStart || 0,
           outroLoopEnd: meta.outroLoopEnd || 0,
           loopDur: meta.loopDur || 0,
@@ -29149,23 +29322,37 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
           const batchResults = await Promise.all(batchIds.map(async (candId) => {
             const candSong = byId(candId);
             if (!candSong) return null;
-            const introFeat = await analyzeTrackWindow(candId, 'intro', false, true);
+            const introFeat = await analyzeTrackWindow(candId, 'intro', false, bStart >= 12);
             const comp = computeMixCompatibility(anchorOutro, introFeat, anchorSong, candSong);
             return { candId, candSong, introFeat, comp };
           }));
           if (myAnalyzeToken !== _mixAnalyzeToken || expectedPlayToken !== currentPlayToken) return;
 
+          batchResults.sort((a, b) => {
+            if (!a && !b) return 0;
+            if (!a) return 1;
+            if (!b) return -1;
+            const lmA = a.comp?.loopMatchType === 'matched' ? 1 : 0;
+            const lmB = b.comp?.loopMatchType === 'matched' ? 1 : 0;
+            if (lmB !== lmA) return lmB - lmA;
+            return (b.comp?.score || 0) - (a.comp?.score || 0);
+          });
+
+          const candPriority = (comp) => ((comp?.loopMatchType === 'matched' ? 1000 : comp?.isLoopMatch ? 200 : 0) + (comp?.score || 0));
+
           for (const res of batchResults) {
             if (!res) continue;
             const { candId, introFeat, comp } = res;
-            if (!lastBestCand || (comp.hasAudio && comp.score > lastBestCand.score)) {
+            if (!lastBestCand || (comp.hasAudio && candPriority(comp) > lastBestCand._prio)) {
               lastBestCand = {
                 id: candId,
                 score: comp.score,
                 hasAudio: comp.hasAudio,
+                _prio: candPriority(comp),
                 introStart: introFeat ? introFeat.start : 0,
                 introCueSec: comp.isLoopMatch ? comp.introCueSec : (introFeat ? introFeat.start : 0),
                 isLoopMatch: !!comp.isLoopMatch,
+                loopMatchType: comp.loopMatchType || '',
                 outroLoopStart: comp.outroLoopStart || 0,
                 outroLoopEnd: comp.outroLoopEnd || 0,
                 loopDur: comp.loopDur || 0,
@@ -29186,6 +29373,7 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
                 introStart: introFeat ? introFeat.start : 0,
                 introCueSec: comp.isLoopMatch ? comp.introCueSec : (introFeat ? introFeat.start : 0),
                 isLoopMatch: !!comp.isLoopMatch,
+                loopMatchType: comp.loopMatchType || '',
                 outroLoopStart: comp.outroLoopStart || 0,
                 outroLoopEnd: comp.outroLoopEnd || 0,
                 loopDur: comp.loopDur || 0,
@@ -29206,7 +29394,8 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
                 applySlotZeroPrep(candId, meta);
               } else if (_preparedMix && _preparedMix.forSongId === songId) {
                 _preparedMix.mixableCount = chainIds.length;
-                _preparedMix.reason = `Coda 85+ (${chainIds.length}/${targetN}) · Match ${_preparedMix.score}%`;
+                const keepLoopTag = _preparedMix.isLoopMatch && _preparedMix.loopDur > 1.4 ? ` · Loop DJ ${_preparedMix.loopDur}s` : '';
+                _preparedMix.reason = `Coda 85+ (${chainIds.length}/${targetN}) · Match ${_preparedMix.score}%${keepLoopTag}`;
               }
 
               anchorId = candId;
@@ -29234,11 +29423,19 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
           };
           toast(msg, 3600);
           if (chainIds.length === 0 && lastBestCand) {
-            const fbMode = (lastBestCand.hasAudio && lastBestCand.score >= 60) ? 'smart-mix' : 'simple-fade';
-            const fbDur = fbMode === 'smart-mix'
-              ? Math.min(autoMixCfg.mixDur, Math.max(5, Math.min(lastBestCand.outroWinDur, lastBestCand.introWinDur)))
-              : Math.min(5, autoMixCfg.mixDur);
+            const fbIsLoop = Boolean(lastBestCand.isLoopMatch && lastBestCand.loopDur > 1.4 && lastBestCand.outroLoopEnd > 5);
+            const fbMode = ((fbIsLoop && (lastBestCand.score >= 45 || lastBestCand.loopMatchType === 'outro-loop')) || (lastBestCand.hasAudio && lastBestCand.score >= 60))
+              ? 'smart-mix'
+              : 'simple-fade';
+            const fbDur = fbIsLoop
+              ? Number(Math.max(4.5, Math.min(12, lastBestCand.loopDur * (lastBestCand.loopCycles || 2))).toFixed(2))
+              : (fbMode === 'smart-mix'
+                ? Math.min(autoMixCfg.mixDur, Math.max(5, Math.min(lastBestCand.outroWinDur, lastBestCand.introWinDur)))
+                : Math.min(5, autoMixCfg.mixDur));
             const safeEnd = curLiveDur > 0 ? Math.min(curLiveDur, curOutroEnd || curLiveDur) : (curOutroEnd || 0);
+            const fbMixStart = (fbIsLoop && safeEnd > 6)
+              ? Math.min(safeEnd - 0.8, Math.max(5, lastBestCand.outroLoopEnd))
+              : (safeEnd > 0 ? Math.min(Math.max(5, safeEnd - fbDur), Math.max(5, safeEnd - 1.2)) : 0);
             _preparedMix = {
               forSongId: songId,
               forToken: expectedPlayToken,
@@ -29251,11 +29448,19 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
               mixableCount: 0,
               targetCount: targetN,
               deferredForced: false,
-              reason: msg,
+              reason: fbIsLoop ? `${msg} · Loop DJ ${lastBestCand.loopDur}s` : msg,
               outroEnd: safeEnd,
               introStart: lastBestCand.introStart || 0,
+              introCueSec: (typeof lastBestCand.introCueSec === 'number') ? lastBestCand.introCueSec : (lastBestCand.introStart || 0),
+              isLoopMatch: fbIsLoop,
+              loopMatchType: lastBestCand.loopMatchType || '',
+              outroLoopStart: lastBestCand.outroLoopStart || 0,
+              outroLoopEnd: lastBestCand.outroLoopEnd || 0,
+              loopDur: lastBestCand.loopDur || 0,
+              loopCycles: lastBestCand.loopCycles || 2,
+              bpmRatio: lastBestCand.bpmRatio || 1,
               mixDur: fbDur,
-              mixStartSec: safeEnd > 0 ? Math.min(Math.max(5, safeEnd - fbDur), Math.max(5, safeEnd - 1.2)) : 0
+              mixStartSec: fbMixStart
             };
           }
           updateAutoMixUI();
@@ -29366,6 +29571,7 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
           introStart: introFeat ? introFeat.start : 0,
           introCueSec: comp.isLoopMatch ? comp.introCueSec : (introFeat ? introFeat.start : 0),
           isLoopMatch: !!comp.isLoopMatch,
+          loopMatchType: comp.loopMatchType || '',
           outroLoopStart: comp.outroLoopStart || 0,
           outroLoopEnd: comp.outroLoopEnd || 0,
           loopDur: comp.loopDur || 0,
@@ -29380,7 +29586,7 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
       for (const r of batchRes) {
         if (r) evaluated.push(r);
       }
-      if (evaluated.some(c => c.hasAudio && c.rawScore >= earlyGoal)) {
+      if (evaluated.some(c => c.hasAudio && c.loopMatchType === 'matched' && c.rawScore >= earlyGoal)) {
         break;
       }
     }
@@ -29415,7 +29621,7 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
     }
 
     const effectiveMixDur = decision.mixDur;
-    const isLoopMatch = Boolean(decision.mode === 'smart-mix' && chosen.isLoopMatch && chosen.loopDur > 1.4 && chosen.outroLoopEnd > 5);
+    const isLoopMatch = Boolean(chosen.isLoopMatch && chosen.loopDur > 1.4 && chosen.outroLoopEnd > 5);
     const safeEnd = curDur > 0 ? Math.min(curDur, outroEnd || curDur) : (outroEnd || 0);
     const mixStartSec = (isLoopMatch && safeEnd > 6)
       ? Math.min(safeEnd - 0.8, Math.max(5, chosen.outroLoopEnd))
@@ -29438,6 +29644,7 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
       introStart: chosen.introStart || 0,
       introCueSec: (typeof chosen.introCueSec === 'number') ? chosen.introCueSec : (chosen.introStart || 0),
       isLoopMatch,
+      loopMatchType: chosen.loopMatchType || '',
       outroLoopStart: chosen.outroLoopStart || 0,
       outroLoopEnd: chosen.outroLoopEnd || 0,
       loopDur: chosen.loopDur || 0,
@@ -29556,18 +29763,26 @@ async function startIosOutroTailBridge(fromSongId, currentPosSec, mixDurSec, loo
     const now = _iosMixCtx.currentTime;
     hp.frequency.setValueAtTime(loopBuf ? 32 : 20, now);
     if (loopBuf) {
-      hp.frequency.linearRampToValueAtTime(240, now + fadeSec * 0.85);
+      hp.frequency.linearRampToValueAtTime(300, now + fadeSec * 0.88);
     }
 
     const gain = _iosMixCtx.createGain();
+    const peakGain = loopBuf ? 0.78 : 0.55;
+    const holdRatio = loopBuf ? 0.28 : 0.0;
     const curve = new Float32Array(64);
     for (let i = 0; i < 64; i++) {
-      curve[i] = Math.max(0.0001, 0.45 * Math.pow(Math.cos((i / 63) * Math.PI * 0.5), 2.0));
+      const p = i / 63;
+      if (p <= holdRatio) {
+        curve[i] = peakGain;
+      } else {
+        const dp = (p - holdRatio) / Math.max(0.01, 1 - holdRatio);
+        curve[i] = Math.max(0.0001, peakGain * Math.pow(Math.cos(dp * Math.PI * 0.5), 1.85));
+      }
     }
     try {
       gain.gain.setValueCurveAtTime(curve, now, fadeSec);
     } catch (curveErr) {
-      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.setValueAtTime(peakGain, now);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
     }
     src.connect(hp);
@@ -29583,7 +29798,7 @@ async function startIosOutroTailBridge(fromSongId, currentPosSec, mixDurSec, loo
 }
 
 function startDesktopOutroTailPlayer(fromSongId, currentPosSec, mixDurSec, loopOpts = null) {
-  if (isIOS || !eqCtx || eqCtx.state !== 'running' || !eqMixBus) return null;
+  if (isIOS || !eqCtx || eqCtx.state !== 'running') return null;
   if (!_curOutroPcmTail || _curOutroPcmTail.songId !== fromSongId) return null;
   const tail = _curOutroPcmTail;
   try {
@@ -29620,23 +29835,31 @@ function startDesktopOutroTailPlayer(fromSongId, currentPosSec, mixDurSec, loopO
     const now = eqCtx.currentTime;
     hp.frequency.setValueAtTime(loopBuf ? 28 : 20, now);
     if (loopBuf) {
-      hp.frequency.linearRampToValueAtTime(260, now + fadeSec * 0.88);
+      hp.frequency.linearRampToValueAtTime(320, now + fadeSec * 0.88);
     }
 
     const outroGain = eqCtx.createGain();
+    const peakGain = loopBuf ? 0.96 : 0.92;
+    const holdRatio = loopBuf ? 0.26 : 0.0;
     const curve = new Float32Array(64);
     for (let i = 0; i < 64; i++) {
-      curve[i] = Math.max(0.0001, 0.95 * Math.pow(Math.cos((i / 63) * Math.PI * 0.5), 1.75));
+      const p = i / 63;
+      if (p <= holdRatio) {
+        curve[i] = peakGain;
+      } else {
+        const dp = (p - holdRatio) / Math.max(0.01, 1 - holdRatio);
+        curve[i] = Math.max(0.0001, peakGain * Math.pow(Math.cos(dp * Math.PI * 0.5), 1.7));
+      }
     }
     try {
       outroGain.gain.setValueCurveAtTime(curve, now, fadeSec);
     } catch (curveErr) {
-      outroGain.gain.setValueAtTime(0.95, now);
+      outroGain.gain.setValueAtTime(peakGain, now);
       outroGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
     }
     src.connect(hp);
     hp.connect(outroGain);
-    outroGain.connect(eqMixBus);
+    outroGain.connect((typeof eqMixBus !== 'undefined' && eqMixBus) ? eqMixBus : eqCtx.destination);
     if (loopBuf) src.start(now);
     else src.start(now, src._offsetSec || 0);
     src.stop(now + fadeSec + 0.05);
@@ -29705,6 +29928,14 @@ async function executeAutoMixTransition(prep) {
     : null;
   const targetIntroCue = (typeof prep.introCueSec === 'number') ? prep.introCueSec : (prep.introStart || 0);
 
+  if (prep.isLoopMatch && (!_curOutroPcmTail || _curOutroPcmTail.songId !== fromSong.id)) {
+    await withTimeout(analyzeTrackWindow(fromSong.id, 'outro', true), 2500, null);
+    if (startPlayToken !== currentPlayToken || !cur() || cur().id !== fromSong.id) {
+      _mixStarting = false;
+      return;
+    }
+  }
+
   // Su iOS: in foreground dissolvenza loop/coda PCM + load() immediato su auA + chiusura _iosMixCtx per zero ducking
   if (isIOS) {
     const outPos = au.currentTime || 0;
@@ -29764,6 +29995,9 @@ async function executeAutoMixTransition(prep) {
       iosMixState.bgTimer = setTimeout(finishIosBridge, Math.round(bridge.fadeSec * 1000) + 80);
       _activeMix = iosMixState;
       updateAutoMixUI();
+      if (bridge.isLoop) {
+        toast(`Loop DJ (${prep.loopDur || Math.round(bridge.fadeSec)}s) → ${toSong.title || 'Brano'}`, 2400);
+      }
     } else if (_iosMixCtx) {
       closeIosMixCtxAndRestoreSession().catch(() => {});
     }
@@ -29786,7 +30020,7 @@ async function executeAutoMixTransition(prep) {
   const isSameOriginTo = toUrl.startsWith('blob:') || toUrl.startsWith('data:');
   const introStartPcm = targetIntroCue;
 
-  if (fromDeck && isSameOriginTo && _curOutroPcmTail && _curOutroPcmTail.songId === fromSong.id && typeof eqInit === 'function') {
+  if (fromDeck && _curOutroPcmTail && _curOutroPcmTail.songId === fromSong.id && typeof eqInit === 'function') {
     if (!eqCtx) eqInit();
     if (eqCtx && eqCtx.state !== 'running') {
       try { await withTimeout(eqCtx.resume().catch(() => {}), 180, null); } catch (e) {}
@@ -29795,9 +30029,9 @@ async function executeAutoMixTransition(prep) {
       _mixStarting = false;
       return;
     }
-    const mainNode = ensureDeckWebAudioNode(fromDeck);
+    const mainNode = isSameOriginTo ? ensureDeckWebAudioNode(fromDeck) : (_deckNodes.get(fromDeck) || null);
     const outPos = fromDeck.currentTime || 0;
-    const tailPlayer = (eqCtx && eqCtx.state === 'running' && eqMixBus)
+    const tailPlayer = (eqCtx && eqCtx.state === 'running')
       ? startDesktopOutroTailPlayer(fromSong.id, outPos, prep.mixDur, djLoopOpts)
       : null;
 
@@ -29828,11 +30062,13 @@ async function executeAutoMixTransition(prep) {
         outroFilter: tailPlayer.outroFilter,
         outroGain: tailPlayer.outroGain,
         bgTimer: null,
-        hardTimer: null
+        hardTimer: null,
+        volTimer: null
       };
       const finalizePcmMix = () => {
         if (pcmClosed) return;
         pcmClosed = true;
+        if (pcmMixState.volTimer) { clearInterval(pcmMixState.volTimer); pcmMixState.volTimer = null; }
         if (pcmMixState.bgTimer) { clearTimeout(pcmMixState.bgTimer); pcmMixState.bgTimer = null; }
         if (pcmMixState.hardTimer) { clearTimeout(pcmMixState.hardTimer); pcmMixState.hardTimer = null; }
         try { tailPlayer.outroSrc.onended = null; tailPlayer.outroSrc.stop(); tailPlayer.outroSrc.disconnect(); } catch (e) {}
@@ -29862,15 +30098,15 @@ async function executeAutoMixTransition(prep) {
         const nowFade = eqCtx.currentTime;
         try {
           mainNode.gain.gain.cancelScheduledValues(nowFade);
-          mainNode.gain.gain.setValueAtTime(0.22, nowFade);
-        } catch (e) { mainNode.gain.gain.value = 0.22; }
-        curVol = 0.22;
+          mainNode.gain.gain.setValueAtTime(0.18, nowFade);
+        } catch (e) { mainNode.gain.gain.value = 0.18; }
+        curVol = 0.18;
       }
 
       fromDeck.loop = (rep === 2);
       fromDeck.defaultPlaybackRate = fromDeck.playbackRate = spd;
       fromDeck.muted = false;
-      fromDeck.volume = 1;
+      fromDeck.volume = mainNode ? 1 : 0.18;
       curUrl = toUrl;
       fadeGain = _deckNodes.get(au)?.gain || fadeGain;
 
@@ -29907,19 +30143,42 @@ async function executeAutoMixTransition(prep) {
         return;
       }
 
+      const rampDurSec = Math.max(0.8, tailPlayer.fadeSec * 0.82);
       if (mainNode && mainNode.gain && eqCtx) {
         const nowPlay = eqCtx.currentTime;
         try {
           mainNode.gain.gain.cancelScheduledValues(nowPlay);
-          mainNode.gain.gain.setValueAtTime(0.22, nowPlay);
-          mainNode.gain.gain.linearRampToValueAtTime(1.0, nowPlay + Math.max(0.8, tailPlayer.fadeSec * 0.82));
+          mainNode.gain.gain.setValueAtTime(0.18, nowPlay);
+          mainNode.gain.gain.linearRampToValueAtTime(1.0, nowPlay + rampDurSec);
         } catch (e) { setDeckVol(fromDeck, 1); curVol = 1; }
+        fromDeck.muted = false;
+        fromDeck.volume = 1;
+      } else {
+        fromDeck.muted = false;
+        const rampStartTs = performance.now();
+        const rampMs = Math.round(rampDurSec * 1000);
+        try { fromDeck.volume = 0.18; curVol = 0.18; } catch (e) {}
+        pcmMixState.volTimer = setInterval(() => {
+          if (pcmClosed || _activeMix !== pcmMixState) {
+            clearInterval(pcmMixState.volTimer);
+            pcmMixState.volTimer = null;
+            return;
+          }
+          const prog = Math.min(1, (performance.now() - rampStartTs) / Math.max(100, rampMs));
+          const v = 0.18 + 0.82 * prog;
+          try { fromDeck.volume = v; curVol = v; } catch (e) {}
+          if (prog >= 1) {
+            clearInterval(pcmMixState.volTimer);
+            pcmMixState.volTimer = null;
+          }
+        }, 40);
       }
-      fromDeck.muted = false;
-      fromDeck.volume = 1;
       try {
         await fromDeck.play();
       } catch (e) {}
+      if (tailPlayer.isLoop) {
+        toast(`Loop DJ (${prep.loopDur || Number(tailPlayer.fadeSec.toFixed(1))}s) → ${toSong.title || 'Brano'}`, 2400);
+      }
       _mixStarting = false;
       updateAutoMixUI();
       updateActiveRow();
@@ -30276,23 +30535,30 @@ function renderAutoMixQueueStatusHtml() {
   }
   const nxt = byId(p.nextId);
   const nxtTitle = nxt ? esc(nxt.title || 'Brano') : 'Prossimo brano';
-  const badgeCls = p.dj85Mode ? 'automix-badge is-dj85' : (p.mode === 'smart-mix' ? 'automix-badge' : 'automix-badge is-fade');
+  const badgeCls = p.dj85Mode
+    ? 'automix-badge is-dj85'
+    : (p.isLoopMatch ? 'automix-badge is-loop' : (p.mode === 'smart-mix' ? 'automix-badge' : 'automix-badge is-fade'));
   const badgeTxt = p.dj85Mode
     ? (_dj85ScanStatus && _dj85ScanStatus.active
       ? `DJ 85+ · ${_dj85ScanStatus.slot}/${_dj85ScanStatus.targetSlots}`
-      : `DJ 85+ · ${p.score}% · ${p.mixDur}s`)
-    : (p.mode === 'smart-mix'
-      ? (p.hasAudio ? `Mix ${p.score}% · ${p.mixDur}s` : `Mix ${p.mixDur}s`)
-      : `Fade · ${p.mixDur}s`);
+      : (p.isLoopMatch && p.loopDur > 1.4
+        ? `DJ 85+ · Loop ${p.loopDur}s · ${p.score}%`
+        : `DJ 85+ · ${p.score}% · ${p.mixDur}s`))
+    : (p.isLoopMatch && p.loopDur > 1.4
+      ? `Loop DJ · ${p.loopDur}s${p.hasAudio ? ` · ${p.score}%` : ''}`
+      : (p.mode === 'smart-mix'
+        ? (p.hasAudio ? `Mix ${p.score}% · ${p.mixDur}s` : `Mix ${p.mixDur}s`)
+        : `Fade · ${p.mixDur}s`));
   const subText = (_dj85ScanStatus && _dj85ScanStatus.active)
     ? 'Cerco canzone mixabile…'
     : ((_dj85ScanStatus && _dj85ScanStatus.noMatchMsg) ? _dj85ScanStatus.noMatchMsg : p.reason);
+  const testBtnHtml = `<button id="btn-automix-test" class="automix-mini-btn" style="margin-right:4px">Prova</button>`;
   return `<div id="automix-status-card" class="automix-status-card">
     <div class="automix-status-main">
       <div class="automix-status-title">Prossimo: ${nxtTitle} <span class="${badgeCls}">${badgeTxt}</span></div>
       ${subText ? `<div class="automix-status-sub">${esc(subText)}</div>` : ''}
     </div>
-    ${restoreBtnHtml}<button id="btn-automix-settings" class="automix-mini-btn">Imposta</button>
+    ${testBtnHtml}${restoreBtnHtml}<button id="btn-automix-settings" class="automix-mini-btn">Imposta</button>
   </div>`;
 }
 
@@ -31660,7 +31926,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=232').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=233').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
