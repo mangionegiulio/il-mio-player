@@ -1,13 +1,13 @@
-const CACHE_NAME = 'gmusic-v233';
+const CACHE_NAME = 'gmusic-v234';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json?v=233',
-  './icon.svg?v=233',
-  './icon-512.png?v=233',
-  './icon-192.png?v=233',
-  './apple-touch-icon.png?v=233',
-  './favicon.png?v=233',
+  './manifest.json?v=234',
+  './icon.svg?v=234',
+  './icon-512.png?v=234',
+  './icon-192.png?v=234',
+  './apple-touch-icon.png?v=234',
+  './favicon.png?v=234',
   './jsmediatags.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js'
 ];

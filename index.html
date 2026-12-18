@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=233">
+<link rel="manifest" href="manifest.json?v=234">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=233">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=234">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=233">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=234">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=233">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=234">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=233">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=234">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=233">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=234">
 
 <title>G MUSIC</title>
 
@@ -7123,13 +7123,22 @@ body.np-morphing .np-lava-blob {
 body.np-morphing #np-bar .np-lg-btn,
 body.np-morphing #np-bar #player-sub-bar,
 body.np-morphing #np-bar .np-mini-bg,
-body.np-morphing #np-bar .np-exp-bg {
+body.np-morphing #np-bar .np-exp-bg,
+body.np-morphing .feed-top-deck,
+body.np-morphing header .unified-header {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 body.np-morphing .tabs {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+body.np-morphing .feed-view *,
+body.np-morphing .feed-time-doodle {
+  animation-play-state: paused !important;
+}
+body.np-morphing #feed-ambient-fixed.feed-ambient-bg {
+  transition: none !important;
 }
 body.np-morphing #np-bar {
   z-index: 99995 !important;
@@ -8495,6 +8504,7 @@ body.np-morphing #np-bar.np-state-sidebar .np-mini-bg {
   margin: 0 auto;
   padding-bottom: 18px;
   box-sizing: border-box;
+  contain: layout style;
 }
 #feed-ambient-fixed.feed-ambient-bg {
   position: fixed;
@@ -8506,11 +8516,14 @@ body.np-morphing #np-bar.np-state-sidebar .np-mini-bg {
   pointer-events: none;
   overflow: hidden;
   opacity: 0;
+  visibility: hidden;
   contain: strict;
-  transition: opacity 0.25s ease;
+  transform: translateZ(0);
+  transition: opacity 0.22s ease;
 }
-body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
+body[data-tab="lib"] #feed-ambient-fixed.feed-ambient-bg {
   opacity: 1;
+  visibility: visible;
 }
 .feed-amb-pattern {
   position: absolute;
@@ -8537,8 +8550,8 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   border: 1px solid rgba(216, 214, 208, 0.18);
   border-top: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.20);
-  backdrop-filter: blur(20px) saturate(175%);
-  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -8677,11 +8690,10 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   gap: 9px;
   padding-right: 8px;
   background: linear-gradient(155deg, rgba(24, 25, 30, 0.88) 0%, rgba(18, 19, 24, 0.94) 100%);
-  backdrop-filter: blur(16px) saturate(145%);
-  -webkit-backdrop-filter: blur(16px) saturate(145%);
   border: 1px solid rgba(216, 214, 208, 0.22);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
   cursor: pointer;
+  contain: layout style paint;
   transition: transform 0.16s ease, border-color 0.16s ease;
 }
 .feed-quick-tile:active { transform: scale(0.97); }
@@ -8768,13 +8780,14 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   gap: 13px;
   padding: 10px 11px;
   border-radius: 18px;
-  background: linear-gradient(155deg, rgba(28, 29, 34, 0.46) 0%, rgba(28, 29, 34, 0.60) 100%);
+  background: linear-gradient(155deg, rgba(30, 31, 37, 0.78) 0%, rgba(22, 23, 28, 0.88) 100%);
   border: 1px solid rgba(216, 214, 208, 0.16);
   border-top: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
   cursor: pointer;
+  contain: layout style paint;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 90px;
   transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .feed-ext-row:active { transform: scale(0.985); }
@@ -8783,7 +8796,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26), 0 0 18px color-mix(in srgb, var(--np-title-safe, #d8d6d0) 28%, transparent);
 }
 :root[data-theme=light] .feed-ext-row {
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.90);
   border-color: rgba(52, 54, 60, 0.16);
   border-top-color: #ffffff;
   box-shadow: 0 6px 16px rgba(52, 54, 60, 0.06);
@@ -8816,8 +8829,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: rgba(18, 19, 22, 0.72);
-  backdrop-filter: blur(8px);
+  background: rgba(18, 19, 22, 0.84);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
@@ -8919,6 +8931,9 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   padding: 2px 2px 10px;
   scrollbar-width: none;
   scroll-snap-type: x proximity;
+  contain: layout style paint;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 206px;
 }
 .feed-carousel::-webkit-scrollbar { display: none; }
 .feed-pl-card,
@@ -8966,8 +8981,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   border-radius: 999px;
   font-size: 10px;
   font-weight: 800;
-  background: rgba(18, 19, 22, 0.72);
-  backdrop-filter: blur(8px);
+  background: rgba(18, 19, 22, 0.84);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
@@ -9093,13 +9107,12 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: linear-gradient(145deg, rgba(28, 29, 34, 0.44) 0%, rgba(28, 29, 34, 0.58) 100%);
+  background: linear-gradient(145deg, rgba(30, 31, 37, 0.78) 0%, rgba(22, 23, 28, 0.88) 100%);
   border: 1px solid rgba(216, 214, 208, 0.18);
   border-top-color: rgba(255, 255, 255, 0.18);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
   cursor: pointer;
+  contain: layout style paint;
   transition: transform 0.16s ease, border-color 0.2s ease;
   box-sizing: border-box;
 }
@@ -9107,7 +9120,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   transform: scale(0.985);
 }
 :root[data-theme=light] .feed-stat-card {
-  background: rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.90);
   border-color: rgba(52, 54, 60, 0.18);
   border-top-color: #ffffff;
   box-shadow: 0 6px 16px rgba(52, 54, 60, 0.06);
@@ -9198,8 +9211,8 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   animation: feedPlayPulse 1.9s ease-in-out infinite;
 }
 @keyframes feedPlayPulse {
-  0%, 100% { box-shadow: 0 0 14px rgba(216, 214, 208, 0.55), 0 6px 14px rgba(0, 0, 0, 0.32); }
-  50% { box-shadow: 0 0 24px rgba(216, 214, 208, 0.90), 0 6px 18px rgba(0, 0, 0, 0.38); }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
 }
 
 .feed-artist-av-wrap {
@@ -9234,17 +9247,16 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   margin: 0 auto 12px;
   padding: 12px;
   border-radius: 20px;
-  background: linear-gradient(150deg, rgba(28, 29, 34, 0.56) 0%, rgba(28, 29, 34, 0.72) 100%);
+  background: linear-gradient(150deg, rgba(30, 31, 37, 0.82) 0%, rgba(22, 23, 28, 0.92) 100%);
   border: 1px solid rgba(216, 214, 208, 0.22);
   border-top: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
   box-sizing: border-box;
+  contain: layout style paint;
   cursor: pointer;
 }
 :root[data-theme=light] .feed-album-spotlight {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.92);
   border-color: rgba(52, 54, 60, 0.22);
   border-top-color: #ffffff;
   box-shadow: 0 8px 22px rgba(52, 54, 60, 0.08);
@@ -9497,20 +9509,19 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 .stat-chart-card {
   border-radius: 20px;
   padding: 14px 15px;
-  background: linear-gradient(155deg, rgba(28, 29, 34, 0.48) 0%, rgba(28, 29, 34, 0.64) 100%);
+  background: linear-gradient(155deg, rgba(30, 31, 37, 0.80) 0%, rgba(22, 23, 28, 0.90) 100%);
   border: 1px solid rgba(216, 214, 208, 0.16);
   border-top: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
   box-sizing: border-box;
+  contain: layout style paint;
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
 }
 :root[data-theme=light] .stat-chart-card {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.92);
   border-color: rgba(52, 54, 60, 0.16);
   border-top-color: #ffffff;
   box-shadow: 0 6px 18px rgba(52, 54, 60, 0.06);
@@ -10508,7 +10519,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=233" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=234" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -10555,7 +10566,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=233" alt="" width="28" height="28">
+        <img src="icon.svg?v=234" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -13067,11 +13078,15 @@ function handleFeedCoverError(img){
 }
 
 let _feedHydrateTimer = null;
-function hydrateVisibleFeedCovers(){
+function hydrateVisibleFeedCovers(delayMs = 180){
   clearTimeout(_feedHydrateTimer);
   _feedHydrateTimer = setTimeout(() => {
     const slot = g('feed-content-slot');
     if(!slot || tab !== 'lib') return;
+    if(typeof isUiMotionPriorityActive === 'function' && isUiMotionPriorityActive()){
+      hydrateVisibleFeedCovers(220);
+      return;
+    }
     let started = 0;
     const imgs = slot.querySelectorAll('img[data-cov-cands]');
     for(const img of imgs){
@@ -13094,7 +13109,7 @@ function hydrateVisibleFeedCovers(){
         }
       }
     }
-  }, 180);
+  }, delayMs);
 }
 
 let dirHandle=null;
@@ -17811,10 +17826,22 @@ function render(dir=''){
      return;
     }
     if(entries[0].isIntersecting){
-     appendFeedMoreChunk();
-     if(_feedDiscoveryShown>=_feedDiscoveryPool.length && _feedMoreObserver){
-      _feedMoreObserver.disconnect();
-      _feedMoreObserver=null;
+     const runChunk=()=>{
+      if(tab!=='lib'||activeTempCol||q.trim()||genreF||favOnly)return;
+      if(typeof isUiMotionPriorityActive==='function' && isUiMotionPriorityActive()){
+       setTimeout(runChunk, 260);
+       return;
+      }
+      appendFeedMoreChunk();
+      if(_feedDiscoveryShown>=_feedDiscoveryPool.length && _feedMoreObserver){
+       _feedMoreObserver.disconnect();
+       _feedMoreObserver=null;
+      }
+     };
+     if(typeof isUiMotionPriorityActive==='function' && isUiMotionPriorityActive()){
+      setTimeout(runChunk, 260);
+     }else{
+      runChunk();
      }
     }
    },{rootMargin:'360px'});
@@ -20302,7 +20329,7 @@ function updateMediaSessionMetadata(s, customCover){
   bindMediaSessionActions();
   const coverUrl=customCover||getCover(s);
   const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
-  const fallbackIcon=new URL('icon-512.png?v=233', window.location.href).href;
+  const fallbackIcon=new URL('icon-512.png?v=234', window.location.href).href;
   const artUrl=coverUrl||fallbackIcon;
   const artMime=coverUrl?mime:'image/png';
   const art=[
@@ -31926,7 +31953,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=233').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=234').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
