@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=234">
+<link rel="manifest" href="manifest.json?v=235">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=234">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=235">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=234">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=235">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=234">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=235">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=234">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=235">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=234">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=235">
 
 <title>G MUSIC</title>
 
@@ -10519,7 +10519,7 @@ body[data-tab="lib"] #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=234" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=235" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -10566,7 +10566,7 @@ body[data-tab="lib"] #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=234" alt="" width="28" height="28">
+        <img src="icon.svg?v=235" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -20329,7 +20329,7 @@ function updateMediaSessionMetadata(s, customCover){
   bindMediaSessionActions();
   const coverUrl=customCover||getCover(s);
   const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
-  const fallbackIcon=new URL('icon-512.png?v=234', window.location.href).href;
+  const fallbackIcon=new URL('icon-512.png?v=235', window.location.href).href;
   const artUrl=coverUrl||fallbackIcon;
   const artMime=coverUrl?mime:'image/png';
   const art=[
@@ -27935,6 +27935,7 @@ let autoMixCfg = {
   minScore: 60,
   maxDefers: 3,
   dj85QueueSize: 8,
+  djFx: 'echo-filter',
   trimSilence: true
 };
 try {
@@ -27949,6 +27950,7 @@ try {
     else if (sc === 72) autoMixCfg.minScore = 70;
     if ([2, 3, 4].includes(+rawAm.maxDefers)) autoMixCfg.maxDefers = +rawAm.maxDefers;
     if ([5, 8, 12].includes(+rawAm.dj85QueueSize)) autoMixCfg.dj85QueueSize = +rawAm.dj85QueueSize;
+    if (['echo-filter', 'filter', 'smooth-fade'].includes(rawAm.djFx)) autoMixCfg.djFx = rawAm.djFx;
   }
 } catch (e) {}
 autoMixCfg.trimSilence = true;
@@ -27983,7 +27985,38 @@ function scheduleSaveMixProfiles() {
   }, 600);
 }
 
+const AUTOMIX_COOLDOWN_TRACKS = 20;
+const _mixCooldownHistory = [];
 const _mixDeferCounts = new Map();
+
+function recordAutoMixCooldown(songId) {
+  if (!songId) return;
+  const idx = _mixCooldownHistory.indexOf(songId);
+  if (idx >= 0) _mixCooldownHistory.splice(idx, 1);
+  _mixCooldownHistory.unshift(songId);
+  if (_mixCooldownHistory.length > 60) _mixCooldownHistory.length = 60;
+}
+
+function getAutoMixCooldownSet(currentSongId, totalPoolSize = (typeof songs !== 'undefined' && Array.isArray(songs) ? songs.length : 0), recList = (typeof rec !== 'undefined' && Array.isArray(rec) ? rec : [])) {
+  const orderedRecent = [];
+  const seen = new Set();
+  const pushRecent = (id) => {
+    if (!id || seen.has(id)) return;
+    seen.add(id);
+    orderedRecent.push(id);
+  };
+  for (const id of _mixCooldownHistory) pushRecent(id);
+  for (let k = 0; k < Math.min(AUTOMIX_COOLDOWN_TRACKS + 10, recList.length); k++) {
+    pushRecent(recList[k]);
+  }
+  const maxCool = Math.min(AUTOMIX_COOLDOWN_TRACKS, Math.max(1, (totalPoolSize || 0) - 2));
+  const cooldownSet = new Set();
+  if (currentSongId) cooldownSet.add(currentSongId);
+  for (let k = 0; k < orderedRecent.length && cooldownSet.size < maxCool + 1; k++) {
+    cooldownSet.add(orderedRecent[k]);
+  }
+  return { set: cooldownSet, orderedRecent };
+}
 let _preparedMix = null;
 let _activeMix = null;
 let _refreshingAndroidAudioFocus = false;
@@ -28105,6 +28138,9 @@ function cancelActiveMix() {
     if (act.hardTimer) {
       try { clearTimeout(act.hardTimer); } catch (e) {}
     }
+    if (act.volTimer) {
+      try { clearInterval(act.volTimer); } catch (e) {}
+    }
     if (act.iosSrc) {
       try { act.iosSrc.onended = null; act.iosSrc.stop(); } catch (e) {}
       try { act.iosSrc.disconnect(); } catch (e) {}
@@ -28124,6 +28160,11 @@ function cancelActiveMix() {
     }
     if (act.outroFilter) {
       try { act.outroFilter.disconnect(); } catch (e) {}
+    }
+    if (Array.isArray(act.extraNodes)) {
+      for (const n of act.extraNodes) {
+        try { if (n && typeof n.disconnect === 'function') n.disconnect(); } catch (e) {}
+      }
     }
   }
   if (_iosMixCtx) {
@@ -29163,6 +29204,9 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
   _mixAnalyzingForToken = expectedPlayToken;
   _mixEmptyForToken = -1;
 
+  recordAutoMixCooldown(songId);
+  const { set: cooldownSet, orderedRecent } = getAutoMixCooldownSet(songId, Array.isArray(songs) ? songs.length : 0);
+
   try {
     const isDj85 = autoMixCfg.minScore >= 85;
     const liveDur = (Number.isFinite(au.duration) && au.duration > 5) ? au.duration : (s.duration || 0);
@@ -29189,7 +29233,7 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
         return;
       }
 
-      // Preserva eventuali slot già validati dalla catena 85+ precedente
+      // Preserva eventuali slot già validati dalla catena 85+ precedente (rispettando il cooldown di 20 brani)
       const chainIds = [];
       let expectedPrev = songId;
       if (ctx.list && ctx.i >= 0) {
@@ -29197,7 +29241,7 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
           const cid = ctx.list[ctx.i + step];
           if (!cid) break;
           const meta = _dj85ChainMeta.get(cid);
-          if (meta && meta.fromId === expectedPrev && byId(cid)) {
+          if (meta && meta.fromId === expectedPrev && !cooldownSet.has(cid) && byId(cid)) {
             chainIds.push(cid);
             expectedPrev = cid;
           } else {
@@ -29265,43 +29309,55 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
       }
 
       const buildDj85ScanPool = (excludeSet) => {
-        const recentSkip = new Set((rec || []).slice(0, 4));
         const pool = [];
         const added = new Set();
-        const pushId = (id) => {
-          if (!id || excludeSet.has(id) || added.has(id) || !byId(id)) return false;
+        const pushIfStrict = (id) => {
+          if (!id || excludeSet.has(id) || cooldownSet.has(id) || added.has(id) || !byId(id)) return;
           added.add(id);
           pool.push(id);
-          return false;
         };
-        // 1. Prima i brani della coda originale salvata
+        // Pass 1 (cooldown 20 brani rigoroso): prima coda originale salvata, poi catalogo ordinato per prontezza
         if (_mixPre85QueueBackup) {
           if (Array.isArray(_mixPre85QueueBackup.uq)) {
-            for (const id of _mixPre85QueueBackup.uq) if (pushId(id)) return pool;
+            for (const id of _mixPre85QueueBackup.uq) pushIfStrict(id);
           }
           if (Array.isArray(_mixPre85QueueBackup.list)) {
             const st = Math.max(0, (_mixPre85QueueBackup.i || 0) + 1);
             for (let off = 0; off < _mixPre85QueueBackup.list.length; off++) {
               const id = _mixPre85QueueBackup.list[(st + off) % _mixPre85QueueBackup.list.length];
-              if (pushId(id)) return pool;
+              pushIfStrict(id);
             }
           }
         }
-        // 2. Poi il resto del catalogo (prima profilati/locali/preview in RAM)
         if (Array.isArray(songs)) {
           const rest = songs
-            .filter(cand => cand && cand.id && !excludeSet.has(cand.id) && !added.has(cand.id) && !recentSkip.has(cand.id))
+            .filter(cand => cand && cand.id && !excludeSet.has(cand.id) && !cooldownSet.has(cand.id) && !added.has(cand.id))
             .sort((a, b) => {
               const aReady = (_mixProfiles.has(a.id) ? 4 : 0) + ((!isDriveTrack(a) || a.isDownloaded) ? 2 : 0) + (drivePreviewCache.has(a.id) ? 1 : 0);
               const bReady = (_mixProfiles.has(b.id) ? 4 : 0) + ((!isDriveTrack(b) || b.isDownloaded) ? 2 : 0) + (drivePreviewCache.has(b.id) ? 1 : 0);
               return bReady - aReady;
             });
-          for (const cand of rest) {
-            if (pushId(cand.id)) return pool;
+          for (const cand of rest) pushIfStrict(cand.id);
+        }
+        // Pass 2 (solo librerie piccole < 22 brani): evita comunque i 2 brani appena riprodotti (mai ping-pong A<->B)
+        if (!pool.length && Array.isArray(songs)) {
+          const recentRank = new Map();
+          orderedRecent.forEach((rid, idx) => recentRank.set(rid, idx));
+          const immediateBlock = new Set([songId, orderedRecent[0], orderedRecent[1]].filter(Boolean));
+          const oldestFirst = songs
+            .filter(cand => cand && cand.id && !excludeSet.has(cand.id) && !added.has(cand.id) && !immediateBlock.has(cand.id))
+            .sort((a, b) => (recentRank.has(b.id) ? recentRank.get(b.id) : 9999) - (recentRank.has(a.id) ? recentRank.get(a.id) : 9999));
+          for (const cand of oldestFirst) {
+            added.add(cand.id);
+            pool.push(cand.id);
           }
-          // Includi anche i recenti se necessario (esclusi quelli già in coda)
-          for (const cand of songs) {
-            if (cand && cand.id) pushId(cand.id);
+          if (!pool.length) {
+            for (const cand of songs) {
+              if (cand && cand.id && !excludeSet.has(cand.id) && !added.has(cand.id)) {
+                added.add(cand.id);
+                pool.push(cand.id);
+              }
+            }
           }
         }
         return pool;
@@ -29519,18 +29575,35 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
     const rawQueue = [];
     if (uq.length > 0) {
       queueSource = 'uq';
-      for (let k = 0; k < Math.min(AUTOMIX_MAX_CANDIDATES, uq.length); k++) {
-        if (uq[k]) rawQueue.push({ id: uq[k], ctxIdx: -1 });
+      for (let k = 0; k < uq.length && rawQueue.length < AUTOMIX_MAX_CANDIDATES; k++) {
+        const cid = uq[k];
+        if (cid && cid !== songId) rawQueue.push({ id: cid, ctxIdx: -1 });
       }
     } else if (ctx.list && ctx.list.length > 1 && ctx.i >= 0) {
       queueSource = 'ctx';
       const maxAhead = (rep === 1) ? (ctx.list.length - 1) : (ctx.list.length - 1 - ctx.i);
-      const count = Math.min(AUTOMIX_MAX_CANDIDATES, Math.max(0, maxAhead));
-      for (let step = 1; step <= count; step++) {
+      const seenCtx = new Set([songId]);
+      const fallbackQueue = [];
+      for (let step = 1; step <= maxAhead && rawQueue.length < AUTOMIX_MAX_CANDIDATES; step++) {
         const idx = (ctx.i + step) % ctx.list.length;
         if (idx === ctx.i) break;
         const cid = ctx.list[idx];
-        if (cid) rawQueue.push({ id: cid, ctxIdx: idx });
+        if (!cid || seenCtx.has(cid)) continue;
+        seenCtx.add(cid);
+        if (!cooldownSet.has(cid)) {
+          rawQueue.push({ id: cid, ctxIdx: idx });
+        } else {
+          fallbackQueue.push({ id: cid, ctxIdx: idx });
+        }
+      }
+      if (!rawQueue.length && fallbackQueue.length) {
+        const recentRank = new Map();
+        orderedRecent.forEach((rid, idx) => recentRank.set(rid, idx));
+        const immediateBlock = new Set([songId, orderedRecent[0], orderedRecent[1]].filter(Boolean));
+        const safeFb = fallbackQueue.filter(it => !immediateBlock.has(it.id));
+        const chosenFb = safeFb.length ? safeFb : fallbackQueue;
+        chosenFb.sort((a, b) => (recentRank.has(b.id) ? recentRank.get(b.id) : 9999) - (recentRank.has(a.id) ? recentRank.get(a.id) : 9999));
+        for (const it of chosenFb.slice(0, AUTOMIX_MAX_CANDIDATES)) rawQueue.push(it);
       }
     }
 
@@ -29724,26 +29797,126 @@ function buildSeamlessDjLoopBuffer(audioCtx, tail, loopStartSec, loopEndSec, for
   const s0 = findNearestZeroCrossing(ch0, relStart, snapR);
   const s1 = findNearestZeroCrossing(ch0, relEnd, snapR);
   const len = s1 - s0;
-  if (len < Math.floor(sr * 1.2)) return null;
+  if (len < Math.floor(sr * 1.25)) return null;
 
-  const xfade = Math.min(Math.floor(sr * 0.022), Math.floor(len * 0.10), s0);
+  // Overlap-add tail-to-head crossfade (~140ms) per loop continuo e vellutato senza scatti
+  const xfade = Math.min(Math.floor(sr * 0.14), Math.floor(len * 0.12));
+  const effLen = len - xfade;
+  if (effLen < Math.floor(sr * 1.1)) return null;
+
   const channels = ch1 ? 2 : 1;
-  const buf = audioCtx.createBuffer(channels, len, sr);
+  const buf = audioCtx.createBuffer(channels, effLen, sr);
   const applyChannel = (srcArr, dstIdx) => {
     const out = buf.getChannelData(dstIdx);
-    out.set(srcArr.subarray(s0, s1));
+    out.set(srcArr.subarray(s0, s0 + effLen));
     if (xfade > 8) {
       for (let i = 0; i < xfade; i++) {
         const t = i / (xfade - 1);
         const gHead = Math.sin(t * Math.PI * 0.5);
-        const gPre = Math.cos(t * Math.PI * 0.5);
-        out[i] = out[i] * gHead + srcArr[s0 - xfade + i] * gPre;
+        const gTail = Math.cos(t * Math.PI * 0.5);
+        out[i] = srcArr[s0 + i] * gHead + srcArr[s1 - xfade + i] * gTail;
       }
     }
   };
   applyChannel(ch0, 0);
   if (ch1) applyChannel(ch1, 1);
   return buf;
+}
+
+function attachDjOutroFxChain(audioCtx, srcNode, destNode, fadeSec, isLoop, loopDurSec, peakGain, holdRatio) {
+  const fxMode = (typeof autoMixCfg !== 'undefined' && autoMixCfg.djFx) ? autoMixCfg.djFx : 'echo-filter';
+  const now = audioCtx.currentTime;
+  const extraNodes = [];
+
+  const hp = audioCtx.createBiquadFilter();
+  hp.type = 'highpass';
+  const lp = audioCtx.createBiquadFilter();
+  lp.type = 'lowpass';
+  extraNodes.push(lp);
+
+  if (fxMode === 'smooth-fade') {
+    hp.Q.setValueAtTime(0.707, now);
+    hp.frequency.setValueAtTime(24, now);
+    hp.frequency.linearRampToValueAtTime(140, now + fadeSec * 0.85);
+    lp.Q.setValueAtTime(0.707, now);
+    lp.frequency.setValueAtTime(20000, now);
+  } else {
+    hp.Q.setValueAtTime(1.05, now);
+    hp.frequency.setValueAtTime(28, now);
+    hp.frequency.linearRampToValueAtTime(420, now + fadeSec * 0.90);
+    lp.Q.setValueAtTime(1.55, now);
+    lp.frequency.setValueAtTime(18000, now);
+    lp.frequency.setValueAtTime(18000, now + fadeSec * 0.34);
+    try {
+      lp.frequency.exponentialRampToValueAtTime(1400, now + fadeSec * 0.96);
+    } catch (e) {
+      lp.frequency.linearRampToValueAtTime(1400, now + fadeSec * 0.96);
+    }
+  }
+
+  const outroGain = audioCtx.createGain();
+  const nPts = 96;
+  const curve = new Float32Array(nPts);
+  const fadeInRatio = Math.min(0.08, 0.12 / Math.max(1, fadeSec));
+  const holdEnd = isLoop ? Math.max(fadeInRatio + 0.05, holdRatio) : fadeInRatio;
+  for (let i = 0; i < nPts; i++) {
+    const p = i / (nPts - 1);
+    if (p <= fadeInRatio) {
+      const a = p / Math.max(0.005, fadeInRatio);
+      curve[i] = Math.max(0.0001, 0.06 + (peakGain - 0.06) * Math.sin(a * Math.PI * 0.5));
+    } else if (p <= holdEnd) {
+      curve[i] = peakGain;
+    } else {
+      const dp = (p - holdEnd) / Math.max(0.01, 1 - holdEnd);
+      curve[i] = Math.max(0.0001, peakGain * Math.pow(Math.cos(dp * Math.PI * 0.5), 1.65));
+    }
+  }
+  try {
+    outroGain.gain.setValueCurveAtTime(curve, now, fadeSec);
+  } catch (curveErr) {
+    outroGain.gain.setValueAtTime(0.06, now);
+    outroGain.gain.linearRampToValueAtTime(peakGain, now + Math.min(0.14, fadeSec * 0.1));
+    outroGain.gain.setValueAtTime(peakGain, now + fadeSec * holdEnd);
+    outroGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
+  }
+
+  srcNode.connect(hp);
+  hp.connect(lp);
+  lp.connect(outroGain);
+  outroGain.connect(destNode);
+
+  let tailTotalSec = fadeSec + 0.05;
+  if (fxMode === 'echo-filter' && isLoop && typeof audioCtx.createDelay === 'function') {
+    const delayTime = Math.max(0.22, Math.min(0.48, (loopDurSec || 2.8) / 8));
+    const delay = audioCtx.createDelay(1.0);
+    delay.delayTime.setValueAtTime(delayTime, now);
+
+    const echoLp = audioCtx.createBiquadFilter();
+    echoLp.type = 'lowpass';
+    echoLp.frequency.setValueAtTime(2300, now);
+    echoLp.Q.setValueAtTime(0.7, now);
+
+    const echoFb = audioCtx.createGain();
+    echoFb.gain.setValueAtTime(0.36, now);
+    echoFb.gain.linearRampToValueAtTime(0.08, now + fadeSec + 0.85);
+
+    const echoWet = audioCtx.createGain();
+    echoWet.gain.setValueAtTime(0.0001, now);
+    echoWet.gain.linearRampToValueAtTime(0.32, now + fadeSec * 0.55);
+    echoWet.gain.linearRampToValueAtTime(0.0001, now + fadeSec + 1.05);
+
+    outroGain.connect(delay);
+    delay.connect(echoLp);
+    echoLp.connect(echoFb);
+    echoFb.connect(delay);
+    echoLp.connect(echoWet);
+    echoWet.connect(destNode);
+
+    extraNodes.push(delay, echoLp, echoFb, echoWet);
+    tailTotalSec = fadeSec + 1.05;
+  }
+
+  return { outroFilter: hp, outroGain, extraNodes, fadeSec, tailTotalSec, startedAt: now };
 }
 
 async function startIosOutroTailBridge(fromSongId, currentPosSec, mixDurSec, loopOpts = null) {
@@ -29785,40 +29958,31 @@ async function startIosOutroTailBridge(fromSongId, currentPosSec, mixDurSec, loo
       src._offsetSec = relOffset;
     }
 
-    const hp = _iosMixCtx.createBiquadFilter();
-    hp.type = 'highpass';
-    const now = _iosMixCtx.currentTime;
-    hp.frequency.setValueAtTime(loopBuf ? 32 : 20, now);
-    if (loopBuf) {
-      hp.frequency.linearRampToValueAtTime(300, now + fadeSec * 0.88);
-    }
-
-    const gain = _iosMixCtx.createGain();
     const peakGain = loopBuf ? 0.78 : 0.55;
-    const holdRatio = loopBuf ? 0.28 : 0.0;
-    const curve = new Float32Array(64);
-    for (let i = 0; i < 64; i++) {
-      const p = i / 63;
-      if (p <= holdRatio) {
-        curve[i] = peakGain;
-      } else {
-        const dp = (p - holdRatio) / Math.max(0.01, 1 - holdRatio);
-        curve[i] = Math.max(0.0001, peakGain * Math.pow(Math.cos(dp * Math.PI * 0.5), 1.85));
-      }
-    }
-    try {
-      gain.gain.setValueCurveAtTime(curve, now, fadeSec);
-    } catch (curveErr) {
-      gain.gain.setValueAtTime(peakGain, now);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
-    }
-    src.connect(hp);
-    hp.connect(gain);
-    gain.connect(_iosMixCtx.destination);
-    if (loopBuf) src.start(now);
-    else src.start(now, src._offsetSec || 0);
-    src.stop(now + fadeSec + 0.05);
-    return { iosCtx: _iosMixCtx, iosSrc: src, iosFilter: hp, iosGain: gain, fadeSec, isLoop: !!loopBuf };
+    const holdRatio = loopBuf ? 0.24 : 0.0;
+    const fx = attachDjOutroFxChain(
+      _iosMixCtx,
+      src,
+      _iosMixCtx.destination,
+      fadeSec,
+      !!loopBuf,
+      loopBuf ? (loopOpts.loopDur || loopBuf.duration) : 0,
+      peakGain,
+      holdRatio
+    );
+    if (loopBuf) src.start(fx.startedAt);
+    else src.start(fx.startedAt, src._offsetSec || 0);
+    src.stop(fx.startedAt + fadeSec + 0.05);
+    return {
+      iosCtx: _iosMixCtx,
+      iosSrc: src,
+      iosFilter: fx.outroFilter,
+      iosGain: fx.outroGain,
+      extraNodes: fx.extraNodes,
+      fadeSec: fx.fadeSec,
+      tailTotalSec: fx.tailTotalSec,
+      isLoop: !!loopBuf
+    };
   } catch (e) {
     return null;
   }
@@ -29857,40 +30021,32 @@ function startDesktopOutroTailPlayer(fromSongId, currentPosSec, mixDurSec, loopO
       src._offsetSec = relOffset;
     }
 
-    const hp = eqCtx.createBiquadFilter();
-    hp.type = 'highpass';
-    const now = eqCtx.currentTime;
-    hp.frequency.setValueAtTime(loopBuf ? 28 : 20, now);
-    if (loopBuf) {
-      hp.frequency.linearRampToValueAtTime(320, now + fadeSec * 0.88);
-    }
-
-    const outroGain = eqCtx.createGain();
-    const peakGain = loopBuf ? 0.96 : 0.92;
-    const holdRatio = loopBuf ? 0.26 : 0.0;
-    const curve = new Float32Array(64);
-    for (let i = 0; i < 64; i++) {
-      const p = i / 63;
-      if (p <= holdRatio) {
-        curve[i] = peakGain;
-      } else {
-        const dp = (p - holdRatio) / Math.max(0.01, 1 - holdRatio);
-        curve[i] = Math.max(0.0001, peakGain * Math.pow(Math.cos(dp * Math.PI * 0.5), 1.7));
-      }
-    }
-    try {
-      outroGain.gain.setValueCurveAtTime(curve, now, fadeSec);
-    } catch (curveErr) {
-      outroGain.gain.setValueAtTime(peakGain, now);
-      outroGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
-    }
-    src.connect(hp);
-    hp.connect(outroGain);
-    outroGain.connect((typeof eqMixBus !== 'undefined' && eqMixBus) ? eqMixBus : eqCtx.destination);
-    if (loopBuf) src.start(now);
-    else src.start(now, src._offsetSec || 0);
-    src.stop(now + fadeSec + 0.05);
-    return { outroSrc: src, outroFilter: hp, outroGain, fadeSec, startedAt: now, isLoop: !!loopBuf };
+    const peakGain = loopBuf ? 0.94 : 0.90;
+    const holdRatio = loopBuf ? 0.24 : 0.0;
+    const dest = (typeof eqMixBus !== 'undefined' && eqMixBus) ? eqMixBus : eqCtx.destination;
+    const fx = attachDjOutroFxChain(
+      eqCtx,
+      src,
+      dest,
+      fadeSec,
+      !!loopBuf,
+      loopBuf ? (loopOpts.loopDur || loopBuf.duration) : 0,
+      peakGain,
+      holdRatio
+    );
+    if (loopBuf) src.start(fx.startedAt);
+    else src.start(fx.startedAt, src._offsetSec || 0);
+    src.stop(fx.startedAt + fadeSec + 0.05);
+    return {
+      outroSrc: src,
+      outroFilter: fx.outroFilter,
+      outroGain: fx.outroGain,
+      extraNodes: fx.extraNodes,
+      fadeSec: fx.fadeSec,
+      tailTotalSec: fx.tailTotalSec,
+      startedAt: fx.startedAt,
+      isLoop: !!loopBuf
+    };
   } catch (e) {
     return null;
   }
@@ -29947,6 +30103,8 @@ async function executeAutoMixTransition(prep) {
       ctx.i = (ctx.i + 1) % ctx.list.length;
       targetId = ctx.list[ctx.i];
     }
+    recordAutoMixCooldown(fromSong.id);
+    if (targetId) recordAutoMixCooldown(targetId);
     return byId(targetId);
   };
 
@@ -29971,6 +30129,7 @@ async function executeAutoMixTransition(prep) {
       if (bridge) {
         try { bridge.iosSrc.onended = null; bridge.iosSrc.stop(); bridge.iosSrc.disconnect(); } catch (e) {}
         try { bridge.iosGain.disconnect(); } catch (e) {}
+        if (Array.isArray(bridge.extraNodes)) bridge.extraNodes.forEach(n => { try { n.disconnect(); } catch (e) {} });
       }
       if (_iosMixCtx) closeIosMixCtxAndRestoreSession().catch(() => {});
       _mixStarting = false;
@@ -29981,6 +30140,7 @@ async function executeAutoMixTransition(prep) {
       if (bridge) {
         try { bridge.iosSrc.onended = null; bridge.iosSrc.stop(); bridge.iosSrc.disconnect(); } catch (e) {}
         try { bridge.iosGain.disconnect(); } catch (e) {}
+        if (Array.isArray(bridge.extraNodes)) bridge.extraNodes.forEach(n => { try { n.disconnect(); } catch (e) {} });
       }
       if (_iosMixCtx) closeIosMixCtxAndRestoreSession().catch(() => {});
       _mixStarting = false;
@@ -30000,6 +30160,7 @@ async function executeAutoMixTransition(prep) {
         iosSrc: bridge.iosSrc,
         iosFilter: bridge.iosFilter,
         iosGain: bridge.iosGain,
+        extraNodes: bridge.extraNodes || [],
         bgTimer: null
       };
       const finishIosBridge = () => {
@@ -30012,14 +30173,20 @@ async function executeAutoMixTransition(prep) {
         try { bridge.iosSrc.onended = null; bridge.iosSrc.stop(); bridge.iosSrc.disconnect(); } catch (e) {}
         try { if (bridge.iosFilter) bridge.iosFilter.disconnect(); } catch (e) {}
         try { bridge.iosGain.disconnect(); } catch (e) {}
+        if (Array.isArray(iosMixState.extraNodes)) {
+          iosMixState.extraNodes.forEach(n => { try { n.disconnect(); } catch (e) {} });
+        }
         if (_activeMix === iosMixState) {
           _activeMix = null;
           updateAutoMixUI();
         }
         closeIosMixCtxAndRestoreSession().catch(() => {});
       };
-      bridge.iosSrc.onended = finishIosBridge;
-      iosMixState.bgTimer = setTimeout(finishIosBridge, Math.round(bridge.fadeSec * 1000) + 80);
+      const iosWaitMs = Math.round((bridge.tailTotalSec || bridge.fadeSec) * 1000) + 80;
+      if ((bridge.tailTotalSec || bridge.fadeSec) <= bridge.fadeSec + 0.12) {
+        bridge.iosSrc.onended = finishIosBridge;
+      }
+      iosMixState.bgTimer = setTimeout(finishIosBridge, iosWaitMs);
       _activeMix = iosMixState;
       updateAutoMixUI();
       if (bridge.isLoop) {
@@ -30088,6 +30255,7 @@ async function executeAutoMixTransition(prep) {
         outroSrc: tailPlayer.outroSrc,
         outroFilter: tailPlayer.outroFilter,
         outroGain: tailPlayer.outroGain,
+        extraNodes: tailPlayer.extraNodes || [],
         bgTimer: null,
         hardTimer: null,
         volTimer: null
@@ -30101,6 +30269,9 @@ async function executeAutoMixTransition(prep) {
         try { tailPlayer.outroSrc.onended = null; tailPlayer.outroSrc.stop(); tailPlayer.outroSrc.disconnect(); } catch (e) {}
         try { if (tailPlayer.outroFilter) tailPlayer.outroFilter.disconnect(); } catch (e) {}
         try { tailPlayer.outroGain.disconnect(); } catch (e) {}
+        if (Array.isArray(pcmMixState.extraNodes)) {
+          pcmMixState.extraNodes.forEach(n => { try { n.disconnect(); } catch (e) {} });
+        }
         if (typeof eqMixBus !== 'undefined' && eqMixBus && eqMixBus.gain) {
           try { eqMixBus.gain.value = 1; } catch (e) {}
         }
@@ -30115,8 +30286,11 @@ async function executeAutoMixTransition(prep) {
         scheduleAutoMixPrepare(toSong.id, newToken, 120);
       };
 
-      tailPlayer.outroSrc.onended = finalizePcmMix;
-      const totalFadeMs = Math.round(tailPlayer.fadeSec * 1000);
+      const totalTailSec = tailPlayer.tailTotalSec || tailPlayer.fadeSec;
+      const totalFadeMs = Math.round(totalTailSec * 1000);
+      if (totalTailSec <= tailPlayer.fadeSec + 0.12) {
+        tailPlayer.outroSrc.onended = finalizePcmMix;
+      }
       pcmMixState.bgTimer = setTimeout(finalizePcmMix, totalFadeMs + 120);
       pcmMixState.hardTimer = setTimeout(finalizePcmMix, totalFadeMs + 350);
       _activeMix = pcmMixState;
@@ -30125,15 +30299,15 @@ async function executeAutoMixTransition(prep) {
         const nowFade = eqCtx.currentTime;
         try {
           mainNode.gain.gain.cancelScheduledValues(nowFade);
-          mainNode.gain.gain.setValueAtTime(0.18, nowFade);
-        } catch (e) { mainNode.gain.gain.value = 0.18; }
-        curVol = 0.18;
+          mainNode.gain.gain.setValueAtTime(0.10, nowFade);
+        } catch (e) { mainNode.gain.gain.value = 0.10; }
+        curVol = 0.10;
       }
 
       fromDeck.loop = (rep === 2);
       fromDeck.defaultPlaybackRate = fromDeck.playbackRate = spd;
       fromDeck.muted = false;
-      fromDeck.volume = mainNode ? 1 : 0.18;
+      fromDeck.volume = mainNode ? 1 : 0.10;
       curUrl = toUrl;
       fadeGain = _deckNodes.get(au)?.gain || fadeGain;
 
@@ -30170,21 +30344,29 @@ async function executeAutoMixTransition(prep) {
         return;
       }
 
-      const rampDurSec = Math.max(0.8, tailPlayer.fadeSec * 0.82);
+      const rampDurSec = Math.max(0.9, tailPlayer.fadeSec * 0.85);
       if (mainNode && mainNode.gain && eqCtx) {
         const nowPlay = eqCtx.currentTime;
         try {
           mainNode.gain.gain.cancelScheduledValues(nowPlay);
-          mainNode.gain.gain.setValueAtTime(0.18, nowPlay);
-          mainNode.gain.gain.linearRampToValueAtTime(1.0, nowPlay + rampDurSec);
-        } catch (e) { setDeckVol(fromDeck, 1); curVol = 1; }
+          const inCurve = new Float32Array(32);
+          for (let i = 0; i < 32; i++) {
+            inCurve[i] = 0.10 + 0.90 * Math.sin((i / 31) * Math.PI * 0.5);
+          }
+          mainNode.gain.gain.setValueCurveAtTime(inCurve, nowPlay, rampDurSec);
+        } catch (e) {
+          try {
+            mainNode.gain.gain.setValueAtTime(0.10, nowPlay);
+            mainNode.gain.gain.linearRampToValueAtTime(1.0, nowPlay + rampDurSec);
+          } catch (e2) { setDeckVol(fromDeck, 1); curVol = 1; }
+        }
         fromDeck.muted = false;
         fromDeck.volume = 1;
       } else {
         fromDeck.muted = false;
         const rampStartTs = performance.now();
         const rampMs = Math.round(rampDurSec * 1000);
-        try { fromDeck.volume = 0.18; curVol = 0.18; } catch (e) {}
+        try { fromDeck.volume = 0.10; curVol = 0.10; } catch (e) {}
         pcmMixState.volTimer = setInterval(() => {
           if (pcmClosed || _activeMix !== pcmMixState) {
             clearInterval(pcmMixState.volTimer);
@@ -30192,13 +30374,13 @@ async function executeAutoMixTransition(prep) {
             return;
           }
           const prog = Math.min(1, (performance.now() - rampStartTs) / Math.max(100, rampMs));
-          const v = 0.18 + 0.82 * prog;
+          const v = 0.10 + 0.90 * Math.sin(prog * Math.PI * 0.5);
           try { fromDeck.volume = v; curVol = v; } catch (e) {}
           if (prog >= 1) {
             clearInterval(pcmMixState.volTimer);
             pcmMixState.volTimer = null;
           }
-        }, 40);
+        }, 32);
       }
       try {
         await fromDeck.play();
@@ -30610,6 +30792,12 @@ function autoMixMenu() {
           ${[[50, '50+'], [60, '60+'], [70, '70+'], [85, '85+ DJ']].map(([v, l]) => `<button class="automix-chip ${v === 85 ? 'is-dj85 ' : ''}${autoMixCfg.minScore === v ? 'on' : ''}" data-amsc="${v}">${l}</button>`).join('')}
         </div>
       </div>
+      <div class="automix-sheet-row" style="display:block">
+        <div class="automix-sheet-lbl">Effetto Loop DJ</div>
+        <div class="automix-chip-group">
+          ${[['echo-filter', 'Echo + Filter'], ['filter', 'Club Filter'], ['smooth-fade', 'Fade Morbido']].map(([v, l]) => `<button class="automix-chip ${(autoMixCfg.djFx || 'echo-filter') === v ? 'on' : ''}" data-amfx="${v}">${l}</button>`).join('')}
+        </div>
+      </div>
       ${isDj85 ? `
       <div class="automix-sheet-row" style="display:block">
         <div class="automix-sheet-lbl" style="color:#34d399">Coda DJ</div>
@@ -30656,6 +30844,11 @@ function autoMixMenu() {
         restorePre85Queue(false);
       }
       invalidateAutoMixPrep(autoMixCfg.enabled);
+      renderSheetContent();
+    });
+    e.querySelectorAll('[data-amfx]').forEach(b => b.onclick = () => {
+      autoMixCfg.djFx = b.dataset.amfx;
+      saveAutoMixCfg();
       renderSheetContent();
     });
     e.querySelectorAll('[data-amdjn]').forEach(b => b.onclick = () => {
@@ -31953,7 +32146,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=234').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=235').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
