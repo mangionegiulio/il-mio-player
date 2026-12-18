@@ -1,0 +1,24 @@
+# Dependencies & Build Outputs
+node_modules/
+.vercel/
+dist/
+build/
+
+# Environment & Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Editor & OS Files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*

@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=230">
+<link rel="manifest" href="manifest.json?v=232">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=230">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=232">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=230">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=232">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=230">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=232">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=230">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=232">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=230">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=232">
 
 <title>G MUSIC</title>
 
@@ -46,15 +46,15 @@ html, body {
   -webkit-user-select: none;
   overscroll-behavior-y: none;
   overscroll-behavior-x: none !important;
-  overflow-x: hidden !important;
+  overflow-x: clip !important;
   max-width: 100vw !important;
   width: 100% !important;
-  position: relative !important;
+  position: static !important;
   touch-action: pan-y pinch-zoom !important;
 }
 
 #app, main {
-  overflow-x: hidden !important;
+  overflow-x: clip !important;
   max-width: 100vw !important;
   width: 100% !important;
   box-sizing: border-box !important;
@@ -65,8 +65,8 @@ html {
 }
 
 body {
-  min-height: 100%;
-  -webkit-overflow-scrolling: touch;
+  min-height: 100dvh;
+  min-height: -webkit-fill-available;
 }
 
 input, select, textarea {
@@ -380,21 +380,6 @@ header {
   will-change: transform, opacity;
 }
 
-/* HIDE TOP HEADER & CAMERA AREA BLUR WHEN FULL SONG SCREEN IS ACTIVE */
-body.np-locked-scroll:not(.np-morphing) header,
-html.np-locked-scroll:not(.np-morphing) header,
-body.np-full-active:not(.np-morphing) header {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-body.np-locked-scroll:not(.np-morphing) header .unified-header,
-body.np-full-active:not(.np-morphing) header .unified-header {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
 header.nav-hidden {
   transform: translate3d(0, -18px, 0) scale(0.94);
   opacity: 0;
@@ -675,12 +660,14 @@ h1 {
 
 .tabs {
   position: fixed !important;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
-  left: 12px !important;
-  right: 12px !important;
-  max-width: var(--tabs-max-w, 840px) !important;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px) + var(--ios-bottom-fix, 0px)) !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: min(var(--tabs-max-w, 840px), calc(100vw - 24px)) !important;
+  max-width: none !important;
   margin: 0 auto !important;
   box-sizing: border-box !important;
+  isolation: isolate;
   display: flex !important;
   background: rgba(28, 29, 34, 0.65) !important;
   backdrop-filter: blur(32px) saturate(200%) !important;
@@ -692,7 +679,7 @@ h1 {
   box-shadow: var(--specular), var(--sh-lg), 0 4px 20px rgba(0, 0, 0, 0.28) !important;
   overflow: hidden !important;
   z-index: 90 !important;
-  transition: transform 0.25s ease, opacity 0.25s ease !important;
+  transition: opacity 0.22s ease, box-shadow 0.24s ease !important;
 }
 
 /* LIGHT THEME FLOATING BOTTOM UTILITY BAR (.tabs) */
@@ -4252,16 +4239,6 @@ header.nav-hidden {
               inset 0 0 24px rgba(255, 255, 255, 0.08) !important;
 }
 
-.tabs::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 60%);
-}
-
 :root[data-theme=light] .tabs {
   background: radial-gradient(circle at var(--lg-x, 50%) 0%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.34) 46%, transparent 74%),
               linear-gradient(180deg, rgba(255, 255, 255, 0.70) 0%, rgba(255, 255, 255, 0.42) 54%, rgba(242, 241, 237, 0.54) 100%) !important;
@@ -4276,10 +4253,6 @@ header.nav-hidden {
               inset 0 0 22px rgba(255, 255, 255, 0.52) !important;
 }
 
-:root[data-theme=light] .tabs::before {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.14) 45%, transparent 62%);
-}
-
 .tabs button {
   border-radius: 999px !important;
   padding: 17px 10px !important;
@@ -4287,8 +4260,12 @@ header.nav-hidden {
   align-items: center !important;
   justify-content: center !important;
   flex: 1 1 0%;
+  font-family: inherit !important;
   line-height: 1 !important;
+  letter-spacing: normal !important;
+  margin: 0 !important;
   box-sizing: border-box !important;
+  -webkit-font-smoothing: antialiased;
   color: rgba(244, 243, 240, 0.58);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
   transition: color 0.25s ease !important;
@@ -4415,10 +4392,6 @@ body.light .tabs.has-lit-layer button.on {
                 inset 0 0 22px rgba(255, 255, 255, 0.52) !important;
   }
 
-  :root:not([data-theme=dark]) .tabs::before {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.14) 45%, transparent 62%);
-  }
-
   :root:not([data-theme=dark]) .tabs-indicator {
     background: radial-gradient(ellipse 96% 66% at 50% 0%, #ffffff 0%, rgba(255, 255, 255, 0.64) 54%, transparent 100%),
                 linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.52) 50%, rgba(235, 234, 230, 0.80) 100%) !important;
@@ -4473,7 +4446,6 @@ body.light .tabs.has-lit-layer button.on {
   z-index: 3;
   overflow: hidden;
   border-radius: inherit;
-  will-change: clip-path;
 }
 .tab-lit-item {
   position: relative;
@@ -4485,10 +4457,13 @@ body.light .tabs.has-lit-layer button.on {
   justify-content: center;
   box-sizing: border-box;
   border-radius: 999px;
-  font-family: inherit;
-  font-size: 15.5px;
-  font-weight: 600;
-  line-height: 1;
+  font-family: inherit !important;
+  font-size: 15.5px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: normal !important;
+  margin: 0 !important;
+  -webkit-font-smoothing: antialiased;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4500,10 +4475,10 @@ body.light .tabs.has-lit-layer button.on {
   flex: 0 0 auto;
   min-width: 56px;
   padding: 15px 13px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  gap: 5px;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2px !important;
+  gap: 5px !important;
 }
 .tab-lit-item.tab-ai svg {
   flex-shrink: 0;
@@ -4535,14 +4510,14 @@ body.light .tab-lit-item.tab-ai svg {
     padding: 5px;
   }
   .tab-lit-item {
-    padding: 14px 6px;
-    font-size: 13.5px;
+    padding: 14px 6px !important;
+    font-size: 13.5px !important;
   }
   .tab-lit-item.tab-ai {
-    min-width: 50px;
-    padding: 12px 10px;
-    font-size: 12px;
-    gap: 3px;
+    min-width: 50px !important;
+    padding: 12px 10px !important;
+    font-size: 12px !important;
+    gap: 3px !important;
   }
 }
 
@@ -4951,9 +4926,9 @@ html, body, #app {
 /* 3. Deformazione Liquid Glass interattiva della barra inferiore (.tabs e .tabs-indicator) */
 
 .tabs {
-  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.32s ease !important;
-  will-change: transform;
+  transition: opacity 0.22s ease,
+              box-shadow 0.24s ease !important;
+  will-change: auto !important;
 }
 
 /* 4. I tre puntini della canzone (.more) e tutti i pulsanti della schermata principale con deformazione interattiva Liquid Glass */
@@ -5128,8 +5103,8 @@ label.pri {
 /* 4. Barra inferiore .tabs calma e senza rimbalzi eccessivi */
 
 .tabs {
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease !important;
-  will-change: transform;
+  transition: opacity 0.22s ease, box-shadow 0.24s ease !important;
+  will-change: auto !important;
 }
 
 .tabs.dragging {
@@ -5501,7 +5476,7 @@ body {
 .np-mini-bg {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 0;
   background-color: #16171b !important;
   background-image: linear-gradient(135deg,
     var(--np-c1-opaque, #2e3036) 0%,
@@ -5538,7 +5513,7 @@ body {
 .np-exp-bg {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 1;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s ease;
@@ -6082,7 +6057,7 @@ body.np-locked-scroll .tabs {
   display: block !important;
   position: fixed !important;
   /* Posizionato con netto stacco sopra la barra delle schede senza mai toccarla */
-  bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px) + var(--ios-bottom-fix, 0px)) !important;
   left: 10px !important;
   right: 10px !important;
   max-width: var(--mini-max-w, 860px) !important;
@@ -6104,7 +6079,7 @@ body.np-full-active #main {
 
 @media (max-width: 768px) {
   #np-bar.np-state-mini {
-    bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px) + var(--ios-bottom-fix, 0px)) !important;
     left: 8px !important;
     right: 8px !important;
     height: 78px !important;
@@ -6113,7 +6088,7 @@ body.np-full-active #main {
 }
 @media (max-width: 430px) {
   #np-bar.np-state-mini {
-    bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px) + var(--ios-bottom-fix, 0px)) !important;
   }
 }
 #np-bar.np-state-mini .np-mini-bg { opacity: 1; pointer-events: auto; }
@@ -6305,7 +6280,7 @@ body.np-full-active #main {
     transition: width 0.44s cubic-bezier(0.2, 0.9, 0.1, 1), max-width 0.44s cubic-bezier(0.2, 0.9, 0.1, 1), margin 0.44s cubic-bezier(0.2, 0.9, 0.1, 1);
   }
   .tabs {
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, left 0.44s cubic-bezier(0.2, 0.9, 0.1, 1), right 0.44s cubic-bezier(0.2, 0.9, 0.1, 1), max-width 0.44s cubic-bezier(0.2, 0.9, 0.1, 1) !important;
+    transition: opacity 0.22s ease, box-shadow 0.24s ease !important;
   }
   body.np-sidebar-active #main {
     width: calc(100vw - var(--np-side-w) - 28px) !important;
@@ -6321,15 +6296,15 @@ body.np-full-active #main {
   body.np-sidebar-active:not(.np-sidebar-left) .tabs {
     left: 14px !important;
     right: calc(var(--np-side-w) + 28px) !important;
-    width: auto !important;
-    max-width: min(var(--tabs-max-w, 1080px), calc(100vw - var(--np-side-w) - 42px)) !important;
+    width: min(var(--tabs-max-w, 1080px), calc(100vw - var(--np-side-w) - 42px)) !important;
+    max-width: none !important;
     margin: 0 auto !important;
   }
   body.np-sidebar-active.np-sidebar-left .tabs {
     left: calc(var(--np-side-w) + 28px) !important;
     right: 14px !important;
-    width: auto !important;
-    max-width: min(var(--tabs-max-w, 1080px), calc(100vw - var(--np-side-w) - 42px)) !important;
+    width: min(var(--tabs-max-w, 1080px), calc(100vw - var(--np-side-w) - 42px)) !important;
+    max-width: none !important;
     margin: 0 auto !important;
   }
 }
@@ -7156,10 +7131,20 @@ body.np-morphing .tabs {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+body.np-morphing #np-bar {
+  z-index: 99995 !important;
+  isolation: isolate;
+  background-color: var(--np-c3-opaque, #16171b) !important;
+}
+body.np-morphing #np-bar.np-state-full .np-mini-bg,
+body.np-morphing #np-bar.np-state-sidebar .np-mini-bg {
+  display: block !important;
+  pointer-events: none !important;
+}
 
 .np-morph-shell {
   position: fixed !important;
-  z-index: 99989 !important;
+  z-index: 99988 !important;
   pointer-events: none !important;
   overflow: hidden !important;
   background-color: #16171b !important;
@@ -7171,13 +7156,13 @@ body.np-morphing .tabs {
   ) !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, rgba(216, 214, 208, 0.25)) !important;
-  will-change: left, top, width, height, border-radius;
+  will-change: transform, opacity;
 }
 
 .np-morph-dim {
   position: fixed !important;
   inset: 0 !important;
-  z-index: 99988 !important;
+  z-index: 99980 !important;
   pointer-events: none !important;
   background: rgba(18, 19, 22, 0.72) !important;
   will-change: opacity;
@@ -10514,7 +10499,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=230" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=232" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -10561,7 +10546,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=230" alt="" width="28" height="28">
+        <img src="icon.svg?v=232" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -11664,6 +11649,9 @@ function pruneUnusedAudioMemory(){
     if(!keepSet.has(cachedId)){
       evictAudioUrl(cachedId, false);
     }
+  }
+  if(typeof _curOutroPcmTail !== 'undefined' && _curOutroPcmTail && _curOutroPcmTail.songId && !keepSet.has(_curOutroPcmTail.songId)){
+    _curOutroPcmTail = null;
   }
 }
 
@@ -12929,10 +12917,7 @@ async function getTrackAudioUrl(id, opts = {}){
             const streamEndpoints = [
               directDl,
               ucDl,
-              `https://lh3.googleusercontent.com/d/${fileId}`,
-              `https://corsproxy.io/?url=${encodeURIComponent(directDl)}`,
-              `https://corsproxy.io/?url=${encodeURIComponent(ucDl)}`,
-              `https://api.allorigins.win/raw?url=${encodeURIComponent(ucDl)}`
+              `https://lh3.googleusercontent.com/d/${fileId}`
             ];
             for(const ep of streamEndpoints){
               try {
@@ -18966,8 +18951,8 @@ function setupTabsDrag(){
   const indCS = getComputedStyle(indicator);
   cachedIndBaseLeft = parseFloat(indCS.left) || 5;
   cachedIndTop = parseFloat(indCS.top) || 5;
-  cachedTabsW = tabsEl.offsetWidth || 0;
-  cachedTabsH = tabsEl.offsetHeight || 0;
+  cachedTabsW = tabsEl.clientWidth || tabsEl.offsetWidth || 0;
+  cachedTabsH = tabsEl.clientHeight || tabsEl.offsetHeight || 0;
  }
 
  function refreshTabsCache(force = false){
@@ -18991,7 +18976,7 @@ function setupTabsDrag(){
  }
 
  function commitRestAccent(x, w){
-  const tw = cachedTabsW || tabsEl.offsetWidth || 1;
+  const tw = cachedTabsW || tabsEl.clientWidth || tabsEl.offsetWidth || 1;
   const cx = cachedIndBaseLeft + x + w * 0.5;
   const pct = Math.max(4, Math.min(96, (cx / tw) * 100));
   tabsEl.style.setProperty('--lg-x', `${pct.toFixed(1)}%`);
@@ -19005,8 +18990,8 @@ function setupTabsDrag(){
   }
   indicator.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1) skewX(${skew.toFixed(2)}deg)`;
   if(litLayer){
-   const tw = cachedTabsW || tabsEl.offsetWidth || 1;
-   const th = cachedTabsH || tabsEl.offsetHeight || 58;
+   const tw = cachedTabsW || tabsEl.clientWidth || tabsEl.offsetWidth || 1;
+   const th = cachedTabsH || tabsEl.clientHeight || tabsEl.offsetHeight || 58;
    const cx = cachedIndBaseLeft + x + w * 0.5;
    const visW = w * sx;
    const visLeft = Math.max(0, cx - visW * 0.5);
@@ -20279,7 +20264,7 @@ function updateMediaSessionMetadata(s, customCover){
   bindMediaSessionActions();
   const coverUrl=customCover||getCover(s);
   const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
-  const fallbackIcon=new URL('icon-512.png?v=230', window.location.href).href;
+  const fallbackIcon=new URL('icon-512.png?v=232', window.location.href).href;
   const artUrl=coverUrl||fallbackIcon;
   const artMime=coverUrl?mime:'image/png';
   const art=[
@@ -23081,6 +23066,16 @@ function npCleanupMorph(finalizeTarget = false){
     bar.style.removeProperty('opacity');
     bar.style.removeProperty('animation');
   }
+  const miniBg = $('#np-mini-bg');
+  if(miniBg){
+    miniBg.style.removeProperty('opacity');
+    miniBg.style.removeProperty('animation');
+  }
+  const expBg = $('#np-exp-bg');
+  if(expBg){
+    expBg.style.removeProperty('opacity');
+    expBg.style.removeProperty('animation');
+  }
   npMorphRemoveClassRaf = requestAnimationFrame(() => {
     npMorphRemoveClassRaf = null;
     document.body.classList.remove('np-morphing');
@@ -23353,11 +23348,22 @@ function expandNpBar(opts = {}){
     { clipPath: 'inset(0px 0px 0px 0px round 0px)' }
   ], { duration: DUR, easing: ease, fill: 'both' }));
 
-  // 4. La libreria dietro si scurisce e lo sfondo espanso emerge dolcemente sopra .np-mini-bg opaco
+  // 4. La libreria dietro si scurisce e lo sfondo espanso emerge sopra .np-mini-bg mantenendo 100% opacità
   npAddDim(0, 0.55, DUR, ease);
+  const miniBgOpen = $('#np-mini-bg');
+  if(miniBgOpen){
+    try {
+      npMorphAnims.push(miniBgOpen.animate([
+        { opacity: 1, offset: 0 },
+        { opacity: 1, offset: 0.55, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
+        { opacity: 0, offset: 0.92 },
+        { opacity: 0, offset: 1 }
+      ], { duration: DUR, easing: 'linear', fill: 'both' }));
+    } catch(e){}
+  }
   npAnimateExpBg([
     { opacity: 0, offset: 0, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
-    { opacity: 1, offset: 0.6 },
+    { opacity: 1, offset: 0.55 },
     { opacity: 1, offset: 1 }
   ], DUR, 1.18, 1);
 
@@ -23429,6 +23435,13 @@ function collapseNpBar(opts = {}){
 
   npMorphBusy = true;
   npMorphTargetState = 'mini';
+  if(interactive){
+    document.body.classList.remove('np-full-active');
+    syncStatusBarThemeColor();
+  } else {
+    document.body.classList.remove('np-full-active');
+    syncStatusBarThemeColor();
+  }
   const DUR = NP_MORPH_DUR_CLOSE;
   const ease = interactive ? 'linear' : NP_MORPH_EASE_CLOSE;
 
@@ -23439,20 +23452,19 @@ function collapseNpBar(opts = {}){
   ], { duration: DUR, easing: ease, fill: 'both' }));
 
   npAddDim(0.55, 0, DUR, ease);
-  // Lo sfondo espanso svanisce mentre riemerge dolcemente lo sfondo della mini barra
+  // .np-mini-bg resta sempre solido al 100% sotto mentre .np-exp-bg sfuma via (zero traslucenze sul background)
   const miniBg = $('#np-mini-bg');
   if(miniBg){
     try {
       npMorphAnims.push(miniBg.animate([
-        { opacity: 0, offset: 0 },
-        { opacity: 0, offset: 0.35, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
+        { opacity: 1, offset: 0 },
         { opacity: 1, offset: 1 }
       ], { duration: DUR, easing: 'linear', fill: 'both' }));
     } catch(e){}
   }
   npAnimateExpBg([
     { opacity: 1, offset: 0 },
-    { opacity: 1, offset: 0.25, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
+    { opacity: 1, offset: 0.16, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
     { opacity: 0, offset: 0.85 },
     { opacity: 0, offset: 1 }
   ], DUR, 1, 1.12);
@@ -23513,9 +23525,10 @@ function npMorphMiniToSidebar(opts = {}){
   const miniT = `translate3d(${(miniRect.left - sideRect.left).toFixed(2)}px, ${(miniRect.top - sideRect.top).toFixed(2)}px, 0) scale(${(miniRect.width / Math.max(1, sideRect.width)).toFixed(4)}, ${(miniRect.height / Math.max(1, sideRect.height)).toFixed(4)})`;
   const sideT = 'translate3d(0px, 0px, 0) scale(1, 1)';
   npMorphAnims.push(npMorphShell.animate([
-    { transform: miniT, offset: 0, easing: easeMain },
-    { transform: sideT, offset: REVEAL },
-    { transform: sideT, offset: 1 }
+    { transform: miniT, opacity: 1, offset: 0, easing: easeMain },
+    { transform: sideT, opacity: 1, offset: REVEAL },
+    { transform: sideT, opacity: 0, offset: Math.min(1, REVEAL + 0.12) },
+    { transform: sideT, opacity: 0, offset: 1 }
   ], { duration: DUR, easing: 'linear', fill: 'both' }));
 
   npAnimateExpBg([
@@ -23583,10 +23596,11 @@ function npMorphSidebarToMini(opts = {}){
   const miniT = `translate3d(${(miniRect.left - sideRect.left).toFixed(2)}px, ${(miniRect.top - sideRect.top).toFixed(2)}px, 0) scale(${(miniRect.width / Math.max(1, sideRect.width)).toFixed(4)}, ${(miniRect.height / Math.max(1, sideRect.height)).toFixed(4)})`;
   const sideT = 'translate3d(0px, 0px, 0) scale(1, 1)';
   npMorphAnims.push(npMorphShell.animate([
-    { transform: sideT, offset: 0 },
-    { transform: sideT, offset: HIDE, easing: easeMain },
-    { transform: miniT, offset: 0.95 },
-    { transform: miniT, offset: 1 }
+    { transform: sideT, opacity: 0, offset: 0 },
+    { transform: sideT, opacity: 0, offset: Math.max(0, HIDE - 0.08) },
+    { transform: sideT, opacity: 1, offset: HIDE, easing: easeMain },
+    { transform: miniT, opacity: 1, offset: 0.95 },
+    { transform: miniT, opacity: 1, offset: 1 }
   ], { duration: DUR, easing: 'linear', fill: 'both' }));
 
   npFlyCover(sideCover, 24, miniCover, 14, DUR, easeMain, interactive ? 0.04 : 0.06, interactive ? 0.96 : 0.94, '0 20px 50px rgba(0,0,0,0.6)', '0 4px 14px rgba(0,0,0,0.4)');
@@ -25113,47 +25127,16 @@ async function fetchSpotifyPlaylistData(url){
   if(apiRes.ok){
    const data=await apiRes.json();
    if(data&&data.tracks&&data.tracks.length)return data;
+  }else if(apiRes.status===501){
+   const errJson=await apiRes.json().catch(()=>null);
+   if(errJson&&errJson.error) console.info('Spotify API info:', errJson.error);
   }
  }catch(e){}
- let embedUrl=url;
- const match=url.match(/(playlist|album)\/([a-zA-Z0-9]+)/);
- if(match){
-  embedUrl=`https://open.spotify.com/embed/${match[1]}/${match[2]}`;
- }
- const proxies=[
-  `https://corsproxy.io/?url=${encodeURIComponent(embedUrl)}`,
-  `https://api.allorigins.win/raw?url=${encodeURIComponent(embedUrl)}`
- ];
- for(const p of proxies){
-  try{
-   const ctl=new AbortController();
-   const tid=setTimeout(()=>ctl.abort(),6000);
-   const res=await fetch(p,{signal:ctl.signal});
-   clearTimeout(tid);
-   if(res.ok){
-    const text=await res.text();
-    const m=text.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
-    if(m){
-     const nd=JSON.parse(m[1]);
-     const entity=nd?.props?.pageProps?.state?.data?.entity;
-     if(entity&&entity.trackList){
-      const tracks=entity.trackList.map(t=>({title:t.title||'',artist:t.subtitle||'',duration:Math.round((Number(t.duration)||0)/1000)}));
-      return {
-       title: entity.title||'Spotify Playlist',
-       tracks,
-       total: tracks.length,
-       truncated: tracks.length>=100
-      };
-     }
-    }
-   }
-  }catch(e){}
- }
  try{
   const oeRes=await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`);
   if(oeRes.ok){
    const oeData=await oeRes.json();
-   return {title:oeData.title?.replace(/\s*\|.*$/,'').trim()||'Spotify Playlist',tracks:[]};
+   return {title:oeData.title?.replace(/\s*\|.*$/,'').trim()||'Spotify Playlist',tracks:[],needsApiOrCsv:true};
   }
  }catch(e){}
  return null;
@@ -25289,36 +25272,6 @@ function matchSongInLibrary(trackItem, librarySongs){
 
    ========================================================== */
 
-function extractDriveFolderFiles(html){
-  const files=[];
-  const seenIds=new Set();
-  const audioExtRegex=/\.(mp3|m4a|wav|flac|aac|ogg|opus|mp4)/i;
-  // Scansione JSON strutturato _DRIVE_ivd / AF_initDataCallback
-  const tokenRegex=/\["([a-zA-Z0-9_-]{25,45})",\["([^"\\\n]*(?:\\.[^"\\\n]*)*)"/g;
-  let match;
-  while((match=tokenRegex.exec(html))!==null){
-    const id=match[1];
-    let name=match[2];
-    try{name=JSON.parse(`"${name}"`);}catch(e){}
-    if(audioExtRegex.test(name)&&!seenIds.has(id)){
-      seenIds.add(id);
-      files.push({id,name});
-    }
-  }
-  if(!files.length){
-    const fallbackRegex=/([a-zA-Z0-9_-]{28,45})[^\w\n]{1,30}([a-zA-Z0-9_\-\s.()]+\.(?:mp3|m4a|wav|flac|aac|ogg|opus))/gi;
-    while((match=fallbackRegex.exec(html))!==null){
-      const id=match[1];
-      const name=match[2].trim();
-      if(!seenIds.has(id)){
-        seenIds.add(id);
-        files.push({id,name});
-      }
-    }
-  }
-  return files;
-}
-
 function parseDriveInput(rawText){
   const lines=rawText.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
   const items=[];
@@ -25350,22 +25303,35 @@ function parseDriveInput(rawText){
 }
 
 async function fetchGoogleDriveFolder(folderId){
-  const folderUrl=`https://drive.google.com/drive/folders/${folderId}`;
-  const proxies=[
-    `https://corsproxy.io/?url=${encodeURIComponent(folderUrl)}`,
-    `https://api.allorigins.win/raw?url=${encodeURIComponent(folderUrl)}`
-  ];
-  for(const p of proxies){
-    try{
-      const res=await fetch(p);
-      if(res.ok){
-        const text=await res.text();
-        const files=extractDriveFolderFiles(text);
-        if(files.length)return {files,raw:text};
+  let token = await ensureDriveToken({ interactive: false });
+  let apiKey = '';
+  try {
+    const cfg = JSON.parse(localStorage.getItem('gmusic_gdrive_config') || 'null');
+    if (cfg && cfg.apiKey) apiKey = String(cfg.apiKey).trim();
+  } catch (e) {}
+  if (!token && !apiKey) return { needsOfficialApi: true, files: [] };
+
+  const files = [];
+  let pageToken = '';
+  const q = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
+  try {
+    do {
+      let apiUrl = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType,size)&pageSize=1000&includeItemsFromAllDrives=true&supportsAllDrives=true`;
+      if (pageToken) apiUrl += `&pageToken=${encodeURIComponent(pageToken)}`;
+      if (!token && apiKey) apiUrl += `&key=${encodeURIComponent(apiKey)}`;
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const res = await fetch(apiUrl, { headers });
+      if (!res.ok) break;
+      const data = await res.json();
+      for (const f of (data.files || [])) {
+        if (f && (DRIVE_AUDIO_EXT.test(f.name || '') || (f.mimeType && (f.mimeType.startsWith('audio/') || f.mimeType === 'application/ogg')))) {
+          files.push({ id: f.id, name: f.name, size: Number(f.size) || 0 });
+        }
       }
-    }catch(e){}
-  }
-  return null;
+      pageToken = data.nextPageToken || '';
+    } while (pageToken);
+  } catch (e) {}
+  return files.length ? { files, needsOfficialApi: false } : { files: [], needsOfficialApi: false };
 }
 
 async function importGoogleDriveTracks(items, playlistName){
@@ -25505,10 +25471,9 @@ async function fetchFullDriveAudioBlob(s, { interactive = false } = {}){
     }catch(err){}
   }
 
-  const exportUrl = `https://docs.google.com/uc?export=download&confirm=t&id=${fileId}`;
   const directCandidates = [
     `https://drive.usercontent.google.com/download?id=${fileId}&export=download&confirm=t`,
-    exportUrl,
+    `https://docs.google.com/uc?export=download&confirm=t&id=${fileId}`,
     `https://lh3.googleusercontent.com/d/${fileId}`
   ];
   for(const u of directCandidates){
@@ -25519,20 +25484,6 @@ async function fetchFullDriveAudioBlob(s, { interactive = false } = {}){
         if(valid) return valid;
       }
     }catch(err){}
-  }
-
-  const proxies = [
-    `https://corsproxy.io/?url=${encodeURIComponent(exportUrl)}`,
-    `https://api.allorigins.win/raw?url=${encodeURIComponent(exportUrl)}`
-  ];
-  for(const p of proxies){
-    try{
-      const res = await fetch(p);
-      if(res.ok){
-        const valid = await buildValidatedAudioBlob(await res.blob(), filename);
-        if(valid) return valid;
-      }
-    }catch(e){}
   }
   return null;
 }
@@ -26564,15 +26515,17 @@ function googleDriveImportModal(){
       const parsed=parseDriveInput(rawText);
       const allItems=[...parsed.items];
       if(parsed.folderId){
-        toast('Scansione cartella Google Drive in corso...',0);
+        toast('Scansione cartella Google Drive tramite API ufficiale...',0);
         const folderRes=await fetchGoogleDriveFolder(parsed.folderId);
-        if(folderRes&&folderRes.files&&folderRes.files.length){
+        if(folderRes&&folderRes.needsOfficialApi){
+          toast('Per leggere una cartella Drive accedi con Google nella scheda "Sfoglia Drive (OAuth)" o imposta una Google API Key.',5000);
+        }else if(folderRes&&folderRes.files&&folderRes.files.length){
           folderRes.files.forEach(f=>{
             if(!allItems.some(x=>x.id===f.id))allItems.push(f);
           });
           toast(`Trovati ${folderRes.files.length} brani nella cartella!`,2500);
         }else{
-          toast('Cartella non accessibile pubblicamente o vuota. Verifica le impostazioni di condivisione.',4500);
+          toast('Cartella vuota o non accessibile. Accedi con Google OAuth nella scheda dedicata.',4500);
         }
       }
       if(allItems.length>0){
@@ -27903,10 +27856,10 @@ try {
 setTimeout(dismissSplash, 5500);
 
 // ==========================================================================
-// SETTORE JS 17: MOTORE AUTO-MIX IBRIDO NATURALE (ANALISI 10-15S, SILENZI & CODA PESATA)
+// SETTORE JS 17: MOTORE AUTO-MIX DJ LOOP-MATCH (SEGMENTI, SILENZI & CODA PESATA)
 // ==========================================================================
 const AUTOMIX_CFG_KEY = 'gmusic_automix_cfg';
-const AUTOMIX_PROFILE_KEY = 'gmusic_mix_profiles_v2';
+const AUTOMIX_PROFILE_KEY = 'gmusic_mix_profiles_v3';
 const AUTOMIX_MAX_PROFILES = 350;
 const AUTOMIX_MAX_CANDIDATES = 8;
 const AUTOMIX_DJ85_MAX_SCAN = Infinity;
@@ -27944,7 +27897,7 @@ try {
   const rawProf = JSON.parse(localStorage.getItem(AUTOMIX_PROFILE_KEY) || '{}');
   if (rawProf && typeof rawProf === 'object' && !Array.isArray(rawProf)) {
     for (const [k, v] of Object.entries(rawProf)) {
-      if (v && v.v === 2) _mixProfiles.set(k, v);
+      if (v && v.v === 3) _mixProfiles.set(k, v);
     }
   }
 } catch (e) { _mixProfiles = new Map(); }
@@ -28094,12 +28047,18 @@ function cancelActiveMix() {
     if (act.iosGain) {
       try { act.iosGain.disconnect(); } catch (e) {}
     }
+    if (act.iosFilter) {
+      try { act.iosFilter.disconnect(); } catch (e) {}
+    }
     if (act.outroSrc) {
       try { act.outroSrc.onended = null; act.outroSrc.stop(); } catch (e) {}
       try { act.outroSrc.disconnect(); } catch (e) {}
     }
     if (act.outroGain) {
       try { act.outroGain.disconnect(); } catch (e) {}
+    }
+    if (act.outroFilter) {
+      try { act.outroFilter.disconnect(); } catch (e) {}
     }
   }
   if (_iosMixCtx) {
@@ -28380,6 +28339,238 @@ function rotateChroma(chroma, shift) {
   return out;
 }
 
+function extractDjSegmentBank(mono, sr, regionStart, regionEnd, bpmHint = 110, bpmConf = 0) {
+  const bank = [];
+  if (!mono || !mono.length || sr <= 0) return bank;
+  const rStart = Math.max(0, regionStart);
+  const rEnd = Math.min(mono.length / sr, regionEnd);
+  const avail = rEnd - rStart;
+  if (avail < 2.2) return bank;
+
+  // Lunghezza compatta stile beat/bar DJ (1.8s - 4.4s): i frammenti brevi in loop risultano più puliti
+  let segDur = 3.2;
+  if (bpmConf >= 0.25 && bpmHint >= 68 && bpmHint <= 180) {
+    const barSec = (60 / bpmHint) * 4;
+    if (barSec >= 1.8 && barSec <= 4.4) segDur = barSec;
+    else if (barSec * 2 <= 4.5) segDur = barSec * 2;
+    else if (barSec * 0.5 >= 1.8) segDur = barSec * 0.5;
+  }
+  segDur = Math.max(1.8, Math.min(4.4, Math.min(segDur, avail * 0.85)));
+
+  const maxSegs = Math.min(12, Math.max(1, Math.floor((avail - segDur) / 1.2) + 1));
+  const stepSec = maxSegs > 1 ? Math.max(0.8, (avail - segDur) / (maxSegs - 1)) : 0;
+  const fftSize = 2048;
+  const re = new Float32Array(fftSize);
+  const im = new Float32Array(fftSize);
+  const binHz = sr / fftSize;
+
+  for (let idx = 0; idx < maxSegs; idx++) {
+    const sSec = rStart + idx * stepSec;
+    const eSec = Math.min(rEnd, sSec + segDur);
+    const actualDur = eSec - sSec;
+    if (actualDur < 1.5) break;
+
+    const s0 = Math.max(0, Math.floor(sSec * sr));
+    const s1 = Math.min(mono.length, Math.floor(eSec * sr));
+    const winLen = s1 - s0;
+    if (winLen < 4096) continue;
+
+    let sumSq = 0;
+    for (let i = s0; i < s1; i++) {
+      const v = mono[i];
+      sumSq += v * v;
+    }
+    const rms = Math.sqrt(sumSq / winLen);
+    if (rms < 0.008) continue;
+
+    // Coerenza tra inizio e fine del pezzettino per loop senza stacchi netti
+    const edgeLen = Math.min(Math.floor(sr * 0.14), Math.floor(winLen * 0.18));
+    let headSq = 0, tailSq = 0;
+    for (let i = 0; i < edgeLen; i++) {
+      const hv = mono[s0 + i];
+      const tv = mono[s1 - edgeLen + i];
+      headSq += hv * hv;
+      tailSq += tv * tv;
+    }
+    const headRms = Math.sqrt(headSq / Math.max(1, edgeLen));
+    const tailRms = Math.sqrt(tailSq / Math.max(1, edgeLen));
+    const edgeRatio = Math.min(headRms, tailRms) / Math.max(1e-4, Math.max(headRms, tailRms));
+    const loopScore = Number(Math.max(0.2, Math.min(1, 0.35 + edgeRatio * 0.65)).toFixed(3));
+
+    const bands = [0, 0, 0, 0];
+    const chroma = new Array(12).fill(0);
+    let wFreq = 0, wMag = 0;
+    const nFrames = 6;
+    const fStep = Math.max(fftSize, Math.floor((winLen - fftSize) / Math.max(1, nFrames - 1)));
+    for (let f = 0; f < nFrames; f++) {
+      const pos = s0 + f * fStep;
+      if (pos + fftSize > s1) break;
+      for (let i = 0; i < fftSize; i++) {
+        re[i] = mono[pos + i] * _hann2048[i];
+        im[i] = 0;
+      }
+      const mag = radix2FftMagnitude(re, im);
+      for (let b = 1; b < mag.length; b++) {
+        const freq = b * binHz;
+        if (freq > 7500) break;
+        const m = mag[b];
+        if (freq >= 40 && freq < 140) bands[0] += m;
+        else if (freq >= 140 && freq < 500) bands[1] += m;
+        else if (freq >= 500 && freq < 2500) bands[2] += m;
+        else if (freq >= 2500) bands[3] += m;
+        if (freq >= 40) { wFreq += freq * m; wMag += m; }
+        if (freq >= 65 && freq <= 2000) {
+          const midi = 69 + 12 * Math.log2(freq / 440);
+          const pc = ((Math.round(midi) % 12) + 12) % 12;
+          chroma[pc] += m * m;
+        }
+      }
+    }
+    const bNorm = Math.hypot(bands[0], bands[1], bands[2], bands[3]) || 1;
+    for (let i = 0; i < 4; i++) bands[i] = Number((bands[i] / bNorm).toFixed(4));
+    let cNorm = 0;
+    for (let i = 0; i < 12; i++) cNorm += chroma[i] * chroma[i];
+    cNorm = Math.sqrt(cNorm) || 1;
+    for (let i = 0; i < 12; i++) chroma[i] = Number((chroma[i] / cNorm).toFixed(4));
+    const centroid = Number(Math.min(1, Math.max(0, (wMag > 0 ? wFreq / wMag : 1200) / 5000)).toFixed(4));
+
+    // Profilo ritmico compatto su 8 suddivisioni
+    const rhythm = new Array(8).fill(0);
+    const subLen = Math.max(1, Math.floor(winLen / 8));
+    let rMax = 0;
+    for (let k = 0; k < 8; k++) {
+      const k0 = s0 + k * subLen;
+      const k1 = Math.min(s1, k0 + subLen);
+      let sq = 0;
+      for (let i = k0; i < k1; i++) sq += mono[i] * mono[i];
+      rhythm[k] = Math.sqrt(sq / Math.max(1, k1 - k0));
+      if (rhythm[k] > rMax) rMax = rhythm[k];
+    }
+    const rNorm = rMax || 1;
+    for (let k = 0; k < 8; k++) rhythm[k] = Number((rhythm[k] / rNorm).toFixed(3));
+
+    bank.push({
+      start: Number(sSec.toFixed(2)),
+      end: Number(eSec.toFixed(2)),
+      dur: Number(actualDur.toFixed(2)),
+      rms: Number(rms.toFixed(5)),
+      centroid,
+      bands,
+      chroma,
+      rhythm,
+      loopScore
+    });
+  }
+  return bank;
+}
+
+function findBestDjLoopMatch(outroFeat, introFeat, songA, songB) {
+  const segsA = Array.isArray(outroFeat?.segments) ? outroFeat.segments : [];
+  const segsB = Array.isArray(introFeat?.segments) ? introFeat.segments : [];
+  if (!segsA.length || !segsB.length) return null;
+
+  let tempoSim = 0.85;
+  let bestBpmRatio = 1;
+  if (outroFeat.bpmConf >= 0.25 && introFeat.bpmConf >= 0.25 && outroFeat.bpm > 0 && introFeat.bpm > 0) {
+    const ratios = [[1, 1.0], [0.5, 0.94], [2, 0.94]];
+    let bestTempo = 0;
+    for (const [r, w] of ratios) {
+      const relDiff = Math.abs(outroFeat.bpm - introFeat.bpm * r) / outroFeat.bpm;
+      const tSim = Math.exp(-Math.pow(relDiff / 0.16, 2)) * w;
+      if (tSim > bestTempo) {
+        bestTempo = tSim;
+        bestBpmRatio = r;
+      }
+    }
+    tempoSim = bestTempo;
+  }
+
+  let metaSim = 0.55;
+  if (songA && songB) {
+    const gA = new Set(songGenres(songA));
+    const gB = new Set(songGenres(songB));
+    let overlap = 0;
+    for (const g of gA) if (gB.has(g)) overlap++;
+    const genreMatch = (gA.size && gB.size) ? (overlap > 0 ? 1.0 : 0.35) : 0.6;
+    const eA = Number(songA.aiEnergy);
+    const eB = Number(songB.aiEnergy);
+    const eSim = (Number.isFinite(eA) && Number.isFinite(eB)) ? Math.max(0, 1 - Math.abs(eA - eB) / 4) : 0.6;
+    metaSim = 0.65 * genreMatch + 0.35 * eSim;
+  }
+
+  const keyChecks = [[0, 1.0], [7, 0.97], [5, 0.97], [3, 0.90], [9, 0.90]];
+  let best = null;
+
+  for (const sA of segsA) {
+    for (const sB of segsB) {
+      let harmonicSim = 0;
+      for (const [shift, w] of keyChecks) {
+        const sim = cosineSim(sA.chroma, rotateChroma(sB.chroma, shift)) * w;
+        if (sim > harmonicSim) harmonicSim = sim;
+      }
+      const bandSim = cosineSim(sA.bands, sB.bands);
+      const centSim = Math.max(0, 1 - Math.abs((sA.centroid || 0.25) - (sB.centroid || 0.25)) * 1.5);
+      const timbreSim = 0.68 * bandSim + 0.32 * centSim;
+
+      const grooveSim = cosineSim(sA.rhythm, sB.rhythm);
+      const rytSim = 0.62 * tempoSim + 0.38 * grooveSim;
+
+      const dbA = 20 * Math.log10(Math.max(1e-4, sA.rms || 0.05));
+      const dbB = 20 * Math.log10(Math.max(1e-4, sB.rms || 0.05));
+      const dbDiff = Math.max(0, Math.abs(dbA - dbB) - 2.5);
+      const energySim = Math.max(0, Math.min(1, 1 - dbDiff / 22));
+
+      // Premia loop compatti e puliti senza tagli netti
+      const compactBonus = sA.dur <= 4.0 ? 1.0 : Math.max(0.5, 1 - (sA.dur - 4.0) * 0.25);
+      const loopBonus = 0.65 * (sA.loopScore || 0.7) + 0.35 * compactBonus;
+
+      let pairScore = (
+        harmonicSim * 0.34 +
+        timbreSim * 0.24 +
+        rytSim * 0.22 +
+        energySim * 0.12 +
+        metaSim * 0.04 +
+        loopBonus * 0.04
+      ) * 100;
+
+      if (harmonicSim >= 0.85 && rytSim >= 0.82) pairScore += 4;
+      if (grooveSim >= 0.88 && sA.loopScore >= 0.72) pairScore += 2;
+
+      if (!best || pairScore > best.scoreFloat) {
+        best = {
+          scoreFloat: pairScore,
+          harmonicSim,
+          tempoSim: rytSim,
+          timbreSim,
+          energySim,
+          sA,
+          sB
+        };
+      }
+    }
+  }
+
+  if (!best) return null;
+  const loopDur = best.sA.dur;
+  const prefDur = Math.max(5, Math.min(12, Number(autoMixCfg?.mixDur) || 10));
+  const loopCycles = Math.max(2, Math.min(5, Math.round(prefDur / Math.max(1.5, loopDur))));
+  return {
+    score: Math.round(Math.max(0, Math.min(100, best.scoreFloat))),
+    harmonicSim: best.harmonicSim,
+    tempoSim: best.tempoSim,
+    timbreSim: best.timbreSim,
+    energySim: best.energySim,
+    hasAudio: true,
+    isLoopMatch: true,
+    outroLoopStart: best.sA.start,
+    outroLoopEnd: best.sA.end,
+    loopDur: Number(loopDur.toFixed(2)),
+    introCueSec: best.sB.start,
+    loopCycles,
+    bpmRatio: bestBpmRatio
+  };
+}
+
 function computeMixCompatibility(outroFeat, introFeat, songA, songB) {
   let metaSim = 0.55;
   if (songA && songB) {
@@ -28447,8 +28638,29 @@ function computeMixCompatibility(outroFeat, introFeat, songA, songB) {
     scoreFloat += 4;
   }
 
+  const globalScore = Math.round(Math.max(0, Math.min(100, scoreFloat)));
+  const loopMatch = findBestDjLoopMatch(outroFeat, introFeat, songA, songB);
+  if (loopMatch) {
+    const finalScore = Math.max(globalScore, loopMatch.score);
+    return {
+      score: finalScore,
+      harmonicSim: Math.max(harmonicSim, loopMatch.harmonicSim),
+      tempoSim: Math.max(tempoSim, loopMatch.tempoSim),
+      timbreSim: Math.max(timbreSim, loopMatch.timbreSim),
+      energySim: Math.max(energySim, loopMatch.energySim),
+      hasAudio: true,
+      isLoopMatch: true,
+      outroLoopStart: loopMatch.outroLoopStart,
+      outroLoopEnd: loopMatch.outroLoopEnd,
+      loopDur: loopMatch.loopDur,
+      introCueSec: loopMatch.introCueSec,
+      loopCycles: loopMatch.loopCycles,
+      bpmRatio: loopMatch.bpmRatio
+    };
+  }
+
   return {
-    score: Math.round(Math.max(0, Math.min(100, scoreFloat))),
+    score: globalScore,
     harmonicSim,
     tempoSim,
     timbreSim,
@@ -28497,6 +28709,9 @@ function selectNextMixCandidate(candidates, cfg) {
   const first = candidates[0];
   const calcMixDur = (cand, mode) => {
     if (mode === 'simple-fade') return Math.min(5, mixDurCfg);
+    if (cand.isLoopMatch && cand.loopDur > 1.4) {
+      return Number(Math.max(4.5, Math.min(12, cand.loopDur * (cand.loopCycles || 2))).toFixed(2));
+    }
     const maxAvail = Math.max(5, Math.min(cand.outroWinDur || 12, cand.introWinDur || 12));
     return Math.min(mixDurCfg, maxAvail);
   };
@@ -28504,6 +28719,7 @@ function selectNextMixCandidate(candidates, cfg) {
   // Anti-starvation: se il primo brano in coda ha raggiunto maxDefers, va riprodotto subito
   if ((first.deferCount || 0) >= maxDefers) {
     const mode = (first.hasAudio && first.rawScore >= minScore) ? 'smart-mix' : 'simple-fade';
+    const loopLabel = (mode === 'smart-mix' && first.isLoopMatch) ? ` · Loop ${first.loopDur}s` : '';
     return {
       selected: first,
       promoteFromIndex: 0,
@@ -28511,7 +28727,7 @@ function selectNextMixCandidate(candidates, cfg) {
       mode,
       deferredForced: true,
       mixDur: calcMixDur(first, mode),
-      reason: mode === 'smart-mix' ? 'Priorità coda · Mix pronto' : 'Priorità coda · Fade semplice'
+      reason: mode === 'smart-mix' ? `Priorità coda · Mix pronto${loopLabel}` : 'Priorità coda · Fade semplice'
     };
   }
 
@@ -28538,6 +28754,9 @@ function selectNextMixCandidate(candidates, cfg) {
 
   const chosen = candidates[bestIdx];
   const mode = (chosen.hasAudio && chosen.rawScore >= minScore) ? 'smart-mix' : 'simple-fade';
+  const loopNote = (mode === 'smart-mix' && chosen.isLoopMatch)
+    ? ` · Loop DJ ${chosen.loopDur}s (×${chosen.loopCycles || 2})`
+    : '';
   return {
     selected: chosen,
     promoteFromIndex: bestIdx,
@@ -28545,9 +28764,9 @@ function selectNextMixCandidate(candidates, cfg) {
     mode,
     deferredForced: false,
     mixDur: calcMixDur(chosen, mode),
-    reason: bestIdx > 0
+    reason: (bestIdx > 0
       ? `Match dalla coda (+${bestIdx} pos.)`
-      : (mode === 'smart-mix' ? 'Mix compatibile' : 'Fade semplice')
+      : (mode === 'smart-mix' ? 'Mix compatibile' : 'Fade semplice')) + loopNote
   };
 }
 
@@ -28565,7 +28784,7 @@ async function decodeAudioBufferOffline(arrayBuffer) {
 async function getBlobForMixAnalysis(songId, mode, fastLocalOnly = false) {
   const s = byId(songId);
   if (!s) return null;
-  const sliceMax = 420 * 1024;
+  const sliceMax = 960 * 1024;
   if (mode === 'intro') {
     if (audioBlobCache.has(songId)) {
       const b = audioBlobCache.get(songId);
@@ -28633,7 +28852,7 @@ async function analyzeTrackWindow(songId, mode, captureTail = false, fastLocalOn
   const trim = true;
   const cached = _mixProfiles.get(songId);
   const needTail = captureTail;
-  if (cached && cached.v === 2 && cached.trim === trim && cached[mode] && (!needTail || (_curOutroPcmTail && _curOutroPcmTail.songId === songId))) {
+  if (cached && cached.v === 3 && cached.trim === trim && cached[mode] && (!needTail || (_curOutroPcmTail && _curOutroPcmTail.songId === songId))) {
     return cached[mode];
   }
 
@@ -28663,24 +28882,34 @@ async function analyzeTrackWindow(songId, mode, captureTail = false, fastLocalOn
     const winEnd = Math.min(totalDur, start + 15);
     const feat = extractWindowFeatures(mono, sr, start, winEnd);
     if (!feat) return null;
-    winResult = { start: Number(start.toFixed(2)), ...feat };
+    const bankEnd = Math.min(totalDur > 14 ? totalDur - 4 : totalDur, start + 42);
+    const segments = extractDjSegmentBank(mono, sr, start, Math.max(winEnd, bankEnd), feat.bpm, feat.bpmConf);
+    winResult = { start: Number(start.toFixed(2)), ...feat, segments };
   } else {
     const end = analyzeSilenceBounds(mono, sr, 'outro', trim);
     const winStart = Math.max(0, end - 15);
     const feat = extractWindowFeatures(mono, sr, winStart, end);
     if (!feat) return null;
-    winResult = { end: Number(end.toFixed(2)), totalDur: Number(totalDur.toFixed(2)), ...feat };
+    const bankMinStart = totalDur > 24 ? Math.max(6, totalDur * 0.42, end - 42) : 0;
+    const bankStart = Math.min(winStart, bankMinStart);
+    const segments = extractDjSegmentBank(mono, sr, bankStart, end, feat.bpm, feat.bpmConf);
+    winResult = { end: Number(end.toFixed(2)), totalDur: Number(totalDur.toFixed(2)), ...feat, segments };
 
-    // Bonus a costo zero: mentre abbiamo già decodificato tutto il brano per l'outro, salviamo anche l'intro
+    // Bonus a costo zero: mentre abbiamo già decodificato tutto il brano per l'outro, salviamo anche i segmenti intro
     const prevProfCheck = _mixProfiles.get(songId);
-    if (!prevProfCheck || prevProfCheck.v !== 2 || !prevProfCheck.intro) {
+    if (!prevProfCheck || prevProfCheck.v !== 3 || !prevProfCheck.intro) {
       const iStart = analyzeSilenceBounds(mono, sr, 'intro', trim);
-      const iFeat = extractWindowFeatures(mono, sr, iStart, Math.min(totalDur, iStart + 15));
-      if (iFeat) bonusIntro = { start: Number(iStart.toFixed(2)), ...iFeat };
+      const iWinEnd = Math.min(totalDur, iStart + 15);
+      const iFeat = extractWindowFeatures(mono, sr, iStart, iWinEnd);
+      if (iFeat) {
+        const iBankEnd = Math.min(totalDur > 14 ? totalDur - 4 : totalDur, iStart + 42);
+        const iSegs = extractDjSegmentBank(mono, sr, iStart, Math.max(iWinEnd, iBankEnd), iFeat.bpm, iFeat.bpmConf);
+        bonusIntro = { start: Number(iStart.toFixed(2)), ...iFeat, segments: iSegs };
+      }
     }
 
     if (captureTail) {
-      const tailStartSec = Math.max(0, end - 14);
+      const tailStartSec = Math.max(0, Math.min(bankStart - 2, end - 46));
       const s0 = Math.floor(tailStartSec * sr);
       const s1 = Math.min(mono.length, Math.floor(end * sr));
       if (s1 > s0) {
@@ -28699,8 +28928,8 @@ async function analyzeTrackWindow(songId, mode, captureTail = false, fastLocalOn
     }
   }
 
-  const prevProf = (cached && cached.v === 2) ? cached : { v: 2, trim };
-  prevProf.v = 2;
+  const prevProf = (cached && cached.v === 3) ? cached : { v: 3, trim };
+  prevProf.v = 3;
   prevProf.trim = trim;
   prevProf[mode] = winResult;
   if (bonusIntro) prevProf.intro = bonusIntro;
@@ -28787,11 +29016,17 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
       const curOutroEnd = curOutroFeat ? Math.min(curLiveDur || curOutroFeat.end, curOutroFeat.end) : curLiveDur;
 
       const applySlotZeroPrep = (firstId, meta) => {
-        const effDur = Math.min(autoMixCfg.mixDur, Math.max(5, Math.min(meta.outroWinDur || 12, meta.introWinDur || 12)));
+        const isLoop = Boolean(meta.isLoopMatch && meta.loopDur > 1.4 && meta.outroLoopEnd > 5);
+        const effDur = isLoop
+          ? Number(Math.max(4.5, Math.min(12, meta.loopDur * (meta.loopCycles || 2))).toFixed(2))
+          : Math.min(autoMixCfg.mixDur, Math.max(5, Math.min(meta.outroWinDur || 12, meta.introWinDur || 12)));
         const safeEnd = curLiveDur > 0 ? Math.min(curLiveDur, curOutroEnd || curLiveDur) : (curOutroEnd || 0);
-        const mixStartSec = safeEnd > 0
-          ? Math.min(Math.max(5, safeEnd - effDur), Math.max(5, safeEnd - 1.2))
-          : 0;
+        const mixStartSec = isLoop && safeEnd > 6
+          ? Math.min(safeEnd - 0.8, Math.max(5, meta.outroLoopEnd))
+          : (safeEnd > 0
+            ? Math.min(Math.max(5, safeEnd - effDur), Math.max(5, safeEnd - 1.2))
+            : 0);
+        const loopTag = isLoop ? ` · Loop DJ ${meta.loopDur}s` : '';
         _preparedMix = {
           forSongId: songId,
           forToken: expectedPlayToken,
@@ -28804,9 +29039,16 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
           mixableCount: chainIds.length,
           targetCount: targetN,
           deferredForced: false,
-          reason: `Coda 85+ (${chainIds.length}/${targetN}) · Match ${meta.score}%`,
+          reason: `Coda 85+ (${chainIds.length}/${targetN}) · Match ${meta.score}%${loopTag}`,
           outroEnd: safeEnd,
           introStart: meta.introStart || 0,
+          introCueSec: (typeof meta.introCueSec === 'number') ? meta.introCueSec : (meta.introStart || 0),
+          isLoopMatch: isLoop,
+          outroLoopStart: meta.outroLoopStart || 0,
+          outroLoopEnd: meta.outroLoopEnd || 0,
+          loopDur: meta.loopDur || 0,
+          loopCycles: meta.loopCycles || 2,
+          bpmRatio: meta.bpmRatio || 1,
           mixDur: effDur,
           mixStartSec
         };
@@ -28922,6 +29164,13 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
                 score: comp.score,
                 hasAudio: comp.hasAudio,
                 introStart: introFeat ? introFeat.start : 0,
+                introCueSec: comp.isLoopMatch ? comp.introCueSec : (introFeat ? introFeat.start : 0),
+                isLoopMatch: !!comp.isLoopMatch,
+                outroLoopStart: comp.outroLoopStart || 0,
+                outroLoopEnd: comp.outroLoopEnd || 0,
+                loopDur: comp.loopDur || 0,
+                loopCycles: comp.loopCycles || 2,
+                bpmRatio: comp.bpmRatio || 1,
                 introWinDur: introFeat ? introFeat.winDur : 12,
                 outroWinDur: anchorOutro ? anchorOutro.winDur : 12
               };
@@ -28935,6 +29184,13 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
                 fromId: anchorId,
                 score: comp.score,
                 introStart: introFeat ? introFeat.start : 0,
+                introCueSec: comp.isLoopMatch ? comp.introCueSec : (introFeat ? introFeat.start : 0),
+                isLoopMatch: !!comp.isLoopMatch,
+                outroLoopStart: comp.outroLoopStart || 0,
+                outroLoopEnd: comp.outroLoopEnd || 0,
+                loopDur: comp.loopDur || 0,
+                loopCycles: comp.loopCycles || 2,
+                bpmRatio: comp.bpmRatio || 1,
                 introWinDur: introFeat ? introFeat.winDur : 12,
                 outroWinDur: anchorOutro ? anchorOutro.winDur : 12,
                 outroEnd: anchorOutro ? anchorOutro.end : 0
@@ -29108,6 +29364,13 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
           rawScore: comp.score,
           hasAudio: comp.hasAudio,
           introStart: introFeat ? introFeat.start : 0,
+          introCueSec: comp.isLoopMatch ? comp.introCueSec : (introFeat ? introFeat.start : 0),
+          isLoopMatch: !!comp.isLoopMatch,
+          outroLoopStart: comp.outroLoopStart || 0,
+          outroLoopEnd: comp.outroLoopEnd || 0,
+          loopDur: comp.loopDur || 0,
+          loopCycles: comp.loopCycles || 2,
+          bpmRatio: comp.bpmRatio || 1,
           introWinDur: introFeat ? introFeat.winDur : 12,
           outroWinDur,
           deferCount: _mixDeferCounts.get(item.id) || 0
@@ -29152,10 +29415,13 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
     }
 
     const effectiveMixDur = decision.mixDur;
+    const isLoopMatch = Boolean(decision.mode === 'smart-mix' && chosen.isLoopMatch && chosen.loopDur > 1.4 && chosen.outroLoopEnd > 5);
     const safeEnd = curDur > 0 ? Math.min(curDur, outroEnd || curDur) : (outroEnd || 0);
-    const mixStartSec = safeEnd > 0
-      ? Math.min(Math.max(5, safeEnd - effectiveMixDur), Math.max(5, safeEnd - 1.2))
-      : 0;
+    const mixStartSec = (isLoopMatch && safeEnd > 6)
+      ? Math.min(safeEnd - 0.8, Math.max(5, chosen.outroLoopEnd))
+      : (safeEnd > 0
+        ? Math.min(Math.max(5, safeEnd - effectiveMixDur), Math.max(5, safeEnd - 1.2))
+        : 0);
 
     _preparedMix = {
       forSongId: songId,
@@ -29170,6 +29436,13 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
       reason: decision.reason,
       outroEnd: safeEnd,
       introStart: chosen.introStart || 0,
+      introCueSec: (typeof chosen.introCueSec === 'number') ? chosen.introCueSec : (chosen.introStart || 0),
+      isLoopMatch,
+      outroLoopStart: chosen.outroLoopStart || 0,
+      outroLoopEnd: chosen.outroLoopEnd || 0,
+      loopDur: chosen.loopDur || 0,
+      loopCycles: chosen.loopCycles || 2,
+      bpmRatio: chosen.bpmRatio || 1,
       mixDur: effectiveMixDur,
       mixStartSec
     };
@@ -29184,13 +29457,64 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
   }
 }
 
-async function startIosOutroTailBridge(fromSongId, currentPosSec, mixDurSec) {
+function findNearestZeroCrossing(data, targetIdx, radius) {
+  const start = Math.max(1, targetIdx - radius);
+  const end = Math.min(data.length - 1, targetIdx + radius);
+  let bestIdx = targetIdx;
+  let bestAbs = Math.abs(data[targetIdx] || 0);
+  for (let i = start; i <= end; i++) {
+    const a = data[i - 1];
+    const b = data[i];
+    if ((a <= 0 && b >= 0) || (a >= 0 && b <= 0)) {
+      if (Math.abs(i - targetIdx) < Math.abs(bestIdx - targetIdx) || Math.abs(b) < bestAbs) {
+        bestIdx = i;
+        bestAbs = Math.abs(b);
+      }
+    }
+  }
+  return bestIdx;
+}
+
+function buildSeamlessDjLoopBuffer(audioCtx, tail, loopStartSec, loopEndSec, forceMono = false) {
+  if (!audioCtx || !tail) return null;
+  const ch0 = forceMono ? tail.pcm : (tail.ch0 || tail.pcm);
+  const ch1 = (!forceMono && tail.ch1) ? tail.ch1 : null;
+  const sr = tail.sampleRate;
+  if (!ch0 || !sr || loopEndSec <= loopStartSec + 1.2) return null;
+
+  const relStart = Math.floor((loopStartSec - tail.startSec) * sr);
+  const relEnd = Math.floor((loopEndSec - tail.startSec) * sr);
+  if (relStart < 0 || relEnd > ch0.length || (relEnd - relStart) < Math.floor(sr * 1.2)) return null;
+
+  const snapR = Math.floor(sr * 0.015);
+  const s0 = findNearestZeroCrossing(ch0, relStart, snapR);
+  const s1 = findNearestZeroCrossing(ch0, relEnd, snapR);
+  const len = s1 - s0;
+  if (len < Math.floor(sr * 1.2)) return null;
+
+  const xfade = Math.min(Math.floor(sr * 0.022), Math.floor(len * 0.10), s0);
+  const channels = ch1 ? 2 : 1;
+  const buf = audioCtx.createBuffer(channels, len, sr);
+  const applyChannel = (srcArr, dstIdx) => {
+    const out = buf.getChannelData(dstIdx);
+    out.set(srcArr.subarray(s0, s1));
+    if (xfade > 8) {
+      for (let i = 0; i < xfade; i++) {
+        const t = i / (xfade - 1);
+        const gHead = Math.sin(t * Math.PI * 0.5);
+        const gPre = Math.cos(t * Math.PI * 0.5);
+        out[i] = out[i] * gHead + srcArr[s0 - xfade + i] * gPre;
+      }
+    }
+  };
+  applyChannel(ch0, 0);
+  if (ch1) applyChannel(ch1, 1);
+  return buf;
+}
+
+async function startIosOutroTailBridge(fromSongId, currentPosSec, mixDurSec, loopOpts = null) {
   if (!_curOutroPcmTail || _curOutroPcmTail.songId !== fromSongId) return null;
   const tail = _curOutroPcmTail;
-  const relOffset = currentPosSec - tail.startSec;
-  const availSec = (tail.pcm.length / tail.sampleRate) - relOffset;
-  const fadeSec = Math.max(1.2, Math.min(mixDurSec, availSec, 7));
-  if (relOffset < 0 || availSec < 1.2) return null;
   try {
     ensureIosPlaybackAudioSession();
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -29202,15 +29526,43 @@ async function startIosOutroTailBridge(fromSongId, currentPosSec, mixDurSec) {
     }
     if (!_iosMixCtx || _iosMixCtx.state !== 'running') return null;
 
-    const buf = _iosMixCtx.createBuffer(1, tail.pcm.length, tail.sampleRate);
-    buf.getChannelData(0).set(tail.pcm);
-    const src = _iosMixCtx.createBufferSource();
-    src.buffer = buf;
-    const gain = _iosMixCtx.createGain();
+    let src = null;
+    let fadeSec = 0;
+    const loopBuf = (loopOpts && loopOpts.isLoopMatch)
+      ? buildSeamlessDjLoopBuffer(_iosMixCtx, tail, loopOpts.loopStart, loopOpts.loopEnd, true)
+      : null;
+
+    if (loopBuf) {
+      src = _iosMixCtx.createBufferSource();
+      src.buffer = loopBuf;
+      src.loop = true;
+      src.loopStart = 0;
+      src.loopEnd = loopBuf.duration;
+      fadeSec = Math.max(3.6, Math.min(8.5, (loopOpts.loopDur || loopBuf.duration) * (loopOpts.loopCycles || 2)));
+    } else {
+      const relOffset = currentPosSec - tail.startSec;
+      const availSec = (tail.pcm.length / tail.sampleRate) - relOffset;
+      fadeSec = Math.max(1.2, Math.min(mixDurSec, availSec, 7));
+      if (relOffset < 0 || availSec < 1.2) return null;
+      const buf = _iosMixCtx.createBuffer(1, tail.pcm.length, tail.sampleRate);
+      buf.getChannelData(0).set(tail.pcm);
+      src = _iosMixCtx.createBufferSource();
+      src.buffer = buf;
+      src._offsetSec = relOffset;
+    }
+
+    const hp = _iosMixCtx.createBiquadFilter();
+    hp.type = 'highpass';
     const now = _iosMixCtx.currentTime;
+    hp.frequency.setValueAtTime(loopBuf ? 32 : 20, now);
+    if (loopBuf) {
+      hp.frequency.linearRampToValueAtTime(240, now + fadeSec * 0.85);
+    }
+
+    const gain = _iosMixCtx.createGain();
     const curve = new Float32Array(64);
     for (let i = 0; i < 64; i++) {
-      curve[i] = Math.max(0.0001, 0.45 * Math.pow(Math.cos((i / 63) * Math.PI * 0.5), 2.1));
+      curve[i] = Math.max(0.0001, 0.45 * Math.pow(Math.cos((i / 63) * Math.PI * 0.5), 2.0));
     }
     try {
       gain.gain.setValueCurveAtTime(curve, now, fadeSec);
@@ -29218,34 +29570,60 @@ async function startIosOutroTailBridge(fromSongId, currentPosSec, mixDurSec) {
       gain.gain.setValueAtTime(0.45, now);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
     }
-    src.connect(gain);
+    src.connect(hp);
+    hp.connect(gain);
     gain.connect(_iosMixCtx.destination);
-    src.start(now, relOffset);
-    src.stop(now + fadeSec + 0.04);
-    return { iosCtx: _iosMixCtx, iosSrc: src, iosGain: gain, fadeSec };
+    if (loopBuf) src.start(now);
+    else src.start(now, src._offsetSec || 0);
+    src.stop(now + fadeSec + 0.05);
+    return { iosCtx: _iosMixCtx, iosSrc: src, iosFilter: hp, iosGain: gain, fadeSec, isLoop: !!loopBuf };
   } catch (e) {
     return null;
   }
 }
 
-function startDesktopOutroTailPlayer(fromSongId, currentPosSec, mixDurSec) {
+function startDesktopOutroTailPlayer(fromSongId, currentPosSec, mixDurSec, loopOpts = null) {
   if (isIOS || !eqCtx || eqCtx.state !== 'running' || !eqMixBus) return null;
   if (!_curOutroPcmTail || _curOutroPcmTail.songId !== fromSongId) return null;
   const tail = _curOutroPcmTail;
-  const relOffset = currentPosSec - tail.startSec;
-  const ch0Data = tail.ch0 || tail.pcm;
-  const availSec = (ch0Data.length / tail.sampleRate) - relOffset;
-  const fadeSec = Math.max(1.5, Math.min(mixDurSec || 8, availSec));
-  if (relOffset < 0 || availSec < 1.2) return null;
   try {
-    const channels = tail.ch1 ? 2 : 1;
-    const buf = eqCtx.createBuffer(channels, ch0Data.length, tail.sampleRate);
-    buf.getChannelData(0).set(ch0Data);
-    if (tail.ch1 && channels > 1) buf.getChannelData(1).set(tail.ch1);
-    const src = eqCtx.createBufferSource();
-    src.buffer = buf;
-    const outroGain = eqCtx.createGain();
+    let src = null;
+    let fadeSec = 0;
+    const loopBuf = (loopOpts && loopOpts.isLoopMatch)
+      ? buildSeamlessDjLoopBuffer(eqCtx, tail, loopOpts.loopStart, loopOpts.loopEnd, false)
+      : null;
+
+    if (loopBuf) {
+      src = eqCtx.createBufferSource();
+      src.buffer = loopBuf;
+      src.loop = true;
+      src.loopStart = 0;
+      src.loopEnd = loopBuf.duration;
+      fadeSec = Math.max(4.5, Math.min(12, (loopOpts.loopDur || loopBuf.duration) * (loopOpts.loopCycles || 2)));
+    } else {
+      const relOffset = currentPosSec - tail.startSec;
+      const ch0Data = tail.ch0 || tail.pcm;
+      const availSec = (ch0Data.length / tail.sampleRate) - relOffset;
+      fadeSec = Math.max(1.5, Math.min(mixDurSec || 8, availSec));
+      if (relOffset < 0 || availSec < 1.2) return null;
+      const channels = tail.ch1 ? 2 : 1;
+      const buf = eqCtx.createBuffer(channels, ch0Data.length, tail.sampleRate);
+      buf.getChannelData(0).set(ch0Data);
+      if (tail.ch1 && channels > 1) buf.getChannelData(1).set(tail.ch1);
+      src = eqCtx.createBufferSource();
+      src.buffer = buf;
+      src._offsetSec = relOffset;
+    }
+
+    const hp = eqCtx.createBiquadFilter();
+    hp.type = 'highpass';
     const now = eqCtx.currentTime;
+    hp.frequency.setValueAtTime(loopBuf ? 28 : 20, now);
+    if (loopBuf) {
+      hp.frequency.linearRampToValueAtTime(260, now + fadeSec * 0.88);
+    }
+
+    const outroGain = eqCtx.createGain();
     const curve = new Float32Array(64);
     for (let i = 0; i < 64; i++) {
       curve[i] = Math.max(0.0001, 0.95 * Math.pow(Math.cos((i / 63) * Math.PI * 0.5), 1.75));
@@ -29256,11 +29634,13 @@ function startDesktopOutroTailPlayer(fromSongId, currentPosSec, mixDurSec) {
       outroGain.gain.setValueAtTime(0.95, now);
       outroGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
     }
-    src.connect(outroGain);
+    src.connect(hp);
+    hp.connect(outroGain);
     outroGain.connect(eqMixBus);
-    src.start(now, relOffset);
-    src.stop(now + fadeSec + 0.04);
-    return { outroSrc: src, outroGain, fadeSec, startedAt: now };
+    if (loopBuf) src.start(now);
+    else src.start(now, src._offsetSec || 0);
+    src.stop(now + fadeSec + 0.05);
+    return { outroSrc: src, outroFilter: hp, outroGain, fadeSec, startedAt: now, isLoop: !!loopBuf };
   } catch (e) {
     return null;
   }
@@ -29320,10 +29700,15 @@ async function executeAutoMixTransition(prep) {
     return byId(targetId);
   };
 
-  // Su iOS: in foreground dissolvenza coda PCM + load() immediato su auA + chiusura _iosMixCtx per zero ducking
+  const djLoopOpts = prep.isLoopMatch
+    ? { isLoopMatch: true, loopStart: prep.outroLoopStart, loopEnd: prep.outroLoopEnd, loopDur: prep.loopDur, loopCycles: prep.loopCycles }
+    : null;
+  const targetIntroCue = (typeof prep.introCueSec === 'number') ? prep.introCueSec : (prep.introStart || 0);
+
+  // Su iOS: in foreground dissolvenza loop/coda PCM + load() immediato su auA + chiusura _iosMixCtx per zero ducking
   if (isIOS) {
     const outPos = au.currentTime || 0;
-    const bridge = (!document.hidden) ? await startIosOutroTailBridge(fromSong.id, outPos, prep.mixDur) : null;
+    const bridge = (!document.hidden) ? await startIosOutroTailBridge(fromSong.id, outPos, prep.mixDur, djLoopOpts) : null;
     if (startPlayToken !== currentPlayToken || !cur() || cur().id !== fromSong.id) {
       if (bridge) {
         try { bridge.iosSrc.onended = null; bridge.iosSrc.stop(); bridge.iosSrc.disconnect(); } catch (e) {}
@@ -29355,6 +29740,7 @@ async function executeAutoMixTransition(prep) {
         toId: toSong.id,
         iosCtx: bridge.iosCtx,
         iosSrc: bridge.iosSrc,
+        iosFilter: bridge.iosFilter,
         iosGain: bridge.iosGain,
         bgTimer: null
       };
@@ -29366,6 +29752,7 @@ async function executeAutoMixTransition(prep) {
           iosMixState.bgTimer = null;
         }
         try { bridge.iosSrc.onended = null; bridge.iosSrc.stop(); bridge.iosSrc.disconnect(); } catch (e) {}
+        try { if (bridge.iosFilter) bridge.iosFilter.disconnect(); } catch (e) {}
         try { bridge.iosGain.disconnect(); } catch (e) {}
         if (_activeMix === iosMixState) {
           _activeMix = null;
@@ -29380,7 +29767,7 @@ async function executeAutoMixTransition(prep) {
     } else if (_iosMixCtx) {
       closeIosMixCtxAndRestoreSession().catch(() => {});
     }
-    toSong._pendingSeekTime = prep.introStart || 0;
+    toSong._pendingSeekTime = targetIntroCue;
     _keepIosMixTail = true;
     try { load(toSong.id); } finally { _keepIosMixTail = false; _mixStarting = false; }
     setTimeout(() => {
@@ -29393,11 +29780,11 @@ async function executeAutoMixTransition(prep) {
     return;
   }
 
-  // Desktop & Android: lettore outro stereo Web Audio indipendente + un solo <audio> principale (zero AudioFocus ducking)
+  // Desktop & Android: lettore outro/loop DJ stereo Web Audio indipendente + un solo <audio> principale
   const fromDeck = au;
   const fromUrlNowPcm = fromDeck ? (fromDeck.currentSrc || fromDeck.src || curUrl || '') : '';
   const isSameOriginTo = toUrl.startsWith('blob:') || toUrl.startsWith('data:');
-  const introStartPcm = prep.introStart || 0;
+  const introStartPcm = targetIntroCue;
 
   if (fromDeck && isSameOriginTo && _curOutroPcmTail && _curOutroPcmTail.songId === fromSong.id && typeof eqInit === 'function') {
     if (!eqCtx) eqInit();
@@ -29411,7 +29798,7 @@ async function executeAutoMixTransition(prep) {
     const mainNode = ensureDeckWebAudioNode(fromDeck);
     const outPos = fromDeck.currentTime || 0;
     const tailPlayer = (eqCtx && eqCtx.state === 'running' && eqMixBus)
-      ? startDesktopOutroTailPlayer(fromSong.id, outPos, prep.mixDur)
+      ? startDesktopOutroTailPlayer(fromSong.id, outPos, prep.mixDur, djLoopOpts)
       : null;
 
     if (tailPlayer) {
@@ -29420,6 +29807,7 @@ async function executeAutoMixTransition(prep) {
       const toSong = advanceMixQueue();
       if (!toSong) {
         try { tailPlayer.outroSrc.onended = null; tailPlayer.outroSrc.stop(); tailPlayer.outroSrc.disconnect(); } catch (e) {}
+        try { if (tailPlayer.outroFilter) tailPlayer.outroFilter.disconnect(); } catch (e) {}
         try { tailPlayer.outroGain.disconnect(); } catch (e) {}
         _mixStarting = false;
         next({ autoEnd: true });
@@ -29437,6 +29825,7 @@ async function executeAutoMixTransition(prep) {
         fromId: fromSong.id,
         toId: toSong.id,
         outroSrc: tailPlayer.outroSrc,
+        outroFilter: tailPlayer.outroFilter,
         outroGain: tailPlayer.outroGain,
         bgTimer: null,
         hardTimer: null
@@ -29447,6 +29836,7 @@ async function executeAutoMixTransition(prep) {
         if (pcmMixState.bgTimer) { clearTimeout(pcmMixState.bgTimer); pcmMixState.bgTimer = null; }
         if (pcmMixState.hardTimer) { clearTimeout(pcmMixState.hardTimer); pcmMixState.hardTimer = null; }
         try { tailPlayer.outroSrc.onended = null; tailPlayer.outroSrc.stop(); tailPlayer.outroSrc.disconnect(); } catch (e) {}
+        try { if (tailPlayer.outroFilter) tailPlayer.outroFilter.disconnect(); } catch (e) {}
         try { tailPlayer.outroGain.disconnect(); } catch (e) {}
         if (typeof eqMixBus !== 'undefined' && eqMixBus && eqMixBus.gain) {
           try { eqMixBus.gain.value = 1; } catch (e) {}
@@ -29552,7 +29942,7 @@ async function executeAutoMixTransition(prep) {
     _mixStarting = false;
     _mixTriggeredForToken = startPlayToken;
     if (toSong) {
-      toSong._pendingSeekTime = prep.introStart || 0;
+      toSong._pendingSeekTime = targetIntroCue;
       load(toSong.id);
     }
     return;
@@ -29588,7 +29978,7 @@ async function executeAutoMixTransition(prep) {
     ensureDeckWebAudioNode(toDeck);
   }
 
-  const introStart = prep.introStart || 0;
+  const introStart = targetIntroCue;
   await new Promise(resolve => {
     let done = false;
     const finish = () => {
@@ -31270,7 +31660,7 @@ init();
 
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=230').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=232').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
@@ -31377,6 +31767,47 @@ function updateSourceToggleButton(){
     if(performance.now() - lastTouchTs < 700) return;
     endAll();
   }, { passive: true, capture: true });
+})();
+
+// iOS Safari (iPhone 12+) visualViewport bottom anchor: impedisce alla barra inferiore e mini player di salire durante lo scroll
+(function initIosFixedBottomGuard(){
+  if(typeof isIOS === 'undefined' || !isIOS || !window.visualViewport) return;
+  const vv = window.visualViewport;
+  const rootStyle = document.documentElement.style;
+  let rafId = null;
+  let lastFix = '';
+
+  const updateFix = () => {
+    rafId = null;
+    if(document.body && (document.body.classList.contains('np-morphing') || document.body.classList.contains('np-full-active'))){
+      return;
+    }
+    const ae = document.activeElement;
+    if(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)){
+      if(lastFix !== '0px'){
+        lastFix = '0px';
+        rootStyle.setProperty('--ios-bottom-fix', '0px');
+      }
+      return;
+    }
+    const gap = window.innerHeight - (vv.height + vv.offsetTop);
+    const fixPx = (Math.abs(gap) > 0.5 && gap > -48 && gap < 120) ? gap : 0;
+    const val = fixPx.toFixed(1) + 'px';
+    if(val !== lastFix){
+      lastFix = val;
+      rootStyle.setProperty('--ios-bottom-fix', val);
+    }
+  };
+
+  const scheduleUpdate = () => {
+    if(!rafId) rafId = requestAnimationFrame(updateFix);
+  };
+
+  vv.addEventListener('resize', scheduleUpdate, { passive: true });
+  vv.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(scheduleUpdate, 140), { passive: true });
+  updateFix();
 })();
 
 </script>
