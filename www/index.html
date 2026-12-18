@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=230">
+<link rel="manifest" href="manifest.json?v=234">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=230">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=234">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=230">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=234">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=230">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=234">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=230">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=234">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=230">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=234">
 
 <link rel="stylesheet" href="native-android.css">
 
@@ -48,15 +48,15 @@ html, body {
   -webkit-user-select: none;
   overscroll-behavior-y: none;
   overscroll-behavior-x: none !important;
-  overflow-x: hidden !important;
+  overflow-x: clip !important;
   max-width: 100vw !important;
   width: 100% !important;
-  position: relative !important;
+  position: static !important;
   touch-action: pan-y pinch-zoom !important;
 }
 
 #app, main {
-  overflow-x: hidden !important;
+  overflow-x: clip !important;
   max-width: 100vw !important;
   width: 100% !important;
   box-sizing: border-box !important;
@@ -67,8 +67,8 @@ html {
 }
 
 body {
-  min-height: 100%;
-  -webkit-overflow-scrolling: touch;
+  min-height: 100dvh;
+  min-height: -webkit-fill-available;
 }
 
 input, select, textarea {
@@ -382,26 +382,6 @@ header {
   will-change: transform, opacity;
 }
 
-/* HIDE TOP HEADER & CAMERA AREA BLUR WHEN FULL SONG SCREEN IS ACTIVE */
-body.np-locked-scroll header,
-html.np-locked-scroll header,
-body.np-full-active header {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-body.np-locked-scroll header .unified-header,
-body.np-full-active header .unified-header {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-body.np-morphing header,
-body.np-morphing header .unified-header,
-body.np-morphing #feed-ambient-fixed {
-  transition: none !important;
-}
-
 header.nav-hidden {
   transform: translate3d(0, -18px, 0) scale(0.94);
   opacity: 0;
@@ -682,12 +662,14 @@ h1 {
 
 .tabs {
   position: fixed !important;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
-  left: 12px !important;
-  right: 12px !important;
-  max-width: var(--tabs-max-w, 840px) !important;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px) + var(--ios-bottom-fix, 0px)) !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: min(var(--tabs-max-w, 840px), calc(100vw - 24px)) !important;
+  max-width: none !important;
   margin: 0 auto !important;
   box-sizing: border-box !important;
+  isolation: isolate;
   display: flex !important;
   background: rgba(28, 29, 34, 0.65) !important;
   backdrop-filter: blur(32px) saturate(200%) !important;
@@ -699,7 +681,7 @@ h1 {
   box-shadow: var(--specular), var(--sh-lg), 0 4px 20px rgba(0, 0, 0, 0.28) !important;
   overflow: hidden !important;
   z-index: 90 !important;
-  transition: transform 0.25s ease, opacity 0.25s ease !important;
+  transition: opacity 0.22s ease, box-shadow 0.24s ease !important;
 }
 
 /* LIGHT THEME FLOATING BOTTOM UTILITY BAR (.tabs) */
@@ -813,43 +795,36 @@ body.light .tabs button.on {
    ======================================================== */
 
 #main {
-  transition: opacity 0.14s ease-out;
-  will-change: opacity;
-}
-
-#main.tab-switching {
-  opacity: 0.48;
-  transition: opacity 0.08s ease-out;
-  pointer-events: none;
+  transition: opacity 0.2s ease;
 }
 
 .slide-right {
-  animation: slideRightIn 0.17s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: slideRightIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 
 .slide-left {
-  animation: slideLeftIn 0.17s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: slideLeftIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 
 @keyframes slideRightIn {
   from {
     opacity: 0;
-    transform: translate3d(12px, 0, 0);
+    transform: translateX(18px) scale(0.995);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translateX(0) scale(1);
   }
 }
 
 @keyframes slideLeftIn {
   from {
     opacity: 0;
-    transform: translate3d(-12px, 0, 0);
+    transform: translateX(-18px) scale(0.995);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translateX(0) scale(1);
   }
 }
 
@@ -4224,23 +4199,18 @@ header.header-scrolled {
 }
 
 /* HIDE TOP HEADER & CAMERA AREA BLUR WHEN FULL SONG SCREEN IS ACTIVE */
-body.np-locked-scroll header,
-html.np-locked-scroll header,
-body.np-full-active header {
+body.np-locked-scroll:not(.np-morphing) header,
+html.np-locked-scroll:not(.np-morphing) header,
+body.np-full-active:not(.np-morphing) header {
   opacity: 0 !important;
   pointer-events: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-body.np-locked-scroll header .unified-header,
-body.np-full-active header .unified-header {
+body.np-locked-scroll:not(.np-morphing) header .unified-header,
+body.np-full-active:not(.np-morphing) header .unified-header {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-}
-body.np-morphing header,
-body.np-morphing header .unified-header,
-body.np-morphing #feed-ambient-fixed {
-  transition: none !important;
 }
 
 header.nav-hidden {
@@ -4271,16 +4241,6 @@ header.nav-hidden {
               inset 0 0 24px rgba(255, 255, 255, 0.08) !important;
 }
 
-.tabs::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 44%, transparent 60%);
-}
-
 :root[data-theme=light] .tabs {
   background: radial-gradient(circle at var(--lg-x, 50%) 0%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.34) 46%, transparent 74%),
               linear-gradient(180deg, rgba(255, 255, 255, 0.70) 0%, rgba(255, 255, 255, 0.42) 54%, rgba(242, 241, 237, 0.54) 100%) !important;
@@ -4295,10 +4255,6 @@ header.nav-hidden {
               inset 0 0 22px rgba(255, 255, 255, 0.52) !important;
 }
 
-:root[data-theme=light] .tabs::before {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.14) 45%, transparent 62%);
-}
-
 .tabs button {
   border-radius: 999px !important;
   padding: 17px 10px !important;
@@ -4306,8 +4262,12 @@ header.nav-hidden {
   align-items: center !important;
   justify-content: center !important;
   flex: 1 1 0%;
+  font-family: inherit !important;
   line-height: 1 !important;
+  letter-spacing: normal !important;
+  margin: 0 !important;
   box-sizing: border-box !important;
+  -webkit-font-smoothing: antialiased;
   color: rgba(244, 243, 240, 0.58);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
   transition: color 0.25s ease !important;
@@ -4343,7 +4303,7 @@ body.light .tabs button {
   width: var(--tab-ind-w, 22%);
   border-radius: 999px !important;
   overflow: hidden !important;
-  transform-origin: 0 50% !important;
+  transform-origin: center center !important;
   background: radial-gradient(ellipse 96% 66% at 50% 0%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.20) 52%, transparent 100%),
               linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.28) 100%) !important;
   backdrop-filter: none !important;
@@ -4434,10 +4394,6 @@ body.light .tabs.has-lit-layer button.on {
                 inset 0 0 22px rgba(255, 255, 255, 0.52) !important;
   }
 
-  :root:not([data-theme=dark]) .tabs::before {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.14) 45%, transparent 62%);
-  }
-
   :root:not([data-theme=dark]) .tabs-indicator {
     background: radial-gradient(ellipse 96% 66% at 50% 0%, #ffffff 0%, rgba(255, 255, 255, 0.64) 54%, transparent 100%),
                 linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.52) 50%, rgba(235, 234, 230, 0.80) 100%) !important;
@@ -4492,7 +4448,6 @@ body.light .tabs.has-lit-layer button.on {
   z-index: 3;
   overflow: hidden;
   border-radius: inherit;
-  will-change: clip-path;
 }
 .tab-lit-item {
   position: relative;
@@ -4504,10 +4459,13 @@ body.light .tabs.has-lit-layer button.on {
   justify-content: center;
   box-sizing: border-box;
   border-radius: 999px;
-  font-family: inherit;
-  font-size: 15.5px;
-  font-weight: 600;
-  line-height: 1;
+  font-family: inherit !important;
+  font-size: 15.5px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: normal !important;
+  margin: 0 !important;
+  -webkit-font-smoothing: antialiased;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4519,10 +4477,10 @@ body.light .tabs.has-lit-layer button.on {
   flex: 0 0 auto;
   min-width: 56px;
   padding: 15px 13px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  gap: 5px;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2px !important;
+  gap: 5px !important;
 }
 .tab-lit-item.tab-ai svg {
   flex-shrink: 0;
@@ -4554,19 +4512,19 @@ body.light .tab-lit-item.tab-ai svg {
     padding: 5px;
   }
   .tab-lit-item {
-    padding: 14px 6px;
-    font-size: 13.5px;
+    padding: 14px 6px !important;
+    font-size: 13.5px !important;
   }
   .tab-lit-item.tab-ai {
-    min-width: 50px;
-    padding: 12px 10px;
-    font-size: 12px;
-    gap: 3px;
+    min-width: 50px !important;
+    padding: 12px 10px !important;
+    font-size: 12px !important;
+    gap: 3px !important;
   }
 }
 
 .tabs.dragging .tabs-indicator {
-  transform-origin: 0 50% !important;
+  transform-origin: center !important;
   filter: none !important;
 }
 
@@ -4970,9 +4928,9 @@ html, body, #app {
 /* 3. Deformazione Liquid Glass interattiva della barra inferiore (.tabs e .tabs-indicator) */
 
 .tabs {
-  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.32s ease !important;
-  will-change: transform;
+  transition: opacity 0.22s ease,
+              box-shadow 0.24s ease !important;
+  will-change: auto !important;
 }
 
 /* 4. I tre puntini della canzone (.more) e tutti i pulsanti della schermata principale con deformazione interattiva Liquid Glass */
@@ -5147,8 +5105,8 @@ label.pri {
 /* 4. Barra inferiore .tabs calma e senza rimbalzi eccessivi */
 
 .tabs {
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease !important;
-  will-change: transform;
+  transition: opacity 0.22s ease, box-shadow 0.24s ease !important;
+  will-change: auto !important;
 }
 
 .tabs.dragging {
@@ -5157,7 +5115,7 @@ label.pri {
 
 .tabs-indicator {
   transition: none !important;
-  will-change: transform;
+  will-change: transform, width;
 }
 
 .tabs.dragging .tabs-indicator {
@@ -5511,7 +5469,6 @@ body {
   background-color: var(--np-c3-opaque, #16171b) !important; /* Base 100% opaca in palette */
   pointer-events: auto !important; /* Blocca tocchi sul sottofondo */
   will-change: clip-path, transform;
-  contain: layout style;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7), 0 0 24px var(--np-c1, rgba(255, 255, 255, 0.1));
@@ -5521,7 +5478,7 @@ body {
 .np-mini-bg {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 0;
   background-color: #16171b !important;
   background-image: linear-gradient(135deg,
     var(--np-c1-opaque, #2e3036) 0%,
@@ -5529,7 +5486,7 @@ body {
     var(--np-c3-opaque, #16171b) 72%,
     var(--np-c4-opaque, #222328) 100%
   ) !important;
-  opacity: 1;
+  opacity: 1 !important;
   pointer-events: auto !important;
   transition: opacity 0.3s ease;
 }
@@ -5558,8 +5515,7 @@ body {
 .np-exp-bg {
   position: absolute;
   inset: 0;
-  z-index: 2;
-  background-color: var(--np-c3-opaque, #16171b);
+  z-index: 1;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s ease;
@@ -6103,7 +6059,7 @@ body.np-locked-scroll .tabs {
   display: block !important;
   position: fixed !important;
   /* Posizionato con netto stacco sopra la barra delle schede senza mai toccarla */
-  bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px) + var(--ios-bottom-fix, 0px)) !important;
   left: 10px !important;
   right: 10px !important;
   max-width: var(--mini-max-w, 860px) !important;
@@ -6111,7 +6067,7 @@ body.np-locked-scroll .tabs {
   height: 80px !important;
   border-radius: 24px !important;
   cursor: pointer;
-  z-index: 99990 !important;
+  z-index: 99980 !important;
   background-color: #16171b !important;
   pointer-events: auto !important;
   overflow: hidden !important;
@@ -6125,7 +6081,7 @@ body.np-full-active #main {
 
 @media (max-width: 768px) {
   #np-bar.np-state-mini {
-    bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px) + var(--ios-bottom-fix, 0px)) !important;
     left: 8px !important;
     right: 8px !important;
     height: 78px !important;
@@ -6134,11 +6090,11 @@ body.np-full-active #main {
 }
 @media (max-width: 430px) {
   #np-bar.np-state-mini {
-    bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px) + var(--ios-bottom-fix, 0px)) !important;
   }
 }
 #np-bar.np-state-mini .np-mini-bg { opacity: 1; pointer-events: auto; }
-#np-bar.np-state-mini .np-exp-bg { opacity: 0 !important; pointer-events: none !important; visibility: hidden !important; }
+#np-bar.np-state-mini .np-exp-bg { opacity: 0; pointer-events: none; display: none !important; }
 #np-bar.np-state-mini .np-top-bar { opacity: 0; pointer-events: none; display: none !important; }
 #np-bar.np-state-mini .np-seek-area { opacity: 0; pointer-events: none; display: none !important; }
 #np-bar.np-state-mini #np-shuf,
@@ -6199,10 +6155,10 @@ body.np-full-active #main {
   display: block !important;
   position: fixed !important;
   inset: 0 !important;
-  width: auto !important;
-  height: auto !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
   max-width: none !important;
-  max-height: none !important;
   margin: 0 !important;
   border-radius: 0 !important;
   border: none !important;
@@ -6326,7 +6282,7 @@ body.np-full-active #main {
     transition: width 0.44s cubic-bezier(0.2, 0.9, 0.1, 1), max-width 0.44s cubic-bezier(0.2, 0.9, 0.1, 1), margin 0.44s cubic-bezier(0.2, 0.9, 0.1, 1);
   }
   .tabs {
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, left 0.44s cubic-bezier(0.2, 0.9, 0.1, 1), right 0.44s cubic-bezier(0.2, 0.9, 0.1, 1), max-width 0.44s cubic-bezier(0.2, 0.9, 0.1, 1) !important;
+    transition: opacity 0.22s ease, box-shadow 0.24s ease !important;
   }
   body.np-sidebar-active #main {
     width: calc(100vw - var(--np-side-w) - 28px) !important;
@@ -6342,15 +6298,15 @@ body.np-full-active #main {
   body.np-sidebar-active:not(.np-sidebar-left) .tabs {
     left: 14px !important;
     right: calc(var(--np-side-w) + 28px) !important;
-    width: auto !important;
-    max-width: min(var(--tabs-max-w, 1080px), calc(100vw - var(--np-side-w) - 42px)) !important;
+    width: min(var(--tabs-max-w, 1080px), calc(100vw - var(--np-side-w) - 42px)) !important;
+    max-width: none !important;
     margin: 0 auto !important;
   }
   body.np-sidebar-active.np-sidebar-left .tabs {
     left: calc(var(--np-side-w) + 28px) !important;
     right: 14px !important;
-    width: auto !important;
-    max-width: min(var(--tabs-max-w, 1080px), calc(100vw - var(--np-side-w) - 42px)) !important;
+    width: min(var(--tabs-max-w, 1080px), calc(100vw - var(--np-side-w) - 42px)) !important;
+    max-width: none !important;
     margin: 0 auto !important;
   }
 }
@@ -6777,10 +6733,11 @@ body.np-full-active #main {
   display: block !important;
   position: fixed !important;
   inset: 0 !important;
-  width: auto !important;
-  height: auto !important;
-  max-width: none !important;
-  max-height: none !important;
+  width: 100vw !important;
+  width: 100dvw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
   overflow: hidden !important;
   overscroll-behavior: contain !important;
   touch-action: none !important;
@@ -7154,12 +7111,12 @@ body.np-morphing #np-bar * {
 }
 body.np-morphing #np-bar {
   animation: none !important;
+  contain: layout style paint;
   will-change: clip-path, transform;
 }
-body.np-morphing #np-bar .np-mini-bg {
-  opacity: 1 !important;
-}
 body.np-morphing .np-lava-wrap {
+  display: none !important;
+  opacity: 0 !important;
   transition: none !important;
 }
 body.np-morphing .np-lava-blob {
@@ -7167,16 +7124,38 @@ body.np-morphing .np-lava-blob {
 }
 body.np-morphing #np-bar .np-lg-btn,
 body.np-morphing #np-bar #player-sub-bar,
-body.np-morphing #np-bar .np-seek-thumb,
 body.np-morphing #np-bar .np-mini-bg,
-body.np-morphing #np-bar .np-exp-bg {
+body.np-morphing #np-bar .np-exp-bg,
+body.np-morphing .feed-top-deck,
+body.np-morphing header .unified-header {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+body.np-morphing .tabs {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.np-morphing .feed-view *,
+body.np-morphing .feed-time-doodle {
+  animation-play-state: paused !important;
+}
+body.np-morphing #feed-ambient-fixed.feed-ambient-bg {
+  transition: none !important;
+}
+body.np-morphing #np-bar {
+  z-index: 99995 !important;
+  isolation: isolate;
+  background-color: var(--np-c3-opaque, #16171b) !important;
+}
+body.np-morphing #np-bar.np-state-full .np-mini-bg,
+body.np-morphing #np-bar.np-state-sidebar .np-mini-bg {
+  display: block !important;
+  pointer-events: none !important;
 }
 
 .np-morph-shell {
   position: fixed !important;
-  z-index: 99989 !important;
+  z-index: 99988 !important;
   pointer-events: none !important;
   overflow: hidden !important;
   background-color: #16171b !important;
@@ -7188,13 +7167,13 @@ body.np-morphing #np-bar .np-exp-bg {
   ) !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, rgba(216, 214, 208, 0.25)) !important;
-  will-change: left, top, width, height, border-radius;
+  will-change: transform, opacity;
 }
 
 .np-morph-dim {
   position: fixed !important;
   inset: 0 !important;
-  z-index: 99988 !important;
+  z-index: 99980 !important;
   pointer-events: none !important;
   background: rgba(18, 19, 22, 0.72) !important;
   will-change: opacity;
@@ -7256,6 +7235,7 @@ body.np-morphing #np-bar .np-exp-bg {
 /* In mini bar la copertina e SEMPRE forzata visibile e i testi rigorosamente nascosti */
 #np-bar.np-state-mini #np-cover-box,
 #np-bar.np-state-mini .np-cover-box {
+  display: block !important;
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
@@ -8526,6 +8506,7 @@ body.np-morphing #np-bar .np-exp-bg {
   margin: 0 auto;
   padding-bottom: 18px;
   box-sizing: border-box;
+  contain: layout style;
 }
 #feed-ambient-fixed.feed-ambient-bg {
   position: fixed;
@@ -8537,11 +8518,14 @@ body.np-morphing #np-bar .np-exp-bg {
   pointer-events: none;
   overflow: hidden;
   opacity: 0;
+  visibility: hidden;
   contain: strict;
-  transition: opacity 0.25s ease;
+  transform: translateZ(0);
+  transition: opacity 0.22s ease;
 }
-body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
+body[data-tab="lib"] #feed-ambient-fixed.feed-ambient-bg {
   opacity: 1;
+  visibility: visible;
 }
 .feed-amb-pattern {
   position: absolute;
@@ -8568,8 +8552,8 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   border: 1px solid rgba(216, 214, 208, 0.18);
   border-top: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.20);
-  backdrop-filter: blur(20px) saturate(175%);
-  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -8708,11 +8692,10 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   gap: 9px;
   padding-right: 8px;
   background: linear-gradient(155deg, rgba(24, 25, 30, 0.88) 0%, rgba(18, 19, 24, 0.94) 100%);
-  backdrop-filter: blur(16px) saturate(145%);
-  -webkit-backdrop-filter: blur(16px) saturate(145%);
   border: 1px solid rgba(216, 214, 208, 0.22);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
   cursor: pointer;
+  contain: layout style paint;
   transition: transform 0.16s ease, border-color 0.16s ease;
 }
 .feed-quick-tile:active { transform: scale(0.97); }
@@ -8799,13 +8782,14 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   gap: 13px;
   padding: 10px 11px;
   border-radius: 18px;
-  background: linear-gradient(155deg, rgba(28, 29, 34, 0.46) 0%, rgba(28, 29, 34, 0.60) 100%);
+  background: linear-gradient(155deg, rgba(30, 31, 37, 0.78) 0%, rgba(22, 23, 28, 0.88) 100%);
   border: 1px solid rgba(216, 214, 208, 0.16);
   border-top: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
   cursor: pointer;
+  contain: layout style paint;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 90px;
   transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .feed-ext-row:active { transform: scale(0.985); }
@@ -8814,7 +8798,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26), 0 0 18px color-mix(in srgb, var(--np-title-safe, #d8d6d0) 28%, transparent);
 }
 :root[data-theme=light] .feed-ext-row {
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.90);
   border-color: rgba(52, 54, 60, 0.16);
   border-top-color: #ffffff;
   box-shadow: 0 6px 16px rgba(52, 54, 60, 0.06);
@@ -8847,8 +8831,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: rgba(18, 19, 22, 0.72);
-  backdrop-filter: blur(8px);
+  background: rgba(18, 19, 22, 0.84);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
@@ -8950,6 +8933,9 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   padding: 2px 2px 10px;
   scrollbar-width: none;
   scroll-snap-type: x proximity;
+  contain: layout style paint;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 206px;
 }
 .feed-carousel::-webkit-scrollbar { display: none; }
 .feed-pl-card,
@@ -8997,8 +8983,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   border-radius: 999px;
   font-size: 10px;
   font-weight: 800;
-  background: rgba(18, 19, 22, 0.72);
-  backdrop-filter: blur(8px);
+  background: rgba(18, 19, 22, 0.84);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
@@ -9124,13 +9109,12 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: linear-gradient(145deg, rgba(28, 29, 34, 0.44) 0%, rgba(28, 29, 34, 0.58) 100%);
+  background: linear-gradient(145deg, rgba(30, 31, 37, 0.78) 0%, rgba(22, 23, 28, 0.88) 100%);
   border: 1px solid rgba(216, 214, 208, 0.18);
   border-top-color: rgba(255, 255, 255, 0.18);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
   cursor: pointer;
+  contain: layout style paint;
   transition: transform 0.16s ease, border-color 0.2s ease;
   box-sizing: border-box;
 }
@@ -9138,7 +9122,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   transform: scale(0.985);
 }
 :root[data-theme=light] .feed-stat-card {
-  background: rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.90);
   border-color: rgba(52, 54, 60, 0.18);
   border-top-color: #ffffff;
   box-shadow: 0 6px 16px rgba(52, 54, 60, 0.06);
@@ -9229,8 +9213,8 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   animation: feedPlayPulse 1.9s ease-in-out infinite;
 }
 @keyframes feedPlayPulse {
-  0%, 100% { box-shadow: 0 0 14px rgba(216, 214, 208, 0.55), 0 6px 14px rgba(0, 0, 0, 0.32); }
-  50% { box-shadow: 0 0 24px rgba(216, 214, 208, 0.90), 0 6px 18px rgba(0, 0, 0, 0.38); }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
 }
 
 .feed-artist-av-wrap {
@@ -9265,17 +9249,16 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   margin: 0 auto 12px;
   padding: 12px;
   border-radius: 20px;
-  background: linear-gradient(150deg, rgba(28, 29, 34, 0.56) 0%, rgba(28, 29, 34, 0.72) 100%);
+  background: linear-gradient(150deg, rgba(30, 31, 37, 0.82) 0%, rgba(22, 23, 28, 0.92) 100%);
   border: 1px solid rgba(216, 214, 208, 0.22);
   border-top: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
   box-sizing: border-box;
+  contain: layout style paint;
   cursor: pointer;
 }
 :root[data-theme=light] .feed-album-spotlight {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.92);
   border-color: rgba(52, 54, 60, 0.22);
   border-top-color: #ffffff;
   box-shadow: 0 8px 22px rgba(52, 54, 60, 0.08);
@@ -9528,20 +9511,19 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 .stat-chart-card {
   border-radius: 20px;
   padding: 14px 15px;
-  background: linear-gradient(155deg, rgba(28, 29, 34, 0.48) 0%, rgba(28, 29, 34, 0.64) 100%);
+  background: linear-gradient(155deg, rgba(30, 31, 37, 0.80) 0%, rgba(22, 23, 28, 0.90) 100%);
   border: 1px solid rgba(216, 214, 208, 0.16);
   border-top: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
   box-sizing: border-box;
+  contain: layout style paint;
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
 }
 :root[data-theme=light] .stat-chart-card {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.92);
   border-color: rgba(52, 54, 60, 0.16);
   border-top-color: #ffffff;
   box-shadow: 0 6px 18px rgba(52, 54, 60, 0.06);
@@ -10324,6 +10306,15 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
   color: #34d399;
   border-color: rgba(52, 211, 153, 0.45);
 }
+.automix-badge.is-loop {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.24));
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.48);
+}
+:root[data-theme=light] .automix-badge.is-loop {
+  color: #0284c7;
+  border-color: rgba(2, 132, 199, 0.38);
+}
 .automix-defer-badge {
   display: inline-flex;
   align-items: center;
@@ -10530,7 +10521,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=230" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=234" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -10577,7 +10568,7 @@ body[data-tab="lib"]:not(.np-full-active) #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=230" alt="" width="28" height="28">
+        <img src="icon.svg?v=234" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -11680,6 +11671,9 @@ function pruneUnusedAudioMemory(){
     if(!keepSet.has(cachedId)){
       evictAudioUrl(cachedId, false);
     }
+  }
+  if(typeof _curOutroPcmTail !== 'undefined' && _curOutroPcmTail && _curOutroPcmTail.songId && !keepSet.has(_curOutroPcmTail.songId)){
+    _curOutroPcmTail = null;
   }
 }
 
@@ -12945,10 +12939,7 @@ async function getTrackAudioUrl(id, opts = {}){
             const streamEndpoints = [
               directDl,
               ucDl,
-              `https://lh3.googleusercontent.com/d/${fileId}`,
-              `https://corsproxy.io/?url=${encodeURIComponent(directDl)}`,
-              `https://corsproxy.io/?url=${encodeURIComponent(ucDl)}`,
-              `https://api.allorigins.win/raw?url=${encodeURIComponent(ucDl)}`
+              `https://lh3.googleusercontent.com/d/${fileId}`
             ];
             for(const ep of streamEndpoints){
               try {
@@ -13089,11 +13080,15 @@ function handleFeedCoverError(img){
 }
 
 let _feedHydrateTimer = null;
-function hydrateVisibleFeedCovers(){
+function hydrateVisibleFeedCovers(delayMs = 180){
   clearTimeout(_feedHydrateTimer);
   _feedHydrateTimer = setTimeout(() => {
     const slot = g('feed-content-slot');
     if(!slot || tab !== 'lib') return;
+    if(typeof isUiMotionPriorityActive === 'function' && isUiMotionPriorityActive()){
+      hydrateVisibleFeedCovers(220);
+      return;
+    }
     let started = 0;
     const imgs = slot.querySelectorAll('img[data-cov-cands]');
     for(const img of imgs){
@@ -13116,7 +13111,7 @@ function hydrateVisibleFeedCovers(){
         }
       }
     }
-  }, 180);
+  }, delayMs);
 }
 
 let dirHandle=null;
@@ -17424,106 +17419,23 @@ function renderLibFilterDockHtml(srcSongs, viewLen){
   };
 }
 
-const TAB_CACHE_TTL_MS = 120000;
-const _tabPaneCache = new Map();
-let _pendingCacheSourceTab = null;
-let _tabSkelRevealTimer = null;
-
-function isTabCacheable(t){
- if(t === 'lib') return !activeTempCol && !q.trim() && !genreF && !favOnly && songs.length > 0;
- if(t === 'pl') return !openPl;
- return t === 'q' || t === 'r' || t === 'ai';
-}
-
-function getTabDataSignature(t){
- const plKeys = Object.keys(pls || {});
- const plTotal = plKeys.reduce((n, k) => n + ((pls[k] && pls[k].length) || 0), 0);
- const curId = (ctx && ctx.list && ctx.i >= 0) ? (ctx.list[ctx.i] || '') : '';
- if(t === 'lib'){
-  const favCount = songs.reduce((n, s) => n + (s && s.fav ? 1 : 0), 0);
-  return `${songs.length}|${shuffle?1:0}|${feedSeed}|${feedManualSalt}|${rec.length}|${rec[0]||''}|${favCount}|${plKeys.length}|${plTotal}|${curId}`;
- }
- if(t === 'pl'){
-  const favCount = songs.reduce((n, s) => n + (s && s.fav ? 1 : 0), 0);
-  return `${plKeys.length}|${plTotal}|${pinnedPls.join(',')}|${songs.length}|${favCount}`;
- }
- if(t === 'q'){
-  return `${uq.join(',')}|${curId}|${ctx.i}|${autoMixCfg.enabled?1:0}|${showAutoQueue?1:0}|${songs.length}`;
- }
- if(t === 'r'){
-  const recSum = Object.values(cnt || {}).reduce((a, b) => a + Number(b || 0), 0);
-  return `${recMode}|${rec.length}|${rec[0]||''}|${Object.keys(cnt||{}).length}|${recSum}|${songs.length}|${statsWeekMetric}`;
- }
- if(t === 'ai'){
-  const favCount = songs.reduce((n, s) => n + (s && s.fav ? 1 : 0), 0);
-  return `${songs.length}|${favCount}|${plKeys.length}`;
- }
- return '';
-}
-
-function invalidateTabCache(tabKey = null){
- if(tabKey) _tabPaneCache.delete(tabKey);
- else _tabPaneCache.clear();
-}
-
-function saveTabPaneToCache(tabKey){
- if(!tabKey || !isTabCacheable(tabKey)) return;
- const m = $('#main');
- if(!m || !m.childNodes.length || m.querySelector('.tab-skeleton-wrap')) return;
- const nodes = [];
- while(m.firstChild) nodes.push(m.removeChild(m.firstChild));
- _tabPaneCache.set(tabKey, {
-  nodes,
-  savedAt: Date.now(),
-  dataSig: getTabDataSignature(tabKey),
-  scrollY: window.scrollY || 0,
-  viewSnapshot: Array.isArray(view) ? view.slice() : [],
-  renderedCount
- });
-}
-
-function takeValidCachedTab(tabKey){
- const entry = _tabPaneCache.get(tabKey);
- if(!entry) return null;
- if((Date.now() - entry.savedAt) >= TAB_CACHE_TTL_MS || !isTabCacheable(tabKey) || entry.dataSig !== getTabDataSignature(tabKey)){
-  _tabPaneCache.delete(tabKey);
-  return null;
- }
- _tabPaneCache.delete(tabKey);
- return entry;
-}
-
-function render(dir='', opts={}){
+function render(dir=''){
  if(typeof tabSwitchRenderTimer !== 'undefined' && tabSwitchRenderTimer){
   clearTimeout(tabSwitchRenderTimer);
   tabSwitchRenderTimer = null;
  }
- if(typeof _tabSkelRevealTimer !== 'undefined' && _tabSkelRevealTimer){
-  clearTimeout(_tabSkelRevealTimer);
-  _tabSkelRevealTimer = null;
- }
- _pendingCacheSourceTab = null;
  if(typeof _viewNavTimer !== 'undefined' && _viewNavTimer){
   clearTimeout(_viewNavTimer);
   _viewNavTimer = null;
  }
  if(typeof _viewNavToken !== 'undefined') _viewNavToken++;
  if(_feedMoreObserver){_feedMoreObserver.disconnect();_feedMoreObserver=null;}
- if(!(opts && opts.fromCache)){
-  _tabPaneCache.delete(tab);
- }
  const tabsEl = $('.tabs');
  if(tabsEl) tabsEl.dataset.active = tab;
  if(document.body) document.body.dataset.tab = tab;
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
- const skipTabsSync = Boolean(
-  (opts && opts.skipTabsSync) ||
-  (tabsEl && tabsEl._liquidCtrl && typeof tabsEl._liquidCtrl.isSyncedTo === 'function' && tabsEl._liquidCtrl.isSyncedTo(tab))
- );
- if(!skipTabsSync && typeof syncTabsIndicator === 'function') syncTabsIndicator(Boolean(dir));
- const m=$('#main');
- if(m) m.classList.remove('tab-switching');
- let h='';
+ if(typeof syncTabsIndicator === 'function') syncTabsIndicator(Boolean(dir));
+ const m=$('#main');let h='';
  let _libNoneCount = songs.reduce((n,s)=>n+(songGenres(s).length?0:1),0);
  if(tab==='lib'){
   if(!songs.length){
@@ -17916,10 +17828,22 @@ function render(dir='', opts={}){
      return;
     }
     if(entries[0].isIntersecting){
-     appendFeedMoreChunk();
-     if(_feedDiscoveryShown>=_feedDiscoveryPool.length && _feedMoreObserver){
-      _feedMoreObserver.disconnect();
-      _feedMoreObserver=null;
+     const runChunk=()=>{
+      if(tab!=='lib'||activeTempCol||q.trim()||genreF||favOnly)return;
+      if(typeof isUiMotionPriorityActive==='function' && isUiMotionPriorityActive()){
+       setTimeout(runChunk, 260);
+       return;
+      }
+      appendFeedMoreChunk();
+      if(_feedDiscoveryShown>=_feedDiscoveryPool.length && _feedMoreObserver){
+       _feedMoreObserver.disconnect();
+       _feedMoreObserver=null;
+      }
+     };
+     if(typeof isUiMotionPriorityActive==='function' && isUiMotionPriorityActive()){
+      setTimeout(runChunk, 260);
+     }else{
+      runChunk();
      }
     }
    },{rootMargin:'360px'});
@@ -18209,7 +18133,6 @@ function render(dir='', opts={}){
   };
  };
  window._rebindFeedSlot=()=>{bindFeedContentEvents();attachLibSentinelObserver();attachFeedMoreObserver();handleStandUpScroll();};
- window._reattachActiveTabObservers=()=>{attachLibSentinelObserver();attachFeedMoreObserver();};
  bindFeedContentEvents();
  attachFeedMoreObserver();
  const sqInput=g('sq');
@@ -18505,6 +18428,14 @@ function render(dir='', opts={}){
   if(!autoMixCfg.enabled){
    cancelActiveMix();
    if(typeof restorePre85Queue==='function') restorePre85Queue(false);
+  }else{
+   if(isIOS && typeof primeIOSAudio==='function') primeIOSAudio();
+   if(!isIOS && typeof eqInit==='function'){
+    try{
+     eqInit();
+     if(typeof eqCtx!=='undefined' && eqCtx && eqCtx.state==='suspended') eqCtx.resume().catch(()=>{});
+    }catch(e){}
+   }
   }
   invalidateAutoMixPrep(autoMixCfg.enabled);
   updateAutoMixUI();
@@ -18523,6 +18454,27 @@ function render(dir='', opts={}){
    render();
    toast('Coda originale ripristinata', 1700);
   }
+ };
+ if(g('btn-automix-test'))g('btn-automix-test').onclick=()=>{
+  const cs=cur();
+  if(!cs || !au || typeof _preparedMix==='undefined' || !_preparedMix || _preparedMix.forSongId!==cs.id) return;
+  if(isIOS && typeof primeIOSAudio==='function') primeIOSAudio();
+  if(!isIOS && typeof eqInit==='function'){
+   try{
+    eqInit();
+    if(typeof eqCtx!=='undefined' && eqCtx && eqCtx.state==='suspended') eqCtx.resume().catch(()=>{});
+   }catch(e){}
+  }
+  const dur=(Number.isFinite(au.duration) && au.duration>5) ? au.duration : (cs.duration||0);
+  if(!(dur>8)){
+   toast('Brano ancora in caricamento…', 1500);
+   return;
+  }
+  const triggerAt=_preparedMix.mixStartSec>0 ? _preparedMix.mixStartSec : Math.max(5, dur-(_preparedMix.mixDur||8));
+  const seekPos=Math.max(0, Math.min(dur-1.5, triggerAt-3.5));
+  try{ au.currentTime=seekPos; }catch(e){}
+  if(au.paused && au.src) au.play().catch(()=>{});
+  toast(_preparedMix.isLoopMatch ? 'Salto al Loop DJ tra 3s…' : 'Salto al mix tra 3s…', 1800);
  };
  if(g('btn-reshuffle-auto-q'))g('btn-reshuffle-auto-q').onclick=()=>{
   const curId=(ctx.list&&ctx.i>=0&&ctx.i<ctx.list.length)?ctx.list[ctx.i]:null;
@@ -18961,86 +18913,49 @@ function switchTab(newTab, forcedDir){
   }
   return;
  }
- const mNow = $('#main');
- if(_pendingCacheSourceTab === null && mNow && !mNow.querySelector('.tab-skeleton-wrap')){
-  _pendingCacheSourceTab = tab;
- }
  const oldIdx=TABS_ORDER.indexOf(tab);
  const newIdx=TABS_ORDER.indexOf(newTab);
  const dir=forcedDir||(newIdx>=oldIdx?'slide-right':'slide-left');
  activeTempCol=null;
+ if(_feedMoreObserver){_feedMoreObserver.disconnect();_feedMoreObserver=null;}
  tab=newTab;openPl=null;plQ='';
+ saveLastTab();
+ if(newTab==='lib'){
+  syncQueueWithDestination();
+ }
  const tabsEl = $('.tabs');
  if(tabsEl) tabsEl.dataset.active = tab;
  if(document.body) document.body.dataset.tab = tab;
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ // Priorita assoluta alla fluidita a 120fps della barra Liquid Glass:
+ // 1. Muovi subito l'indicatore e mostra lo skeleton direzionale leggero nello stesso frame (<1ms)
+ triggerTabsLiquidPulse();
+ window.scrollTo(0, 0);
+ const m = $('#main');
+ if(m){
+  if(libObserver){libObserver.disconnect();libObserver=null;}
+  m.innerHTML = renderTabSkeletonHtml(newTab);
+  m.classList.remove('slide-right', 'slide-left');
+  void m.offsetWidth;
+  m.classList.add(dir);
+ }
  clearTimeout(tabSwitchRenderTimer);
- clearTimeout(_tabSkelRevealTimer);
- _tabSkelRevealTimer = null;
  clearTimeout(_viewNavTimer);
  _viewNavTimer = null;
  const navTok = ++_viewNavToken;
- // FASE 1: Prima fai scorrere in modo fluido la barra in basso (190ms) senza toccare il DOM sotto
- triggerTabsLiquidPulse();
+ // 2. Carica la vista completa subito dopo la fine fluida del glide della pillola (290ms)
  tabSwitchRenderTimer = setTimeout(() => {
   tabSwitchRenderTimer = null;
   requestAnimationFrame(() => {
-   if(tab !== newTab || navTok !== _viewNavToken) return;
-   if(_feedMoreObserver){_feedMoreObserver.disconnect();_feedMoreObserver=null;}
-   if(libObserver){libObserver.disconnect();libObserver=null;}
-   if(_pendingCacheSourceTab && _pendingCacheSourceTab !== newTab){
-    saveTabPaneToCache(_pendingCacheSourceTab);
+   if(tab === newTab && navTok === _viewNavToken){
+    if(tab === 'lib' && typeof checkFeedAutoRefresh === 'function'){
+     feedSeed = getEffectiveFeedSeed();
+    }
+    render('');
    }
-   _pendingCacheSourceTab = null;
-
-   const m = $('#main');
-   const cached = takeValidCachedTab(newTab);
-   if(cached && m){
-    // Cache HIT (< 2 min): ripristino istantaneo dei nodi live, zero skeleton
-    saveLastTab();
-    if(tab === 'lib') syncQueueWithDestination();
-    view = cached.viewSnapshot.slice();
-    renderedCount = cached.renderedCount;
-    const frag = document.createDocumentFragment();
-    cached.nodes.forEach(n => frag.appendChild(n));
-    m.replaceChildren(frag);
-    m.classList.remove('slide-right', 'slide-left', 'tab-switching');
-    void m.offsetWidth;
-    m.classList.add(dir);
-    try { window.scrollTo(0, cached.scrollY || 0); } catch(x){}
-    if(typeof window._reattachActiveTabObservers === 'function') window._reattachActiveTabObservers();
-    if(tab === 'lib' || tab === 'pl') updateDriveAuthBannerUI();
-    if(typeof syncFeedPlayButtons === 'function') syncFeedPlayButtons(false);
-    drawMini();
-    handleStandUpScroll();
-    if(typeof warmVisibleDriveTracks === 'function') warmVisibleDriveTracks();
-    if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
-    return;
-   }
-
-   // Cache MISS o scaduta (2 min): mostra lo skeleton e poi carica la pagina
-   try { window.scrollTo(0, 0); } catch(x){}
-   if(m){
-    m.innerHTML = renderTabSkeletonHtml(newTab);
-    m.classList.remove('slide-right', 'slide-left', 'tab-switching');
-    void m.offsetWidth;
-    m.classList.add(dir);
-   }
-   _tabSkelRevealTimer = setTimeout(() => {
-    _tabSkelRevealTimer = null;
-    requestAnimationFrame(() => {
-     if(tab !== newTab || navTok !== _viewNavToken) return;
-     saveLastTab();
-     if(tab === 'lib'){
-      syncQueueWithDestination();
-      if(typeof checkFeedAutoRefresh === 'function') feedSeed = getEffectiveFeedSeed();
-     }
-     render('', { skipTabsSync: true });
-     if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
-    });
-   }, 65);
   });
- }, 195);
+ }, 290);
+ if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
 }
 
 /* INTERACTIVE LIQUID GLASS TABS:
@@ -19061,33 +18976,54 @@ function setupTabsDrag(){
  let cachedTabsRect = null;
  let cachedBtnMetrics = [];
  let cachedIndBaseLeft = 5;
- let cachedBaseIndW = 0;
+ let cachedIndTop = 5;
  let cachedTabsW = 0;
+ let cachedTabsH = 0;
  let cacheDirty = true;
  let hasMovedBeyondThreshold = false;
  let currentHoverIdx = -1;
- let lastHoverIdx = -1;
- let activeTargetTab = '';
- let curX = 0, curW = 0, curSx = 1, curSy = 1;
+ let litLayer = null;
+ let litItems = [];
+ let curX = 0, curW = 0, curSx = 1, curSy = 1, curSkew = 0;
+ let lastAppliedW = -1, lastClipVal = '';
  let animRaf = null;
  let dragRaf = null;
- let pendingDragClientX = 0, pendingDragSpeed = 0;
+ let pendingDragClientX = 0, pendingDragSpeed = 0, pendingDragDir = 0;
 
  function ensureLitLayer(){
-  const oldLit = tabsEl.querySelector('.tabs-lit-layer');
-  if(oldLit) oldLit.remove();
-  tabsEl.classList.remove('has-lit-layer');
+  if(litLayer && litLayer.parentNode === tabsEl) return;
+  litLayer = tabsEl.querySelector('.tabs-lit-layer');
+  if(!litLayer){
+   litLayer = document.createElement('div');
+   litLayer.className = 'tabs-lit-layer';
+   litLayer.setAttribute('aria-hidden', 'true');
+   litLayer.style.clipPath = 'inset(0 100% 0 0 round 999px)';
+   litLayer.style.webkitClipPath = 'inset(0 100% 0 0 round 999px)';
+   tabsEl.appendChild(litLayer);
+  }
+  const btns = [...tabsEl.querySelectorAll('button')];
+  litLayer.innerHTML = '';
+  litItems = btns.map(b => {
+   const sp = document.createElement('span');
+   sp.className = 'tab-lit-item' + (b.classList.contains('tab-ai') ? ' tab-ai' : '');
+   sp.innerHTML = b.innerHTML;
+   litLayer.appendChild(sp);
+   return sp;
+  });
+  tabsEl.classList.add('has-lit-layer');
  }
 
  function syncLitLayerLayout(){
   ensureLitLayer();
   const indCS = getComputedStyle(indicator);
   cachedIndBaseLeft = parseFloat(indCS.left) || 5;
-  cachedTabsW = tabsEl.offsetWidth || 0;
+  cachedIndTop = parseFloat(indCS.top) || 5;
+  cachedTabsW = tabsEl.clientWidth || tabsEl.offsetWidth || 0;
+  cachedTabsH = tabsEl.clientHeight || tabsEl.offsetHeight || 0;
  }
 
  function refreshTabsCache(force = false){
-  if(!force && !cacheDirty && cachedBtnMetrics.length && cachedTabsW > 0 && cachedBaseIndW > 0) return;
+  if(!force && !cacheDirty && cachedBtnMetrics.length && cachedTabsW > 0) return;
   cachedTabsRect = tabsEl.getBoundingClientRect();
   syncLitLayerLayout();
   cachedBtnMetrics = [...tabsEl.querySelectorAll('button')].map((b, i) => {
@@ -19103,28 +19039,44 @@ function setupTabsDrag(){
     x: b.offsetLeft - cachedIndBaseLeft
    };
   });
-  if(cachedBtnMetrics.length){
-   const nextBaseW = Math.max(48, Math.round(cachedBtnMetrics[0].width || 72));
-   if(nextBaseW !== cachedBaseIndW){
-    cachedBaseIndW = nextBaseW;
-    indicator.style.width = cachedBaseIndW + 'px';
-   }
-  }
-  cacheDirty = !(cachedTabsW > 0 && cachedBtnMetrics.length > 0 && cachedBaseIndW > 0);
+  cacheDirty = !(cachedTabsW > 0 && cachedBtnMetrics.length > 0);
  }
 
  function commitRestAccent(x, w){
-  const tw = cachedTabsW || tabsEl.offsetWidth || 1;
+  const tw = cachedTabsW || tabsEl.clientWidth || tabsEl.offsetWidth || 1;
   const cx = cachedIndBaseLeft + x + w * 0.5;
   const pct = Math.max(4, Math.min(96, (cx / tw) * 100));
   tabsEl.style.setProperty('--lg-x', `${pct.toFixed(1)}%`);
  }
 
- function renderBubbleFrame(x, w, sx = 1, sy = 1){
-  curX = x; curW = w; curSx = sx; curSy = sy;
-  const visLeft = x + w * (1 - sx) * 0.5;
-  const scaleX = (w * sx) / Math.max(1, cachedBaseIndW || w);
-  indicator.style.transform = `translate3d(${visLeft.toFixed(2)}px, 0, 0) scale3d(${scaleX.toFixed(4)}, ${sy.toFixed(4)}, 1)`;
+ function renderBubbleFrame(x, w, sx = 1, sy = 1, skew = 0){
+  curX = x; curW = w; curSx = sx; curSy = sy; curSkew = skew;
+  if(Math.abs(w - lastAppliedW) > 0.4){
+   lastAppliedW = w;
+   indicator.style.width = w.toFixed(1) + 'px';
+  }
+  indicator.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1) skewX(${skew.toFixed(2)}deg)`;
+  if(litLayer){
+   const tw = cachedTabsW || tabsEl.clientWidth || tabsEl.offsetWidth || 1;
+   const th = cachedTabsH || tabsEl.clientHeight || tabsEl.offsetHeight || 58;
+   const cx = cachedIndBaseLeft + x + w * 0.5;
+   const visW = w * sx;
+   const visLeft = Math.max(0, cx - visW * 0.5);
+   const visRight = Math.min(tw, cx + visW * 0.5);
+   const baseH = Math.max(18, th - cachedIndTop * 2);
+   const visH = baseH * sy;
+   const cy = th * 0.5;
+   const visTop = Math.max(0, cy - visH * 0.5);
+   const visBottom = Math.min(th, cy + visH * 0.5);
+   const rInset = Math.max(0, tw - visRight);
+   const bInset = Math.max(0, th - visBottom);
+   const clipVal = `inset(${visTop.toFixed(1)}px ${rInset.toFixed(1)}px ${bInset.toFixed(1)}px ${visLeft.toFixed(1)}px round 999px)`;
+   if(clipVal !== lastClipVal){
+    lastClipVal = clipVal;
+    litLayer.style.clipPath = clipVal;
+    litLayer.style.webkitClipPath = clipVal;
+   }
+  }
  }
 
  function stopBubbleAnim(){
@@ -19134,39 +19086,95 @@ function setupTabsDrag(){
   }
  }
 
+ function pressBubble(){
+  if(isDragging) return;
+  stopBubbleAnim();
+  refreshTabsCache(false);
+  if(!curW){
+   const activeBtn = cachedBtnMetrics.find(m => m.t === tab) || cachedBtnMetrics[0];
+   if(activeBtn){
+    curX = activeBtn.x;
+    curW = activeBtn.width;
+   }
+  }
+  if(!curW) return;
+  const startSx = curSx, startSy = curSy, startSkew = curSkew;
+  const targetSx = 1.09, targetSy = 1.13;
+  const t0 = performance.now();
+  const dur = 95;
+  const step = (now) => {
+   if(isDragging){ animRaf = null; return; }
+   const u = Math.min(1, Math.max(0, (now - t0) / dur));
+   const e = 1 - Math.pow(1 - u, 3);
+   renderBubbleFrame(
+    curX,
+    curW,
+    startSx + (targetSx - startSx) * e,
+    startSy + (targetSy - startSy) * e,
+    startSkew * (1 - e)
+   );
+   if(u < 1) animRaf = requestAnimationFrame(step);
+   else animRaf = null;
+  };
+  animRaf = requestAnimationFrame(step);
+ }
+
  function animateToTarget(targetX, targetW, animate = true){
   stopBubbleAnim();
   if(!animate || !curW){
-   renderBubbleFrame(targetX, targetW, 1, 1);
+   renderBubbleFrame(targetX, targetW, 1, 1, 0);
    commitRestAccent(targetX, targetW);
    return;
   }
   const startX = curX, startW = curW;
-  const startSx = curSx, startSy = curSy;
+  const startSx = curSx, startSy = curSy, startSkew = curSkew;
   const dx = targetX - startX;
-  const dw = targetW - startW;
-  if(Math.abs(dx) < 0.5 && Math.abs(dw) < 0.5 && Math.abs(startSx - 1) < 0.01 && Math.abs(startSy - 1) < 0.01){
-   renderBubbleFrame(targetX, targetW, 1, 1);
-   commitRestAccent(targetX, targetW);
-   return;
-  }
-  const dur = 200;
-  if(Math.abs(dx) > 2 && typeof boostUiMotionPriority === 'function'){
-   boostUiMotionPriority(220);
+  const moveDir = Math.abs(dx) > 2 ? Math.sign(dx) : 0;
+  const dur = moveDir !== 0 ? 270 : 190;
+  if(moveDir !== 0 && typeof boostUiMotionPriority === 'function'){
+   boostUiMotionPriority(300);
   }
   const t0 = performance.now();
   const step = (now) => {
    const u = Math.min(1, Math.max(0, (now - t0) / dur));
-   const e = 1 - Math.pow(1 - u, 3);
-   const x = startX + dx * e;
-   const w = startW + dw * e;
-   const sx = startSx + (1 - startSx) * e;
-   const sy = startSy + (1 - startSy) * e;
-   renderBubbleFrame(x, w, sx, sy);
+   if(moveDir !== 0){
+    const travelU = Math.min(1, u / 0.76);
+    const baseEase = 1 - Math.pow(1 - travelU, 2.8);
+    const bounceAmp = Math.min(3.8, Math.max(2.0, Math.abs(dx) * 0.025));
+    const over = (u >= 0.58)
+     ? Math.sin(((u - 0.58) / 0.42) * Math.PI) * bounceAmp * moveDir
+     : 0;
+    const x = startX + dx * baseEase + over;
+    const wEase = 1 - Math.pow(1 - Math.min(1, u / 0.85), 2.5);
+    const w = startW + (targetW - startW) * wEase;
+    let sx, sy, skew;
+    if(u < 0.60){
+     const p = u / 0.60;
+     const arch = Math.sin(p * Math.PI);
+     const baseSx = startSx + (1.0 - startSx) * p;
+     const baseSy = startSy + (1.0 - startSy) * p;
+     sx = baseSx + arch * 0.085;
+     sy = baseSy - arch * 0.045;
+     skew = startSkew * (1 - p) - moveDir * 3.0 * arch;
+    } else {
+     const p = (u - 0.60) / 0.40;
+     const squash = Math.sin(p * Math.PI);
+     sx = 1 - squash * 0.032;
+     sy = 1 + squash * 0.038;
+     skew = moveDir * 0.8 * squash * (1 - p);
+    }
+    renderBubbleFrame(x, w, sx, sy, skew);
+   } else {
+    const settle = Math.sin(u * Math.PI);
+    const decay = 1 - Math.pow(u, 1.4);
+    const sx = 1 + (startSx - 1) * decay - settle * 0.014;
+    const sy = 1 + (startSy - 1) * decay + settle * 0.018;
+    renderBubbleFrame(targetX, targetW, sx, sy, startSkew * (1 - u));
+   }
    if(u < 1) animRaf = requestAnimationFrame(step);
    else {
     animRaf = null;
-    renderBubbleFrame(targetX, targetW, 1, 1);
+    renderBubbleFrame(targetX, targetW, 1, 1, 0);
     commitRestAccent(targetX, targetW);
    }
   };
@@ -19187,15 +19195,12 @@ function setupTabsDrag(){
     }
     return;
    }
-   activeTargetTab = tab;
-   lastHoverIdx = activeBtn.idx;
    animateToTarget(activeBtn.x, activeBtn.width, animate);
-  },
-  isSyncedTo(t){
-   return activeTargetTab === t;
   },
   invalidateAndSync(animate = false){
    cacheDirty = true;
+   lastAppliedW = -1;
+   lastClipVal = '';
    if(!isDragging) this.syncToActive(animate);
   }
  };
@@ -19228,8 +19233,8 @@ function setupTabsDrag(){
   }
   return last.width;
  }
- let tabsLastDragX = 0, tabsLastDragTime = 0, tabsCurrentSpeed = 0;
- function setIndicatorToClientX(clientX, speed = 0){
+ let tabsLastDragX = 0, tabsLastDragTime = 0, tabsCurrentSpeed = 0, tabsCurrentDir = 0;
+ function setIndicatorToClientX(clientX, speed = 0, dir = 0){
   if(!cachedTabsRect || !cachedBtnMetrics.length) refreshTabsCache(false);
   if(!cachedBtnMetrics.length) return 0;
   stopBubbleAnim();
@@ -19240,15 +19245,11 @@ function setupTabsDrag(){
   const maxX = (lastM.x + lastM.width) - targetW;
   const rawLeft = (clientX - cachedTabsRect.left - cachedIndBaseLeft) - targetW * 0.5;
   const clampedLeft = Math.max(minX, Math.min(maxX, rawLeft));
-  const stretchX = 1.04 + Math.min(0.10, speed * 0.05);
-  const stretchY = 1.04;
-  renderBubbleFrame(clampedLeft, targetW, stretchX, stretchY);
-  if(currentHoverIdx !== lastHoverIdx){
-   lastHoverIdx = currentHoverIdx;
-   for(let i = 0; i < cachedBtnMetrics.length; i++){
-    cachedBtnMetrics[i].el.classList.toggle('on', i === currentHoverIdx);
-   }
-  }
+  const stretchX = 1.07 + Math.min(0.15, speed * 0.075);
+  const stretchY = Math.max(0.95, 1.09 - Math.min(0.11, speed * 0.045));
+  const skewX = speed > 0.04 ? (-dir * Math.min(4.2, speed * 1.85)) : 0;
+  renderBubbleFrame(clampedLeft, targetW, stretchX, stretchY, skewX);
+  tabsEl.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === currentHoverIdx));
   return currentHoverIdx;
  }
  function onDragStart(clientX, clientY){
@@ -19261,16 +19262,17 @@ function setupTabsDrag(){
   tabsLastDragX = clientX;
   tabsLastDragTime = performance.now();
   tabsCurrentSpeed = 0;
+  tabsCurrentDir = 0;
   currentHoverIdx = findBtnIdxAtClientX(clientX);
-  lastHoverIdx = -1;
   tabsEl.classList.add('pressing');
+  pressBubble();
  }
  function onDragMove(clientX, clientY, e){
   if(!canTrack) return;
   const dx = clientX - dragStartX;
   const dy = clientY - dragStartY;
   if(!hasMovedBeyondThreshold){
-   if(Math.abs(dx) > 4 || Math.abs(dy) > 4){
+   if(Math.abs(dx) > 3 || Math.abs(dy) > 3){
     hasMovedBeyondThreshold = true;
     isDragging = true;
     tabsEl.classList.add('dragging');
@@ -19283,13 +19285,15 @@ function setupTabsDrag(){
    const vx = (clientX - tabsLastDragX) / dt;
    tabsLastDragX = clientX;
    tabsLastDragTime = now;
-   tabsCurrentSpeed = Math.min(2.2, Math.abs(vx));
+   tabsCurrentSpeed = Math.min(2.5, Math.abs(vx));
+   tabsCurrentDir = Math.sign(vx) || tabsCurrentDir;
    pendingDragClientX = clientX;
    pendingDragSpeed = tabsCurrentSpeed;
+   pendingDragDir = tabsCurrentDir;
    if(!dragRaf){
     dragRaf = requestAnimationFrame(() => {
      dragRaf = null;
-     if(isDragging) setIndicatorToClientX(pendingDragClientX, pendingDragSpeed);
+     if(isDragging) setIndicatorToClientX(pendingDragClientX, pendingDragSpeed, pendingDragDir);
     });
    }
   }
@@ -19310,10 +19314,7 @@ function setupTabsDrag(){
   if(dropIdx < 0 || dropIdx > maxIdx) dropIdx = Math.max(0, TABS_ORDER.indexOf(tab));
   const targetTab = (cachedBtnMetrics[dropIdx] && cachedBtnMetrics[dropIdx].t) || TABS_ORDER[dropIdx] || tab;
   tabsEl.dataset.active = targetTab;
-  for(let i = 0; i < cachedBtnMetrics.length; i++){
-   cachedBtnMetrics[i].el.classList.toggle('on', i === dropIdx);
-  }
-  lastHoverIdx = dropIdx;
+  tabsEl.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === dropIdx));
   // Blocca click sintetici ritardati del browser per evitare scatti
   tabsEl._blockClickUntil = performance.now() + 450;
   isDragging = false;
@@ -19396,12 +19397,14 @@ function setupTabsDrag(){
    switchTab(targetTab);
   };
  });
- window.addEventListener('resize', () => { cacheDirty = true; syncTabsIndicator(false); }, { passive: true });
- window.addEventListener('orientationchange', () => setTimeout(() => { cacheDirty = true; syncTabsIndicator(false); }, 120), { passive: true });
+ window.addEventListener('resize', () => { cacheDirty = true; lastAppliedW = -1; lastClipVal = ''; syncTabsIndicator(false); }, { passive: true });
+ window.addEventListener('orientationchange', () => setTimeout(() => { cacheDirty = true; lastAppliedW = -1; lastClipVal = ''; syncTabsIndicator(false); }, 120), { passive: true });
  if(typeof ResizeObserver !== 'undefined'){
   let tabsResizeRaf = null;
   const ro = new ResizeObserver(() => {
    cacheDirty = true;
+   lastAppliedW = -1;
+   lastClipVal = '';
    if(!isDragging && !tabsResizeRaf){
     tabsResizeRaf = requestAnimationFrame(() => {
      tabsResizeRaf = null;
@@ -19414,6 +19417,8 @@ function setupTabsDrag(){
  tabsEl.addEventListener('transitionend', e => {
   if(e && e.target === tabsEl && (e.propertyName === 'left' || e.propertyName === 'right' || e.propertyName === 'width' || e.propertyName === 'max-width')){
    cacheDirty = true;
+   lastAppliedW = -1;
+   lastClipVal = '';
    if(!isDragging) syncTabsIndicator(false);
   }
  });
@@ -20326,7 +20331,7 @@ function updateMediaSessionMetadata(s, customCover){
   bindMediaSessionActions();
   const coverUrl=customCover||getCover(s);
   const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
-  const fallbackIcon=new URL('icon-512.png?v=230', window.location.href).href;
+  const fallbackIcon=new URL('icon-512.png?v=234', window.location.href).href;
   const artUrl=coverUrl||fallbackIcon;
   const artMime=coverUrl?mime:'image/png';
   const art=[
@@ -22748,41 +22753,6 @@ function searchFromNowPlaying(queryVal){
 
 // Funzione principale di rendering del riproduttore
 let _npRenderedSongKey = '';
-let _npMarqueeTimer = null;
-let _npPendingMarquee = false;
-
-function scheduleNpMarqueeUpdate(delay = 100){
-  clearTimeout(_npMarqueeTimer);
-  _npMarqueeTimer = setTimeout(() => {
-    _npMarqueeTimer = null;
-    if(typeof npMorphBusy !== 'undefined' && npMorphBusy){
-      _npPendingMarquee = true;
-      return;
-    }
-    const titleText = $('#np-title-text');
-    const subText = $('#np-sub-text');
-    const titleVp = $('#np-title-vp');
-    const subVp = $('#np-sub-vp');
-    if(titleText && titleVp){
-      const diff = titleText.scrollWidth - titleVp.clientWidth;
-      if(diff > 8){
-        titleText.style.setProperty('--np-mq-dist', `-${diff + 16}px`);
-        titleText.classList.add('np-marquee-active');
-      } else {
-        titleText.classList.remove('np-marquee-active');
-      }
-    }
-    if(subText && subVp){
-      const diff = subText.scrollWidth - subVp.clientWidth;
-      if(diff > 8){
-        subText.style.setProperty('--np-mq-dist', `-${diff + 16}px`);
-        subText.classList.add('np-marquee-active');
-      } else {
-        subText.classList.remove('np-marquee-active');
-      }
-    }
-  }, delay);
-}
 
 function renderNpBar(){
   const s = cur();
@@ -22799,17 +22769,13 @@ function renderNpBar(){
   if(npState === 'none'){
     npState = 'mini';
   }
-  const isMorphBusy = (typeof npMorphBusy !== 'undefined' && npMorphBusy);
-  const isMorphing = isMorphBusy || (typeof document !== 'undefined' && document.body && document.body.classList.contains('np-morphing'));
-  // Applica classe stato a #np-bar (evita sovrascritture a metà morph)
-  if(!isMorphBusy){
-    bar.className = 'np-state-' + npState;
-    if(npState === 'sidebar'){
-      bar.classList.add(npDockSide === 'left' ? 'dock-left' : 'dock-right');
-    }
+  // Applica classe stato a #np-bar
+  bar.className = 'np-state-' + npState;
+  if(npState === 'sidebar'){
+    bar.classList.add(npDockSide === 'left' ? 'dock-left' : 'dock-right');
   }
-  const closingFullMorph = (isMorphBusy && typeof npMorphTargetState !== 'undefined' && npMorphTargetState && npMorphTargetState !== 'full');
-  if(!isMorphing && !(typeof npMorphInteractive !== 'undefined' && npMorphInteractive)){
+  const closingFullMorph = (typeof npMorphBusy !== 'undefined' && npMorphBusy && typeof npMorphTargetState !== 'undefined' && npMorphTargetState && npMorphTargetState !== 'full');
+  if(!(typeof npMorphInteractive !== 'undefined' && npMorphInteractive)){
     document.documentElement.classList.toggle('np-locked-scroll', npState === 'full' && !closingFullMorph);
     document.body.classList.toggle('has-mini', npState === 'mini');
     document.body.classList.toggle('np-locked-scroll', npState === 'full' && !closingFullMorph);
@@ -22935,43 +22901,56 @@ function renderNpBar(){
       }
     }
   }
-  // Gestione marquee fluido per titoli lunghi (differito se il morph è attivo)
-  if(isMorphing){
-    _npPendingMarquee = true;
-  } else {
-    scheduleNpMarqueeUpdate(100);
-  }
-  // Aggiorna testi se aperti (in mini bar la copertina DEVE SEMPRE mostrarsi!)
-  if(!isMorphBusy){
-    const coverBox = $('#np-cover-box');
-    const lyrWrap = $('#np-lyrics-wrap');
-    const lyrContainer = $('#full-lyrics-container');
-    const wasLyricsHidden = !lyrWrap || lyrWrap.style.display === 'none' || lyrWrap.offsetParent === null;
-    if(npState === 'mini'){
-      if(coverBox) coverBox.style.display = 'flex';
-      if(lyrWrap) lyrWrap.style.display = 'none';
-      if(typeof stopLyricsRafLoop === 'function') stopLyricsRafLoop();
-    } else if(showLyrics){
-      if(coverBox) coverBox.style.display = 'none';
-      if(lyrWrap) lyrWrap.style.display = 'block';
-      if(lyrContainer && s){
-        if(typeof syncLyricsView === 'function'){
-          syncLyricsView(s, { afterLayout: wasLyricsHidden });
-        } else {
-          lyrContainer.innerHTML = renderLyricsHtml(s);
-          updateLyricsProgress(getEffectiveLyricTime(s), { forceScroll: true, smooth: false });
-        }
+  // Gestione marquee fluido per titoli lunghi
+  setTimeout(() => {
+    if(titleText && titleVp){
+      const diff = titleText.scrollWidth - titleVp.clientWidth;
+      if(diff > 8){
+        titleText.style.setProperty('--np-mq-dist', `-${diff + 16}px`);
+        titleText.classList.add('np-marquee-active');
+      } else {
+        titleText.classList.remove('np-marquee-active');
       }
-      if(typeof au !== 'undefined' && au && !au.paused && typeof document !== 'undefined' && !document.hidden && typeof startLyricsRafLoop === 'function'){
-        startLyricsRafLoop();
-      } else if(typeof stopLyricsRafLoop === 'function'){
-        stopLyricsRafLoop();
-      }
-    } else {
-      if(coverBox) coverBox.style.display = 'flex';
-      if(lyrWrap) lyrWrap.style.display = 'none';
-      if(typeof stopLyricsRafLoop === 'function') stopLyricsRafLoop();
     }
+    if(subText && subVp){
+      const diff = subText.scrollWidth - subVp.clientWidth;
+      if(diff > 8){
+        subText.style.setProperty('--np-mq-dist', `-${diff + 16}px`);
+        subText.classList.add('np-marquee-active');
+      } else {
+        subText.classList.remove('np-marquee-active');
+      }
+    }
+  }, 100);
+  // Aggiorna testi se aperti (in mini bar la copertina DEVE SEMPRE mostrarsi!)
+  const coverBox = $('#np-cover-box');
+  const lyrWrap = $('#np-lyrics-wrap');
+  const lyrContainer = $('#full-lyrics-container');
+  const wasLyricsHidden = !lyrWrap || lyrWrap.style.display === 'none' || lyrWrap.offsetParent === null;
+  if(npState === 'mini'){
+    if(coverBox) coverBox.style.display = 'flex';
+    if(lyrWrap) lyrWrap.style.display = 'none';
+    if(typeof stopLyricsRafLoop === 'function') stopLyricsRafLoop();
+  } else if(showLyrics){
+    if(coverBox) coverBox.style.display = 'none';
+    if(lyrWrap) lyrWrap.style.display = 'block';
+    if(lyrContainer && s){
+      if(typeof syncLyricsView === 'function'){
+        syncLyricsView(s, { afterLayout: wasLyricsHidden });
+      } else {
+        lyrContainer.innerHTML = renderLyricsHtml(s);
+        updateLyricsProgress(getEffectiveLyricTime(s), { forceScroll: true, smooth: false });
+      }
+    }
+    if(typeof au !== 'undefined' && au && !au.paused && typeof document !== 'undefined' && !document.hidden && typeof startLyricsRafLoop === 'function'){
+      startLyricsRafLoop();
+    } else if(typeof stopLyricsRafLoop === 'function'){
+      stopLyricsRafLoop();
+    }
+  } else {
+    if(coverBox) coverBox.style.display = 'flex';
+    if(lyrWrap) lyrWrap.style.display = 'none';
+    if(typeof stopLyricsRafLoop === 'function') stopLyricsRafLoop();
   }
   updateNpControls();
   updateSubBar(s);
@@ -23003,7 +22982,6 @@ function toggleZenMode(){
 // ==========================================================================
 let npLastMiniRect = null;
 let npLastMiniCoverRect = null;
-let npLastMiniViewport = '';
 let npMorphBusy = false;
 let npMorphInteractive = false;
 let npMorphTargetState = null;
@@ -23094,61 +23072,8 @@ function npBeginMorph(){
   if(bar) bar.style.setProperty('animation', 'none', 'important');
 }
 
-// Calcolo analitico esatto della mini bar (senza mai commutare classe/layout mentre il player è fullscreen)
-function npComputeMiniLayout(){
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  const isNativeAndroid = document.documentElement.classList.contains('is-native-android');
-  let safeBottom = 0;
-  try {
-    const hasPlayerPad = document.body.classList.contains('has-mini') || document.body.classList.contains('np-full-active');
-    const basePad = hasPlayerPad ? 176 : 92;
-    const compPad = parseFloat(getComputedStyle(document.body).paddingBottom);
-    const compSafe = (Number.isFinite(compPad) && compPad > basePad) ? (compPad - basePad) : 0;
-    if(isNativeAndroid){
-      const inlineInset = parseFloat(document.documentElement.style.getPropertyValue('--android-inset-bottom'));
-      safeBottom = Number.isFinite(inlineInset) ? Math.max(0, inlineInset, compSafe) : compSafe;
-    } else {
-      safeBottom = compSafe;
-    }
-  } catch(e){}
-  const isNarrow = vw <= 768;
-  const sideMargin = isNarrow ? 8 : 10;
-  const height = isNarrow ? 78 : 80;
-  let maxW = 860;
-  if(vw >= 1680) maxW = Math.min(1280, vw - 80);
-  else if(vw >= 1280) maxW = Math.min(1180, vw - 56);
-  else if(vw >= 900) maxW = Math.min(1040, vw - 40);
-  const width = Math.min(Math.max(0, vw - sideMargin * 2), maxW);
-  const left = Math.round((vw - width) * 0.5 * 10) / 10;
-  const bottomBase = isNativeAndroid ? 92 : (vw <= 430 ? 88 : (isNarrow ? 92 : 96));
-  const bottom = vh - (bottomBase + safeBottom);
-  const top = bottom - height;
-  const coverSize = isNarrow ? 54 : 58;
-  const coverLeftOff = isNarrow ? 10 : 12;
-  const coverTop = Math.round((top + (height - coverSize) * 0.5) * 10) / 10;
-  return {
-    rect: { left, top, right: left + width, bottom, width, height },
-    cover: { left: left + coverLeftOff, top: coverTop, width: coverSize, height: coverSize }
-  };
-}
-
-function npGetMiniLayout(){
-  const vpKey = `${window.innerWidth}x${window.innerHeight}`;
-  if(npLastMiniRect && npLastMiniRect.width >= 10 && npLastMiniViewport === vpKey){
-    const fallbackCover = npLastMiniCoverRect ? npNormalizeSquareRect(npLastMiniCoverRect) : npComputeMiniLayout().cover;
-    return { rect: npLastMiniRect, cover: fallbackCover };
-  }
-  const computed = npComputeMiniLayout();
-  npLastMiniRect = computed.rect;
-  npLastMiniCoverRect = computed.cover;
-  npLastMiniViewport = vpKey;
-  return computed;
-}
-
 // Misura il layout che il player avrebbe in un altro stato senza mostrarlo (scambio classe nello stesso frame)
 function npMeasureLayout(state){
-  if(state === 'mini') return npGetMiniLayout();
   const bar = $('#np-bar');
   const cb = $('#np-cover-box');
   if(!bar) return { rect: null, cover: null };
@@ -23183,22 +23108,21 @@ function npCleanupMorph(finalizeTarget = false){
   if(npMorphFinishRaf){ cancelAnimationFrame(npMorphFinishRaf); npMorphFinishRaf = null; }
   if(npMorphRemoveClassRaf){ cancelAnimationFrame(npMorphRemoveClassRaf); npMorphRemoveClassRaf = null; }
   if(npMorphGhostRemoveRaf){ cancelAnimationFrame(npMorphGhostRemoveRaf); npMorphGhostRemoveRaf = null; }
-  document.querySelectorAll('.np-morph-ghost').forEach(el => {
-    if(el !== npMorphGhost){ try { el.remove(); } catch(e){} }
-  });
   npMorphToken++;
   const target = npMorphTargetState;
   npMorphTargetState = null;
   npMorphInteractive = false;
   npMorphBusy = false;
-
-  if(npMorphGhost){
-    try {
-      const frozenT = getComputedStyle(npMorphGhost).transform;
-      if(frozenT && frozenT !== 'none') npMorphGhost.style.transform = frozenT;
-    } catch(e){}
+  if(finalizeTarget && target){
+    const changed = (npState !== target);
+    npState = target;
+    if(changed) renderNpBar();
+    npSyncBodyState();
   }
-
+  const coverBox = $('#np-cover-box');
+  if(coverBox) coverBox.style.removeProperty('opacity');
+  [npMorphGhost, npMorphShell, npMorphDim].forEach(el => { if(el){ try { el.remove(); } catch(e){} } });
+  npMorphGhost = null; npMorphShell = null; npMorphDim = null;
   npMorphAnims.forEach(a => { try { a.onfinish = null; a.cancel(); } catch(e){} });
   npMorphAnims = [];
   const bar = $('#np-bar');
@@ -23209,50 +23133,20 @@ function npCleanupMorph(finalizeTarget = false){
     bar.style.removeProperty('opacity');
     bar.style.removeProperty('animation');
   }
-  const coverBox = $('#np-cover-box');
-  if(coverBox) coverBox.style.removeProperty('opacity');
-
-  [npMorphShell, npMorphDim].forEach(el => { if(el){ try { el.remove(); } catch(e){} } });
-  npMorphShell = null;
-  npMorphDim = null;
-  const ghost = npMorphGhost;
-  npMorphGhost = null;
-
-  if(finalizeTarget && target){
-    const changed = (npState !== target);
-    npState = target;
-    if(changed) renderNpBar();
-    document.documentElement.classList.toggle('np-locked-scroll', npState === 'full');
-    document.body.classList.toggle('has-mini', npState === 'mini');
-    document.body.classList.toggle('np-locked-scroll', npState === 'full');
-    document.body.classList.toggle('np-full-active', npState === 'full');
-    document.body.classList.toggle('np-sidebar-active', npState === 'sidebar');
-    document.body.classList.toggle('np-sidebar-left', npState === 'sidebar' && npDockSide === 'left');
+  const miniBg = $('#np-mini-bg');
+  if(miniBg){
+    miniBg.style.removeProperty('opacity');
+    miniBg.style.removeProperty('animation');
   }
-
-  if(ghost){
-    npMorphGhostRemoveRaf = requestAnimationFrame(() => {
-      npMorphGhostRemoveRaf = null;
-      try { ghost.remove(); } catch(e){}
-    });
+  const expBg = $('#np-exp-bg');
+  if(expBg){
+    expBg.style.removeProperty('opacity');
+    expBg.style.removeProperty('animation');
   }
-
   npMorphRemoveClassRaf = requestAnimationFrame(() => {
     npMorphRemoveClassRaf = null;
     document.body.classList.remove('np-morphing');
     _npUiMotionUntil = (typeof performance !== 'undefined') ? (performance.now() + 50) : 0;
-    if(finalizeTarget && target){
-      syncStatusBarThemeColor();
-      if(typeof syncAppHistoryGuard === 'function') syncAppHistoryGuard();
-      const tEl = $('.tabs');
-      if(tEl && tEl._liquidCtrl && typeof tEl._liquidCtrl.invalidateAndSync === 'function'){
-        tEl._liquidCtrl.invalidateAndSync(false);
-      }
-    }
-    if(_npPendingMarquee){
-      _npPendingMarquee = false;
-      scheduleNpMarqueeUpdate(0);
-    }
   });
 }
 
@@ -23354,17 +23248,8 @@ function npStaggerOut(els, dur, opts = {}){
   return out;
 }
 
-// Settle rapido GPU-only di testo e controlli nella mini barra al termine della chiusura
-function npPopInMini(){
-  const els = [document.getElementById('np-meta'), document.getElementById('np-controls')].filter(Boolean);
-  els.forEach(el => {
-    try {
-      if(typeof el.animate === 'function'){
-        el.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 110, easing: 'ease-out', fill: 'none' });
-      }
-    } catch(e){}
-  });
-}
+// La mini barra mantiene subito visibili testo e controlli senza lampeggiare al termine della chiusura
+function npPopInMini(){}
 
 function npAnimateExpBg(kfOpacity, dur, scaleFrom, scaleTo){
   const expBg = $('#np-exp-bg');
@@ -23374,14 +23259,7 @@ function npAnimateExpBg(kfOpacity, dur, scaleFrom, scaleTo){
 // Conclude una transizione non interattiva
 function npRunMorph(dur, done){
   const tok = npMorphToken;
-  let doneOnce = false;
-  const fin = () => {
-    if(doneOnce) return;
-    doneOnce = true;
-    clearTimeout(npMorphTimer);
-    npMorphTimer = null;
-    if(npMorphBusy && tok === npMorphToken) done();
-  };
+  const fin = () => { if(npMorphBusy && tok === npMorphToken) done(); };
   const main = npMorphAnims[0];
   if(main) main.onfinish = fin;
   npMorphTimer = setTimeout(fin, dur + 90);
@@ -23404,20 +23282,8 @@ function npInteractiveCtrl(DUR, fwdState, backState, onDone = null){
   };
   return {
     dur: DUR,
-    setProgress(p, immediate = false){
-      const clamped = Math.max(0, Math.min(1, p));
-      if(immediate){
-        if(progRaf){
-          cancelAnimationFrame(progRaf);
-          progRaf = null;
-        }
-        pendingP = null;
-        curP = clamped;
-        const t = curP * DUR;
-        npMorphAnims.forEach(a => { try { a.currentTime = t; } catch(e){} });
-        return;
-      }
-      pendingP = clamped;
+    setProgress(p){
+      pendingP = Math.max(0, Math.min(1, p));
       if(!progRaf) progRaf = requestAnimationFrame(flushProgress);
     },
     finish(forward, velocity = 0){
@@ -23437,8 +23303,6 @@ function npInteractiveCtrl(DUR, fwdState, backState, onDone = null){
       const doneTo = (st) => () => {
         if(finished) return;
         finished = true;
-        clearTimeout(npMorphTimer);
-        npMorphTimer = null;
         if(npMorphFinishRaf){ cancelAnimationFrame(npMorphFinishRaf); npMorphFinishRaf = null; }
         if(!npMorphBusy || tok !== npMorphToken) return;
         npMorphTargetState = st;
@@ -23474,7 +23338,8 @@ function npInteractiveCtrl(DUR, fwdState, backState, onDone = null){
         if(u < 1){
           npMorphFinishRaf = requestAnimationFrame(step);
         } else {
-          npMorphFinishRaf = requestAnimationFrame(d);
+          npMorphFinishRaf = null;
+          d();
         }
       };
       npMorphFinishRaf = requestAnimationFrame(step);
@@ -23521,19 +23386,18 @@ function expandNpBar(opts = {}){
   // 1. Misura barra e copertina mini PRIMA del cambio di stato
   npBeginMorph();
   const miniRadius = window.innerWidth <= 768 ? 22 : 24;
-  const miniCoverRadius = window.innerWidth <= 768 ? 14 : 16;
   const miniRect = npPlainRect(bar.getBoundingClientRect());
   const cb = $('#np-cover-box');
   const miniCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
   npLastMiniRect = miniRect;
   npLastMiniCoverRect = miniCoverRect;
-  npLastMiniViewport = `${window.innerWidth}x${window.innerHeight}`;
 
-  // 2. Passa allo stato schermata intera (sync body/bridge differito a fine morph)
+  // 2. Passa allo stato schermata intera
   npMorphInteractive = interactive;
   npState = 'full';
   npMorphTargetState = 'full';
   renderNpBar();
+  if(!interactive) npSyncBodyState();
 
   if(!miniRect || miniRect.width < 10){
     npMorphTargetState = null;
@@ -23551,11 +23415,22 @@ function expandNpBar(opts = {}){
     { clipPath: 'inset(0px 0px 0px 0px round 0px)' }
   ], { duration: DUR, easing: ease, fill: 'both' }));
 
-  // 4. La libreria dietro si scurisce e lo sfondo espanso emerge dolcemente sopra .np-mini-bg opaco
+  // 4. La libreria dietro si scurisce e lo sfondo espanso emerge sopra .np-mini-bg mantenendo 100% opacità
   npAddDim(0, 0.55, DUR, ease);
+  const miniBgOpen = $('#np-mini-bg');
+  if(miniBgOpen){
+    try {
+      npMorphAnims.push(miniBgOpen.animate([
+        { opacity: 1, offset: 0 },
+        { opacity: 1, offset: 0.55, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
+        { opacity: 0, offset: 0.92 },
+        { opacity: 0, offset: 1 }
+      ], { duration: DUR, easing: 'linear', fill: 'both' }));
+    } catch(e){}
+  }
   npAnimateExpBg([
     { opacity: 0, offset: 0, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
-    { opacity: 1, offset: 0.6 },
+    { opacity: 1, offset: 0.55 },
     { opacity: 1, offset: 1 }
   ], DUR, 1.18, 1);
 
@@ -23564,7 +23439,7 @@ function expandNpBar(opts = {}){
 
   // 6. La copertina vola dalla mini alla grande con un leggero rimbalzo
   const fullCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
-  npFlyCover(miniCoverRect, miniCoverRadius, fullCoverRect, 24, DUR, interactive ? 'linear' : NP_MORPH_EASE_SPRING, 0, 1, '0 4px 14px rgba(0,0,0,0.4)', '0 16px 48px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, #c8c6c0)');
+  npFlyCover(miniCoverRect, 16, fullCoverRect, 24, DUR, interactive ? 'linear' : NP_MORPH_EASE_SPRING, 0, 1, '0 4px 14px rgba(0,0,0,0.4)', '0 16px 48px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, #c8c6c0)');
 
   if(interactive) return npInteractiveCtrl(DUR, 'full', 'mini');
   npRunMorph(DUR, () => npCleanupMorph(true));
@@ -23581,6 +23456,10 @@ function collapseNpBar(opts = {}){
   isZenActive = false;
   clearTimeout(_zenAnimTimer);
   if(bar) bar.classList.remove('np-zen-active', 'np-zen-anim');
+  if(!interactive){
+    document.documentElement.classList.remove('np-locked-scroll');
+    document.body.classList.remove('np-locked-scroll');
+  }
   if(npMorphBusy) npCleanupMorph(true);
 
   const finishToMini = () => {
@@ -23601,15 +23480,35 @@ function collapseNpBar(opts = {}){
   npBeginMorph();
   npMorphInteractive = interactive;
   const miniRadius = window.innerWidth <= 768 ? 22 : 24;
-  const miniCoverRadius = window.innerWidth <= 768 ? 14 : 16;
   const cb = $('#np-cover-box');
   const fullCoverRect = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
-  // Usa cache viewport o calcolo analitico puro della mini barra (senza mai mutare #np-bar durante il morph)
-  const m = npGetMiniLayout();
-  const miniRect = m.rect, miniCoverRect = m.cover;
+  // Misura esatta della mini barra di destinazione (fallback al rettangolo standard)
+  const m = npMeasureLayout('mini');
+  let miniRect = m.rect, miniCoverRect = m.cover;
+  if(!miniRect || miniRect.width < 10){
+    miniRect = npLastMiniRect;
+    miniCoverRect = npNormalizeSquareRect(npLastMiniCoverRect);
+  }
+  if(!miniRect || miniRect.width < 10){
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const mw = Math.min(vw - 24, 560);
+    const ml = Math.round((vw - mw) / 2);
+    const mb = vh - 92;
+    miniRect = { left: ml, right: ml + mw, top: mb - 78, bottom: mb, width: mw, height: 78 };
+    miniCoverRect = { left: ml + 10, top: mb - 66, width: 54, height: 54 };
+  }
+  npLastMiniRect = miniRect;
+  npLastMiniCoverRect = miniCoverRect;
 
   npMorphBusy = true;
   npMorphTargetState = 'mini';
+  if(interactive){
+    document.body.classList.remove('np-full-active');
+    syncStatusBarThemeColor();
+  } else {
+    document.body.classList.remove('np-full-active');
+    syncStatusBarThemeColor();
+  }
   const DUR = NP_MORPH_DUR_CLOSE;
   const ease = interactive ? 'linear' : NP_MORPH_EASE_CLOSE;
 
@@ -23620,11 +23519,20 @@ function collapseNpBar(opts = {}){
   ], { duration: DUR, easing: ease, fill: 'both' }));
 
   npAddDim(0.55, 0, DUR, ease);
-  // #np-mini-bg resta solido dietro #np-exp-bg; #np-exp-bg sfuma dolcemente fino a 0 prima della chiusura
+  // .np-mini-bg resta sempre solido al 100% sotto mentre .np-exp-bg sfuma via (zero traslucenze sul background)
+  const miniBg = $('#np-mini-bg');
+  if(miniBg){
+    try {
+      npMorphAnims.push(miniBg.animate([
+        { opacity: 1, offset: 0 },
+        { opacity: 1, offset: 1 }
+      ], { duration: DUR, easing: 'linear', fill: 'both' }));
+    } catch(e){}
+  }
   npAnimateExpBg([
     { opacity: 1, offset: 0 },
-    { opacity: 1, offset: 0.22, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
-    { opacity: 0, offset: 0.96 },
+    { opacity: 1, offset: 0.16, easing: interactive ? 'linear' : NP_MORPH_EASE_FADE },
+    { opacity: 0, offset: 0.85 },
     { opacity: 0, offset: 1 }
   ], DUR, 1, 1.12);
 
@@ -23632,7 +23540,7 @@ function collapseNpBar(opts = {}){
   npMorphAnims.push(...npStaggerOut(npContentEls(), DUR, { start: 0, step: 0.03, span: 0.32, dist: 22, ease: interactive ? 'linear' : NP_MORPH_EASE_OUT }));
 
   // Copertina: torna nella posizione della barra
-  npFlyCover(fullCoverRect, 24, miniCoverRect, miniCoverRadius, DUR, ease, 0, 1, '0 16px 48px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, #c8c6c0)', '0 4px 14px rgba(0,0,0,0.4)');
+  npFlyCover(fullCoverRect, 24, miniCoverRect, 16, DUR, ease, 0, 1, '0 16px 48px rgba(0, 0, 0, 0.75), 0 0 30px var(--np-c1, #c8c6c0)', '0 4px 14px rgba(0,0,0,0.4)');
 
   if(interactive) return npInteractiveCtrl(DUR, 'mini', 'full');
   npRunMorph(DUR, finishToMini);
@@ -23653,7 +23561,6 @@ function npMorphMiniToSidebar(opts = {}){
   const miniCover = cb ? npNormalizeSquareRect(cb.getBoundingClientRect()) : null;
   npLastMiniRect = miniRect;
   npLastMiniCoverRect = miniCover;
-  npLastMiniViewport = `${window.innerWidth}x${window.innerHeight}`;
 
   npMorphInteractive = interactive;
   npState = 'sidebar';
@@ -23685,9 +23592,10 @@ function npMorphMiniToSidebar(opts = {}){
   const miniT = `translate3d(${(miniRect.left - sideRect.left).toFixed(2)}px, ${(miniRect.top - sideRect.top).toFixed(2)}px, 0) scale(${(miniRect.width / Math.max(1, sideRect.width)).toFixed(4)}, ${(miniRect.height / Math.max(1, sideRect.height)).toFixed(4)})`;
   const sideT = 'translate3d(0px, 0px, 0) scale(1, 1)';
   npMorphAnims.push(npMorphShell.animate([
-    { transform: miniT, offset: 0, easing: easeMain },
-    { transform: sideT, offset: REVEAL },
-    { transform: sideT, offset: 1 }
+    { transform: miniT, opacity: 1, offset: 0, easing: easeMain },
+    { transform: sideT, opacity: 1, offset: REVEAL },
+    { transform: sideT, opacity: 0, offset: Math.min(1, REVEAL + 0.12) },
+    { transform: sideT, opacity: 0, offset: 1 }
   ], { duration: DUR, easing: 'linear', fill: 'both' }));
 
   npAnimateExpBg([
@@ -23724,7 +23632,6 @@ function npMorphSidebarToMini(opts = {}){
   }
   npLastMiniRect = miniRect;
   npLastMiniCoverRect = miniCover;
-  npLastMiniViewport = `${window.innerWidth}x${window.innerHeight}`;
 
   // In modalità automatica la libreria inizia subito a riprendersi lo spazio; in 1:1 resta stabile finché rilasci
   if(!interactive){
@@ -23756,10 +23663,11 @@ function npMorphSidebarToMini(opts = {}){
   const miniT = `translate3d(${(miniRect.left - sideRect.left).toFixed(2)}px, ${(miniRect.top - sideRect.top).toFixed(2)}px, 0) scale(${(miniRect.width / Math.max(1, sideRect.width)).toFixed(4)}, ${(miniRect.height / Math.max(1, sideRect.height)).toFixed(4)})`;
   const sideT = 'translate3d(0px, 0px, 0) scale(1, 1)';
   npMorphAnims.push(npMorphShell.animate([
-    { transform: sideT, offset: 0 },
-    { transform: sideT, offset: HIDE, easing: easeMain },
-    { transform: miniT, offset: 0.95 },
-    { transform: miniT, offset: 1 }
+    { transform: sideT, opacity: 0, offset: 0 },
+    { transform: sideT, opacity: 0, offset: Math.max(0, HIDE - 0.08) },
+    { transform: sideT, opacity: 1, offset: HIDE, easing: easeMain },
+    { transform: miniT, opacity: 1, offset: 0.95 },
+    { transform: miniT, opacity: 1, offset: 1 }
   ], { duration: DUR, easing: 'linear', fill: 'both' }));
 
   npFlyCover(sideCover, 24, miniCover, 14, DUR, easeMain, interactive ? 0.04 : 0.06, interactive ? 0.96 : 0.94, '0 20px 50px rgba(0,0,0,0.6)', '0 4px 14px rgba(0,0,0,0.4)');
@@ -24652,7 +24560,7 @@ function setupNpGestures(){
       dragMorphCtrl = expandNpBar({ interactive: true });
       if(dragMorphCtrl){
         dragProgress = computeDragProgress(dragMorphKind, dx, dy);
-        dragMorphCtrl.setProgress(dragProgress, true);
+        dragMorphCtrl.setProgress(dragProgress);
       } else {
         dragMorphMode = null;
         dragMorphKind = null;
@@ -24668,7 +24576,7 @@ function setupNpGestures(){
       dragMorphCtrl = largeTouch ? npMorphFullToSidebar({ interactive: true }) : collapseNpBar({ interactive: true });
       if(dragMorphCtrl){
         dragProgress = computeDragProgress(dragMorphKind, dx, dy);
-        dragMorphCtrl.setProgress(dragProgress, true);
+        dragMorphCtrl.setProgress(dragProgress);
       } else {
         dragMorphMode = null;
         dragMorphKind = null;
@@ -24685,7 +24593,7 @@ function setupNpGestures(){
         dragMorphCtrl = collapseNpBar({ interactive: true });
         if(dragMorphCtrl){
           dragProgress = computeDragProgress(dragMorphKind, dx, dy);
-          dragMorphCtrl.setProgress(dragProgress, true);
+          dragMorphCtrl.setProgress(dragProgress);
         } else {
           dragMorphMode = null;
           dragMorphKind = null;
@@ -24698,7 +24606,7 @@ function setupNpGestures(){
         dragMorphCtrl = npMorphSidebarToFull({ interactive: true });
         if(dragMorphCtrl){
           dragProgress = computeDragProgress(dragMorphKind, dx, dy);
-          dragMorphCtrl.setProgress(dragProgress, true);
+          dragMorphCtrl.setProgress(dragProgress);
         } else {
           dragMorphMode = null;
           dragMorphKind = null;
@@ -25287,47 +25195,16 @@ async function fetchSpotifyPlaylistData(url){
   if(apiRes.ok){
    const data=await apiRes.json();
    if(data&&data.tracks&&data.tracks.length)return data;
+  }else if(apiRes.status===501){
+   const errJson=await apiRes.json().catch(()=>null);
+   if(errJson&&errJson.error) console.info('Spotify API info:', errJson.error);
   }
  }catch(e){}
- let embedUrl=url;
- const match=url.match(/(playlist|album)\/([a-zA-Z0-9]+)/);
- if(match){
-  embedUrl=`https://open.spotify.com/embed/${match[1]}/${match[2]}`;
- }
- const proxies=[
-  `https://corsproxy.io/?url=${encodeURIComponent(embedUrl)}`,
-  `https://api.allorigins.win/raw?url=${encodeURIComponent(embedUrl)}`
- ];
- for(const p of proxies){
-  try{
-   const ctl=new AbortController();
-   const tid=setTimeout(()=>ctl.abort(),6000);
-   const res=await fetch(p,{signal:ctl.signal});
-   clearTimeout(tid);
-   if(res.ok){
-    const text=await res.text();
-    const m=text.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
-    if(m){
-     const nd=JSON.parse(m[1]);
-     const entity=nd?.props?.pageProps?.state?.data?.entity;
-     if(entity&&entity.trackList){
-      const tracks=entity.trackList.map(t=>({title:t.title||'',artist:t.subtitle||'',duration:Math.round((Number(t.duration)||0)/1000)}));
-      return {
-       title: entity.title||'Spotify Playlist',
-       tracks,
-       total: tracks.length,
-       truncated: tracks.length>=100
-      };
-     }
-    }
-   }
-  }catch(e){}
- }
  try{
   const oeRes=await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`);
   if(oeRes.ok){
    const oeData=await oeRes.json();
-   return {title:oeData.title?.replace(/\s*\|.*$/,'').trim()||'Spotify Playlist',tracks:[]};
+   return {title:oeData.title?.replace(/\s*\|.*$/,'').trim()||'Spotify Playlist',tracks:[],needsApiOrCsv:true};
   }
  }catch(e){}
  return null;
@@ -25463,36 +25340,6 @@ function matchSongInLibrary(trackItem, librarySongs){
 
    ========================================================== */
 
-function extractDriveFolderFiles(html){
-  const files=[];
-  const seenIds=new Set();
-  const audioExtRegex=/\.(mp3|m4a|wav|flac|aac|ogg|opus|mp4)/i;
-  // Scansione JSON strutturato _DRIVE_ivd / AF_initDataCallback
-  const tokenRegex=/\["([a-zA-Z0-9_-]{25,45})",\["([^"\\\n]*(?:\\.[^"\\\n]*)*)"/g;
-  let match;
-  while((match=tokenRegex.exec(html))!==null){
-    const id=match[1];
-    let name=match[2];
-    try{name=JSON.parse(`"${name}"`);}catch(e){}
-    if(audioExtRegex.test(name)&&!seenIds.has(id)){
-      seenIds.add(id);
-      files.push({id,name});
-    }
-  }
-  if(!files.length){
-    const fallbackRegex=/([a-zA-Z0-9_-]{28,45})[^\w\n]{1,30}([a-zA-Z0-9_\-\s.()]+\.(?:mp3|m4a|wav|flac|aac|ogg|opus))/gi;
-    while((match=fallbackRegex.exec(html))!==null){
-      const id=match[1];
-      const name=match[2].trim();
-      if(!seenIds.has(id)){
-        seenIds.add(id);
-        files.push({id,name});
-      }
-    }
-  }
-  return files;
-}
-
 function parseDriveInput(rawText){
   const lines=rawText.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
   const items=[];
@@ -25524,22 +25371,35 @@ function parseDriveInput(rawText){
 }
 
 async function fetchGoogleDriveFolder(folderId){
-  const folderUrl=`https://drive.google.com/drive/folders/${folderId}`;
-  const proxies=[
-    `https://corsproxy.io/?url=${encodeURIComponent(folderUrl)}`,
-    `https://api.allorigins.win/raw?url=${encodeURIComponent(folderUrl)}`
-  ];
-  for(const p of proxies){
-    try{
-      const res=await fetch(p);
-      if(res.ok){
-        const text=await res.text();
-        const files=extractDriveFolderFiles(text);
-        if(files.length)return {files,raw:text};
+  let token = await ensureDriveToken({ interactive: false });
+  let apiKey = '';
+  try {
+    const cfg = JSON.parse(localStorage.getItem('gmusic_gdrive_config') || 'null');
+    if (cfg && cfg.apiKey) apiKey = String(cfg.apiKey).trim();
+  } catch (e) {}
+  if (!token && !apiKey) return { needsOfficialApi: true, files: [] };
+
+  const files = [];
+  let pageToken = '';
+  const q = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
+  try {
+    do {
+      let apiUrl = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType,size)&pageSize=1000&includeItemsFromAllDrives=true&supportsAllDrives=true`;
+      if (pageToken) apiUrl += `&pageToken=${encodeURIComponent(pageToken)}`;
+      if (!token && apiKey) apiUrl += `&key=${encodeURIComponent(apiKey)}`;
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const res = await fetch(apiUrl, { headers });
+      if (!res.ok) break;
+      const data = await res.json();
+      for (const f of (data.files || [])) {
+        if (f && (DRIVE_AUDIO_EXT.test(f.name || '') || (f.mimeType && (f.mimeType.startsWith('audio/') || f.mimeType === 'application/ogg')))) {
+          files.push({ id: f.id, name: f.name, size: Number(f.size) || 0 });
+        }
       }
-    }catch(e){}
-  }
-  return null;
+      pageToken = data.nextPageToken || '';
+    } while (pageToken);
+  } catch (e) {}
+  return files.length ? { files, needsOfficialApi: false } : { files: [], needsOfficialApi: false };
 }
 
 async function importGoogleDriveTracks(items, playlistName){
@@ -25679,10 +25539,9 @@ async function fetchFullDriveAudioBlob(s, { interactive = false } = {}){
     }catch(err){}
   }
 
-  const exportUrl = `https://docs.google.com/uc?export=download&confirm=t&id=${fileId}`;
   const directCandidates = [
     `https://drive.usercontent.google.com/download?id=${fileId}&export=download&confirm=t`,
-    exportUrl,
+    `https://docs.google.com/uc?export=download&confirm=t&id=${fileId}`,
     `https://lh3.googleusercontent.com/d/${fileId}`
   ];
   for(const u of directCandidates){
@@ -25693,20 +25552,6 @@ async function fetchFullDriveAudioBlob(s, { interactive = false } = {}){
         if(valid) return valid;
       }
     }catch(err){}
-  }
-
-  const proxies = [
-    `https://corsproxy.io/?url=${encodeURIComponent(exportUrl)}`,
-    `https://api.allorigins.win/raw?url=${encodeURIComponent(exportUrl)}`
-  ];
-  for(const p of proxies){
-    try{
-      const res = await fetch(p);
-      if(res.ok){
-        const valid = await buildValidatedAudioBlob(await res.blob(), filename);
-        if(valid) return valid;
-      }
-    }catch(e){}
   }
   return null;
 }
@@ -26739,15 +26584,17 @@ function googleDriveImportModal(){
       const parsed=parseDriveInput(rawText);
       const allItems=[...parsed.items];
       if(parsed.folderId){
-        toast('Scansione cartella Google Drive in corso...',0);
+        toast('Scansione cartella Google Drive tramite API ufficiale...',0);
         const folderRes=await fetchGoogleDriveFolder(parsed.folderId);
-        if(folderRes&&folderRes.files&&folderRes.files.length){
+        if(folderRes&&folderRes.needsOfficialApi){
+          toast('Per leggere una cartella Drive accedi con Google nella scheda "Sfoglia Drive (OAuth)" o imposta una Google API Key.',5000);
+        }else if(folderRes&&folderRes.files&&folderRes.files.length){
           folderRes.files.forEach(f=>{
             if(!allItems.some(x=>x.id===f.id))allItems.push(f);
           });
           toast(`Trovati ${folderRes.files.length} brani nella cartella!`,2500);
         }else{
-          toast('Cartella non accessibile pubblicamente o vuota. Verifica le impostazioni di condivisione.',4500);
+          toast('Cartella vuota o non accessibile. Accedi con Google OAuth nella scheda dedicata.',4500);
         }
       }
       if(allItems.length>0){
@@ -28079,10 +27926,10 @@ try {
 setTimeout(dismissSplash, 5500);
 
 // ==========================================================================
-// SETTORE JS 17: MOTORE AUTO-MIX IBRIDO NATURALE (ANALISI 10-15S, SILENZI & CODA PESATA)
+// SETTORE JS 17: MOTORE AUTO-MIX DJ LOOP-MATCH (SEGMENTI, SILENZI & CODA PESATA)
 // ==========================================================================
 const AUTOMIX_CFG_KEY = 'gmusic_automix_cfg';
-const AUTOMIX_PROFILE_KEY = 'gmusic_mix_profiles_v2';
+const AUTOMIX_PROFILE_KEY = 'gmusic_mix_profiles_v3';
 const AUTOMIX_MAX_PROFILES = 350;
 const AUTOMIX_MAX_CANDIDATES = 8;
 const AUTOMIX_DJ85_MAX_SCAN = Infinity;
@@ -28120,7 +27967,7 @@ try {
   const rawProf = JSON.parse(localStorage.getItem(AUTOMIX_PROFILE_KEY) || '{}');
   if (rawProf && typeof rawProf === 'object' && !Array.isArray(rawProf)) {
     for (const [k, v] of Object.entries(rawProf)) {
-      if (v && v.v === 2) _mixProfiles.set(k, v);
+      if (v && v.v === 3) _mixProfiles.set(k, v);
     }
   }
 } catch (e) { _mixProfiles = new Map(); }
@@ -28270,12 +28117,18 @@ function cancelActiveMix() {
     if (act.iosGain) {
       try { act.iosGain.disconnect(); } catch (e) {}
     }
+    if (act.iosFilter) {
+      try { act.iosFilter.disconnect(); } catch (e) {}
+    }
     if (act.outroSrc) {
       try { act.outroSrc.onended = null; act.outroSrc.stop(); } catch (e) {}
       try { act.outroSrc.disconnect(); } catch (e) {}
     }
     if (act.outroGain) {
       try { act.outroGain.disconnect(); } catch (e) {}
+    }
+    if (act.outroFilter) {
+      try { act.outroFilter.disconnect(); } catch (e) {}
     }
   }
   if (_iosMixCtx) {
@@ -28556,6 +28409,286 @@ function rotateChroma(chroma, shift) {
   return out;
 }
 
+function extractDjSegmentBank(mono, sr, regionStart, regionEnd, bpmHint = 110, bpmConf = 0) {
+  const bank = [];
+  if (!mono || !mono.length || sr <= 0) return bank;
+  const rStart = Math.max(0, regionStart);
+  const rEnd = Math.min(mono.length / sr, regionEnd);
+  const avail = rEnd - rStart;
+  if (avail < 2.2) return bank;
+
+  // Lunghezza compatta stile beat/bar DJ (1.8s - 4.4s): i frammenti brevi in loop risultano più puliti
+  let segDur = 3.2;
+  if (bpmConf >= 0.25 && bpmHint >= 68 && bpmHint <= 180) {
+    const barSec = (60 / bpmHint) * 4;
+    if (barSec >= 1.8 && barSec <= 4.4) segDur = barSec;
+    else if (barSec * 2 <= 4.5) segDur = barSec * 2;
+    else if (barSec * 0.5 >= 1.8) segDur = barSec * 0.5;
+  }
+  segDur = Math.max(1.8, Math.min(4.4, Math.min(segDur, avail * 0.85)));
+
+  const maxSegs = Math.min(12, Math.max(1, Math.floor((avail - segDur) / 1.2) + 1));
+  const stepSec = maxSegs > 1 ? Math.max(0.8, (avail - segDur) / (maxSegs - 1)) : 0;
+  const fftSize = 2048;
+  const re = new Float32Array(fftSize);
+  const im = new Float32Array(fftSize);
+  const binHz = sr / fftSize;
+
+  const analyzeSlice = (sSec, eSec, minRms) => {
+    const actualDur = eSec - sSec;
+    if (actualDur < 1.5) return null;
+
+    const s0 = Math.max(0, Math.floor(sSec * sr));
+    const s1 = Math.min(mono.length, Math.floor(eSec * sr));
+    const winLen = s1 - s0;
+    if (winLen < 4096) return null;
+
+    let sumSq = 0;
+    for (let i = s0; i < s1; i++) {
+      const v = mono[i];
+      sumSq += v * v;
+    }
+    const rms = Math.sqrt(sumSq / winLen);
+    if (rms < minRms) return null;
+
+    // Coerenza tra inizio e fine del pezzettino per loop senza stacchi netti
+    const edgeLen = Math.min(Math.floor(sr * 0.14), Math.floor(winLen * 0.18));
+    let headSq = 0, tailSq = 0;
+    for (let i = 0; i < edgeLen; i++) {
+      const hv = mono[s0 + i];
+      const tv = mono[s1 - edgeLen + i];
+      headSq += hv * hv;
+      tailSq += tv * tv;
+    }
+    const headRms = Math.sqrt(headSq / Math.max(1, edgeLen));
+    const tailRms = Math.sqrt(tailSq / Math.max(1, edgeLen));
+    const edgeRatio = Math.min(headRms, tailRms) / Math.max(1e-4, Math.max(headRms, tailRms));
+    const loopScore = Number(Math.max(0.2, Math.min(1, 0.35 + edgeRatio * 0.65)).toFixed(3));
+
+    const bands = [0, 0, 0, 0];
+    const chroma = new Array(12).fill(0);
+    let wFreq = 0, wMag = 0;
+    const nFrames = 6;
+    const fStep = Math.max(fftSize, Math.floor((winLen - fftSize) / Math.max(1, nFrames - 1)));
+    for (let f = 0; f < nFrames; f++) {
+      const pos = s0 + f * fStep;
+      if (pos + fftSize > s1) break;
+      for (let i = 0; i < fftSize; i++) {
+        re[i] = mono[pos + i] * _hann2048[i];
+        im[i] = 0;
+      }
+      const mag = radix2FftMagnitude(re, im);
+      for (let b = 1; b < mag.length; b++) {
+        const freq = b * binHz;
+        if (freq > 7500) break;
+        const m = mag[b];
+        if (freq >= 40 && freq < 140) bands[0] += m;
+        else if (freq >= 140 && freq < 500) bands[1] += m;
+        else if (freq >= 500 && freq < 2500) bands[2] += m;
+        else if (freq >= 2500) bands[3] += m;
+        if (freq >= 40) { wFreq += freq * m; wMag += m; }
+        if (freq >= 65 && freq <= 2000) {
+          const midi = 69 + 12 * Math.log2(freq / 440);
+          const pc = ((Math.round(midi) % 12) + 12) % 12;
+          chroma[pc] += m * m;
+        }
+      }
+    }
+    const bNorm = Math.hypot(bands[0], bands[1], bands[2], bands[3]) || 1;
+    for (let i = 0; i < 4; i++) bands[i] = Number((bands[i] / bNorm).toFixed(4));
+    let cNorm = 0;
+    for (let i = 0; i < 12; i++) cNorm += chroma[i] * chroma[i];
+    cNorm = Math.sqrt(cNorm) || 1;
+    for (let i = 0; i < 12; i++) chroma[i] = Number((chroma[i] / cNorm).toFixed(4));
+    const centroid = Number(Math.min(1, Math.max(0, (wMag > 0 ? wFreq / wMag : 1200) / 5000)).toFixed(4));
+
+    // Profilo ritmico compatto su 8 suddivisioni
+    const rhythm = new Array(8).fill(0);
+    const subLen = Math.max(1, Math.floor(winLen / 8));
+    let rMax = 0;
+    for (let k = 0; k < 8; k++) {
+      const k0 = s0 + k * subLen;
+      const k1 = Math.min(s1, k0 + subLen);
+      let sq = 0;
+      for (let i = k0; i < k1; i++) sq += mono[i] * mono[i];
+      rhythm[k] = Math.sqrt(sq / Math.max(1, k1 - k0));
+      if (rhythm[k] > rMax) rMax = rhythm[k];
+    }
+    const rNorm = rMax || 1;
+    for (let k = 0; k < 8; k++) rhythm[k] = Number((rhythm[k] / rNorm).toFixed(3));
+
+    return {
+      start: Number(sSec.toFixed(2)),
+      end: Number(eSec.toFixed(2)),
+      dur: Number(actualDur.toFixed(2)),
+      rms: Number(rms.toFixed(5)),
+      centroid,
+      bands,
+      chroma,
+      rhythm,
+      loopScore
+    };
+  };
+
+  for (let idx = 0; idx < maxSegs; idx++) {
+    const sSec = rStart + idx * stepSec;
+    const eSec = Math.min(rEnd, sSec + segDur);
+    if (eSec - sSec < 1.5) break;
+    const item = analyzeSlice(sSec, eSec, 0.008);
+    if (item) bank.push(item);
+  }
+
+  // Fallback per outro/intro acustici o morbidi sotto soglia 0.008
+  if (!bank.length) {
+    let bestLow = null;
+    for (let idx = 0; idx < maxSegs; idx++) {
+      const sSec = rStart + idx * stepSec;
+      const eSec = Math.min(rEnd, sSec + segDur);
+      if (eSec - sSec < 1.5) break;
+      const item = analyzeSlice(sSec, eSec, 0.0015);
+      if (item && (!bestLow || item.rms > bestLow.rms)) bestLow = item;
+    }
+    if (bestLow) bank.push(bestLow);
+  }
+  return bank;
+}
+
+function pickFallbackOutroLoopSegment(outroFeat) {
+  const segs = Array.isArray(outroFeat?.segments) ? outroFeat.segments : [];
+  if (!segs.length) return null;
+  const endRef = Number(outroFeat.end) || segs[segs.length - 1].end || 0;
+  let best = null;
+  let bestScore = -Infinity;
+  for (const s of segs) {
+    if (!s || !(s.dur > 1.4) || !(s.end > 5)) continue;
+    const proximity = 1 - Math.min(1, Math.max(0, endRef - s.end) / 36);
+    const sc = (s.loopScore || 0.7) * 0.6 + Math.min(1, (s.rms || 0.03) * 10) * 0.25 + proximity * 0.15;
+    if (sc > bestScore) {
+      bestScore = sc;
+      best = s;
+    }
+  }
+  if (!best) return null;
+  const prefDur = Math.max(5, Math.min(12, Number(autoMixCfg?.mixDur) || 10));
+  const loopCycles = Math.max(2, Math.min(5, Math.round(prefDur / Math.max(1.5, best.dur))));
+  return {
+    outroLoopStart: best.start,
+    outroLoopEnd: best.end,
+    loopDur: best.dur,
+    loopCycles
+  };
+}
+
+function findBestDjLoopMatch(outroFeat, introFeat, songA, songB) {
+  const segsA = Array.isArray(outroFeat?.segments) ? outroFeat.segments : [];
+  const segsB = Array.isArray(introFeat?.segments) ? introFeat.segments : [];
+  if (!segsA.length || !segsB.length) return null;
+
+  let tempoSim = 0.85;
+  let bestBpmRatio = 1;
+  if (outroFeat.bpmConf >= 0.25 && introFeat.bpmConf >= 0.25 && outroFeat.bpm > 0 && introFeat.bpm > 0) {
+    const ratios = [[1, 1.0], [0.5, 0.94], [2, 0.94]];
+    let bestTempo = 0;
+    for (const [r, w] of ratios) {
+      const relDiff = Math.abs(outroFeat.bpm - introFeat.bpm * r) / outroFeat.bpm;
+      const tSim = Math.exp(-Math.pow(relDiff / 0.16, 2)) * w;
+      if (tSim > bestTempo) {
+        bestTempo = tSim;
+        bestBpmRatio = r;
+      }
+    }
+    tempoSim = bestTempo;
+  }
+
+  let metaSim = 0.55;
+  if (songA && songB) {
+    const gA = new Set(songGenres(songA));
+    const gB = new Set(songGenres(songB));
+    let overlap = 0;
+    for (const g of gA) if (gB.has(g)) overlap++;
+    const genreMatch = (gA.size && gB.size) ? (overlap > 0 ? 1.0 : 0.35) : 0.6;
+    const eA = Number(songA.aiEnergy);
+    const eB = Number(songB.aiEnergy);
+    const eSim = (Number.isFinite(eA) && Number.isFinite(eB)) ? Math.max(0, 1 - Math.abs(eA - eB) / 4) : 0.6;
+    metaSim = 0.65 * genreMatch + 0.35 * eSim;
+  }
+
+  const keyChecks = [[0, 1.0], [7, 0.97], [5, 0.97], [3, 0.90], [9, 0.90]];
+  let best = null;
+
+  for (const sA of segsA) {
+    for (const sB of segsB) {
+      let harmonicSim = 0;
+      for (const [shift, w] of keyChecks) {
+        const sim = cosineSim(sA.chroma, rotateChroma(sB.chroma, shift)) * w;
+        if (sim > harmonicSim) harmonicSim = sim;
+      }
+      const bandSim = cosineSim(sA.bands, sB.bands);
+      const centSim = Math.max(0, 1 - Math.abs((sA.centroid || 0.25) - (sB.centroid || 0.25)) * 1.5);
+      const timbreSim = 0.68 * bandSim + 0.32 * centSim;
+
+      const grooveSim = cosineSim(sA.rhythm, sB.rhythm);
+      const rytSim = 0.62 * tempoSim + 0.38 * grooveSim;
+
+      const dbA = 20 * Math.log10(Math.max(1e-4, sA.rms || 0.05));
+      const dbB = 20 * Math.log10(Math.max(1e-4, sB.rms || 0.05));
+      const dbDiff = Math.max(0, Math.abs(dbA - dbB) - 2.5);
+      const energySim = Math.max(0, Math.min(1, 1 - dbDiff / 22));
+
+      // Premia loop compatti, puliti senza tagli netti e nella zona finale naturale
+      const compactBonus = sA.dur <= 3.8 ? 1.0 : Math.max(0.5, 1 - (sA.dur - 3.8) * 0.25);
+      const loopBonus = 0.65 * (sA.loopScore || 0.7) + 0.35 * compactBonus;
+      const outroEndRef = Number(outroFeat.end) || sA.end;
+      const outroProxPenalty = 0.18 * Math.max(0, (outroEndRef - sA.end) - 26);
+
+      let pairScore = (
+        harmonicSim * 0.34 +
+        timbreSim * 0.24 +
+        rytSim * 0.22 +
+        energySim * 0.12 +
+        metaSim * 0.04 +
+        loopBonus * 0.04
+      ) * 100 - outroProxPenalty;
+
+      if (harmonicSim >= 0.85 && rytSim >= 0.82) pairScore += 4;
+      if (grooveSim >= 0.88 && sA.loopScore >= 0.72) pairScore += 2;
+
+      if (!best || pairScore > best.scoreFloat) {
+        best = {
+          scoreFloat: pairScore,
+          harmonicSim,
+          tempoSim: rytSim,
+          timbreSim,
+          energySim,
+          sA,
+          sB
+        };
+      }
+    }
+  }
+
+  if (!best) return null;
+  const loopDur = best.sA.dur;
+  const prefDur = Math.max(5, Math.min(12, Number(autoMixCfg?.mixDur) || 10));
+  const loopCycles = Math.max(2, Math.min(5, Math.round(prefDur / Math.max(1.5, loopDur))));
+  return {
+    score: Math.round(Math.max(0, Math.min(100, best.scoreFloat))),
+    harmonicSim: best.harmonicSim,
+    tempoSim: best.tempoSim,
+    timbreSim: best.timbreSim,
+    energySim: best.energySim,
+    hasAudio: true,
+    isLoopMatch: true,
+    loopMatchType: 'matched',
+    outroLoopStart: best.sA.start,
+    outroLoopEnd: best.sA.end,
+    loopDur: Number(loopDur.toFixed(2)),
+    introCueSec: best.sB.start,
+    loopCycles,
+    bpmRatio: bestBpmRatio
+  };
+}
+
 function computeMixCompatibility(outroFeat, introFeat, songA, songB) {
   let metaSim = 0.55;
   if (songA && songB) {
@@ -28571,9 +28704,28 @@ function computeMixCompatibility(outroFeat, introFeat, songA, songB) {
   }
 
   if (!outroFeat || !introFeat) {
-    const fallbackScore = Math.round(44 + metaSim * 14);
+    const fallbackScore = Math.min(58, Math.round(44 + metaSim * 14));
+    const fbLoop = outroFeat ? pickFallbackOutroLoopSegment(outroFeat) : null;
+    if (fbLoop) {
+      return {
+        score: fallbackScore,
+        harmonicSim: 0.5,
+        tempoSim: 0.5,
+        timbreSim: 0.5,
+        energySim: 0.5,
+        hasAudio: false,
+        isLoopMatch: true,
+        loopMatchType: 'outro-loop',
+        outroLoopStart: fbLoop.outroLoopStart,
+        outroLoopEnd: fbLoop.outroLoopEnd,
+        loopDur: fbLoop.loopDur,
+        introCueSec: introFeat ? (introFeat.start || 0) : 0,
+        loopCycles: fbLoop.loopCycles,
+        bpmRatio: 1
+      };
+    }
     return {
-      score: Math.min(58, fallbackScore),
+      score: fallbackScore,
       harmonicSim: 0.5,
       tempoSim: 0.5,
       timbreSim: 0.5,
@@ -28623,8 +28775,50 @@ function computeMixCompatibility(outroFeat, introFeat, songA, songB) {
     scoreFloat += 4;
   }
 
+  const globalScore = Math.round(Math.max(0, Math.min(100, scoreFloat)));
+  const loopMatch = findBestDjLoopMatch(outroFeat, introFeat, songA, songB);
+  if (loopMatch) {
+    const finalScore = Math.min(100, Math.max(globalScore, loopMatch.score) + 2);
+    return {
+      score: finalScore,
+      harmonicSim: Math.max(harmonicSim, loopMatch.harmonicSim),
+      tempoSim: Math.max(tempoSim, loopMatch.tempoSim),
+      timbreSim: Math.max(timbreSim, loopMatch.timbreSim),
+      energySim: Math.max(energySim, loopMatch.energySim),
+      hasAudio: true,
+      isLoopMatch: true,
+      loopMatchType: 'matched',
+      outroLoopStart: loopMatch.outroLoopStart,
+      outroLoopEnd: loopMatch.outroLoopEnd,
+      loopDur: loopMatch.loopDur,
+      introCueSec: loopMatch.introCueSec,
+      loopCycles: loopMatch.loopCycles,
+      bpmRatio: loopMatch.bpmRatio
+    };
+  }
+
+  const fbLoop = pickFallbackOutroLoopSegment(outroFeat);
+  if (fbLoop) {
+    return {
+      score: globalScore,
+      harmonicSim,
+      tempoSim,
+      timbreSim,
+      energySim,
+      hasAudio: true,
+      isLoopMatch: true,
+      loopMatchType: 'outro-loop',
+      outroLoopStart: fbLoop.outroLoopStart,
+      outroLoopEnd: fbLoop.outroLoopEnd,
+      loopDur: fbLoop.loopDur,
+      introCueSec: introFeat.start || 0,
+      loopCycles: fbLoop.loopCycles,
+      bpmRatio: 1
+    };
+  }
+
   return {
-    score: Math.round(Math.max(0, Math.min(100, scoreFloat))),
+    score: globalScore,
     harmonicSim,
     tempoSim,
     timbreSim,
@@ -28673,13 +28867,32 @@ function selectNextMixCandidate(candidates, cfg) {
   const first = candidates[0];
   const calcMixDur = (cand, mode) => {
     if (mode === 'simple-fade') return Math.min(5, mixDurCfg);
+    if (cand.isLoopMatch && cand.loopDur > 1.4) {
+      return Number(Math.max(4.5, Math.min(12, cand.loopDur * (cand.loopCycles || 2))).toFixed(2));
+    }
     const maxAvail = Math.max(5, Math.min(cand.outroWinDur || 12, cand.introWinDur || 12));
     return Math.min(mixDurCfg, maxAvail);
   };
 
+  const hasUsableLoop = (cand) => Boolean(cand && cand.isLoopMatch && cand.loopDur > 1.4 && cand.outroLoopEnd > 5);
+  const resolveCandMode = (cand) => {
+    const loopOk = hasUsableLoop(cand);
+    if ((loopOk && (cand.rawScore >= Math.max(45, minScore - 15) || cand.loopMatchType === 'outro-loop')) || (cand.hasAudio && cand.rawScore >= minScore)) {
+      return 'smart-mix';
+    }
+    return 'simple-fade';
+  };
+  const loopReasonTag = (cand) => {
+    if (!hasUsableLoop(cand)) return '';
+    return cand.loopMatchType === 'matched'
+      ? ` · Loop DJ match ${cand.loopDur}s (×${cand.loopCycles || 2})`
+      : ` · Loop DJ ${cand.loopDur}s (×${cand.loopCycles || 2})`;
+  };
+
   // Anti-starvation: se il primo brano in coda ha raggiunto maxDefers, va riprodotto subito
   if ((first.deferCount || 0) >= maxDefers) {
-    const mode = (first.hasAudio && first.rawScore >= minScore) ? 'smart-mix' : 'simple-fade';
+    const mode = resolveCandMode(first);
+    const loopLabel = loopReasonTag(first);
     return {
       selected: first,
       promoteFromIndex: 0,
@@ -28687,14 +28900,15 @@ function selectNextMixCandidate(candidates, cfg) {
       mode,
       deferredForced: true,
       mixDur: calcMixDur(first, mode),
-      reason: mode === 'smart-mix' ? 'Priorità coda · Mix pronto' : 'Priorità coda · Fade semplice'
+      reason: (mode === 'smart-mix' ? 'Priorità coda · Mix pronto' : 'Priorità coda · Fade semplice') + loopLabel
     };
   }
 
   const weightedOf = (cand, idx) => {
     const posPenalty = idx * 2.5;
     const ageBonus = Math.min(20, (cand.deferCount || 0) * 8);
-    return (cand.rawScore || 0) - posPenalty + ageBonus;
+    const loopBonus = cand.loopMatchType === 'matched' ? 12 : (cand.isLoopMatch ? 4 : 0);
+    return (cand.rawScore || 0) + loopBonus - posPenalty + ageBonus;
   };
 
   const firstWeighted = weightedOf(first, 0);
@@ -28703,17 +28917,19 @@ function selectNextMixCandidate(candidates, cfg) {
 
   for (let k = 1; k < candidates.length; k++) {
     const cand = candidates[k];
-    if (!cand.hasAudio || cand.rawScore < minScore) continue;
+    const loopUpgrade = cand.loopMatchType === 'matched' && first.loopMatchType !== 'matched' && cand.rawScore >= Math.max(50, minScore - 5);
+    if (!cand.hasAudio || (cand.rawScore < minScore && !loopUpgrade)) continue;
     const w = weightedOf(cand, k);
-    const clearUpgrade = (first.rawScore < minScore || !first.hasAudio) || (cand.rawScore >= first.rawScore + 8);
-    if (clearUpgrade && w >= firstWeighted + 6 && w > bestWeighted) {
+    const clearUpgrade = loopUpgrade || (first.rawScore < minScore || !first.hasAudio) || (cand.rawScore >= first.rawScore + 6);
+    if (clearUpgrade && (loopUpgrade || w >= firstWeighted + 4) && w > bestWeighted) {
       bestWeighted = w;
       bestIdx = k;
     }
   }
 
   const chosen = candidates[bestIdx];
-  const mode = (chosen.hasAudio && chosen.rawScore >= minScore) ? 'smart-mix' : 'simple-fade';
+  const mode = resolveCandMode(chosen);
+  const loopNote = loopReasonTag(chosen);
   return {
     selected: chosen,
     promoteFromIndex: bestIdx,
@@ -28721,9 +28937,9 @@ function selectNextMixCandidate(candidates, cfg) {
     mode,
     deferredForced: false,
     mixDur: calcMixDur(chosen, mode),
-    reason: bestIdx > 0
+    reason: (bestIdx > 0
       ? `Match dalla coda (+${bestIdx} pos.)`
-      : (mode === 'smart-mix' ? 'Mix compatibile' : 'Fade semplice')
+      : (mode === 'smart-mix' ? 'Mix compatibile' : 'Fade semplice')) + loopNote
   };
 }
 
@@ -28741,11 +28957,27 @@ async function decodeAudioBufferOffline(arrayBuffer) {
 async function getBlobForMixAnalysis(songId, mode, fastLocalOnly = false) {
   const s = byId(songId);
   if (!s) return null;
-  const sliceMax = 420 * 1024;
+  const sliceMax = 960 * 1024;
+  const canSafelySliceIntro = (song, blob) => {
+    if (!blob || !(blob.size > 16 * 1024 * 1024)) return false;
+    const name = String(song?.file || song?.title || '').toLowerCase();
+    const mime = String(blob.type || '').toLowerCase();
+    if (/\.(?:m4a|mp4|aac|flac|ogg|opus|webm|alac)(?:$|\?)/i.test(name)) return false;
+    if (/(?:mp4|aac|m4a|flac|ogg|opus|webm)/i.test(mime)) return false;
+    return true;
+  };
+  const wrapLocalBlob = (blob) => {
+    if (!blob) return null;
+    if (mode === 'intro' && canSafelySliceIntro(s, blob)) {
+      return { primary: blob.slice(0, sliceMax), full: blob };
+    }
+    return { primary: blob, full: blob };
+  };
+
   if (mode === 'intro') {
     if (audioBlobCache.has(songId)) {
-      const b = audioBlobCache.get(songId);
-      if (b) return { primary: b.slice(0, sliceMax), full: b };
+      const wrapped = wrapLocalBlob(audioBlobCache.get(songId));
+      if (wrapped) return wrapped;
     }
     const prev = (typeof drivePreviewCache !== 'undefined') ? drivePreviewCache.get(songId) : null;
     if (prev && prev.blob) return { primary: prev.blob, full: null };
@@ -28760,7 +28992,8 @@ async function getBlobForMixAnalysis(songId, mode, fastLocalOnly = false) {
     try {
       const fh = await dirHandle.getFileHandle(s.file);
       const f = await fh.getFile();
-      if (f) return mode === 'intro' ? { primary: f.slice(0, sliceMax), full: f } : { primary: f, full: f };
+      const wrapped = wrapLocalBlob(f);
+      if (wrapped) return wrapped;
     } catch (e) {}
   }
 
@@ -28768,14 +29001,24 @@ async function getBlobForMixAnalysis(songId, mode, fastLocalOnly = false) {
     try {
       const rec = await txAudio('readonly', st => st.get(songId));
       const b = rec ? rec.blob : (s.blob || null);
-      if (b) return mode === 'intro' ? { primary: b.slice(0, sliceMax), full: b } : { primary: b, full: b };
+      const wrapped = wrapLocalBlob(b);
+      if (wrapped) return wrapped;
     } catch (e) {}
   }
 
   if (fastLocalOnly) return null;
 
   if (mode === 'outro') {
-    const syncU = getTrackAudioUrlSync(songId);
+    let syncU = getTrackAudioUrlSync(songId);
+    if (!syncU && cur()?.id === songId && au?.currentSrc && au.currentSrc.startsWith('blob:')) {
+      syncU = au.currentSrc;
+    }
+    if (!syncU && typeof getTrackAudioUrl === 'function') {
+      try {
+        const resolved = await getTrackAudioUrl(songId, { isPreload: true });
+        if (resolved && resolved.startsWith('blob:')) syncU = resolved;
+      } catch (e) {}
+    }
     if (syncU) {
       try {
         const res = await fetch(syncU);
@@ -28798,7 +29041,7 @@ async function getBlobForMixAnalysis(songId, mode, fastLocalOnly = false) {
       const res = await fetch(s.src);
       if (res && res.ok) {
         const b = await res.blob();
-        return mode === 'intro' ? { primary: b.slice(0, sliceMax), full: b } : { primary: b, full: b };
+        return wrapLocalBlob(b);
       }
     } catch (e) {}
   }
@@ -28809,21 +29052,25 @@ async function analyzeTrackWindow(songId, mode, captureTail = false, fastLocalOn
   const trim = true;
   const cached = _mixProfiles.get(songId);
   const needTail = captureTail;
-  if (cached && cached.v === 2 && cached.trim === trim && cached[mode] && (!needTail || (_curOutroPcmTail && _curOutroPcmTail.songId === songId))) {
+  if (cached && cached.v === 3 && cached.trim === trim && cached[mode] && (!needTail || (_curOutroPcmTail && _curOutroPcmTail.songId === songId))) {
     return cached[mode];
   }
 
   if (typeof yieldForUiMotionPriority === 'function') await yieldForUiMotionPriority();
 
-  const blobInfo = await withTimeout(getBlobForMixAnalysis(songId, mode, fastLocalOnly), 1600, null);
+  const blobTimeout = mode === 'outro' ? 4500 : 3000;
+  const bufTimeout = 3000;
+  const decodeTimeout = mode === 'outro' ? 6500 : 4200;
+
+  const blobInfo = await withTimeout(getBlobForMixAnalysis(songId, mode, fastLocalOnly), blobTimeout, null);
   if (!blobInfo || !blobInfo.primary) return null;
 
-  const primaryBuf = await withTimeout(blobInfo.primary.arrayBuffer(), 1400, null);
+  const primaryBuf = await withTimeout(blobInfo.primary.arrayBuffer(), bufTimeout, null);
   if (typeof yieldForUiMotionPriority === 'function') await yieldForUiMotionPriority();
-  let audioBuf = primaryBuf ? await withTimeout(decodeAudioBufferOffline(primaryBuf), 1800, null) : null;
+  let audioBuf = primaryBuf ? await withTimeout(decodeAudioBufferOffline(primaryBuf), decodeTimeout, null) : null;
   if (!audioBuf && blobInfo.full && blobInfo.full !== blobInfo.primary) {
-    const fullBuf = await withTimeout(blobInfo.full.arrayBuffer(), 1400, null);
-    if (fullBuf) audioBuf = await withTimeout(decodeAudioBufferOffline(fullBuf), 1800, null);
+    const fullBuf = await withTimeout(blobInfo.full.arrayBuffer(), bufTimeout, null);
+    if (fullBuf) audioBuf = await withTimeout(decodeAudioBufferOffline(fullBuf), decodeTimeout, null);
   }
   if (!audioBuf || !audioBuf.duration || audioBuf.duration < 4) return null;
 
@@ -28839,24 +29086,34 @@ async function analyzeTrackWindow(songId, mode, captureTail = false, fastLocalOn
     const winEnd = Math.min(totalDur, start + 15);
     const feat = extractWindowFeatures(mono, sr, start, winEnd);
     if (!feat) return null;
-    winResult = { start: Number(start.toFixed(2)), ...feat };
+    const bankEnd = Math.min(totalDur > 14 ? totalDur - 4 : totalDur, start + 42);
+    const segments = extractDjSegmentBank(mono, sr, start, Math.max(winEnd, bankEnd), feat.bpm, feat.bpmConf);
+    winResult = { start: Number(start.toFixed(2)), ...feat, segments };
   } else {
     const end = analyzeSilenceBounds(mono, sr, 'outro', trim);
     const winStart = Math.max(0, end - 15);
     const feat = extractWindowFeatures(mono, sr, winStart, end);
     if (!feat) return null;
-    winResult = { end: Number(end.toFixed(2)), totalDur: Number(totalDur.toFixed(2)), ...feat };
+    const bankMinStart = totalDur > 24 ? Math.max(10, totalDur * 0.62, end - 36) : 0;
+    const bankStart = Math.min(winStart, bankMinStart);
+    const segments = extractDjSegmentBank(mono, sr, bankStart, end, feat.bpm, feat.bpmConf);
+    winResult = { end: Number(end.toFixed(2)), totalDur: Number(totalDur.toFixed(2)), ...feat, segments };
 
-    // Bonus a costo zero: mentre abbiamo già decodificato tutto il brano per l'outro, salviamo anche l'intro
+    // Bonus a costo zero: mentre abbiamo già decodificato tutto il brano per l'outro, salviamo anche i segmenti intro
     const prevProfCheck = _mixProfiles.get(songId);
-    if (!prevProfCheck || prevProfCheck.v !== 2 || !prevProfCheck.intro) {
+    if (!prevProfCheck || prevProfCheck.v !== 3 || !prevProfCheck.intro) {
       const iStart = analyzeSilenceBounds(mono, sr, 'intro', trim);
-      const iFeat = extractWindowFeatures(mono, sr, iStart, Math.min(totalDur, iStart + 15));
-      if (iFeat) bonusIntro = { start: Number(iStart.toFixed(2)), ...iFeat };
+      const iWinEnd = Math.min(totalDur, iStart + 15);
+      const iFeat = extractWindowFeatures(mono, sr, iStart, iWinEnd);
+      if (iFeat) {
+        const iBankEnd = Math.min(totalDur > 14 ? totalDur - 4 : totalDur, iStart + 42);
+        const iSegs = extractDjSegmentBank(mono, sr, iStart, Math.max(iWinEnd, iBankEnd), iFeat.bpm, iFeat.bpmConf);
+        bonusIntro = { start: Number(iStart.toFixed(2)), ...iFeat, segments: iSegs };
+      }
     }
 
     if (captureTail) {
-      const tailStartSec = Math.max(0, end - 14);
+      const tailStartSec = Math.max(0, Math.min(bankStart - 2, end - 46));
       const s0 = Math.floor(tailStartSec * sr);
       const s1 = Math.min(mono.length, Math.floor(end * sr));
       if (s1 > s0) {
@@ -28875,8 +29132,8 @@ async function analyzeTrackWindow(songId, mode, captureTail = false, fastLocalOn
     }
   }
 
-  const prevProf = (cached && cached.v === 2) ? cached : { v: 2, trim };
-  prevProf.v = 2;
+  const prevProf = (cached && cached.v === 3) ? cached : { v: 3, trim };
+  prevProf.v = 3;
   prevProf.trim = trim;
   prevProf[mode] = winResult;
   if (bonusIntro) prevProf.intro = bonusIntro;
@@ -28963,11 +29220,17 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
       const curOutroEnd = curOutroFeat ? Math.min(curLiveDur || curOutroFeat.end, curOutroFeat.end) : curLiveDur;
 
       const applySlotZeroPrep = (firstId, meta) => {
-        const effDur = Math.min(autoMixCfg.mixDur, Math.max(5, Math.min(meta.outroWinDur || 12, meta.introWinDur || 12)));
+        const isLoop = Boolean(meta.isLoopMatch && meta.loopDur > 1.4 && meta.outroLoopEnd > 5);
+        const effDur = isLoop
+          ? Number(Math.max(4.5, Math.min(12, meta.loopDur * (meta.loopCycles || 2))).toFixed(2))
+          : Math.min(autoMixCfg.mixDur, Math.max(5, Math.min(meta.outroWinDur || 12, meta.introWinDur || 12)));
         const safeEnd = curLiveDur > 0 ? Math.min(curLiveDur, curOutroEnd || curLiveDur) : (curOutroEnd || 0);
-        const mixStartSec = safeEnd > 0
-          ? Math.min(Math.max(5, safeEnd - effDur), Math.max(5, safeEnd - 1.2))
-          : 0;
+        const mixStartSec = isLoop && safeEnd > 6
+          ? Math.min(safeEnd - 0.8, Math.max(5, meta.outroLoopEnd))
+          : (safeEnd > 0
+            ? Math.min(Math.max(5, safeEnd - effDur), Math.max(5, safeEnd - 1.2))
+            : 0);
+        const loopTag = isLoop ? ` · Loop DJ ${meta.loopDur}s` : '';
         _preparedMix = {
           forSongId: songId,
           forToken: expectedPlayToken,
@@ -28980,9 +29243,17 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
           mixableCount: chainIds.length,
           targetCount: targetN,
           deferredForced: false,
-          reason: `Coda 85+ (${chainIds.length}/${targetN}) · Match ${meta.score}%`,
+          reason: `Coda 85+ (${chainIds.length}/${targetN}) · Match ${meta.score}%${loopTag}`,
           outroEnd: safeEnd,
           introStart: meta.introStart || 0,
+          introCueSec: (typeof meta.introCueSec === 'number') ? meta.introCueSec : (meta.introStart || 0),
+          isLoopMatch: isLoop,
+          loopMatchType: meta.loopMatchType || (isLoop ? 'matched' : ''),
+          outroLoopStart: meta.outroLoopStart || 0,
+          outroLoopEnd: meta.outroLoopEnd || 0,
+          loopDur: meta.loopDur || 0,
+          loopCycles: meta.loopCycles || 2,
+          bpmRatio: meta.bpmRatio || 1,
           mixDur: effDur,
           mixStartSec
         };
@@ -29083,21 +29354,42 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
           const batchResults = await Promise.all(batchIds.map(async (candId) => {
             const candSong = byId(candId);
             if (!candSong) return null;
-            const introFeat = await analyzeTrackWindow(candId, 'intro', false, true);
+            const introFeat = await analyzeTrackWindow(candId, 'intro', false, bStart >= 12);
             const comp = computeMixCompatibility(anchorOutro, introFeat, anchorSong, candSong);
             return { candId, candSong, introFeat, comp };
           }));
           if (myAnalyzeToken !== _mixAnalyzeToken || expectedPlayToken !== currentPlayToken) return;
 
+          batchResults.sort((a, b) => {
+            if (!a && !b) return 0;
+            if (!a) return 1;
+            if (!b) return -1;
+            const lmA = a.comp?.loopMatchType === 'matched' ? 1 : 0;
+            const lmB = b.comp?.loopMatchType === 'matched' ? 1 : 0;
+            if (lmB !== lmA) return lmB - lmA;
+            return (b.comp?.score || 0) - (a.comp?.score || 0);
+          });
+
+          const candPriority = (comp) => ((comp?.loopMatchType === 'matched' ? 1000 : comp?.isLoopMatch ? 200 : 0) + (comp?.score || 0));
+
           for (const res of batchResults) {
             if (!res) continue;
             const { candId, introFeat, comp } = res;
-            if (!lastBestCand || (comp.hasAudio && comp.score > lastBestCand.score)) {
+            if (!lastBestCand || (comp.hasAudio && candPriority(comp) > lastBestCand._prio)) {
               lastBestCand = {
                 id: candId,
                 score: comp.score,
                 hasAudio: comp.hasAudio,
+                _prio: candPriority(comp),
                 introStart: introFeat ? introFeat.start : 0,
+                introCueSec: comp.isLoopMatch ? comp.introCueSec : (introFeat ? introFeat.start : 0),
+                isLoopMatch: !!comp.isLoopMatch,
+                loopMatchType: comp.loopMatchType || '',
+                outroLoopStart: comp.outroLoopStart || 0,
+                outroLoopEnd: comp.outroLoopEnd || 0,
+                loopDur: comp.loopDur || 0,
+                loopCycles: comp.loopCycles || 2,
+                bpmRatio: comp.bpmRatio || 1,
                 introWinDur: introFeat ? introFeat.winDur : 12,
                 outroWinDur: anchorOutro ? anchorOutro.winDur : 12
               };
@@ -29111,6 +29403,14 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
                 fromId: anchorId,
                 score: comp.score,
                 introStart: introFeat ? introFeat.start : 0,
+                introCueSec: comp.isLoopMatch ? comp.introCueSec : (introFeat ? introFeat.start : 0),
+                isLoopMatch: !!comp.isLoopMatch,
+                loopMatchType: comp.loopMatchType || '',
+                outroLoopStart: comp.outroLoopStart || 0,
+                outroLoopEnd: comp.outroLoopEnd || 0,
+                loopDur: comp.loopDur || 0,
+                loopCycles: comp.loopCycles || 2,
+                bpmRatio: comp.bpmRatio || 1,
                 introWinDur: introFeat ? introFeat.winDur : 12,
                 outroWinDur: anchorOutro ? anchorOutro.winDur : 12,
                 outroEnd: anchorOutro ? anchorOutro.end : 0
@@ -29126,7 +29426,8 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
                 applySlotZeroPrep(candId, meta);
               } else if (_preparedMix && _preparedMix.forSongId === songId) {
                 _preparedMix.mixableCount = chainIds.length;
-                _preparedMix.reason = `Coda 85+ (${chainIds.length}/${targetN}) · Match ${_preparedMix.score}%`;
+                const keepLoopTag = _preparedMix.isLoopMatch && _preparedMix.loopDur > 1.4 ? ` · Loop DJ ${_preparedMix.loopDur}s` : '';
+                _preparedMix.reason = `Coda 85+ (${chainIds.length}/${targetN}) · Match ${_preparedMix.score}%${keepLoopTag}`;
               }
 
               anchorId = candId;
@@ -29154,11 +29455,19 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
           };
           toast(msg, 3600);
           if (chainIds.length === 0 && lastBestCand) {
-            const fbMode = (lastBestCand.hasAudio && lastBestCand.score >= 60) ? 'smart-mix' : 'simple-fade';
-            const fbDur = fbMode === 'smart-mix'
-              ? Math.min(autoMixCfg.mixDur, Math.max(5, Math.min(lastBestCand.outroWinDur, lastBestCand.introWinDur)))
-              : Math.min(5, autoMixCfg.mixDur);
+            const fbIsLoop = Boolean(lastBestCand.isLoopMatch && lastBestCand.loopDur > 1.4 && lastBestCand.outroLoopEnd > 5);
+            const fbMode = ((fbIsLoop && (lastBestCand.score >= 45 || lastBestCand.loopMatchType === 'outro-loop')) || (lastBestCand.hasAudio && lastBestCand.score >= 60))
+              ? 'smart-mix'
+              : 'simple-fade';
+            const fbDur = fbIsLoop
+              ? Number(Math.max(4.5, Math.min(12, lastBestCand.loopDur * (lastBestCand.loopCycles || 2))).toFixed(2))
+              : (fbMode === 'smart-mix'
+                ? Math.min(autoMixCfg.mixDur, Math.max(5, Math.min(lastBestCand.outroWinDur, lastBestCand.introWinDur)))
+                : Math.min(5, autoMixCfg.mixDur));
             const safeEnd = curLiveDur > 0 ? Math.min(curLiveDur, curOutroEnd || curLiveDur) : (curOutroEnd || 0);
+            const fbMixStart = (fbIsLoop && safeEnd > 6)
+              ? Math.min(safeEnd - 0.8, Math.max(5, lastBestCand.outroLoopEnd))
+              : (safeEnd > 0 ? Math.min(Math.max(5, safeEnd - fbDur), Math.max(5, safeEnd - 1.2)) : 0);
             _preparedMix = {
               forSongId: songId,
               forToken: expectedPlayToken,
@@ -29171,11 +29480,19 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
               mixableCount: 0,
               targetCount: targetN,
               deferredForced: false,
-              reason: msg,
+              reason: fbIsLoop ? `${msg} · Loop DJ ${lastBestCand.loopDur}s` : msg,
               outroEnd: safeEnd,
               introStart: lastBestCand.introStart || 0,
+              introCueSec: (typeof lastBestCand.introCueSec === 'number') ? lastBestCand.introCueSec : (lastBestCand.introStart || 0),
+              isLoopMatch: fbIsLoop,
+              loopMatchType: lastBestCand.loopMatchType || '',
+              outroLoopStart: lastBestCand.outroLoopStart || 0,
+              outroLoopEnd: lastBestCand.outroLoopEnd || 0,
+              loopDur: lastBestCand.loopDur || 0,
+              loopCycles: lastBestCand.loopCycles || 2,
+              bpmRatio: lastBestCand.bpmRatio || 1,
               mixDur: fbDur,
-              mixStartSec: safeEnd > 0 ? Math.min(Math.max(5, safeEnd - fbDur), Math.max(5, safeEnd - 1.2)) : 0
+              mixStartSec: fbMixStart
             };
           }
           updateAutoMixUI();
@@ -29284,6 +29601,14 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
           rawScore: comp.score,
           hasAudio: comp.hasAudio,
           introStart: introFeat ? introFeat.start : 0,
+          introCueSec: comp.isLoopMatch ? comp.introCueSec : (introFeat ? introFeat.start : 0),
+          isLoopMatch: !!comp.isLoopMatch,
+          loopMatchType: comp.loopMatchType || '',
+          outroLoopStart: comp.outroLoopStart || 0,
+          outroLoopEnd: comp.outroLoopEnd || 0,
+          loopDur: comp.loopDur || 0,
+          loopCycles: comp.loopCycles || 2,
+          bpmRatio: comp.bpmRatio || 1,
           introWinDur: introFeat ? introFeat.winDur : 12,
           outroWinDur,
           deferCount: _mixDeferCounts.get(item.id) || 0
@@ -29293,7 +29618,7 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
       for (const r of batchRes) {
         if (r) evaluated.push(r);
       }
-      if (evaluated.some(c => c.hasAudio && c.rawScore >= earlyGoal)) {
+      if (evaluated.some(c => c.hasAudio && c.loopMatchType === 'matched' && c.rawScore >= earlyGoal)) {
         break;
       }
     }
@@ -29328,10 +29653,13 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
     }
 
     const effectiveMixDur = decision.mixDur;
+    const isLoopMatch = Boolean(chosen.isLoopMatch && chosen.loopDur > 1.4 && chosen.outroLoopEnd > 5);
     const safeEnd = curDur > 0 ? Math.min(curDur, outroEnd || curDur) : (outroEnd || 0);
-    const mixStartSec = safeEnd > 0
-      ? Math.min(Math.max(5, safeEnd - effectiveMixDur), Math.max(5, safeEnd - 1.2))
-      : 0;
+    const mixStartSec = (isLoopMatch && safeEnd > 6)
+      ? Math.min(safeEnd - 0.8, Math.max(5, chosen.outroLoopEnd))
+      : (safeEnd > 0
+        ? Math.min(Math.max(5, safeEnd - effectiveMixDur), Math.max(5, safeEnd - 1.2))
+        : 0);
 
     _preparedMix = {
       forSongId: songId,
@@ -29346,6 +29674,14 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
       reason: decision.reason,
       outroEnd: safeEnd,
       introStart: chosen.introStart || 0,
+      introCueSec: (typeof chosen.introCueSec === 'number') ? chosen.introCueSec : (chosen.introStart || 0),
+      isLoopMatch,
+      loopMatchType: chosen.loopMatchType || '',
+      outroLoopStart: chosen.outroLoopStart || 0,
+      outroLoopEnd: chosen.outroLoopEnd || 0,
+      loopDur: chosen.loopDur || 0,
+      loopCycles: chosen.loopCycles || 2,
+      bpmRatio: chosen.bpmRatio || 1,
       mixDur: effectiveMixDur,
       mixStartSec
     };
@@ -29360,13 +29696,64 @@ async function prepareAutoMixForCurrentTrack(songId, expectedPlayToken = current
   }
 }
 
-async function startIosOutroTailBridge(fromSongId, currentPosSec, mixDurSec) {
+function findNearestZeroCrossing(data, targetIdx, radius) {
+  const start = Math.max(1, targetIdx - radius);
+  const end = Math.min(data.length - 1, targetIdx + radius);
+  let bestIdx = targetIdx;
+  let bestAbs = Math.abs(data[targetIdx] || 0);
+  for (let i = start; i <= end; i++) {
+    const a = data[i - 1];
+    const b = data[i];
+    if ((a <= 0 && b >= 0) || (a >= 0 && b <= 0)) {
+      if (Math.abs(i - targetIdx) < Math.abs(bestIdx - targetIdx) || Math.abs(b) < bestAbs) {
+        bestIdx = i;
+        bestAbs = Math.abs(b);
+      }
+    }
+  }
+  return bestIdx;
+}
+
+function buildSeamlessDjLoopBuffer(audioCtx, tail, loopStartSec, loopEndSec, forceMono = false) {
+  if (!audioCtx || !tail) return null;
+  const ch0 = forceMono ? tail.pcm : (tail.ch0 || tail.pcm);
+  const ch1 = (!forceMono && tail.ch1) ? tail.ch1 : null;
+  const sr = tail.sampleRate;
+  if (!ch0 || !sr || loopEndSec <= loopStartSec + 1.2) return null;
+
+  const relStart = Math.floor((loopStartSec - tail.startSec) * sr);
+  const relEnd = Math.floor((loopEndSec - tail.startSec) * sr);
+  if (relStart < 0 || relEnd > ch0.length || (relEnd - relStart) < Math.floor(sr * 1.2)) return null;
+
+  const snapR = Math.floor(sr * 0.015);
+  const s0 = findNearestZeroCrossing(ch0, relStart, snapR);
+  const s1 = findNearestZeroCrossing(ch0, relEnd, snapR);
+  const len = s1 - s0;
+  if (len < Math.floor(sr * 1.2)) return null;
+
+  const xfade = Math.min(Math.floor(sr * 0.022), Math.floor(len * 0.10), s0);
+  const channels = ch1 ? 2 : 1;
+  const buf = audioCtx.createBuffer(channels, len, sr);
+  const applyChannel = (srcArr, dstIdx) => {
+    const out = buf.getChannelData(dstIdx);
+    out.set(srcArr.subarray(s0, s1));
+    if (xfade > 8) {
+      for (let i = 0; i < xfade; i++) {
+        const t = i / (xfade - 1);
+        const gHead = Math.sin(t * Math.PI * 0.5);
+        const gPre = Math.cos(t * Math.PI * 0.5);
+        out[i] = out[i] * gHead + srcArr[s0 - xfade + i] * gPre;
+      }
+    }
+  };
+  applyChannel(ch0, 0);
+  if (ch1) applyChannel(ch1, 1);
+  return buf;
+}
+
+async function startIosOutroTailBridge(fromSongId, currentPosSec, mixDurSec, loopOpts = null) {
   if (!_curOutroPcmTail || _curOutroPcmTail.songId !== fromSongId) return null;
   const tail = _curOutroPcmTail;
-  const relOffset = currentPosSec - tail.startSec;
-  const availSec = (tail.pcm.length / tail.sampleRate) - relOffset;
-  const fadeSec = Math.max(1.2, Math.min(mixDurSec, availSec, 7));
-  if (relOffset < 0 || availSec < 1.2) return null;
   try {
     ensureIosPlaybackAudioSession();
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -29378,65 +29765,137 @@ async function startIosOutroTailBridge(fromSongId, currentPosSec, mixDurSec) {
     }
     if (!_iosMixCtx || _iosMixCtx.state !== 'running') return null;
 
-    const buf = _iosMixCtx.createBuffer(1, tail.pcm.length, tail.sampleRate);
-    buf.getChannelData(0).set(tail.pcm);
-    const src = _iosMixCtx.createBufferSource();
-    src.buffer = buf;
-    const gain = _iosMixCtx.createGain();
+    let src = null;
+    let fadeSec = 0;
+    const loopBuf = (loopOpts && loopOpts.isLoopMatch)
+      ? buildSeamlessDjLoopBuffer(_iosMixCtx, tail, loopOpts.loopStart, loopOpts.loopEnd, true)
+      : null;
+
+    if (loopBuf) {
+      src = _iosMixCtx.createBufferSource();
+      src.buffer = loopBuf;
+      src.loop = true;
+      src.loopStart = 0;
+      src.loopEnd = loopBuf.duration;
+      fadeSec = Math.max(3.6, Math.min(8.5, (loopOpts.loopDur || loopBuf.duration) * (loopOpts.loopCycles || 2)));
+    } else {
+      const relOffset = currentPosSec - tail.startSec;
+      const availSec = (tail.pcm.length / tail.sampleRate) - relOffset;
+      fadeSec = Math.max(1.2, Math.min(mixDurSec, availSec, 7));
+      if (relOffset < 0 || availSec < 1.2) return null;
+      const buf = _iosMixCtx.createBuffer(1, tail.pcm.length, tail.sampleRate);
+      buf.getChannelData(0).set(tail.pcm);
+      src = _iosMixCtx.createBufferSource();
+      src.buffer = buf;
+      src._offsetSec = relOffset;
+    }
+
+    const hp = _iosMixCtx.createBiquadFilter();
+    hp.type = 'highpass';
     const now = _iosMixCtx.currentTime;
+    hp.frequency.setValueAtTime(loopBuf ? 32 : 20, now);
+    if (loopBuf) {
+      hp.frequency.linearRampToValueAtTime(300, now + fadeSec * 0.88);
+    }
+
+    const gain = _iosMixCtx.createGain();
+    const peakGain = loopBuf ? 0.78 : 0.55;
+    const holdRatio = loopBuf ? 0.28 : 0.0;
     const curve = new Float32Array(64);
     for (let i = 0; i < 64; i++) {
-      curve[i] = Math.max(0.0001, 0.45 * Math.pow(Math.cos((i / 63) * Math.PI * 0.5), 2.1));
+      const p = i / 63;
+      if (p <= holdRatio) {
+        curve[i] = peakGain;
+      } else {
+        const dp = (p - holdRatio) / Math.max(0.01, 1 - holdRatio);
+        curve[i] = Math.max(0.0001, peakGain * Math.pow(Math.cos(dp * Math.PI * 0.5), 1.85));
+      }
     }
     try {
       gain.gain.setValueCurveAtTime(curve, now, fadeSec);
     } catch (curveErr) {
-      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.setValueAtTime(peakGain, now);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
     }
-    src.connect(gain);
+    src.connect(hp);
+    hp.connect(gain);
     gain.connect(_iosMixCtx.destination);
-    src.start(now, relOffset);
-    src.stop(now + fadeSec + 0.04);
-    return { iosCtx: _iosMixCtx, iosSrc: src, iosGain: gain, fadeSec };
+    if (loopBuf) src.start(now);
+    else src.start(now, src._offsetSec || 0);
+    src.stop(now + fadeSec + 0.05);
+    return { iosCtx: _iosMixCtx, iosSrc: src, iosFilter: hp, iosGain: gain, fadeSec, isLoop: !!loopBuf };
   } catch (e) {
     return null;
   }
 }
 
-function startDesktopOutroTailPlayer(fromSongId, currentPosSec, mixDurSec) {
-  if (isIOS || !eqCtx || eqCtx.state !== 'running' || !eqMixBus) return null;
+function startDesktopOutroTailPlayer(fromSongId, currentPosSec, mixDurSec, loopOpts = null) {
+  if (isIOS || !eqCtx || eqCtx.state !== 'running') return null;
   if (!_curOutroPcmTail || _curOutroPcmTail.songId !== fromSongId) return null;
   const tail = _curOutroPcmTail;
-  const relOffset = currentPosSec - tail.startSec;
-  const ch0Data = tail.ch0 || tail.pcm;
-  const availSec = (ch0Data.length / tail.sampleRate) - relOffset;
-  const fadeSec = Math.max(1.5, Math.min(mixDurSec || 8, availSec));
-  if (relOffset < 0 || availSec < 1.2) return null;
   try {
-    const channels = tail.ch1 ? 2 : 1;
-    const buf = eqCtx.createBuffer(channels, ch0Data.length, tail.sampleRate);
-    buf.getChannelData(0).set(ch0Data);
-    if (tail.ch1 && channels > 1) buf.getChannelData(1).set(tail.ch1);
-    const src = eqCtx.createBufferSource();
-    src.buffer = buf;
-    const outroGain = eqCtx.createGain();
+    let src = null;
+    let fadeSec = 0;
+    const loopBuf = (loopOpts && loopOpts.isLoopMatch)
+      ? buildSeamlessDjLoopBuffer(eqCtx, tail, loopOpts.loopStart, loopOpts.loopEnd, false)
+      : null;
+
+    if (loopBuf) {
+      src = eqCtx.createBufferSource();
+      src.buffer = loopBuf;
+      src.loop = true;
+      src.loopStart = 0;
+      src.loopEnd = loopBuf.duration;
+      fadeSec = Math.max(4.5, Math.min(12, (loopOpts.loopDur || loopBuf.duration) * (loopOpts.loopCycles || 2)));
+    } else {
+      const relOffset = currentPosSec - tail.startSec;
+      const ch0Data = tail.ch0 || tail.pcm;
+      const availSec = (ch0Data.length / tail.sampleRate) - relOffset;
+      fadeSec = Math.max(1.5, Math.min(mixDurSec || 8, availSec));
+      if (relOffset < 0 || availSec < 1.2) return null;
+      const channels = tail.ch1 ? 2 : 1;
+      const buf = eqCtx.createBuffer(channels, ch0Data.length, tail.sampleRate);
+      buf.getChannelData(0).set(ch0Data);
+      if (tail.ch1 && channels > 1) buf.getChannelData(1).set(tail.ch1);
+      src = eqCtx.createBufferSource();
+      src.buffer = buf;
+      src._offsetSec = relOffset;
+    }
+
+    const hp = eqCtx.createBiquadFilter();
+    hp.type = 'highpass';
     const now = eqCtx.currentTime;
+    hp.frequency.setValueAtTime(loopBuf ? 28 : 20, now);
+    if (loopBuf) {
+      hp.frequency.linearRampToValueAtTime(320, now + fadeSec * 0.88);
+    }
+
+    const outroGain = eqCtx.createGain();
+    const peakGain = loopBuf ? 0.96 : 0.92;
+    const holdRatio = loopBuf ? 0.26 : 0.0;
     const curve = new Float32Array(64);
     for (let i = 0; i < 64; i++) {
-      curve[i] = Math.max(0.0001, 0.95 * Math.pow(Math.cos((i / 63) * Math.PI * 0.5), 1.75));
+      const p = i / 63;
+      if (p <= holdRatio) {
+        curve[i] = peakGain;
+      } else {
+        const dp = (p - holdRatio) / Math.max(0.01, 1 - holdRatio);
+        curve[i] = Math.max(0.0001, peakGain * Math.pow(Math.cos(dp * Math.PI * 0.5), 1.7));
+      }
     }
     try {
       outroGain.gain.setValueCurveAtTime(curve, now, fadeSec);
     } catch (curveErr) {
-      outroGain.gain.setValueAtTime(0.95, now);
+      outroGain.gain.setValueAtTime(peakGain, now);
       outroGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
     }
-    src.connect(outroGain);
-    outroGain.connect(eqMixBus);
-    src.start(now, relOffset);
-    src.stop(now + fadeSec + 0.04);
-    return { outroSrc: src, outroGain, fadeSec, startedAt: now };
+    src.connect(hp);
+    hp.connect(outroGain);
+    outroGain.connect((typeof eqMixBus !== 'undefined' && eqMixBus) ? eqMixBus : eqCtx.destination);
+    if (loopBuf) src.start(now);
+    else src.start(now, src._offsetSec || 0);
+    src.stop(now + fadeSec + 0.05);
+    return { outroSrc: src, outroFilter: hp, outroGain, fadeSec, startedAt: now, isLoop: !!loopBuf };
   } catch (e) {
     return null;
   }
@@ -29496,10 +29955,23 @@ async function executeAutoMixTransition(prep) {
     return byId(targetId);
   };
 
-  // Su iOS: in foreground dissolvenza coda PCM + load() immediato su auA + chiusura _iosMixCtx per zero ducking
+  const djLoopOpts = prep.isLoopMatch
+    ? { isLoopMatch: true, loopStart: prep.outroLoopStart, loopEnd: prep.outroLoopEnd, loopDur: prep.loopDur, loopCycles: prep.loopCycles }
+    : null;
+  const targetIntroCue = (typeof prep.introCueSec === 'number') ? prep.introCueSec : (prep.introStart || 0);
+
+  if (prep.isLoopMatch && (!_curOutroPcmTail || _curOutroPcmTail.songId !== fromSong.id)) {
+    await withTimeout(analyzeTrackWindow(fromSong.id, 'outro', true), 2500, null);
+    if (startPlayToken !== currentPlayToken || !cur() || cur().id !== fromSong.id) {
+      _mixStarting = false;
+      return;
+    }
+  }
+
+  // Su iOS: in foreground dissolvenza loop/coda PCM + load() immediato su auA + chiusura _iosMixCtx per zero ducking
   if (isIOS) {
     const outPos = au.currentTime || 0;
-    const bridge = (!document.hidden) ? await startIosOutroTailBridge(fromSong.id, outPos, prep.mixDur) : null;
+    const bridge = (!document.hidden) ? await startIosOutroTailBridge(fromSong.id, outPos, prep.mixDur, djLoopOpts) : null;
     if (startPlayToken !== currentPlayToken || !cur() || cur().id !== fromSong.id) {
       if (bridge) {
         try { bridge.iosSrc.onended = null; bridge.iosSrc.stop(); bridge.iosSrc.disconnect(); } catch (e) {}
@@ -29531,6 +30003,7 @@ async function executeAutoMixTransition(prep) {
         toId: toSong.id,
         iosCtx: bridge.iosCtx,
         iosSrc: bridge.iosSrc,
+        iosFilter: bridge.iosFilter,
         iosGain: bridge.iosGain,
         bgTimer: null
       };
@@ -29542,6 +30015,7 @@ async function executeAutoMixTransition(prep) {
           iosMixState.bgTimer = null;
         }
         try { bridge.iosSrc.onended = null; bridge.iosSrc.stop(); bridge.iosSrc.disconnect(); } catch (e) {}
+        try { if (bridge.iosFilter) bridge.iosFilter.disconnect(); } catch (e) {}
         try { bridge.iosGain.disconnect(); } catch (e) {}
         if (_activeMix === iosMixState) {
           _activeMix = null;
@@ -29553,10 +30027,13 @@ async function executeAutoMixTransition(prep) {
       iosMixState.bgTimer = setTimeout(finishIosBridge, Math.round(bridge.fadeSec * 1000) + 80);
       _activeMix = iosMixState;
       updateAutoMixUI();
+      if (bridge.isLoop) {
+        toast(`Loop DJ (${prep.loopDur || Math.round(bridge.fadeSec)}s) → ${toSong.title || 'Brano'}`, 2400);
+      }
     } else if (_iosMixCtx) {
       closeIosMixCtxAndRestoreSession().catch(() => {});
     }
-    toSong._pendingSeekTime = prep.introStart || 0;
+    toSong._pendingSeekTime = targetIntroCue;
     _keepIosMixTail = true;
     try { load(toSong.id); } finally { _keepIosMixTail = false; _mixStarting = false; }
     setTimeout(() => {
@@ -29569,13 +30046,13 @@ async function executeAutoMixTransition(prep) {
     return;
   }
 
-  // Desktop & Android: lettore outro stereo Web Audio indipendente + un solo <audio> principale (zero AudioFocus ducking)
+  // Desktop & Android: lettore outro/loop DJ stereo Web Audio indipendente + un solo <audio> principale
   const fromDeck = au;
   const fromUrlNowPcm = fromDeck ? (fromDeck.currentSrc || fromDeck.src || curUrl || '') : '';
   const isSameOriginTo = toUrl.startsWith('blob:') || toUrl.startsWith('data:');
-  const introStartPcm = prep.introStart || 0;
+  const introStartPcm = targetIntroCue;
 
-  if (fromDeck && isSameOriginTo && _curOutroPcmTail && _curOutroPcmTail.songId === fromSong.id && typeof eqInit === 'function') {
+  if (fromDeck && _curOutroPcmTail && _curOutroPcmTail.songId === fromSong.id && typeof eqInit === 'function') {
     if (!eqCtx) eqInit();
     if (eqCtx && eqCtx.state !== 'running') {
       try { await withTimeout(eqCtx.resume().catch(() => {}), 180, null); } catch (e) {}
@@ -29584,10 +30061,10 @@ async function executeAutoMixTransition(prep) {
       _mixStarting = false;
       return;
     }
-    const mainNode = ensureDeckWebAudioNode(fromDeck);
+    const mainNode = isSameOriginTo ? ensureDeckWebAudioNode(fromDeck) : (_deckNodes.get(fromDeck) || null);
     const outPos = fromDeck.currentTime || 0;
-    const tailPlayer = (eqCtx && eqCtx.state === 'running' && eqMixBus)
-      ? startDesktopOutroTailPlayer(fromSong.id, outPos, prep.mixDur)
+    const tailPlayer = (eqCtx && eqCtx.state === 'running')
+      ? startDesktopOutroTailPlayer(fromSong.id, outPos, prep.mixDur, djLoopOpts)
       : null;
 
     if (tailPlayer) {
@@ -29596,6 +30073,7 @@ async function executeAutoMixTransition(prep) {
       const toSong = advanceMixQueue();
       if (!toSong) {
         try { tailPlayer.outroSrc.onended = null; tailPlayer.outroSrc.stop(); tailPlayer.outroSrc.disconnect(); } catch (e) {}
+        try { if (tailPlayer.outroFilter) tailPlayer.outroFilter.disconnect(); } catch (e) {}
         try { tailPlayer.outroGain.disconnect(); } catch (e) {}
         _mixStarting = false;
         next({ autoEnd: true });
@@ -29613,16 +30091,20 @@ async function executeAutoMixTransition(prep) {
         fromId: fromSong.id,
         toId: toSong.id,
         outroSrc: tailPlayer.outroSrc,
+        outroFilter: tailPlayer.outroFilter,
         outroGain: tailPlayer.outroGain,
         bgTimer: null,
-        hardTimer: null
+        hardTimer: null,
+        volTimer: null
       };
       const finalizePcmMix = () => {
         if (pcmClosed) return;
         pcmClosed = true;
+        if (pcmMixState.volTimer) { clearInterval(pcmMixState.volTimer); pcmMixState.volTimer = null; }
         if (pcmMixState.bgTimer) { clearTimeout(pcmMixState.bgTimer); pcmMixState.bgTimer = null; }
         if (pcmMixState.hardTimer) { clearTimeout(pcmMixState.hardTimer); pcmMixState.hardTimer = null; }
         try { tailPlayer.outroSrc.onended = null; tailPlayer.outroSrc.stop(); tailPlayer.outroSrc.disconnect(); } catch (e) {}
+        try { if (tailPlayer.outroFilter) tailPlayer.outroFilter.disconnect(); } catch (e) {}
         try { tailPlayer.outroGain.disconnect(); } catch (e) {}
         if (typeof eqMixBus !== 'undefined' && eqMixBus && eqMixBus.gain) {
           try { eqMixBus.gain.value = 1; } catch (e) {}
@@ -29648,15 +30130,15 @@ async function executeAutoMixTransition(prep) {
         const nowFade = eqCtx.currentTime;
         try {
           mainNode.gain.gain.cancelScheduledValues(nowFade);
-          mainNode.gain.gain.setValueAtTime(0.22, nowFade);
-        } catch (e) { mainNode.gain.gain.value = 0.22; }
-        curVol = 0.22;
+          mainNode.gain.gain.setValueAtTime(0.18, nowFade);
+        } catch (e) { mainNode.gain.gain.value = 0.18; }
+        curVol = 0.18;
       }
 
       fromDeck.loop = (rep === 2);
       fromDeck.defaultPlaybackRate = fromDeck.playbackRate = spd;
       fromDeck.muted = false;
-      fromDeck.volume = 1;
+      fromDeck.volume = mainNode ? 1 : 0.18;
       curUrl = toUrl;
       fadeGain = _deckNodes.get(au)?.gain || fadeGain;
 
@@ -29693,19 +30175,42 @@ async function executeAutoMixTransition(prep) {
         return;
       }
 
+      const rampDurSec = Math.max(0.8, tailPlayer.fadeSec * 0.82);
       if (mainNode && mainNode.gain && eqCtx) {
         const nowPlay = eqCtx.currentTime;
         try {
           mainNode.gain.gain.cancelScheduledValues(nowPlay);
-          mainNode.gain.gain.setValueAtTime(0.22, nowPlay);
-          mainNode.gain.gain.linearRampToValueAtTime(1.0, nowPlay + Math.max(0.8, tailPlayer.fadeSec * 0.82));
+          mainNode.gain.gain.setValueAtTime(0.18, nowPlay);
+          mainNode.gain.gain.linearRampToValueAtTime(1.0, nowPlay + rampDurSec);
         } catch (e) { setDeckVol(fromDeck, 1); curVol = 1; }
+        fromDeck.muted = false;
+        fromDeck.volume = 1;
+      } else {
+        fromDeck.muted = false;
+        const rampStartTs = performance.now();
+        const rampMs = Math.round(rampDurSec * 1000);
+        try { fromDeck.volume = 0.18; curVol = 0.18; } catch (e) {}
+        pcmMixState.volTimer = setInterval(() => {
+          if (pcmClosed || _activeMix !== pcmMixState) {
+            clearInterval(pcmMixState.volTimer);
+            pcmMixState.volTimer = null;
+            return;
+          }
+          const prog = Math.min(1, (performance.now() - rampStartTs) / Math.max(100, rampMs));
+          const v = 0.18 + 0.82 * prog;
+          try { fromDeck.volume = v; curVol = v; } catch (e) {}
+          if (prog >= 1) {
+            clearInterval(pcmMixState.volTimer);
+            pcmMixState.volTimer = null;
+          }
+        }, 40);
       }
-      fromDeck.muted = false;
-      fromDeck.volume = 1;
       try {
         await fromDeck.play();
       } catch (e) {}
+      if (tailPlayer.isLoop) {
+        toast(`Loop DJ (${prep.loopDur || Number(tailPlayer.fadeSec.toFixed(1))}s) → ${toSong.title || 'Brano'}`, 2400);
+      }
       _mixStarting = false;
       updateAutoMixUI();
       updateActiveRow();
@@ -29728,7 +30233,7 @@ async function executeAutoMixTransition(prep) {
     _mixStarting = false;
     _mixTriggeredForToken = startPlayToken;
     if (toSong) {
-      toSong._pendingSeekTime = prep.introStart || 0;
+      toSong._pendingSeekTime = targetIntroCue;
       load(toSong.id);
     }
     return;
@@ -29764,7 +30269,7 @@ async function executeAutoMixTransition(prep) {
     ensureDeckWebAudioNode(toDeck);
   }
 
-  const introStart = prep.introStart || 0;
+  const introStart = targetIntroCue;
   await new Promise(resolve => {
     let done = false;
     const finish = () => {
@@ -30062,23 +30567,30 @@ function renderAutoMixQueueStatusHtml() {
   }
   const nxt = byId(p.nextId);
   const nxtTitle = nxt ? esc(nxt.title || 'Brano') : 'Prossimo brano';
-  const badgeCls = p.dj85Mode ? 'automix-badge is-dj85' : (p.mode === 'smart-mix' ? 'automix-badge' : 'automix-badge is-fade');
+  const badgeCls = p.dj85Mode
+    ? 'automix-badge is-dj85'
+    : (p.isLoopMatch ? 'automix-badge is-loop' : (p.mode === 'smart-mix' ? 'automix-badge' : 'automix-badge is-fade'));
   const badgeTxt = p.dj85Mode
     ? (_dj85ScanStatus && _dj85ScanStatus.active
       ? `DJ 85+ · ${_dj85ScanStatus.slot}/${_dj85ScanStatus.targetSlots}`
-      : `DJ 85+ · ${p.score}% · ${p.mixDur}s`)
-    : (p.mode === 'smart-mix'
-      ? (p.hasAudio ? `Mix ${p.score}% · ${p.mixDur}s` : `Mix ${p.mixDur}s`)
-      : `Fade · ${p.mixDur}s`);
+      : (p.isLoopMatch && p.loopDur > 1.4
+        ? `DJ 85+ · Loop ${p.loopDur}s · ${p.score}%`
+        : `DJ 85+ · ${p.score}% · ${p.mixDur}s`))
+    : (p.isLoopMatch && p.loopDur > 1.4
+      ? `Loop DJ · ${p.loopDur}s${p.hasAudio ? ` · ${p.score}%` : ''}`
+      : (p.mode === 'smart-mix'
+        ? (p.hasAudio ? `Mix ${p.score}% · ${p.mixDur}s` : `Mix ${p.mixDur}s`)
+        : `Fade · ${p.mixDur}s`));
   const subText = (_dj85ScanStatus && _dj85ScanStatus.active)
     ? 'Cerco canzone mixabile…'
     : ((_dj85ScanStatus && _dj85ScanStatus.noMatchMsg) ? _dj85ScanStatus.noMatchMsg : p.reason);
+  const testBtnHtml = `<button id="btn-automix-test" class="automix-mini-btn" style="margin-right:4px">Prova</button>`;
   return `<div id="automix-status-card" class="automix-status-card">
     <div class="automix-status-main">
       <div class="automix-status-title">Prossimo: ${nxtTitle} <span class="${badgeCls}">${badgeTxt}</span></div>
       ${subText ? `<div class="automix-status-sub">${esc(subText)}</div>` : ''}
     </div>
-    ${restoreBtnHtml}<button id="btn-automix-settings" class="automix-mini-btn">Imposta</button>
+    ${testBtnHtml}${restoreBtnHtml}<button id="btn-automix-settings" class="automix-mini-btn">Imposta</button>
   </div>`;
 }
 
@@ -31446,7 +31958,7 @@ init();
 
 if('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=230').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=234').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
@@ -31553,6 +32065,47 @@ function updateSourceToggleButton(){
     if(performance.now() - lastTouchTs < 700) return;
     endAll();
   }, { passive: true, capture: true });
+})();
+
+// iOS Safari (iPhone 12+) visualViewport bottom anchor: impedisce alla barra inferiore e mini player di salire durante lo scroll
+(function initIosFixedBottomGuard(){
+  if(typeof isIOS === 'undefined' || !isIOS || !window.visualViewport) return;
+  const vv = window.visualViewport;
+  const rootStyle = document.documentElement.style;
+  let rafId = null;
+  let lastFix = '';
+
+  const updateFix = () => {
+    rafId = null;
+    if(document.body && (document.body.classList.contains('np-morphing') || document.body.classList.contains('np-full-active'))){
+      return;
+    }
+    const ae = document.activeElement;
+    if(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)){
+      if(lastFix !== '0px'){
+        lastFix = '0px';
+        rootStyle.setProperty('--ios-bottom-fix', '0px');
+      }
+      return;
+    }
+    const gap = window.innerHeight - (vv.height + vv.offsetTop);
+    const fixPx = (Math.abs(gap) > 0.5 && gap > -48 && gap < 120) ? gap : 0;
+    const val = fixPx.toFixed(1) + 'px';
+    if(val !== lastFix){
+      lastFix = val;
+      rootStyle.setProperty('--ios-bottom-fix', val);
+    }
+  };
+
+  const scheduleUpdate = () => {
+    if(!rafId) rafId = requestAnimationFrame(updateFix);
+  };
+
+  vv.addEventListener('resize', scheduleUpdate, { passive: true });
+  vv.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(scheduleUpdate, 140), { passive: true });
+  updateFix();
 })();
 
 </script>

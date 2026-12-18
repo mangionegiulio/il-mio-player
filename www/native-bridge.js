@@ -1077,13 +1077,7 @@
     }
 
     if (!res.otaReachable && !res.releaseReachable) {
-      const tokDetails = document.getElementById('and-upd-tok-details');
-      if (res.needsAuth) {
-        if (tokDetails) tokDetails.open = true;
-        statusBox.innerHTML = `<span style="color:#fca5a5">La repository GitHub è <b>privata</b> (HTTP ${res.releaseHttpCode || res.otaHttpCode}). Inserisci qui sotto un <b>Token GitHub</b> di sola lettura (o rendi pubblica la repo su GitHub).</span>`;
-      } else {
-        statusBox.innerHTML = `<span style="color:#fca5a5">GitHub non raggiungibile (OTA HTTP ${res.otaHttpCode ?? '?'} · Release HTTP ${res.releaseHttpCode ?? '?'}). Controlla la connessione e riprova.</span>`;
-      }
+      statusBox.innerHTML = `<span style="color:#fca5a5">GitHub non raggiungibile (OTA HTTP ${res.otaHttpCode ?? '?'} · Release HTTP ${res.releaseHttpCode ?? '?'}). Controlla la connessione e riprova.</span>`;
       if (actionBtn) actionBtn.style.display = 'none';
       return;
     }
@@ -1105,7 +1099,6 @@
       activeOtaVersion: GMusicNative.activeOtaVersion,
       activeOtaCommit: GMusicNative.activeOtaCommit,
       activeOtaBundleHash: '',
-      hasGithubToken: false,
       isOtaActive: GMusicNative.isOtaActive,
       branch: 'apk'
     };
@@ -1124,7 +1117,7 @@
           <div>APK Build: <b>v${info.versionName} (${info.versionCode})</b></div>
           <div>Web OTA: <b>${info.activeOtaVersion || info.versionName}</b></div>
           <div>Hash locale: <b>${info.activeOtaBundleHash || info.activeOtaCommit || 'integrato'}</b></div>
-          <div>Token GitHub: <b id="and-upd-tok-state">${info.hasGithubToken ? 'Configurato' : 'Assente'}</b></div>
+          <div>Modalità OTA: <b>${info.isOtaActive ? 'Attiva' : 'Integrata'}</b></div>
         </div>
         <div id="and-upd-status" style="padding:10px 12px;border-radius:12px;background:rgba(155,154,150,0.10);border:1px solid rgba(155,154,150,0.2);font-size:12.5px;line-height:1.45;margin-bottom:10px">
           <span>Controllo aggiornamenti su GitHub (branch <code>apk</code>)...</span>
@@ -1138,17 +1131,6 @@
           <button type="button" id="and-upd-gh">Apri Release GitHub</button>
           ${info.isOtaActive ? `<button type="button" id="and-upd-reset">Ripristina APK integrato</button>` : ''}
         </div>
-        <details id="and-upd-tok-details" class="and-sha-box" style="margin-top:10px">
-          <summary>Accesso Repo Privata (Token GitHub) &rsaquo;</summary>
-          <div style="margin-top:8px">
-            <span style="display:block;opacity:0.82;margin-bottom:6px">Se la repository GitHub è privata, incolla un <b>Fine-Grained PAT</b> con permesso <i>Contents: Read-only</i> su <code>il-mio-player</code>:</span>
-            <input id="and-upd-gh-token-in" type="password" placeholder="github_pat_..." style="font-size:12px;font-family:monospace;margin-bottom:6px">
-            <div style="display:flex;gap:6px">
-              <button type="button" id="and-upd-tok-save" class="pri" style="flex:1;padding:8px 10px;font-size:12px">Salva &amp; Ricerca</button>
-              <button type="button" id="and-upd-tok-clear" style="padding:8px 12px;font-size:12px">Rimuovi</button>
-            </div>
-          </div>
-        </details>
       </div>
       <button type="button" id="and-upd-close" style="margin-top:10px">Chiudi</button>
     `);
@@ -1163,34 +1145,6 @@
         const res = await GMusicNative.checkForUpdates({ quiet: true, skipBanner: true });
         if (res) renderUpdatesModalStatus(res);
         else renderUpdatesModalStatus(null, 'Errore controllo aggiornamenti.');
-      };
-    }
-
-    const tokSaveBtn = e.querySelector('#and-upd-tok-save');
-    const tokClearBtn = e.querySelector('#and-upd-tok-clear');
-    const tokIn = e.querySelector('#and-upd-gh-token-in');
-    const tokState = e.querySelector('#and-upd-tok-state');
-    if (tokSaveBtn && Updater && Updater.setGithubToken) {
-      tokSaveBtn.onclick = async () => {
-        const val = tokIn ? tokIn.value.trim() : '';
-        if (!val) { safeToast('Incolla un token GitHub valido', 2400); return; }
-        await Updater.setGithubToken({ token: val });
-        if (tokIn) tokIn.value = '';
-        if (tokState) tokState.textContent = 'Configurato';
-        safeToast('Token salvato! Controllo aggiornamenti...', 2000, 'ok');
-        renderUpdatesModalStatus(null);
-        const r = await GMusicNative.checkForUpdates({ quiet: true, skipBanner: true });
-        if (r) renderUpdatesModalStatus(r);
-      };
-    }
-    if (tokClearBtn && Updater && Updater.setGithubToken) {
-      tokClearBtn.onclick = async () => {
-        await Updater.setGithubToken({ token: '' });
-        if (tokState) tokState.textContent = 'Assente';
-        safeToast('Token rimosso', 1800);
-        renderUpdatesModalStatus(null);
-        const r = await GMusicNative.checkForUpdates({ quiet: true, skipBanner: true });
-        if (r) renderUpdatesModalStatus(r);
       };
     }
 
@@ -1480,6 +1434,9 @@
   window.addEventListener('load', () => {
     setTimeout(async () => {
       try {
+        if (Updater && Updater.setGithubToken) {
+          await Updater.setGithubToken({ token: '' }).catch(() => {});
+        }
         if (Updater && Updater.confirmOtaHealthy) {
           await Updater.confirmOtaHealthy();
         }

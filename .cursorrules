@@ -1,0 +1,20 @@
+# G MUSIC (.cursorrules)
+
+## 1. Mandatory Pre-Push Legal & Security Gate
+BEFORE committing or pushing any change to GitHub, you MUST audit the entire working diff against these rules:
+1. **No Unofficial Scraping or ToS Bypass:** Never add or reintroduce HTML scraping, hidden JSON parsing (`__NEXT_DATA__`), embed token extraction, or third-party CORS bypass proxies (`corsproxy.io`, `allorigins.win`, etc.). Use ONLY documented official APIs (Spotify Web API with user/server credentials, Google Drive API v3 via OAuth 2.0 / API key, LRCLIB / public opt-in metadata APIs).
+2. **No Piracy or Copyrighted Content:** Never bundle, link to, or suggest copyrighted audio files, stream-rippers, or converter utilities. G MUSIC is strictly a player for user-owned local files and user-authorized personal cloud storage.
+3. **Zero Secrets or PII in Git:** Scan staged changes to confirm zero API keys, OAuth client secrets, personal tokens, or private email addresses exist in committed files. Read credentials strictly from environment variables (`process.env.*`) or user-provided runtime localStorage inputs.
+4. **License Compliance:** Preserve third-party attributions (`jsmediatags`, etc.) and keep MIT license compatibility across all added assets or dependencies.
+
+## 2. Engineering & Architecture Rules
+1. **Follow `PROJECT_CORE.md` Sector Boundaries:** Inspect the target `SETTORE HTML / CSS / JS` banner in `index.html` and keep edits strictly localized without unrelated refactors.
+2. **Keep PWA Cache in Sync:** Every edit to `index.html`, `manifest.json`, icons, or `sw.js` MUST bump `CACHE_NAME` in `sw.js` (`gmusic-vXXX`) and matching `?v=XXX` query strings in `sw.js` and `index.html`.
+3. **Verify All JS & HTML Scripts Before Finishing:**
+   - Run `node -c sw.js` and `node -c api/spotify.js`.
+   - Extract all inline `<script>` blocks from `index.html` and verify each with `node -c`.
+4. **Preserve Cross-Device Physics & Fixed Bars:**
+   - Keep `overflow-x: clip` on `html, body` (never `hidden`) so iOS Safari keeps sticky headers and fixed bottom navigation locked in place (`--ios-bottom-fix`).
+   - Keep `.tabs` and `.tabs-lit-layer` flex/padding/typography aligned 1:1.
+   - Ensure `#np-bar` morph animations maintain opaque `.np-mini-bg` / `.np-exp-bg` crossfades and strict `z-index` layering (`dim < shell < #np-bar < ghost`).
+5. **Keep Documentation Current:** Only maintain `PROJECT_CONTEXT.md` (overview), `PROJECT_CORE.md` (architecture & sector map), and public GitHub docs (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`). Do not recreate deleted legacy log files.
