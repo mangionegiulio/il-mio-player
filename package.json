@@ -1,6 +1,6 @@
 {
   "name": "g-music-android",
-  "version": "2.36.1",
+  "version": "2.37.0",
   "private": true,
   "description": "G MUSIC Native Android APK (Capacitor 7 + Kotlin Native Plugins)",
   "scripts": {
