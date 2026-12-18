@@ -1,6 +1,6 @@
 # G MUSIC — Project Context
 
-> Clean technical and architectural overview of **G MUSIC** (`il-mio-player`), a client-first Progressive Web App audio player (PWA cache `gmusic-v234`).
+> Clean technical and architectural overview of **G MUSIC** (`il-mio-player`), a client-first Progressive Web App audio player (PWA cache `gmusic-v235`).
 
 ---
 
@@ -19,7 +19,7 @@
 | :--- | :--- | :--- |
 | **Core App** | Monolithic SPA (`index.html`), Vanilla ES6+, CSS3 Custom Properties | Zero-build UI, Liquid Glass animations, GPU-composited player morphs |
 | **Audio & DSP** | HTML5 `<audio>` + Web Audio API (`AudioContext`, `OfflineAudioContext`, `BiquadFilterNode`, `GainNode`, `AnalyserNode`) | Playback, 10-band EQ, 3D spatializer, bass boost, DJ Loop-Match Auto-Mix |
-| **PWA & Offline** | Service Worker (`sw.js`, `gmusic-v234`) + Web App Manifest (`manifest.json`) | App-shell caching, installable standalone UI, offline playback |
+| **PWA & Offline** | Service Worker (`sw.js`, `gmusic-v235`) + Web App Manifest (`manifest.json`) | App-shell caching, installable standalone UI, offline playback |
 | **Multi-Layer Caching** | `IndexedDB` (`audio`, `covers`, `handles`, songs) + Bounded LRU RAM Caches + `localStorage` | Instant startup, zero-copy local streaming, smart Drive chunk buffering, vault backups |
 | **Metadata** | `jsmediatags.min.js` + raw ID3 fallback parser | Client-side tag & album artwork extraction |
 | **Cloud & Integrations** | Google Drive API v3 (OAuth 2.0 GIS / API Key), Official Spotify Web API (`api/spotify.js`), LRCLIB / `lyrics.ovh` | Cloud playback, playlist matching via official APIs / CSV Exportify, synced lyrics |
@@ -34,7 +34,7 @@
 2. **Bounded LRU RAM Blob & URL Cache:** Keeps up to 4 decoded full audio Blobs (`audioBlobCache`) and bounded Object URLs (`audioUrlCache`), paired with `pruneUnusedAudioMemory()` to revoke stale `blob:` URLs and evict expired PCM outro buffers cleanly.
 3. **Google Drive Preview Cache:** `drivePreviewCache` buffers only small initial/viewport ranges in RAM (`MAX_DRIVE_RAM_TRACKS`) for instant playback start and waveform/mix analysis without filling device storage.
 4. **Mix Profile Cache (`gmusic_mix_profiles_v3`):** Stores up to 350 compact acoustic signatures (BPM, Chroma, 4-band timbre, RMS, 42-second intro/outro segment banks) in `localStorage` so Auto-Mix avoids redundant `OfflineAudioContext` decodes.
-5. **Service Worker App-Shell Cache (`gmusic-v234`):** Network-first for `index.html` and core assets, bypassing API calls (`/api/*`, `googleapis.com`, `google.com`).
+5. **Service Worker App-Shell Cache (`gmusic-v235`):** Network-first for `index.html` and core assets, bypassing API calls (`/api/*`, `googleapis.com`, `google.com`).
 
 ### 3.2 Web Audio DJ Loop-Match Auto-Mix
 - Scans up to **42 seconds** of both the outgoing track's outro and candidate incoming tracks' intros, extracting compact beat/bar-aligned micro-segments (`extractDjSegmentBank`).

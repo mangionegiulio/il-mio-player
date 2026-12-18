@@ -12,7 +12,7 @@
 2. **Syntax Verification Mandatory:**
    - After every edit, verify syntax with `node -c` on `sw.js`, `api/spotify.js`, and all extracted inline `<script>` blocks of `index.html`.
 3. **PWA Cache Synchronization:**
-   - Any change to `index.html`, `manifest.json`, icons, or `sw.js` **must** increment `CACHE_NAME` in `sw.js` (e.g. `gmusic-v234` -> `gmusic-v234`) and update every `?v=XXX` query string in both `sw.js` and `index.html`.
+   - Any change to `index.html`, `manifest.json`, icons, or `sw.js` **must** increment `CACHE_NAME` in `sw.js` (e.g. `gmusic-v235` -> `gmusic-v235`) and update every `?v=XXX` query string in both `sw.js` and `index.html`.
 4. **Cross-Device Layout Integrity:**
    - `html, body` use `overflow-x: clip !important` (never `overflow-x: hidden`) so iOS Safari (`iPhone 12+`) maintains sticky headers and fixed bottom navigation without scrolling detaches.
    - `#song-rows` must not set `overflow: hidden` because vertical drag-reordering (`translateY` + shadow) depends on overflow visibility.
@@ -28,7 +28,7 @@
 | File | Purpose |
 | :--- | :--- |
 | `index.html` | Monolithic PWA shell: CSS design system, DOM views, Living Player, Web Audio engine, IndexedDB vault, Auto-Mix DJ engine, AI organizer |
-| `sw.js` | Service Worker (`gmusic-v234`) handling offline shell/assets and network-first HTML updates |
+| `sw.js` | Service Worker (`gmusic-v235`) handling offline shell/assets and network-first HTML updates |
 | `api/spotify.js` | Optional Vercel Serverless endpoint querying official Spotify Web API (`/v1/playlists`, `/v1/albums`) via `SPOTIFY_CLIENT_ID` & `SPOTIFY_CLIENT_SECRET` env vars |
 | `manifest.json` | Web App Manifest for iOS / Android / Desktop PWA installation |
 | `vercel.json` | Vercel routing and strict `no-store` / header rules |
@@ -70,4 +70,4 @@
 | **JS 15 (DSP)** | `SETTORE JS 15: EQUALIZZATORE 10-BANDE, EFFETTI & SLEEP TIMER` | ~27248 | `eqInit`, `eqApply`, `eqMixBus`, `ensureDeckWebAudioNode`, `setSleep`, `sleepMenu` |
 | **JS 17 (Auto-Mix)** | `SETTORE JS 17: MOTORE AUTO-MIX DJ LOOP-MATCH` | ~27859 | `extractDjSegmentBank`, `findBestDjLoopMatch`, `computeMixCompatibility`, `buildSeamlessDjLoopBuffer`, `analyzeTrackWindow`, `prepareAutoMixForCurrentTrack`, `executeAutoMixTransition`, `startDesktopOutroTailPlayer`, `startIosOutroTailBridge` |
 | **JS 16 (AI)** | `SETTORE JS 16: ORGANIZZATORE LIBRERIA AI` | ~30408 | `runAiLibraryOrganizer`, `generateManualAiPrompt`, `applyManualAiResponse`, `renderAiTabHtml` |
-| **Bootstrap Tail** | Final `<script>` block | ~31660 | Service Worker registration (`sw.js?v=234`), `initTouchAura`, `initIosFixedBottomGuard` (`visualViewport`) |
+| **Bootstrap Tail** | Final `<script>` block | ~31660 | Service Worker registration (`sw.js?v=235`), `initTouchAura`, `initIosFixedBottomGuard` (`visualViewport`) |
