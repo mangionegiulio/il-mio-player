@@ -996,6 +996,13 @@
   }
   setTimeout(injectAndroidActionButtons, 50);
 
+  function getUpdateAvailability(res) {
+    return {
+      canInstallApk: Boolean(res && res.hasApkUpdate && res.apkRelease && !res.signatureMismatch),
+      canApplyOta: Boolean(res && res.hasOtaUpdate && res.otaManifest)
+    };
+  }
+
   GMusicNative.checkForUpdates = async function checkForUpdates(opts = {}) {
     if (!Updater || !Updater.checkUpdates) return null;
     const quiet = Boolean(opts && opts.quiet);
@@ -1007,7 +1014,8 @@
       GMusicNative.versionName = res.currentVersionName || GMusicNative.versionName;
       GMusicNative.activeOtaVersion = res.currentWebVersion || GMusicNative.activeOtaVersion;
       GMusicNative.activeOtaCommit = res.currentCommitSha || '';
-      GMusicNative.hasPendingUpdate = Boolean((res.hasApkUpdate && res.apkRelease) || (res.hasOtaUpdate && res.otaManifest));
+      const { canInstallApk, canApplyOta } = getUpdateAvailability(res);
+      GMusicNative.hasPendingUpdate = canInstallApk || canApplyOta;
       syncUpdateBadgeDots();
       return res;
     } catch (e) {
@@ -1022,20 +1030,31 @@
     syncUpdateBadgeDots();
     try {
       let res = GMusicNative.pendingUpdates;
-      if (!res || (!res.hasApkUpdate && !res.hasOtaUpdate)) {
+      let { canInstallApk, canApplyOta } = getUpdateAvailability(res);
+      if (!res || (!canInstallApk && !canApplyOta)) {
         res = await GMusicNative.checkForUpdates({ quiet: false });
+        ({ canInstallApk, canApplyOta } = getUpdateAvailability(res));
       }
       if (!res) return;
-      if (res.hasApkUpdate && res.apkRelease) {
+      if (canInstallApk) {
         await GMusicNative.installApkNow(res.apkRelease);
         return;
       }
-      if (res.hasOtaUpdate && res.otaManifest) {
+      if (canApplyOta) {
         await GMusicNative.applyOtaNow(res.otaManifest);
         return;
       }
+      if (res.hasApkUpdate && res.apkRelease && res.signatureMismatch) {
+        safeToast('Nuova APK con firma diversa: scaricala da GitHub Releases', 4200, 'err');
+        try { window.open('https://github.com/mangionegiulio/il-mio-player/releases/tag/apk-latest', '_blank', 'noopener'); } catch {}
+        return;
+      }
       if (!res.otaReachable && !res.releaseReachable) {
-        safeToast('GitHub non raggiungibile. Controlla la connessione.', 3000, 'err');
+        if (res.otaHttpCode === 404 || res.releaseHttpCode === 404) {
+          safeToast('Repository GitHub privata o non trovata (HTTP 404)', 3800, 'err');
+        } else {
+          safeToast('GitHub non raggiungibile. Controlla la connessione.', 3000, 'err');
+        }
         return;
       }
       safeToast(`App già aggiornata (v${res.currentWebVersion || res.currentVersionName || GMusicNative.activeOtaVersion})`, 2400, 'ok');
