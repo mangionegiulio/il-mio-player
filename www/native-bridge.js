@@ -933,15 +933,16 @@
   };
 
   // ------------------------------------------------------------------------
-  // 8. OTA & NATIVE APK AUTO-UPDATER FROM BRANCH `apk` + DEDICATED UI BUTTON
+  // 8. OTA & NATIVE APK UPDATER FROM BRANCH `apk` (1-TAP TOP ICON WITH DOT)
   // ------------------------------------------------------------------------
   const SVG_UPDATE = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
-  const RELEASES_PAGE_URL = 'https://github.com/mangionegiulio/il-mio-player/releases/tag/apk-latest';
 
   function syncUpdateBadgeDots() {
     const active = Boolean(GMusicNative.hasPendingUpdate);
+    const busy = Boolean(GMusicNative._updateInProgress);
     document.querySelectorAll('.and-update-icon-btn').forEach(btn => {
       btn.classList.toggle('has-update', active);
+      btn.classList.toggle('is-updating', busy);
     });
   }
 
@@ -953,10 +954,10 @@
         btn.id = 'and-feed-update-btn';
         btn.type = 'button';
         btn.className = 'feed-icon-act and-update-icon-btn';
-        btn.title = 'Ricerca aggiornamenti';
-        btn.setAttribute('aria-label', 'Ricerca aggiornamenti');
+        btn.title = 'Aggiorna app';
+        btn.setAttribute('aria-label', 'Aggiorna app');
         btn.innerHTML = SVG_UPDATE;
-        btn.onclick = () => GMusicNative.openUpdatesModal();
+        btn.onclick = () => GMusicNative.triggerOneTapUpdate();
         const gdl = document.getElementById('gdl');
         if (gdl && gdl.parentNode === feedDeck) feedDeck.insertBefore(btn, gdl.nextSibling);
         else feedDeck.appendChild(btn);
@@ -968,26 +969,15 @@
         btn2.id = 'and-pl-update-btn';
         btn2.type = 'button';
         btn2.className = 'bar-icon-btn and-update-icon-btn';
-        btn2.title = 'Ricerca aggiornamenti';
-        btn2.setAttribute('aria-label', 'Ricerca aggiornamenti');
+        btn2.title = 'Aggiorna app';
+        btn2.setAttribute('aria-label', 'Aggiorna app');
         btn2.innerHTML = SVG_UPDATE;
-        btn2.onclick = () => GMusicNative.openUpdatesModal();
+        btn2.onclick = () => GMusicNative.triggerOneTapUpdate();
         const bkp = document.getElementById('bkp');
         if (bkp && bkp.parentNode === plBar) plBar.insertBefore(btn2, bkp.nextSibling);
         else plBar.appendChild(btn2);
       }
 
-      const emptyGd = document.getElementById('empty-gd-btn');
-      if (emptyGd && emptyGd.parentElement && !document.getElementById('and-empty-update-btn')) {
-        const btn3 = document.createElement('button');
-        btn3.id = 'and-empty-update-btn';
-        btn3.type = 'button';
-        btn3.className = 'and-update-icon-btn';
-        btn3.style.cssText = 'padding:13px 18px;font-size:13.5px;border-radius:18px;display:inline-flex;align-items:center;gap:6px';
-        btn3.innerHTML = SVG_UPDATE + '<span>Ricerca aggiornamenti</span>';
-        btn3.onclick = () => GMusicNative.openUpdatesModal();
-        emptyGd.parentElement.appendChild(btn3);
-      }
       syncUpdateBadgeDots();
     } catch {}
   }
@@ -1006,178 +996,11 @@
   }
   setTimeout(injectAndroidActionButtons, 50);
 
-  function ensureUpdateBannerEl() {
-    let el = document.getElementById('android-update-banner');
-    if (el) return el;
-    el = document.createElement('div');
-    el.id = 'android-update-banner';
-    document.body.appendChild(el);
-    return el;
-  }
-
-  function hideUpdateBanner() {
-    const el = document.getElementById('android-update-banner');
-    if (el) el.classList.remove('visible');
-  }
-
-  function renderUpdatesModalStatus(res, errMsg = '') {
-    const statusBox = document.getElementById('and-upd-status');
-    const actionBtn = document.getElementById('and-upd-action-btn');
-    if (!statusBox) return;
-
-    if (errMsg) {
-      statusBox.innerHTML = `<span style="color:#fca5a5;font-weight:700">${typeof esc === 'function' ? esc(errMsg) : errMsg}</span>`;
-      if (actionBtn) actionBtn.style.display = 'none';
-      return;
-    }
-
-    if (!res) {
-      statusBox.innerHTML = '<span>Controllo aggiornamenti su GitHub (branch <code>apk</code>)...</span>';
-      if (actionBtn) actionBtn.style.display = 'none';
-      return;
-    }
-
-    if (res.hasApkUpdate && res.apkRelease) {
-      const rel = res.apkRelease;
-      const sizeMb = rel.apkSize ? ` · ${(rel.apkSize / (1024 * 1024)).toFixed(1)} MB` : '';
-      const sigWarn = res.signatureMismatch
-        ? `<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);color:#fcd34d;font-size:11.5px;line-height:1.4"><b>Cambio firma APK (una tantum):</b> fai un Backup, disinstalla la vecchia versione e installa questa nuova build; dai prossimi aggiornamenti l'installazione sarà diretta.</div>`
-        : '';
-      const otaAltBtn = (res.hasOtaUpdate && res.otaManifest)
-        ? `<button type="button" id="and-upd-ota-alt" style="margin-top:6px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:600;cursor:pointer">Oppure applica solo aggiornamento rapido OTA</button>`
-        : '';
-      statusBox.innerHTML = `
-        <b style="color:#10b981;display:block;margin-bottom:3px">Nuova build APK disponibile!</b>
-        <span>Versione <b>v${rel.versionName || 'nuova'}</b> (build ${rel.versionCode || ''})${sizeMb}</span>${sigWarn}${otaAltBtn}`;
-      if (otaAltBtn) {
-        const altBtn = document.getElementById('and-upd-ota-alt');
-        if (altBtn) altBtn.onclick = () => GMusicNative.applyOtaNow(res.otaManifest);
-      }
-      if (actionBtn) {
-        actionBtn.style.display = 'block';
-        actionBtn.disabled = false;
-        actionBtn.textContent = 'Scarica & Installa nuovo APK';
-        actionBtn.onclick = () => GMusicNative.installApkNow(rel);
-      }
-      return;
-    }
-
-    if (res.hasOtaUpdate && res.otaManifest) {
-      const man = res.otaManifest;
-      statusBox.innerHTML = `
-        <b style="color:#10b981;display:block;margin-bottom:3px">Aggiornamento rapido OTA disponibile!</b>
-        <span>Versione <b>${man.webVersion || 'nuova'}</b> (${man.bundleHash || man.commitSha || 'apk'}) · applicazione immediata senza reinstallare l'APK.</span>`;
-      if (actionBtn) {
-        actionBtn.style.display = 'block';
-        actionBtn.disabled = false;
-        actionBtn.textContent = 'Applica aggiornamento rapido ora';
-        actionBtn.onclick = () => GMusicNative.applyOtaNow(man);
-      }
-      return;
-    }
-
-    if (!res.otaReachable && !res.releaseReachable) {
-      statusBox.innerHTML = `<span style="color:#fca5a5">GitHub non raggiungibile (OTA HTTP ${res.otaHttpCode ?? '?'} · Release HTTP ${res.releaseHttpCode ?? '?'}). Controlla la connessione e riprova.</span>`;
-      if (actionBtn) actionBtn.style.display = 'none';
-      return;
-    }
-
-    const latestApkLabel = res.apkRelease ? ` · Ultima release GitHub: v${res.apkRelease.versionName || res.currentVersionName}` : '';
-    statusBox.innerHTML = `
-      <b style="color:#10b981;display:block;margin-bottom:2px">App aggiornata all'ultima versione</b>
-      <span>Installata: <b>v${res.currentVersionName}</b> (build ${res.currentVersionCode})${latestApkLabel}</span>`;
-    if (actionBtn) actionBtn.style.display = 'none';
-  }
-
-  GMusicNative.openUpdatesModal = async function openUpdatesModal() {
-    if (typeof sheet !== 'function') {
-      return GMusicNative.checkForUpdates({ quiet: false });
-    }
-    let info = {
-      versionCode: GMusicNative.versionCode || 100,
-      versionName: GMusicNative.versionName,
-      activeOtaVersion: GMusicNative.activeOtaVersion,
-      activeOtaCommit: GMusicNative.activeOtaCommit,
-      activeOtaBundleHash: '',
-      isOtaActive: GMusicNative.isOtaActive,
-      branch: 'apk'
-    };
-    try {
-      if (Updater && Updater.getAppInfo) info = await Updater.getAppInfo();
-    } catch {}
-
-    const e = sheet(`
-      <h3>Ricerca Aggiornamenti</h3>
-      <div class="and-native-card" style="margin-top:0">
-        <h4>
-          <span>Stato App Android</span>
-          <span class="and-badge">Branch: ${info.branch || 'apk'}</span>
-        </h4>
-        <div class="and-meta-grid">
-          <div>APK Build: <b>v${info.versionName} (${info.versionCode})</b></div>
-          <div>Web OTA: <b>${info.activeOtaVersion || info.versionName}</b></div>
-          <div>Hash locale: <b>${info.activeOtaBundleHash || info.activeOtaCommit || 'integrato'}</b></div>
-          <div>Modalità OTA: <b>${info.isOtaActive ? 'Attiva' : 'Integrata'}</b></div>
-        </div>
-        <div id="and-upd-status" style="padding:10px 12px;border-radius:12px;background:rgba(155,154,150,0.10);border:1px solid rgba(155,154,150,0.2);font-size:12.5px;line-height:1.45;margin-bottom:10px">
-          <span>Controllo aggiornamenti su GitHub (branch <code>apk</code>)...</span>
-        </div>
-        <div id="and-upd-prog-wrap" style="display:none;margin-bottom:10px">
-          <div class="and-progress-track"><div class="and-progress-fill" id="and-upd-fill"></div></div>
-        </div>
-        <button type="button" id="and-upd-action-btn" class="pri" style="display:none;margin-bottom:8px"></button>
-        <div class="and-btn-row">
-          <button type="button" id="and-upd-recheck">Ricerca aggiornamenti</button>
-          <button type="button" id="and-upd-gh">Apri Release GitHub</button>
-          ${info.isOtaActive ? `<button type="button" id="and-upd-reset">Ripristina APK integrato</button>` : ''}
-        </div>
-      </div>
-      <button type="button" id="and-upd-close" style="margin-top:10px">Chiudi</button>
-    `);
-
-    const closeBtn = e.querySelector('#and-upd-close');
-    if (closeBtn) closeBtn.onclick = () => { e.style.display = 'none'; };
-
-    const recheckBtn = e.querySelector('#and-upd-recheck');
-    if (recheckBtn) {
-      recheckBtn.onclick = async () => {
-        renderUpdatesModalStatus(null);
-        const res = await GMusicNative.checkForUpdates({ quiet: true, skipBanner: true });
-        if (res) renderUpdatesModalStatus(res);
-        else renderUpdatesModalStatus(null, 'Errore controllo aggiornamenti.');
-      };
-    }
-
-    const ghBtn = e.querySelector('#and-upd-gh');
-    if (ghBtn) {
-      ghBtn.onclick = () => {
-        if (CapBrowser && CapBrowser.open) {
-          CapBrowser.open({ url: RELEASES_PAGE_URL }).catch(() => window.open(RELEASES_PAGE_URL, '_blank'));
-        } else {
-          window.open(RELEASES_PAGE_URL, '_blank');
-        }
-      };
-    }
-
-    const resetBtn = e.querySelector('#and-upd-reset');
-    if (resetBtn && Updater && Updater.resetOta) {
-      resetBtn.onclick = async () => {
-        await Updater.resetOta();
-        safeToast('Ripristinata versione integrata nell\'APK', 2400, 'ok');
-      };
-    }
-
-    const res = await GMusicNative.checkForUpdates({ quiet: true, skipBanner: true });
-    if (res) renderUpdatesModalStatus(res);
-    else renderUpdatesModalStatus(null, 'Impossibile contattare GitHub. Controlla la connessione.');
-  };
-
   GMusicNative.checkForUpdates = async function checkForUpdates(opts = {}) {
     if (!Updater || !Updater.checkUpdates) return null;
     const quiet = Boolean(opts && opts.quiet);
-    const skipBanner = Boolean(opts && opts.skipBanner);
     try {
-      if (!quiet) safeToast('Controllo aggiornamenti su branch apk...', 2000, 'loading');
+      if (!quiet) safeToast('Controllo aggiornamenti...', 2000, 'loading');
       const res = await Updater.checkUpdates();
       GMusicNative.pendingUpdates = res;
       GMusicNative.versionCode = res.currentVersionCode || GMusicNative.versionCode;
@@ -1186,108 +1009,68 @@
       GMusicNative.activeOtaCommit = res.currentCommitSha || '';
       GMusicNative.hasPendingUpdate = Boolean((res.hasApkUpdate && res.apkRelease) || (res.hasOtaUpdate && res.otaManifest));
       syncUpdateBadgeDots();
-
-      if (res.hasApkUpdate && res.apkRelease) {
-        if (!skipBanner) showApkUpdateBanner(res.apkRelease);
-        return res;
-      }
-      if (res.hasOtaUpdate && res.otaManifest) {
-        if (!skipBanner) showOtaUpdateBanner(res.otaManifest);
-        return res;
-      }
-      if (!quiet) {
-        safeToast(`G MUSIC aggiornata (${res.currentWebVersion || res.currentVersionName} · branch apk)`, 2600, 'ok');
-      }
       return res;
     } catch (e) {
-      if (!quiet) safeToast('Impossibile contattare GitHub (branch apk)', 2800, 'err');
+      if (!quiet) safeToast('Impossibile contattare GitHub', 2800, 'err');
       return null;
     }
   };
 
-  function showOtaUpdateBanner(manifest) {
-    const el = ensureUpdateBannerEl();
-    el.innerHTML = `
-      <div class="and-up-head">
-        <div>
-          <div class="and-up-title">Aggiornamento rapido disponibile</div>
-          <div class="and-up-sub">Versione ${manifest.webVersion || 'nuova'} (${manifest.bundleHash || manifest.commitSha || 'apk'}) dal branch apk</div>
-        </div>
-        <button type="button" class="and-up-btn-sec" id="and-up-dismiss" style="padding:4px 9px">&times;</button>
-      </div>
-      <div id="and-up-prog-wrap" style="display:none">
-        <div class="and-progress-track"><div class="and-progress-fill" id="and-up-fill"></div></div>
-      </div>
-      <div class="and-up-actions">
-        <button type="button" class="and-up-btn-pri" id="and-up-apply">Aggiorna ora</button>
-        <button type="button" class="and-up-btn-sec" id="and-up-later">Dopo</button>
-      </div>
-    `;
-    requestAnimationFrame(() => el.classList.add('visible'));
-    el.querySelector('#and-up-dismiss').onclick = hideUpdateBanner;
-    el.querySelector('#and-up-later').onclick = hideUpdateBanner;
-    el.querySelector('#and-up-apply').onclick = () => GMusicNative.applyOtaNow(manifest);
-  }
+  GMusicNative.triggerOneTapUpdate = async function triggerOneTapUpdate() {
+    if (GMusicNative._updateInProgress) return;
+    GMusicNative._updateInProgress = true;
+    syncUpdateBadgeDots();
+    try {
+      let res = GMusicNative.pendingUpdates;
+      if (!res || (!res.hasApkUpdate && !res.hasOtaUpdate)) {
+        res = await GMusicNative.checkForUpdates({ quiet: false });
+      }
+      if (!res) return;
+      if (res.hasApkUpdate && res.apkRelease) {
+        await GMusicNative.installApkNow(res.apkRelease);
+        return;
+      }
+      if (res.hasOtaUpdate && res.otaManifest) {
+        await GMusicNative.applyOtaNow(res.otaManifest);
+        return;
+      }
+      if (!res.otaReachable && !res.releaseReachable) {
+        safeToast('GitHub non raggiungibile. Controlla la connessione.', 3000, 'err');
+        return;
+      }
+      safeToast(`App già aggiornata (v${res.currentWebVersion || res.currentVersionName || GMusicNative.activeOtaVersion})`, 2400, 'ok');
+    } finally {
+      GMusicNative._updateInProgress = false;
+      syncUpdateBadgeDots();
+    }
+  };
 
-  function showApkUpdateBanner(rel) {
-    const el = ensureUpdateBannerEl();
-    const sizeMb = rel.apkSize ? ` · ${(rel.apkSize / (1024 * 1024)).toFixed(1)} MB` : '';
-    el.innerHTML = `
-      <div class="and-up-head">
-        <div>
-          <div class="and-up-title">Nuova build APK disponibile</div>
-          <div class="and-up-sub">v${rel.versionName || 'nuova'} (build ${rel.versionCode || ''})${sizeMb}</div>
-        </div>
-        <button type="button" class="and-up-btn-sec" id="and-up-dismiss" style="padding:4px 9px">&times;</button>
-      </div>
-      <div id="and-up-prog-wrap" style="display:none">
-        <div class="and-progress-track"><div class="and-progress-fill" id="and-up-fill"></div></div>
-      </div>
-      <div class="and-up-actions">
-        <button type="button" class="and-up-btn-pri" id="and-up-install">Scarica &amp; Installa APK</button>
-        <button type="button" class="and-up-btn-sec" id="and-up-later">Dopo</button>
-      </div>
-    `;
-    requestAnimationFrame(() => el.classList.add('visible'));
-    el.querySelector('#and-up-dismiss').onclick = hideUpdateBanner;
-    el.querySelector('#and-up-later').onclick = hideUpdateBanner;
-    el.querySelector('#and-up-install').onclick = () => GMusicNative.installApkNow(rel);
-  }
+  GMusicNative.openUpdatesModal = () => GMusicNative.triggerOneTapUpdate();
 
   GMusicNative.applyOtaNow = async function applyOtaNow(manifest) {
     if (!Updater || !Updater.applyOtaUpdate) return;
-    ['and-up-prog-wrap', 'and-upd-prog-wrap'].forEach(id => {
-      const w = document.getElementById(id);
-      if (w) w.style.display = 'block';
-    });
-    const btn = document.getElementById('and-up-apply');
-    const modalBtn = document.getElementById('and-upd-action-btn');
-    if (btn) { btn.disabled = true; btn.textContent = 'Aggiornamento...'; }
-    if (modalBtn) { modalBtn.disabled = true; modalBtn.textContent = 'Scaricamento OTA...'; }
-
+    safeToast('Aggiornamento all\'ultima versione...', 2600, 'loading');
     let listener = null;
+    let lastPctToast = -25;
     try {
       if (Updater.addListener) {
         listener = await Updater.addListener('otaProgress', p => {
           const pct = Number.isFinite(p?.percent) ? p.percent : null;
           if (pct === null) return;
-          ['and-up-fill', 'and-upd-fill'].forEach(id => {
-            const f = document.getElementById(id);
-            if (f) f.style.width = pct + '%';
-          });
+          if (pct >= 100 || pct - lastPctToast >= 25) {
+            lastPctToast = pct;
+            safeToast(`Aggiornamento... ${pct}%`, 1400, 'loading');
+          }
         });
       }
       await Updater.applyOtaUpdate(manifest ? { manifest } : {});
       GMusicNative.hasPendingUpdate = false;
+      GMusicNative.pendingUpdates = null;
       syncUpdateBadgeDots();
       safeToast('Aggiornamento applicato! Riavvio UI...', 2000, 'ok');
     } catch (e) {
       const errMsg = (e && e.message) ? String(e.message) : 'Aggiornamento OTA fallito';
       safeToast(errMsg, 4500, 'err');
-      const statusEl = document.getElementById('and-upd-status');
-      if (statusEl) statusEl.textContent = errMsg;
-      if (btn) { btn.disabled = false; btn.textContent = 'Riprova'; }
-      if (modalBtn) { modalBtn.disabled = false; modalBtn.textContent = 'Riprova aggiornamento OTA'; }
     } finally {
       try { if (listener && listener.remove) await listener.remove(); } catch {}
     }
@@ -1295,25 +1078,18 @@
 
   GMusicNative.installApkNow = async function installApkNow(apkRelease) {
     if (!Updater || !Updater.downloadAndInstallApk) return;
-    ['and-up-prog-wrap', 'and-upd-prog-wrap'].forEach(id => {
-      const w = document.getElementById(id);
-      if (w) w.style.display = 'block';
-    });
-    const btn = document.getElementById('and-up-install');
-    const modalBtn = document.getElementById('and-upd-action-btn');
-    if (btn) { btn.disabled = true; btn.textContent = 'Download APK...'; }
-    if (modalBtn) { modalBtn.disabled = true; modalBtn.textContent = 'Download APK in corso...'; }
-
+    safeToast('Download nuova build APK...', 2800, 'loading');
     let listener = null;
+    let lastPctToast = -25;
     try {
       if (Updater.addListener) {
         listener = await Updater.addListener('apkDownloadProgress', p => {
           const pct = Number.isFinite(p?.percent) && p.percent >= 0 ? p.percent : null;
           if (pct === null) return;
-          ['and-up-fill', 'and-upd-fill'].forEach(id => {
-            const f = document.getElementById(id);
-            if (f) f.style.width = pct + '%';
-          });
+          if (pct >= 100 || pct - lastPctToast >= 25) {
+            lastPctToast = pct;
+            safeToast(`Download APK... ${pct}%`, 1400, 'loading');
+          }
         });
       }
       const res = await Updater.downloadAndInstallApk({
@@ -1322,20 +1098,15 @@
         fileName: apkRelease?.apkFileName || 'G-MUSIC-Android.apk'
       });
       if (res && res.needsPermission) {
-        safeToast('Consenti l\'installazione da questa app e poi riprova', 4500);
-        if (btn) { btn.disabled = false; btn.textContent = 'Riprova installazione'; }
-        if (modalBtn) { modalBtn.disabled = false; modalBtn.textContent = 'Riprova installazione APK'; }
+        safeToast('Consenti l\'installazione da questa app e ripremi il pulsante', 4500);
       } else {
-        hideUpdateBanner();
-        if (modalBtn) { modalBtn.disabled = false; modalBtn.textContent = 'Scarica & Installa nuovo APK'; }
+        GMusicNative.hasPendingUpdate = false;
+        GMusicNative.pendingUpdates = null;
+        syncUpdateBadgeDots();
       }
     } catch (e) {
       const errMsg = (e && e.message) ? String(e.message) : 'Errore download APK';
       safeToast(errMsg, 4500, 'err');
-      const statusEl = document.getElementById('and-upd-status');
-      if (statusEl) statusEl.textContent = errMsg;
-      if (btn) { btn.disabled = false; btn.textContent = 'Riprova'; }
-      if (modalBtn) { modalBtn.disabled = false; modalBtn.textContent = 'Riprova download APK'; }
     } finally {
       try { if (listener && listener.remove) await listener.remove(); } catch {}
     }
@@ -1349,8 +1120,7 @@
       setTimeout(async () => {
         const refreshBtn = document.getElementById('b-refresh');
         if (refreshBtn) {
-          refreshBtn.textContent = 'Ricerca aggiornamenti (branch apk)';
-          refreshBtn.onclick = () => GMusicNative.openUpdatesModal();
+          refreshBtn.style.display = 'none';
         }
 
         const slot = document.getElementById('android-native-settings-slot');
@@ -1385,7 +1155,6 @@
               <div>Modalità OTA: <b>${info.isOtaActive ? 'Attiva' : 'Integrata'}</b></div>
             </div>
             <div class="and-btn-row">
-              <button type="button" id="and-cfg-check-up" class="pri">Ricerca aggiornamenti</button>
               <button type="button" id="and-cfg-folders">Cartelle Musica (${folderCount})</button>
               ${info.isOtaActive ? `<button type="button" id="and-cfg-reset-ota">Ripristina bundle APK</button>` : ''}
             </div>
@@ -1398,9 +1167,6 @@
             </div>
           </div>
         `;
-
-        const checkBtn = slot.querySelector('#and-cfg-check-up');
-        if (checkBtn) checkBtn.onclick = () => GMusicNative.openUpdatesModal();
 
         const foldBtn = slot.querySelector('#and-cfg-folders');
         if (foldBtn) foldBtn.onclick = () => GMusicNative.openAndroidImportModal();

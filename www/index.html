@@ -14,17 +14,17 @@
 
 <meta name="theme-color" content="#101116">
 
-<link rel="manifest" href="manifest.json?v=235">
+<link rel="manifest" href="manifest.json?v=236">
 
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=235">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=236">
 
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=235">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=236">
 
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=235">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=236">
 
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=235">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=236">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=235">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=236">
 
 <link rel="stylesheet" href="native-android.css">
 
@@ -5546,6 +5546,10 @@ body {
   opacity: 0.68;
   pointer-events: none;
   overflow: hidden;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   transition: opacity 0.48s ease;
 }
 .np-lava-goo-stage {
@@ -7115,8 +7119,6 @@ body.np-morphing #np-bar {
   will-change: clip-path, transform;
 }
 body.np-morphing .np-lava-wrap {
-  display: none !important;
-  opacity: 0 !important;
   transition: none !important;
 }
 body.np-morphing .np-lava-blob {
@@ -10521,7 +10523,7 @@ body[data-tab="lib"] #feed-ambient-fixed.feed-ambient-bg {
 
     <div class="splash-logo-wrap">
 
-      <img src="icon.svg?v=235" class="splash-logo" alt="G MUSIC">
+      <img src="icon.svg?v=236" class="splash-logo" alt="G MUSIC">
 
       <div class="splash-glow"></div>
 
@@ -10568,7 +10570,7 @@ body[data-tab="lib"] #feed-ambient-fixed.feed-ambient-bg {
     <div class="header-center-wrap">
 
       <div class="unified-logo-badge" aria-hidden="true" title="G MUSIC">
-        <img src="icon.svg?v=235" alt="" width="28" height="28">
+        <img src="icon.svg?v=236" alt="" width="28" height="28">
       </div>
 
       <h1 class="unified-title" id="logo">G MUSIC</h1>
@@ -20331,7 +20333,7 @@ function updateMediaSessionMetadata(s, customCover){
   bindMediaSessionActions();
   const coverUrl=customCover||getCover(s);
   const mime=(coverUrl&&coverUrl.startsWith('data:image/png'))?'image/png':'image/jpeg';
-  const fallbackIcon=new URL('icon-512.png?v=235', window.location.href).href;
+  const fallbackIcon=new URL('icon-512.png?v=236', window.location.href).href;
   const artUrl=coverUrl||fallbackIcon;
   const artMime=coverUrl?mime:'image/png';
   const art=[
@@ -32151,7 +32153,7 @@ init();
 
 if('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=235').then(reg => {
+    navigator.serviceWorker.register('sw.js?v=236').then(reg => {
       reg.update();
     }).catch(()=>{});
   });
